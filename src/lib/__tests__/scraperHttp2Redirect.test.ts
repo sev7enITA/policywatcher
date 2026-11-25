@@ -59,6 +59,15 @@ describe('pinned HTTP/2 redirect chains', () => {
     expect(harness.destroyed).toBe(2);
   });
 
+  it('retains the original PDF requirement after a same-host redirect to HTML', async () => {
+    harness.replies.push({ status: 302, location: '/legal/download' }, { status: 200, body: '<main>HTML placeholder</main>' });
+    const result = await acquireEngineTransport('https://public.example/privacy.pdf?version=1', 'http2');
+    expect(result).toMatchObject({ ok: false, html: '', status: 200, error: 'expected_pdf_received_non_pdf',
+      finalUrl: 'https://public.example/legal/download' });
+    expect(harness.requested).toHaveLength(2);
+    expect(harness.destroyed).toBe(2);
+  });
+
   it.each(['https://unrelated.example/privacy', 'http://public.example/privacy', 'https://user:password@public.example/privacy'])('rejects an unsafe redirect destination (%s)', async location => {
     harness.replies.push({ status: 302, location });
     const result = await acquireEngineTransport('https://public.example/privacy', 'http2');

@@ -1,11 +1,11 @@
 {
   "version": 2,
   "files": {
-    "scraper:transform": "26cb3c6ac604975b4e2d48ff4c0e65804d69e40a6e52018dcb40e5119badbf66",
+    "scraper:transform": "9b90111af1f281200d07b0056fc9609c0eaf948d09a4bb0802664bf3152f2530",
     "engine:document": "fc05f8a2bf24de454014ecec6963296f2e2337dc127b3b5064e5a5d4a80332b4",
-    "engine:transform": "005aba090db7caa7d1107d125a39021be068fe7496deef5d608ad01f578d79e9",
+    "engine:transform": "2553656573db89bf549e056f352e5b679d80241bf2b3fa9c3921368aaf774ab6",
     "sourceReliability:identity": "116ee89de41eedb80dac797c4d7d96397a3f011c1a1398f5e1432cd15750d70a",
-    "src/lib/pdfPolicy.ts": "8e7547a94f0a447be6797dc8b37dd0a532de5cbb64050ceb48bc7b13552a791b",
+    "src/lib/pdfPolicy.ts": "ef7b981db5cf9c84830550c135322ec086f005307accaec903b08d6b6482c05c",
     "src/lib/acquisitionScope.ts": "e3cc3ec89c8f223af18ee6c9c62f1dae3b7cb59268ac30037f2338782abc38d9"
   },
   "dependencies": {
@@ -106,5 +106,5 @@
       "integrity": "sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg=="
     }
   },
-  "hash": "b8cb7d0f0cb1e9ba17e6e1abf8cd6f5b75204c63a4f4ac08391bf376d15161ab"
+  "hash": "27e6f1a692dc0069112e259e6327a84e3986e29c3f91d6d04d0bd04443c4c3a3"
 }

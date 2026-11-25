@@ -19,3 +19,8 @@ export async function extractPdfPolicyHtml(bytes: Uint8Array): Promise<string> {
     await pdf.loadingTask.destroy();
   }
 }
+export const PDF_FORMAT_MISMATCH = 'expected_pdf_received_non_pdf';
+
+export function isPdfSource(url: string): boolean {
+  return URL.canParse(url) && /\.pdf$/i.test(new URL(url).pathname);
+}

@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import type { AnyNode } from 'domhandler';
-import { acquireEngineTransport, hasLiveHostDrift, hasLivePathDrift, extractPolicyText, detectBlockPage, detectSoft404, type TransportResult } from '../scraper';
+import { acquireEngineTransport, hasLiveHostDrift, hasLivePathDrift, extractPolicyText, policyFragmentFailure, detectBlockPage, detectSoft404, type TransportResult } from '../scraper';
+import { isPdfSource, PDF_FORMAT_MISMATCH } from '../pdfPolicy';
 import { db } from '../db';
 import { digest, normalized, structureDocument, assessDocument, type SourceContract, type StructuredDocument } from './document';
 import { DAILY_MS, putArtifact, readArtifact, type TaskInput, type Tx } from './store';
@@ -206,7 +207,8 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
   const restoredTitleFromDom = !scoped && text.length >= 100 && prepared.titles.length === 1
     && !text.split(/\r?\n/).some(line => line.replace(/^#{1,6}\s+/, '').trim() === prepared.titles[0]);
   if (restoredTitleFromDom) text = `# ${prepared.titles[0]}\n\n${text}`;
-  if (text.length < 100 || text.length > 500_000) throw new Error('extraction_size_out_of_bounds');
+  if (text.length < 100) throw new Error(policyFragmentFailure(prepared.html, sourceUrl) ?? 'extraction_size_out_of_bounds');
+  if (text.length > 500_000) throw new Error('extraction_size_out_of_bounds');
   const language = load(html)('html').attr('lang') || contentLanguage;
   return { html, document: structureDocument(text), ...(language ? { language } : {}),
     extraction: { retainedDisclosureIds: prepared.retainedDisclosureIds, retainedDocumentHeaders: prepared.retainedDocumentHeaders, retainedUnstructuredRuns: prepared.retainedUnstructuredRuns, restoredTitleFromDom, issues: prepared.issues, appliedExclusions: prepared.appliedExclusions,
@@ -231,7 +233,10 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
   let observedAt = new Date().toISOString();
   if (!input.contract || input.contract.sourceUrl !== input.sourceUrl) return { artifactId: null, observedAt, source: 'none', httpStatus: 0, finalUrl: input.sourceUrl,
     notModified: false, eligible: false, reasons: [input.contract ? 'source_contract_mismatch' : 'source_contract_missing'], diagnostics: [] };
-  const key = digest(JSON.stringify([input.sourceUrl, input.profileHash, input.contractHash, 'engine-http-client-1']));
+  const requirePdf = isPdfSource(input.sourceUrl);
+  // Older PDF cache entries cannot establish that the original response was PDF.
+  const clientProfile = requirePdf ? 'engine-pdf-http-client-2' : 'engine-http-client-1';
+  const key = digest(JSON.stringify([input.sourceUrl, input.profileHash, input.contractHash, clientProfile]));
   const cached = !input.forceFresh ? await db.engineHttpCache.findUnique({ where: { key } }) : null;
   let cachedBody: CaptureBody | null = null;
   if (cached && cached.profileHash === input.profileHash && cached.expiresAt > new Date()) {
@@ -241,8 +246,9 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
     } catch { /* Corrupt cache forces a full retrieval. */ }
   }
   const diagnostics: Observation['diagnostics'] = [];
-  const order: Array<'direct' | 'http2' | 'rendered'> = input.contract?.preferredTransport === 'rendered'
-    ? ['rendered', 'direct', 'http2'] : ['direct', 'http2', 'rendered'];
+  const order: Array<'direct' | 'http2' | 'rendered'> = requirePdf ? ['direct', 'http2']
+    : input.contract.preferredTransport === 'rendered' ? ['rendered', 'direct', 'http2'] : ['direct', 'http2', 'rendered'];
+  const evidenceHolds = new Set<string>();
   let lastStatus = 0, finalUrl = input.sourceUrl;
   let lastCandidate: Observation | null = null;
   for (const source of order) {
@@ -272,10 +278,21 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
         eligible: assessment.eligible, reasons: assessment.reasons, cache: { key, etag: cached.etag, lastModified: cached.lastModified, profileHash: input.profileHash },
         diagnostics: [...diagnostics, { source, status: 304, reason: 'cached_representation_revalidated' }] };
     }
-    if (!result.ok) { diagnostics.push({ source, status: result.status, reason: 'transport_rejected' }); continue; }
+    if (!result.ok) {
+      const reason = requirePdf && result.error === PDF_FORMAT_MISMATCH ? PDF_FORMAT_MISMATCH : 'transport_rejected';
+      if (reason === PDF_FORMAT_MISMATCH) evidenceHolds.add(reason);
+      diagnostics.push({ source, status: result.status, reason });
+      continue;
+    }
     let body: CaptureBody;
     try { body = extractEngineBody(result.html, input.sourceUrl, result.validators?.contentLanguage, input.contract); }
-    catch { diagnostics.push({ source, status: result.status, reason: 'extraction_rejected' }); continue; }
+    catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      const reason = message === 'scope_missing' || message === 'scope_incomplete' ? message : 'extraction_rejected';
+      if (reason !== 'extraction_rejected') evidenceHolds.add(reason);
+      diagnostics.push({ source, status: result.status, reason });
+      continue;
+    }
     const artifactId = await putArtifact(body);
     const assessment = assessCapture(body, input.contract, input.sourceUrl);
     diagnostics.push({ source, status: result.status, reason: assessment.eligible ? 'contract_satisfied' : assessment.reasons.join(',') });
@@ -292,5 +309,5 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
   }
   if (lastCandidate) return { ...lastCandidate, diagnostics };
   return { artifactId: null, observedAt: new Date().toISOString(), source: 'none', httpStatus: lastStatus, finalUrl, notModified: false,
-    eligible: false, reasons: ['live_source_unverified'], diagnostics };
+    eligible: false, reasons: evidenceHolds.size ? [...evidenceHolds] : ['live_source_unverified'], diagnostics };
 }

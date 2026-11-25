@@ -621,6 +621,37 @@ describe('V6 representation cache and source fallback', () => {
   const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
   const makeInput = (): TaskInput => ({ mode: 'publish', sourceUrl: fixtureUrl, scopeHash: 'fixture', baselineHash: digest(oldText), profileHash: store.engineExtractionProfileHash(fixtureUrl),
     contractHash: digest(JSON.stringify(contract)), contract, forceFresh: false, origin: 'https://example.com' });
+  it('keeps a missing fragment held even when the parent page contains extractable policy text', async () => {
+    const sourceUrl = `${fixtureUrl}#missing`;
+    const scopedContract = { ...contract, sourceUrl };
+    const transport = vi.fn(async () => ({ ok: true, html, status: 200, finalUrl: sourceUrl, error: '' }));
+    expect(acquisition.extractEngineBody(html, fixtureUrl).document.text.length).toBeGreaterThan(100);
+    const observation = await acquisition.acquire({ ...makeInput(), sourceUrl, contract: scopedContract }, transport);
+    expect(observation).toMatchObject({ eligible: false, artifactId: null, reasons: ['scope_missing'] });
+    expect(observation.diagnostics.map(attempt => attempt.reason)).toEqual(['scope_missing', 'scope_missing', 'scope_missing']);
+    expect(() => acquisition.extractEngineBody(html.replace('<h2>Contact</h2>', '<div id="missing"></div><h2>Contact</h2>'), sourceUrl))
+      .toThrow('scope_incomplete');
+  });
+  it('holds an invalid PDF representation without rendering it or reusing a legacy cache entry', async () => {
+    const sourceUrl = `${fixtureUrl}.PDF?version=1`;
+    const pdfContract = { ...contract, sourceUrl, preferredTransport: 'rendered' as const };
+    const input = { ...makeInput(), sourceUrl, contract: pdfContract, contractHash: digest(JSON.stringify(pdfContract)) };
+    const oldBody = acquisition.extractEngineBody(html, sourceUrl);
+    input.baselineHash = oldBody.document.hash;
+    await acquisition.saveRepresentation(database, {
+      artifactId: await store.putArtifact(oldBody), observedAt: new Date().toISOString(), source: 'direct', httpStatus: 200,
+      finalUrl: sourceUrl, notModified: false, eligible: true, reasons: [], diagnostics: [],
+      cache: { key: digest(JSON.stringify([sourceUrl, input.profileHash, input.contractHash, 'engine-http-client-1'])),
+        etag: '"legacy"', lastModified: null, profileHash: input.profileHash },
+    });
+    const transport = vi.fn<import('../engine/acquisition').Transport>(async () =>
+      ({ ok: false, html: '', status: 200, finalUrl: sourceUrl, error: 'expected_pdf_received_non_pdf' }));
+    const result = await acquisition.acquire(input, transport);
+    expect(transport.mock.calls).toEqual([[sourceUrl, 'direct', undefined], [sourceUrl, 'http2', undefined]]);
+    expect(result).toMatchObject({ eligible: false, artifactId: null, httpStatus: 200,
+      reasons: ['expected_pdf_received_non_pdf'] });
+    expect(result.diagnostics.map(attempt => attempt.reason)).toEqual(['expected_pdf_received_non_pdf', 'expected_pdf_received_non_pdf']);
+  });
   it('timestamps each successful response after transport completion, including fallback', async () => {
     let receivedAt = 0;
     const transport = vi.fn<import('../engine/acquisition').Transport>(async (_url, source) => {

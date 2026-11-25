@@ -10,7 +10,7 @@ import https from 'https';
 import http from 'http';
 import tls from 'tls';
 import { getDomain } from 'tldts';
-import { extractPdfPolicyHtml } from '@/lib/pdfPolicy';
+import { extractPdfPolicyHtml, isPdfSource, PDF_FORMAT_MISMATCH } from '@/lib/pdfPolicy';
 import { classifyRetrievalCause, terminalRetrievalCause, type RetrievalCause } from '@/lib/sourceReliability';
 import { acquisitionOutcome, type AcquisitionOutcome } from './adaptiveAcquisition/outcome';
 import { createCapture, type RawCapture, type CaptureTransport } from './adaptiveAcquisition/evidence';
@@ -188,10 +188,11 @@ async function decodeBoundedResponseBytes(
   }
 }
 
-export async function decodeBoundedDocumentBody(buffer: Buffer, encoding: string, contentType: string): Promise<string> {
+export async function decodeBoundedDocumentBody(buffer: Buffer, encoding: string, contentType: string, requirePdf = false): Promise<string> {
   const bytes = await decodeBoundedResponseBytes(buffer, encoding);
   // A signature is required even when an official CDN labels a PDF as binary.
   const isPdf = bytes.subarray(0, 5).toString('ascii') === '%PDF-';
+  if (requirePdf && !isPdf) throw new Error(PDF_FORMAT_MISMATCH);
   if (isPdf || /^application\/pdf\b/i.test(contentType)) return extractPdfPolicyHtml(bytes);
   if (/^(application\/octet-stream|image\/|video\/|audio\/)/i.test(contentType)) {
     throw new Error(`unsupported_content_type:${contentType.split(';')[0]}`);
@@ -477,7 +478,9 @@ export interface TransportResult {
 /** One bounded, pinned request chain. V6 owns retries and per-origin backoff. */
 export async function acquireEngineTransport(url: string, kind: 'direct' | 'http2' | 'rendered',
   validators?: { etag?: string; lastModified?: string }): Promise<TransportResult> {
-  if (kind === 'http2') return fetchWithHttp2(url);
+  const requirePdf = isPdfSource(url);
+  if (kind === 'http2') return fetchWithHttp2(url, requirePdf);
+  if (kind === 'rendered' && requirePdf) return { ok: false, html: '', status: 0, finalUrl: url, error: 'pdf_requires_http_capture' };
   if (kind === 'rendered') return rendererConfigured() ? fetchWithRenderer(url)
     : { ok: false, html: '', status: 0, finalUrl: url, error: 'renderer_not_configured' };
   const controller = new AbortController();
@@ -491,7 +494,7 @@ export async function acquireEngineTransport(url: string, kind: 'direct' | 'http
       // Conditional validators are never forwarded across a redirect.
       if (!redirects && validators?.etag) headers['If-None-Match'] = validators.etag;
       else if (!redirects && validators?.lastModified) headers['If-Modified-Since'] = validators.lastModified;
-      const res = await requestPinnedHttp(new URL(destination.url), destination.pinnedIp, headers, controller.signal);
+      const res = await requestPinnedHttp(new URL(destination.url), destination.pinnedIp, headers, controller.signal, requirePdf);
       if (res.status >= 300 && res.status < 400 && res.status !== 304 && res.headers.location) {
         current = new URL(res.headers.location, current).toString();
         if (!isCoherentHost(new URL(url).hostname, new URL(current).hostname)) throw new Error('host_drift');
@@ -499,8 +502,8 @@ export async function acquireEngineTransport(url: string, kind: 'direct' | 'http
       }
       const retry = res.headers['retry-after'];
       const retryAfterMs = retry ? Math.min(86_400_000, Math.max(0, /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now())) : undefined;
-      return { ok: res.status >= 200 && res.status < 300 && res.status !== 202, html: res.body, status: res.status,
-        finalUrl: destination.url, error: res.status === 200 ? '' : `http_${res.status}`,
+      return { ok: !res.formatMismatch && res.status >= 200 && res.status < 300 && res.status !== 202, html: res.body, status: res.status,
+        finalUrl: destination.url, error: res.formatMismatch ? PDF_FORMAT_MISMATCH : res.status === 200 ? '' : `http_${res.status}`,
         retryAfterMs: Number.isFinite(retryAfterMs) ? retryAfterMs : undefined,
         validators: { etag: res.headers.etag, lastModified: res.headers['last-modified'], vary: res.headers.vary,
           cacheControl: res.headers['cache-control'], contentLanguage: res.headers['content-language'], serverDate: res.headers.date, age: res.headers.age } };
@@ -640,8 +643,9 @@ function requestPinnedHttp(
   parsedUrl: URL,
   pinnedIp: string,
   headers: Record<string, string>,
-  signal: AbortSignal
-): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: string }> {
+  signal: AbortSignal,
+  requirePdf = false
+): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: string; formatMismatch?: boolean }> {
   return new Promise((resolve, reject) => {
     let settled = false;
     const rejectOnce = (error: Error) => {
@@ -693,16 +697,24 @@ function requestPinnedHttp(
         if (settled) return;
         const buffer = Buffer.concat(chunks);
         const encoding = (res.headers['content-encoding'] || '').toLowerCase();
+        const status = res.statusCode || 0;
         try {
-          const body = await decodeBoundedDocumentBody(buffer, encoding, res.headers['content-type'] || '');
+          const body = await decodeBoundedDocumentBody(buffer, encoding, res.headers['content-type'] || '',
+            requirePdf && status >= 200 && status < 300 && status !== 202);
           if (settled) return;
           settled = true;
           resolve({
-            status: res.statusCode || 0,
+            status,
             headers: res.headers,
             body,
           });
         } catch (err) {
+          if (settled) return;
+          if (err instanceof Error && err.message === PDF_FORMAT_MISMATCH) {
+            settled = true;
+            resolve({ status, headers: res.headers, body: '', formatMismatch: true });
+            return;
+          }
           rejectOnce(err instanceof Error ? err : new Error('response_decode_failed'));
         }
       });
@@ -872,13 +884,13 @@ async function fetchWithRetry(url: string): Promise<TransportResult> {
    H2 directly over TLS (ALPN), like a real browser.
    --------------------------------------------------------------- */
 
-async function fetchWithHttp2(url: string): Promise<TransportResult> {
+async function fetchWithHttp2(url: string, requirePdf = false): Promise<TransportResult> {
   const deadline = Date.now() + FETCH_TIMEOUT_MS;
   let current = url;
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) return { ok: false, html: '', status: 0, finalUrl: current, error: 'h2_timeout' };
-    const result = await requestWithHttp2(current, remaining);
+    const result = await requestWithHttp2(current, remaining, requirePdf);
     if (!result.redirectLocation) return result;
     let next: URL;
     try { next = new URL(result.redirectLocation, current); }
@@ -892,7 +904,7 @@ async function fetchWithHttp2(url: string): Promise<TransportResult> {
 }
 
 /** Every redirect hop is resolved and pinned independently within one deadline. */
-async function requestWithHttp2(url: string, timeoutMs: number): Promise<TransportResult & { redirectLocation?: string }> {
+async function requestWithHttp2(url: string, timeoutMs: number, requirePdf: boolean): Promise<TransportResult & { redirectLocation?: string }> {
   const began = Date.now();
   let dnsTimer: ReturnType<typeof setTimeout> | undefined;
   const destination = await Promise.race([
@@ -1010,7 +1022,8 @@ async function requestWithHttp2(url: string, timeoutMs: number): Promise<Transpo
           // multi-byte UTF-8 sequences and corrupt the text otherwise.
           let data: string;
           try {
-            data = await decodeBoundedDocumentBody(Buffer.concat(chunks), contentEncoding, contentType);
+            data = await decodeBoundedDocumentBody(Buffer.concat(chunks), contentEncoding, contentType,
+              requirePdf && statusCode >= 200 && statusCode < 300 && statusCode !== 202);
           } catch (error) {
             finish({ ok: false, html: '', status: statusCode, finalUrl: url, error: sanitizeLogText((error as Error).message) });
             return;
@@ -1546,6 +1559,13 @@ function findFragmentTarget($: cheerio.CheerioAPI, fragment: string): CheerioSel
   return target;
 }
 
+/** Distinguish a missing fragment from insufficient text at an existing target. */
+export function policyFragmentFailure(html: string, sourceUrl?: string): 'scope_missing' | 'scope_incomplete' | null {
+  const fragment = urlFragment(sourceUrl);
+  if (!fragment) return null;
+  return findFragmentTarget(cheerio.load(html), fragment) ? 'scope_incomplete' : 'scope_missing';
+}
+
 function headingLevel(element: unknown): number | null {
   const tagName = (element as { tagName?: unknown } | undefined)?.tagName;
   const tag = typeof tagName === 'string' ? tagName.toLowerCase() : undefined;
@@ -1797,11 +1817,8 @@ export async function validateContent(html: string, sourceUrl?: string, contract
 
   const text = extractPolicyText(html, sourceUrl, contract);
   if (text.length < minimumTextLength) {
-    if (urlFragment(sourceUrl)) {
-      const fragment = urlFragment(sourceUrl)!;
-      const target = findFragmentTarget(cheerio.load(html), fragment);
-      return { ok: false, reason: target ? 'scope_incomplete' : 'scope_missing' };
-    }
+    const fragmentFailure = policyFragmentFailure(html, sourceUrl);
+    if (fragmentFailure) return { ok: false, reason: fragmentFailure };
     // Before giving up, check raw visible text length
     // Some sites have complex DOM that our extractor misses
     const rawText = visibleText(html);
