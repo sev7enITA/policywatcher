@@ -1,0 +1,147 @@
+{
+  "catalogue": {
+    "catalogueSha256": "be0ae69e3f3dadd0bd0f5082af6ad16853821f3cf079b97e0664cb5dc0fa8074",
+    "policies": 500,
+    "matchingProductionBaselines": 103,
+    "matchingProductionContracts": 0,
+    "matchingExtractionAnchors": 103
+  },
+  "managedSqliteRehearsal": {
+    "oldTableCount": 37,
+    "newTableCount": 49,
+    "managedPreparation": true,
+    "originalMigrationLedgerPreserved": true,
+    "addedMigrationLedgerRows": 4,
+    "migrationDifferences": [],
+    "idempotent": true,
+    "rollbackDifferences": [],
+    "rollbackTablesChecked": 49,
+    "stableClientReadAndWrite": true,
+    "engineWriteSurvived": true,
+    "integrity": [
+      [
+        "ok"
+      ]
+    ],
+    "foreignKeyErrors": 0,
+    "candidateInitializer": "4097811b2b487667173b19537882fbdbf5263fd85b5a29282b7071ecaf38f0a6",
+    "stableInitializer": "6d270084908ba1d0fe1768cc22a2341dffa6c088705a30d900a5ecbe7dc6777f",
+    "passed": true
+  },
+  "launcher": [
+    {
+      "status": "ready",
+      "policyCount": 500,
+      "nextRunWouldSkip": null,
+      "origin": "http://127.0.0.1:1",
+      "engine": "engine6",
+      "mailConfigured": false,
+      "notificationMode": "silent",
+      "digestInvoked": false,
+      "transport": "unix-http",
+      "checkedAt": "2026-11-30T04:20:08.179715+00:00"
+    },
+    {
+      "status": "completed",
+      "engine": "engine6",
+      "httpStatus": 202,
+      "scan": {
+        "id": "a12237d5-8df5-42bb-b784-e7e19bd88633",
+        "status": "completed",
+        "selected": 500,
+        "createdAt": 1796012408492,
+        "completedAt": 1796012573762,
+        "mode": "observe",
+        "notificationMode": "silent"
+      },
+      "policyOutcomes": {
+        "review": 500
+      },
+      "reviewHeldPolicies": 500,
+      "reviewReasons": {
+        "source_contract_missing": 500
+      },
+      "transport": "unix-http",
+      "notificationMode": "silent",
+      "checkedAt": "2026-11-30T04:22:59.754504+00:00"
+    },
+    {
+      "status": "completed",
+      "engine": "engine6",
+      "httpStatus": null,
+      "scan": {
+        "id": "a12237d5-8df5-42bb-b784-e7e19bd88633",
+        "status": "completed",
+        "selected": 500,
+        "createdAt": 1796012408492,
+        "completedAt": 1796012573762,
+        "mode": "observe",
+        "notificationMode": "silent"
+      },
+      "policyOutcomes": {
+        "review": 500
+      },
+      "reviewHeldPolicies": 500,
+      "reviewReasons": {
+        "source_contract_missing": 500
+      },
+      "reusedRun": true,
+      "transport": "unix-http",
+      "notificationMode": "silent",
+      "checkedAt": "2026-11-30T04:22:59.878490+00:00"
+    }
+  ],
+  "interruptedRunDrill": {
+    "passed": true,
+    "fixtureRun": "89fa0165-5196-48ed-ab95-1384ca61bc5a",
+    "retained500Run": "a12237d5-8df5-42bb-b784-e7e19bd88633",
+    "stableWhileBusy": 409,
+    "anonymousCancel": 403,
+    "adminCancel": 200,
+    "replayAuditRows": 1,
+    "checkpointRetained": true,
+    "stableAfterCancel": 200,
+    "stableScope": "empty"
+  },
+  "checksOnCode": [
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/runs/141630097400",
+      "name": "CodeQL",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46352580379/job/141629244201",
+      "name": "Analyze JavaScript and TypeScript",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46352580389/job/141629244544",
+      "name": "Lint, build, and dataset assurance",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46352580476/job/141629244384",
+      "name": "Vitest critical-control coverage",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46352580389/job/141629244244",
+      "name": "PostgreSQL schema and runtime portability",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46352580391/job/141629244189",
+      "name": "Sonar quality gate",
+      "state": "SUCCESS"
+    }
+  ],
+  "local": {
+    "vitestPassed": 1864,
+    "vitestSkipped": 14,
+    "launcherPassed": 24,
+    "appTypecheck": "pass",
+    "criticalTestTypecheck": "pass",
+    "webLintErrors": 0,
+    "webLintWarnings": 15
+  }
+}

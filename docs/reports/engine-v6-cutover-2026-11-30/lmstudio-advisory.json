@@ -1,0 +1,6 @@
+{
+  "model": "inkling-2-mini-uncensored",
+  "finishReason": "stop",
+  "brief": "Release audit. A real hosted staging run returned HTTP 202 and 500/500 policy tasks went to review before HTTP because no approved source contract existed. 0 artifacts, claims, analysis or changes. Migration and rollback preserved all table hashes and later writes. All tests passed. Should we set this candidate as the production default today? In at most 3 lines give the decision and measurable release criteria. Do not use tools.",
+  "response": "No\u2014do not set this candidate as production default today; HTTP 202 + 500/500 policy review with zero artifacts/claims/analysis/changes is not production evidence, and passing tests do not clear the missing source contract.\nRelease gates: approved versioned source contract in force (0 unreviewed policy tasks), staging shows \u226599% requests 2xx over a defined window with artifact/claim/analysis/change counts reconciled to plan for consecutive runs, and migration/rollback drill passes with table hashes unchanged while later writes remain intact.\nPromote only after those gates pass in the target environment (e.g., 3 consecutive staging windows) plus explicit owner sign-off; otherwise keep current default."
+}
