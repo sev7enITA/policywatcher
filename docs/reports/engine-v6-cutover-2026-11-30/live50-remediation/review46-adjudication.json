@@ -1,0 +1,1429 @@
+{
+  "priorRunId": "797d534d-8efa-4a2a-a527-9592eb0441a4",
+  "denominator": 46,
+  "classificationCounts": {
+    "review": 34,
+    "eligible_on_independent_offline_replay": 12
+  },
+  "diagnosticMethod": "Extracted frozen independently acquired HTML once per policy and compared with the previous independent reference projection. Corrected only those cases with concrete DOM evidence and passing negative controls. Missing and unexpected counts are distinct normalized exact block strings, independent of the canonical coverage calculation.",
+  "rows": [
+    {
+      "id": "0ec3d4b4-79d4-4e2e-8a66-60dde69a5c10",
+      "company": "Zoom",
+      "policy": "Privacy Statement",
+      "sourceUrl": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 6,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 5,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_scope_ambiguous",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "multiple_publisher_document_roots",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Verify the exact publisher document root independently of the header and language navigation regions. Preserve the declared document region and recompute its link inventory.",
+      "patchArtifact": null
+    },
+    {
+      "id": "0fed73f4-ac93-4699-9d66-dd65ab6780cc",
+      "company": "Klarna",
+      "policy": "Privacy Notice",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/privacy",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 73,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 84,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed"
+      ],
+      "mismatchClass": "publisher_header_metadata_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Determine whether the publisher header includes version or publication metadata. Retain legal metadata and separately review download/version-history controls.",
+      "patchArtifact": null
+    },
+    {
+      "id": "11539eab-9c04-4d21-8496-ac21de3bc7e2",
+      "company": "Google",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://policies.google.com/privacy?hl=en",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 19,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 25,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "dialog_document_scope_unverified",
+        "hidden_document_content_unresolved",
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "hidden_or_interactive_scope_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Match scope controls to captured targets and determine whether hidden passages are clauses, footnotes or page chrome. Preserve legal passages and their links.",
+      "patchArtifact": null
+    },
+    {
+      "id": "11971ce4-bec9-4aef-ba32-8f79de72e4b7",
+      "company": "OpenAI",
+      "policy": "Service Terms",
+      "sourceUrl": "https://openai.com/policies/service-terms/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 3,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "exact_reviewed_ui_exclusion",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "recoverable-contracts.json"
+    },
+    {
+      "id": "135999e7-3cbb-4ddf-ab39-ca1a8ed5b233",
+      "company": "Anthropic",
+      "policy": "K-12 Education Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/k12-terms",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 7,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 8,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "1cc677eb-3207-4569-880a-aaba223b4803",
+      "company": "Anthropic",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/privacy",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 1,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 3,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "2109a76273ace44c95c1cda",
+      "company": "Google Cloud",
+      "policy": "Cloud Data Processing Addendum",
+      "sourceUrl": "https://cloud.google.com/terms/data-processing-addendum",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 29,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 26,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "interactive_document_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Review each removed or interactive fragment against the pinned capture before interpreting missing and extra prose.",
+      "patchArtifact": null
+    },
+    {
+      "id": "25b5cc7b-48a5-468f-89da-8faa44ae13f3",
+      "company": "Zoom",
+      "policy": "OnZoom and Zoom Events Privacy Statement",
+      "sourceUrl": "https://www.zoom.com/en/trust/zoom-events-privacy/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 5,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 16,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_scope_ambiguous",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "multiple_publisher_document_roots",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Verify the exact publisher document root independently of the header and language navigation regions. Preserve the declared document region and recompute its link inventory.",
+      "patchArtifact": null
+    },
+    {
+      "id": "295e4c7f-fa6e-4e4d-908e-383cb91a59ae",
+      "company": "Anthropic",
+      "policy": "Consumer Health Data Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/consumer-health-data-privacy-policy",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "37469295-57a6-408e-bfdf-864534018810",
+      "company": "Klarna",
+      "policy": "Membership Agreement",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/klarna-membership-plan-v2",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 3,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed"
+      ],
+      "mismatchClass": "publisher_header_metadata_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Determine whether the publisher header includes version or publication metadata. Retain legal metadata and separately review download/version-history controls.",
+      "patchArtifact": null
+    },
+    {
+      "id": "410cbce9-6b57-411e-8da9-44993c172044",
+      "company": "Anthropic",
+      "policy": "Commercial Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/commercial-terms",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "411d6736-596e-41f3-9218-27380f5de07d",
+      "company": "Anthropic",
+      "policy": "Promotion Credit Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/promotion-credit-terms",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "4137ed6f-9192-4fd3-851b-5f1aa6eb5586",
+      "company": "Zoom",
+      "policy": "Zoom Contact Center Acceptable Use Policy",
+      "sourceUrl": "https://www.zoom.com/en/trust/contact-center-acceptable-use-policy/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 1,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 0,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_scope_ambiguous",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "multiple_publisher_document_roots",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Verify the exact publisher document root independently of the header and language navigation regions. Preserve the declared document region and recompute its link inventory.",
+      "patchArtifact": null
+    },
+    {
+      "id": "421b3f0c-5924-4e3d-b84e-2ff68a441041",
+      "company": "Apple",
+      "policy": "Apple Intelligence & Privacy",
+      "sourceUrl": "https://www.apple.com/legal/privacy/data/en/intelligence-engine/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 3,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 1,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "source_clause_omission_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "The frozen replay omitted opening policy text as well as retaining a language picker. Review the actual article boundary and restore substantive opening text.",
+      "patchArtifact": null
+    },
+    {
+      "id": "48689e5c-7596-463e-a5e5-b62cb376cb1a",
+      "company": "WAZE",
+      "policy": "Waze Privacy Policy",
+      "sourceUrl": "https://support.google.com/waze/answer/12075406?hl=en",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 1,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 5,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "independent_reference_structure_and_exact_ui",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "waze-nested-contracts.json"
+    },
+    {
+      "id": "489ce448-2147-45ed-aecf-6468f2ca3d22",
+      "company": "OpenAI",
+      "policy": "Data Processing Addendum",
+      "sourceUrl": "https://openai.com/policies/data-processing-addendum/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 4,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "exact_reviewed_ui_exclusion",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "recoverable-contracts.json"
+    },
+    {
+      "id": "48c57d06-ab8e-4758-b9c4-f5a7e1e8a681",
+      "company": "Stripe",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://stripe.com/it/privacy",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 15,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 17,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "reference_and_extraction_unit_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Compare ordered unit boundaries, table cells and ordinary links in the independently retained DOM. Attribute each divergence before changing the reference.",
+      "patchArtifact": null
+    },
+    {
+      "id": "4b255c8b-197c-4046-b848-bce7e1485583",
+      "company": "Google",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://policies.google.com/privacy?hl=it",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 19,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 25,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "dialog_document_scope_unverified",
+        "hidden_document_content_unresolved",
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "hidden_or_interactive_scope_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Match scope controls to captured targets and determine whether hidden passages are clauses, footnotes or page chrome. Preserve legal passages and their links.",
+      "patchArtifact": null
+    },
+    {
+      "id": "54ee97fb-bc87-41ff-837d-2a06184e99a5",
+      "company": "Anthropic",
+      "policy": "Acceptable Use Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/aup",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "5afd72ff-64d7-411d-823e-3573e2901762",
+      "company": "Anthropic",
+      "policy": "Non-User Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/non-user-privacy-policy",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "5ee82ff93af632a20861dd4",
+      "company": "Atlassian",
+      "policy": "Data Processing Addendum",
+      "sourceUrl": "https://www.atlassian.com/legal/data-processing-addendum",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "attachment_cross_origin_requires_dedicated_acquisition"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 3,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "annex_and_parent_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Verify the independently captured PDF and its transport disposition. Reconcile parent units and author mandatory link targets separately.",
+      "patchArtifact": null
+    },
+    {
+      "id": "61d62a8b-1bce-4c49-8cd5-0b525c8174ca",
+      "company": "Zoom",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://www.zoom.com/en/trust/terms/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "document_scope_ambiguous"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 1,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 0,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_scope_ambiguous",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "multiple_publisher_document_roots",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Verify the exact publisher document root independently of the header and language navigation regions. Preserve the declared document region and recompute its link inventory.",
+      "patchArtifact": null
+    },
+    {
+      "id": "6b03f215-97db-4a24-b92a-22ef3e11fea5",
+      "company": "Klarna",
+      "policy": "Privacy Notice",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/privacy",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "document_terminal_missing",
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "document_terminal_missing",
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 21,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 31,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed"
+      ],
+      "mismatchClass": "publisher_header_metadata_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Determine whether the publisher header includes version or publication metadata. Retain legal metadata and separately review download/version-history controls.",
+      "patchArtifact": null
+    },
+    {
+      "id": "6c74b17f-dccf-4395-a310-04a7476dad31",
+      "company": "Anthropic",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://www.anthropic.com/legal/terms",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed",
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_and_navigation_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Separate unique legal-center navigation and controls from effective-date, type and audience metadata. Retain dates and adjudicate nested clauses using the original DOM.",
+      "patchArtifact": null
+    },
+    {
+      "id": "6e4db68c-6998-43dd-83ba-08eeab76e7f9",
+      "company": "Wise",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://wise.com/gb/legal/privacy-notice-personal-en",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 15,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 4,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "nested_legal_units_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Review nested list leads, list items and contiguous text runs against the original independently captured HTML.",
+      "patchArtifact": null
+    },
+    {
+      "id": "76eb9c5b-4972-4363-a9c4-d4e07ffb6ce2",
+      "company": "Wise",
+      "policy": "UK Business Customer Agreement",
+      "sourceUrl": "https://wise.com/gb/legal/terms-of-use-business",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 2,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 4,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "independent_reference_structure_and_exact_ui",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "wise-business-contract.json"
+    },
+    {
+      "id": "7db8b207-643d-455c-ade7-dec4c0b3d1ee",
+      "company": "WAZE",
+      "policy": "Waze Content Moderation Policy",
+      "sourceUrl": "https://support.google.com/waze/answer/14600409?hl=en",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 4,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "support_controls_and_nested_content_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Review navigation, survey and support controls independently from the saved policy. Then reconcile list clauses without flattening or reordering them.",
+      "patchArtifact": null
+    },
+    {
+      "id": "7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc",
+      "company": "OpenAI",
+      "policy": "Services Agreement",
+      "sourceUrl": "https://openai.com/policies/services-agreement/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed",
+        "attachment_cross_origin_requires_dedicated_acquisition"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 3,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 7,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "parent_document_units_repaired_annex_pending",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Independently separated three nested legal leads and reviewed exact interface controls. Parent units, order and links match. PDF evidence requires qualification.",
+      "patchArtifact": "openai-services-contract.json"
+    },
+    {
+      "id": "86088457-fcad-4537-a6b7-809019ce586c",
+      "company": "Apple",
+      "policy": "Improve Siri and Apple Intelligence Privacy Notice",
+      "sourceUrl": "https://www.apple.com/legal/privacy/data/en/improve-intelligence/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 3,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "source_clause_omission_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "The frozen replay omitted opening policy text as well as retaining a language picker. Review the actual article boundary and restore substantive opening text.",
+      "patchArtifact": null
+    },
+    {
+      "id": "8663956e47a09928e36c228",
+      "company": "Cloudflare",
+      "policy": "Data Processing Addendum",
+      "sourceUrl": "https://www.cloudflare.com/cloudflare-customer-dpa/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 6,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 8,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "independent_reference_structure_and_exact_ui",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "cloudflare-contract.json"
+    },
+    {
+      "id": "9191b215-1443-448b-b0c3-cb0739367fc2",
+      "company": "Klarna",
+      "policy": "SMS Terms",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 1,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 0,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "header_version_loss",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "The independently scoped SMS document matches all 33 expected elements after preserving the authored version and publication date and reviewing two PDF access controls. Removing the date or changing either reviewed UI copy holds.",
+      "patchArtifact": "klarna-sms-offline.json"
+    },
+    {
+      "id": "9e7ca672-d487-4edc-92b9-8567f4c1adcf",
+      "company": "OpenAI",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://openai.com/policies/eu-privacy-policy",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 11,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 14,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "interactive_document_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Review each removed or interactive fragment against the pinned capture before interpreting missing and extra prose.",
+      "patchArtifact": null
+    },
+    {
+      "id": "a07a13f2-ae2b-4eef-907b-8b9ca5217872",
+      "company": "OpenAI",
+      "policy": "Terms of Use",
+      "sourceUrl": "https://openai.com/policies/terms-of-use",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 3,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "exact_reviewed_ui_exclusion",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "recoverable-contracts.json"
+    },
+    {
+      "id": "a4da706f-7904-4ed6-8259-e08c6ae1469d",
+      "company": "WAZE",
+      "policy": "Waze Community Terms",
+      "sourceUrl": "https://support.google.com/waze/answer/14013702?hl=en",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 4,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "exact_reviewed_ui_exclusion",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "recoverable-contracts.json"
+    },
+    {
+      "id": "a8ab06701346a8d60eff923",
+      "company": "Salesforce",
+      "policy": "Privacy Statement",
+      "sourceUrl": "https://www.salesforce.com/company/privacy/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed",
+        "attachment_capture_failed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 7,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 10,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed"
+      ],
+      "mismatchClass": "annex_and_parent_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Verify the independently captured PDF and its transport disposition. Reconcile parent units and author mandatory link targets separately.",
+      "patchArtifact": null
+    },
+    {
+      "id": "b4651c03-839a-4379-a4dd-08337ffac02a",
+      "company": "OpenAI",
+      "policy": "Usage Policies",
+      "sourceUrl": "https://openai.com/policies/usage-policies/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 8,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 11,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "interactive_document_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Review each removed or interactive fragment against the pinned capture before interpreting missing and extra prose.",
+      "patchArtifact": null
+    },
+    {
+      "id": "b6766fe2-2ad3-4d24-ba01-b54f49609571",
+      "company": "WAZE",
+      "policy": "Waze Terms of Service",
+      "sourceUrl": "https://support.google.com/waze/answer/12373727?hl=en",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 1,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 6,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "interactive_document_content_unreviewed",
+        "removed_document_content_unreviewed"
+      ],
+      "mismatchClass": "independent_reference_structure_and_exact_ui",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "waze-nested-contracts.json"
+    },
+    {
+      "id": "bcc8bc60-641b-45b6-b8ce-560447166ee2",
+      "company": "Amazon",
+      "policy": "AWS Privacy Notice",
+      "sourceUrl": "https://aws.amazon.com/privacy/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 14,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 102,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "reference_and_extraction_unit_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Compare ordered unit boundaries, table cells and ordinary links in the independently retained DOM. Attribute each divergence before changing the reference.",
+      "patchArtifact": null
+    },
+    {
+      "id": "c51f6ead-7964-41b8-92cb-c4434ad524d5",
+      "company": "Amazon",
+      "policy": "AWS Service Terms",
+      "sourceUrl": "https://aws.amazon.com/serviceterms/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "attachment_cross_origin_requires_dedicated_acquisition"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 1,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 25,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "parent_document_units_repaired_annex_pending",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Independently restored 24 numbered legal layout blocks and separated a nested list lead. Parent units and order match. Relative URL base and PDF evidence require qualification.",
+      "patchArtifact": "aws-service-terms-contract.json"
+    },
+    {
+      "id": "c5b2f6c4-80a2-4181-a67e-359c588b29f1",
+      "company": "Wise",
+      "policy": "Wise Assistant Terms of Use",
+      "sourceUrl": "https://wise.com/en/legal/wise-assistant-terms-of-use",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 1,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "exact_reviewed_ui_exclusion",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "recoverable-contracts.json"
+    },
+    {
+      "id": "cc0c6f48-46d4-444e-912b-5ae25e9c83ca",
+      "company": "Amazon",
+      "policy": "AWS Customer Agreement",
+      "sourceUrl": "https://aws.amazon.com/agreement/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 1,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "exact_reviewed_ui_exclusion",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "recoverable-contracts.json"
+    },
+    {
+      "id": "e8a31a93-a3d9-4011-8837-0557da875b40",
+      "company": "OpenAI",
+      "policy": "Health Privacy Policy",
+      "sourceUrl": "https://openai.com/policies/health-privacy-policy/",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 0,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 1,
+      "frozenReferenceReplayExtractionIssueKinds": [],
+      "mismatchClass": "exact_reviewed_ui_exclusion",
+      "offlineDisposition": "eligible_on_independent_offline_replay",
+      "dispositionRationale": "Reference repaired using original source HTML. Live qualification remains pending.",
+      "patchArtifact": "recoverable-contracts.json"
+    },
+    {
+      "id": "f0281764-cc55-4db9-b9ed-d6f6ab9811fb",
+      "company": "Klarna",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/user",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 2,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 6,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed"
+      ],
+      "mismatchClass": "publisher_header_metadata_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Determine whether the publisher header includes version or publication metadata. Retain legal metadata and separately review download/version-history controls.",
+      "patchArtifact": null
+    },
+    {
+      "id": "f4168900-e4f5-4f91-b69d-9127a145335c",
+      "company": "Klarna",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/user",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": true,
+      "frozenReferenceReplayMissingDistinctBlocks": 6,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 45,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "document_header_metadata_unreviewed"
+      ],
+      "mismatchClass": "annex_and_parent_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Verify the independently captured PDF and its transport disposition. Reconcile parent units and author mandatory link targets separately.",
+      "patchArtifact": null
+    },
+    {
+      "id": "f8790fb1-f068-4209-af8a-c4b4eb1c6a0b",
+      "company": "Google",
+      "policy": "Google Terms of Service",
+      "sourceUrl": "https://policies.google.com/terms?hl=en",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 15,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 24,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "dialog_document_scope_unverified",
+        "hidden_document_content_unresolved",
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "hidden_or_interactive_scope_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Match scope controls to captured targets and determine whether hidden passages are clauses, footnotes or page chrome. Preserve legal passages and their links.",
+      "patchArtifact": null
+    },
+    {
+      "id": "fef3c1a1-5802-4aac-aaf4-8ca5db60c85a",
+      "company": "Google",
+      "policy": "AI Terms of Service",
+      "sourceUrl": "https://policies.google.com/terms/generative-ai",
+      "priorOutcome": "review",
+      "priorLiveReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "frozenReferenceReplayReasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "sameEntityAsIndependentSourceInPriorLiveRun": false,
+      "frozenReferenceReplayMissingDistinctBlocks": 6,
+      "frozenReferenceReplayUnexpectedDistinctBlocks": 2,
+      "frozenReferenceReplayExtractionIssueKinds": [
+        "hidden_document_content_unresolved",
+        "interactive_document_content_unreviewed"
+      ],
+      "mismatchClass": "hidden_or_interactive_scope_review",
+      "offlineDisposition": "review",
+      "dispositionRationale": "Match scope controls to captured targets and determine whether hidden passages are clauses, footnotes or page chrome. Preserve legal passages and their links.",
+      "patchArtifact": null
+    }
+  ]
+}
