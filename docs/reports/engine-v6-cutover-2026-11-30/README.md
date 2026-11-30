@@ -2,7 +2,15 @@
 
 **HOLD.** The staging worker accounted for all 500 policies. Every policy stopped before HTTP acquisition because its source contract was missing. Engine 6 produced zero verified documents. The public service continues to use Stable.
 
-## Candidate and environment
+## Final candidate after the inventory editor correction
+
+The final code candidate is `61a3b39a37d3ec76ba30e0feae63e551d61afc8e`. Its ZIP has SHA-256 `045ae434f6701a8b6e82edbcef2e41891070e92ce296387f6a9dd5fe68f79895`. The editor now preserves the reviewed inventory when saving ordinary fields. A concurrent edit returns 409 and preserves the user's draft. A migrated SQLite handler test and five Chromium component checks covered preservation and replacement. The hosted build configuration bounds Next.js page workers and repairs executable permissions for newly generated Prisma schema engines. [Editor checks](contract-editor.json)
+
+On a fresh isolated staging database the final candidate selected the same 500 scopes and returned the same result for each. Run `9cfcf7af-66a2-4613-9a94-0e14bd18ded3` processed 1,000 durable tasks in **192.613 seconds**, with **500 source-contract holds, zero provider HTTP responses and zero captured documents**. The launcher replay recovered that run. The migration and both rollback tests passed again on the final archive. Locally 1,865 application tests passed, 14 were skipped, and all 24 launcher tests passed. All six GitHub checks passed on the code revision. The first candidate's records below are retained for comparison. [Final candidate receipts](final-candidate.json) · [Final per-policy outcomes](final-500-scopes.json)
+
+The same final ZIP also completed a managed Next.js build in a second isolated staging directory. The initial build configuration attempted 47 page workers and exhausted the SSH account's thread allowance. A two-worker run concurrent with another rehearsal also aborted during page collection. The successful final run used the bounded configuration, two-CPU affinity and sequential execution. In the compiled app an anonymous request to the cron page redirected (307); authenticated requests to the cron page, Engine page and admin API all returned 200. The API reported `engine6` as default and an active worker. This smoke used the compiled Next handler with a private socket on the staging host. hPanel did not switch either deployed site.
+
+## First candidate and environment
 
 | Boundary | Identity |
 | --- | --- |
