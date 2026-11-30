@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {load} from 'cheerio';
-import {extractPdfPolicyHtml} from '../../../src/lib/pdfPolicy.ts';
-import {extractEngineBody} from '../../../src/lib/engine/acquisition.ts';
+import {extractPdfPolicyHtml} from '../../../src/lib/pdfPolicy';
+import {extractEngineBody} from '../../../src/lib/engine/acquisition';
 
 const source = 'https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf';
 const body = await extractPdfPolicyHtml(Uint8Array.from(readFileSync(process.argv[2])));
