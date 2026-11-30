@@ -1,6 +1,6 @@
 import { load } from 'cheerio';
 import { createHash, randomUUID } from 'node:crypto';
-import type { AnyNode } from 'domhandler';
+import { isTag, type AnyNode, type Element } from 'domhandler';
 import { acquireEngineAttachment, acquireEngineTransport, hasLiveHostDrift, hasLivePathDrift, extractPolicyText, policyFragmentFailure, detectBlockPage, detectSoft404, TransportIntegrityError, type TransportResult, type TransportProof } from '../scraper';
 import { isPdfSource, PDF_FORMAT_MISMATCH } from '../pdfPolicy';
 import { db } from '../db';
@@ -8,7 +8,8 @@ import { digest, normalized, structureDocument, assessDocument, type SourceContr
 import { DAILY_MS, putArtifact, readArtifact, type TaskInput, type Tx } from './store';
 import type { AttachmentCapture, CoverageReceipt, PdfPageEvidence } from './coverage';
 import { matchReviewedDocumentScope } from './reviewedDocumentScope';
-import { normalizedPdfTextSha256, projectReviewedPdfStructure, type PdfPageInput } from './reviewedPdfStructure';
+import { applyReviewedPdfPositions, normalizedPdfTextSha256, projectReviewedPdfStructure, type PdfPageInput } from './reviewedPdfStructure';
+import { readPositionedPdfPages } from '../pdfPolicy';
 
 export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
@@ -53,6 +54,22 @@ export async function saveRepresentation(tx: Tx, observation: Observation) {
   await tx.engineHttpCache.upsert({ where: { key }, create: { key, ...data }, update: data });
 }
 export type Transport = typeof acquireEngineTransport;
+
+const svgIconAttributes = new Set(['xmlns', 'width', 'height', 'viewBox', 'fill', 'class', 'aria-hidden', 'focusable']);
+const svgPathAttributes = new Set(['d', 'fill', 'fill-rule', 'clip-rule']);
+const inertSvgPaint = (value: string | undefined) => value === undefined || /^(?:[a-z]+|#[a-f0-9]{3,8}|var\(--[a-z0-9-]+\))$/i.test(value);
+
+/** A reviewed path-only icon carries no text, reference or interactive behavior. */
+function isInertHeaderIcon($: ReturnType<typeof load>, icon: Element): boolean {
+  const element = $(icon);
+  const paths = element.children().toArray();
+  return icon.attribs['aria-hidden'] === 'true' && [undefined, 'false'].includes(icon.attribs.focusable)
+    && [undefined, 'http://www.w3.org/2000/svg'].includes(icon.attribs.xmlns)
+    && Object.keys(icon.attribs).every(name => svgIconAttributes.has(name)) && inertSvgPaint(icon.attribs.fill)
+    && !element.text().trim() && paths.length > 0
+    && paths.every(path => path.name === 'path' && !!path.attribs.d && !$(path).children().length
+      && Object.keys(path.attribs).every(name => svgPathAttributes.has(name)) && inertSvgPaint(path.attribs.fill));
+}
 /** Preserve document semantics before the shared boilerplate normalizer runs.
  * Collapsed content is retained only when a disclosure control in the document
  * explicitly references its unique ID. Unrelated hidden DOM stays excluded.
@@ -89,16 +106,19 @@ function prepareEngineHtml(html: string, contract?: SourceContract | null) {
   }
   const approvedMetadata = new Set<AnyNode>();
   const approvedLanguageControls = new Set<AnyNode>();
-  const reviewedMetadata = contract?.reviewedHeaderMetadata;
-  if (reviewedMetadata) {
+  const headerPins = contract?.reviewedHeaderMetadata;
+  for (const reviewedMetadata of Array.isArray(headerPins) ? headerPins : headerPins ? [headerPins] : []) {
     try {
       const node = $(reviewedMetadata.selector);
-      if (node.length !== 1 || digest($.html(node)) !== reviewedMetadata.htmlSha256) {
+      if (node.length !== 1 || approvedMetadata.has(node[0]) || digest($.html(node)) !== reviewedMetadata.htmlSha256) {
         issues.push({ reason: 'reviewed_header_metadata_changed', target: reviewedMetadata.selector, chars: node.text().length });
       } else if (reviewedMetadata.kind === 'authored_header') {
+        const inertIcons = new Set(node.find('svg').toArray().filter(icon => isInertHeaderIcon($, icon)));
         const unsupported = 'nav,details,button,input,select,textarea,iframe,form,object,script,style,template,svg,[contenteditable],[hidden],[aria-hidden="true"],[aria-controls],[role="button"],[role="combobox"]';
-        if (node.is('header') && node.parents(scope).length && node.find('h1').length === 1
-          && !node.closest(`${chrome}, [hidden], [aria-hidden="true"]`).length && !node.find(unsupported).length) {
+        if (node.is('header') && node.parents(scope).length && !!node.find('h1,h2,h3').text().trim()
+          && !node.closest(`${chrome}, [hidden], [aria-hidden="true"]`).length
+          && node.find(unsupported).toArray().every(child => inertIcons.has(child))
+          && !node.find('*').add(node).toArray().some(child => isTag(child) && Object.keys(child.attribs).some(name => /^on/i.test(name)))) {
           approvedMetadata.add(node[0]);
         } else {
           issues.push({ reason: 'reviewed_header_metadata_invalid', target: reviewedMetadata.selector, chars: node.text().length });
@@ -131,7 +151,7 @@ function prepareEngineHtml(html: string, contract?: SourceContract | null) {
             const language = controls.filter('button[role="combobox"][aria-label="Document language"][aria-expanded="false"]');
             const current = controls.filter('input[aria-hidden="true"][value]');
             if (controls.length !== 2 || language.length !== 1 || current.length !== 1
-                || normalized(language.text()) !== text || current.attr('value')?.toLowerCase() !== contract.language) return false;
+                || normalized(language.text()) !== text || current.attr('value')?.toLowerCase() !== contract?.language) return false;
             acceptedControls.push(language[0]);
             return true;
           })
@@ -539,19 +559,36 @@ async function captureExpectedAttachments(body: CaptureBody, input: TaskInput, t
         && createHash('sha256').update(result.bytes).digest('hex') === attachment.bytesSha256
         ? attachment.coverage.scope.language : undefined;
       const captured = extractEngineBody(result.html, attachment.url, result.language || reviewedLanguage);
-      const projected = attachment.reviewedPdfStructure && reviewedLanguage
-        ? projectReviewedPdfStructure(attachment.reviewedPdfStructure, attachment.coverage.units,
-          readPdfPages(load(result.html)), result.bytes, attachment.bytesSha256)
+      const expectedStructure = attachment.reviewedPdfStructure;
+      let reviewedPages: PdfPageInput[] | null = null;
+      if (expectedStructure && reviewedLanguage) {
+        const initialPages = readPdfPages(load(result.html));
+        const positioned = expectedStructure.pages.filter(page => page.positioned).map(page => page.page);
+        reviewedPages = positioned.length
+          ? applyReviewedPdfPositions(expectedStructure, attachment.coverage.units, initialPages,
+            await readPositionedPdfPages(result.bytes, positioned).catch(() => new Map()))
+          : initialPages;
+      }
+      const projected = expectedStructure && reviewedPages
+        ? projectReviewedPdfStructure(expectedStructure, attachment.coverage.units, reviewedPages, result.bytes, attachment.bytesSha256)
         : null;
       const document = projected ? structureDocument(projected) : captured.document;
-      const issues = (captured.extraction?.issues || []).map(issue => issue.reason)
-        .filter(reason => !projected || reason !== 'pdf_alternate_reading_order_unreviewed');
-      if (attachment.reviewedPdfStructure && !projected) issues.push('pdf_reviewed_projection_mismatch');
+      const issues = (captured.extraction?.issues || []).filter(issue => !projected
+        || (issue.reason !== 'pdf_alternate_reading_order_unreviewed'
+          && !(reviewedPages?.[Number(issue.target) - 1]?.geometrySha256
+            && ['pdf_widget_reading_order_unreviewed', 'pdf_line_order_unreviewed'].includes(issue.reason))))
+        .map(issue => issue.reason);
+      if (expectedStructure && !projected) issues.push('pdf_reviewed_projection_mismatch');
       totalText += document.text.length;
       if (totalText > 1_000_000) throw new Error('attachment_capture_budget_exceeded');
+      const pdfPages = projected && reviewedPages && reviewedPages.some(page => page.geometrySha256)
+        ? reviewedPages.map(({ page, backend, text, textSha256, normalizedTextSha256, widgetCount, geometrySha256, originalTextSha256 }) =>
+          ({ page, backend, chars: text.length, textSha256, normalizedTextSha256, widgetCount,
+            ...(geometrySha256 && originalTextSha256 ? { geometrySha256, originalTextSha256 } : {}) }))
+        : captured.pdfPages;
       body.attachments.push({ url: attachment.url, finalUrl: result.finalUrl, status: result.status,
         mediaType: result.mediaType, bytesBase64: result.bytes.toString('base64'), extractionIssues: issues, document,
-        language: captured.language, transportProof: result.transportProof, ...(captured.pdfPages && result.bytes.subarray(0, 5).toString('ascii') === '%PDF-' ? { pdfPages: captured.pdfPages } : {}) });
+        language: captured.language, transportProof: result.transportProof, ...(pdfPages && result.bytes.subarray(0, 5).toString('ascii') === '%PDF-' ? { pdfPages } : {}) });
     } catch (error) {
       const token = error instanceof Error && ['attachment_capture_budget_exceeded', 'attachment_identity_or_type_mismatch',
         'attachment_redirect_unreviewed', 'attachment_response_not_complete'].includes(error.message)

@@ -1,7 +1,7 @@
 import { load } from 'cheerio';
 import { describe, expect, it } from 'vitest';
 import { assessCapture, extractEngineBody } from '../engine/acquisition';
-import { coverageScopeId, observedCoverageSequenceDigest, observedCoverageUnits, type ReviewedCoverageInventory } from '../engine/coverage';
+import { coverageInventoryDigest, coverageScopeId, observedCoverageSequenceDigest, observedCoverageUnits, type ReviewedCoverageInventory } from '../engine/coverage';
 import { digest, parseSourceContract, structureDocument } from '../engine/document';
 import { reviewedFixture } from './fixtures/independentCoverage';
 
@@ -53,11 +53,50 @@ describe('reviewed source evidence', () => {
     const hidden = header.replace('</header>', '<p aria-hidden="true">A distinct legal exception.</p></header>');
     const sourceContract = fixture();
     const parsed = load(hidden);
-    const invalidMetadata = { ...sourceContract.reviewedHeaderMetadata!, htmlSha256: digest(parsed.html(parsed('header'))) };
+    const pin = sourceContract.reviewedHeaderMetadata;
+    if (!pin || Array.isArray(pin)) throw new Error('Expected the legacy single header pin.');
+    const invalidMetadata = { ...pin, htmlSha256: digest(parsed.html(parsed('header'))) };
     expect(check(html(hidden), { ...sourceContract, reviewedHeaderMetadata: invalidMetadata }).reasons).toContain('reviewed_header_metadata_invalid');
     expect(check(html(header.replace('October 1', 'October 2'))).reasons).toContain('reviewed_header_metadata_changed');
     expect(check(html(header.replace('<p>These terms apply to customers in the United States.</p>', ''))).reasons)
       .toContain('completeness_reference_units_missing');
+  });
+
+  it('pins multiple distinct heading-bearing headers and rejects semantic or interactive SVG even when re-pinned', () => {
+    const current = fixture();
+    const pin = current.reviewedHeaderMetadata;
+    if (!pin || Array.isArray(pin)) throw new Error('Expected the legacy single header pin.');
+    const selector = 'header#data-use';
+    const dataHeader = (icon: string) => `<header id="data-use"><h2>Data use</h2><p>${body}${icon}</p></header>`;
+    const document = (icon: string) => html().replace(`<h2>Data use</h2><p>${body}</p>`, dataHeader(icon));
+    const contractFor = (icon: string) => {
+      const $ = load(document(icon));
+      return parseSourceContract({ ...current, reviewedHeaderMetadata: [pin, { ...pin, selector, htmlSha256: digest($.html($(selector))) }] });
+    };
+    const path = '<path d="M0 0L1 1"></path>';
+    const safe = `<svg aria-hidden="true" width="18" viewBox="0 0 18 18">${path}</svg>`;
+    const reviewed = contractFor(safe);
+    const complete = check(document(safe), reviewed);
+    expect(complete.eligible).toBe(true);
+    expect(complete.capture.document.text).toContain(body);
+    expect(check(document(safe).replace(body, 'Revised clause.'), reviewed).reasons).toContain('reviewed_header_metadata_changed');
+    expect(check(document(safe).replace(dataHeader(safe), dataHeader(safe).repeat(2)), reviewed).reasons)
+      .toContain('reviewed_header_metadata_changed');
+    const duplicateTarget = { ...reviewed, reviewedHeaderMetadata: [pin, { ...pin, selector: '#reviewed' }] };
+    expect(check(document(safe), parseSourceContract(duplicateTarget)).reasons).toContain('reviewed_header_metadata_changed');
+    for (const unsafe of [
+      `<svg aria-hidden="true"><title>Legal qualifier</title>${path}</svg>`,
+      '<svg aria-hidden="true"><text>Legal qualifier</text></svg>',
+      '<svg aria-hidden="true"><use href="#related"></use></svg>',
+      `<svg aria-hidden="true" onload="missing">${path}</svg>`,
+      '<svg aria-hidden="true"><path d="M0 0L1 1" onclick="missing"></path></svg>',
+      `<svg>${path}</svg>`,
+    ]) {
+      expect(check(document(unsafe), contractFor(unsafe)).reasons).toContain('reviewed_header_metadata_invalid');
+    }
+    for (const pins of [[pin, pin], [], Array.from({ length: 25 }, (_, index) => ({ ...pin, selector: `#h-${index}` }))]) {
+      expect(() => parseSourceContract({ ...current, reviewedHeaderMetadata: pins })).toThrow('invalid_reviewed_header_metadata');
+    }
   });
 
   it('counts only the reviewed exact self-link and keeps unknown queries or fragments visible', () => {
@@ -71,5 +110,28 @@ describe('reviewed source evidence', () => {
       expect(() => parseSourceContract({ ...sourceContract, reviewedSelfLinkAliases: [{ ...alias, sourceHref }] }))
         .toThrow('invalid_reviewed_self_link_alias');
     }
+  });
+
+  it('allows an exact same-origin alias on the independently reviewed canonical path only', () => {
+    const current = fixture();
+    const { inventorySha256, ...base } = current.completenessInventory!;
+    expect(inventorySha256).toMatch(/^[a-f0-9]{64}$/);
+    const canonical = 'https://example.test/legal/privacy?edition=published';
+    const target = canonical + '#contact';
+    const link = 'https://example.test/legal/privacy#contact';
+    const candidate = (referenceUrl: string, inventoryHref = target, sourceHref = link) => {
+      const revised = { ...base, reference: { ...base.reference, url: referenceUrl },
+        links: [{ url: inventoryHref, occurrences: 1, purpose: 'reference' as const }] };
+      return parseSourceContract({ ...current, completenessInventory: { ...revised, inventorySha256: coverageInventoryDigest(revised) },
+        reviewedSelfLinkAliases: [{ sourceHref, inventoryHref, evidenceSha256: digest('official canonical destination receipt') }] });
+    };
+    const reviewed = candidate(canonical);
+    expect(check(html(header, target), reviewed).eligible).toBe(true);
+    expect(check(html(header, link), reviewed).eligible).toBe(true);
+    expect(check(html(header, canonical.replace('/legal/privacy', '/legal/cookies') + '#contact'), reviewed).eligible).toBe(false);
+    for (const referenceUrl of [sourceUrl, canonical.replace('edition=published', 'edition=other'), canonical.replace('example.test', 'elsewhere.test')]) {
+      expect(() => candidate(referenceUrl)).toThrow('invalid_reviewed_self_link_alias');
+    }
+    expect(() => candidate(canonical, target, 'https://example.test/elsewhere#contact')).toThrow('invalid_reviewed_self_link_alias');
   });
 });

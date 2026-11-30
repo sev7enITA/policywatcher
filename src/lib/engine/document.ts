@@ -108,7 +108,7 @@ export interface SourceContract {
   preferredTransport: 'direct' | 'rendered';
   reviewedExclusions?: ReviewedExclusion[];
   reviewedDocumentScope?: ReviewedDocumentScope;
-  reviewedHeaderMetadata?: ReviewedHeaderMetadata;
+  reviewedHeaderMetadata?: ReviewedHeaderMetadata | ReviewedHeaderMetadata[];
   reviewedSelfLinkAliases?: ReviewedSelfLinkAlias[];
   completenessInventory?: ReviewedCoverageInventory;
   reviewedAt: string;
@@ -148,6 +148,8 @@ export function parseSourceContract(value: unknown): SourceContract {
       throw new Error('invalid_reviewed_self_link_alias');
     }
     const referenceLinks = new Set(completenessInventory.links?.filter(link => link.purpose === 'reference').map(link => link.url));
+    const publisherReference = completenessInventory.reference.method === 'manual_reference'
+      ? URL.parse(completenessInventory.reference.url) : null;
     const sourceHrefs = new Set<string>();
     for (const alias of aliases) {
       if (!alias || typeof alias.sourceHref !== 'string' || alias.sourceHref.length > 2048
@@ -159,7 +161,10 @@ export function parseSourceContract(value: unknown): SourceContract {
       const from = URL.parse(alias.sourceHref);
       const to = URL.parse(alias.inventoryHref);
       if (!from || !to || from.href !== alias.sourceHref || to.href !== alias.inventoryHref
-        || from.origin !== url.origin || to.origin !== url.origin || from.pathname !== url.pathname || to.pathname !== url.pathname
+        || from.origin !== url.origin || to.origin !== url.origin || from.pathname !== to.pathname
+        || (to.pathname !== url.pathname && !(publisherReference?.origin === url.origin
+          && !publisherReference.username && !publisherReference.password
+          && publisherReference.pathname === to.pathname && publisherReference.search === to.search))
         || from.hash !== to.hash || from.username || from.password || to.username || to.password
         || from.search || to.searchParams.size !== 1 || ![...to.searchParams.values()][0]) {
         throw new Error('invalid_reviewed_self_link_alias');
@@ -169,11 +174,17 @@ export function parseSourceContract(value: unknown): SourceContract {
   }
   const scoped = c.reviewedDocumentScope;
   const header = c.reviewedHeaderMetadata;
-  if (header !== undefined && (!header || typeof header !== 'object' || completenessInventory?.schemaVersion !== 2
-    || (header.kind !== undefined && header.kind !== 'authored_header')
-    || typeof header.selector !== 'string' || !header.selector.trim() || header.selector.length > 300 || /[,():]/.test(header.selector)
-    || !/^[a-f0-9]{64}$/.test(header.htmlSha256) || typeof header.reviewNote !== 'string'
-    || header.reviewNote.trim().length < 20 || header.reviewNote.length > 1000)) throw new Error('invalid_reviewed_header_metadata');
+  const validHeader = (item: ReviewedHeaderMetadata) => !!item && typeof item === 'object'
+    && (item.kind === undefined || item.kind === 'authored_header')
+    && typeof item.selector === 'string' && !!item.selector.trim() && item.selector.length <= 300 && !/[,():]/.test(item.selector)
+    && typeof item.htmlSha256 === 'string' && /^[a-f0-9]{64}$/.test(item.htmlSha256)
+    && typeof item.reviewNote === 'string' && item.reviewNote.trim().length >= 20 && item.reviewNote.length <= 1000;
+  if (header !== undefined && (completenessInventory?.schemaVersion !== 2 || (Array.isArray(header)
+    ? !header.length || header.length > 24 || [...header].some(item => !validHeader(item) || item.kind !== 'authored_header')
+      || new Set(header.map(item => item.selector)).size !== header.length
+    : !validHeader(header)))) throw new Error('invalid_reviewed_header_metadata');
+  const cloneHeader = ({ selector, htmlSha256, reviewNote, kind }: ReviewedHeaderMetadata) =>
+    ({ selector, htmlSha256, reviewNote, ...(kind ? { kind } : {}) });
   if (scoped !== undefined) {
     const isSelector = (input: unknown) => typeof input === 'string' && input.trim() === input
       && input.length > 0 && input.length <= 300 && !/[,():]/.test(input);
@@ -191,8 +202,7 @@ export function parseSourceContract(value: unknown): SourceContract {
     ...(c.reviewedExclusions?.length ? { reviewedExclusions: c.reviewedExclusions.map(e => ({ selector: e.selector, htmlSha256: e.htmlSha256, purpose: e.purpose, reviewNote: e.reviewNote, ...(e.dialogHeadings ? { dialogHeadings: [...e.dialogHeadings] } : {}) })) } : {}),
     ...(scoped ? { reviewedDocumentScope: { selector: scoped.selector, reviewNote: scoped.reviewNote,
       outsideUi: scoped.outsideUi.map(node => ({ selector: node.selector, htmlSha256: node.htmlSha256 })) } } : {}),
-    ...(header ? { reviewedHeaderMetadata: { selector: header.selector, htmlSha256: header.htmlSha256, reviewNote: header.reviewNote,
-      ...(header.kind ? { kind: header.kind } : {}) } } : {}),
+    ...(header ? { reviewedHeaderMetadata: Array.isArray(header) ? header.map(cloneHeader) : cloneHeader(header) } : {}),
     ...(aliases ? { reviewedSelfLinkAliases: aliases.map(({ sourceHref, inventoryHref, evidenceSha256 }) =>
       ({ sourceHref, inventoryHref, evidenceSha256 })) } : {}),
     preferredTransport: c.preferredTransport, reviewedAt: c.reviewedAt, reviewNote: c.reviewNote };

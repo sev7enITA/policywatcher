@@ -410,22 +410,31 @@ describe('administrator source contract editor', () => {
       const race = edit({ ...contract, reviewNote: 'Stale write must fail inside the database transaction.' }, preserved.contractHash);
       await waiting;
       const replacement = reference('second-reference');
+      const multipleHeaderPins = ['header#document-title', 'header#regional-clauses'].map(selector => ({
+        selector, kind: 'authored_header', htmlSha256: digest(selector), reviewNote: 'Verified the exact authored heading and paragraphs.',
+      }));
       let accepted: Response;
-      try { accepted = await edit({ ...contract, completenessInventory: replacement }, preserved.contractHash); }
+      try { accepted = await edit({ ...contract, completenessInventory: replacement, reviewedHeaderMetadata: multipleHeaderPins }, preserved.contractHash); }
       finally { release(); }
       expect(accepted.status).toBe(200);
       expect((await race).status).toBe(409);
       const latest = await read();
       expect(latest.contract.completenessInventory).toEqual(replacement);
+      expect(latest.contract.reviewedHeaderMetadata).toEqual(multipleHeaderPins);
       expect((await edit({ ...contract }, preserved.contractHash)).status).toBe(409);
       expect((await edit({ ...contract, reviewNote: 'a'.repeat(512 * 1024) }, latest.contractHash)).status).toBe(413);
       expect((await read()).contractHash).toBe(latest.contractHash);
-      expect((await edit({ ...contract, reviewedDocumentScope: null, reviewedHeaderMetadata: null }, latest.contractHash)).status).toBe(200);
+      expect((await edit({ ...contract, reviewedDocumentScope: null }, latest.contractHash)).status).toBe(200);
+      const preservedMulti = await read();
+      expect(preservedMulti.contract.reviewedDocumentScope).toBeUndefined();
+      expect(preservedMulti.contract.reviewedHeaderMetadata).toEqual(multipleHeaderPins);
+      expect((await edit({ ...contract, reviewedHeaderMetadata: null }, preservedMulti.contractHash)).status).toBe(200);
       const cleared = await read();
       expect(cleared.contract.reviewedDocumentScope).toBeUndefined();
       expect(cleared.contract.reviewedHeaderMetadata).toBeUndefined();
       const logs = await database.adminReviewLog.findMany({ where: { targetId: policy.id, action: 'engine_source_contract' }, orderBy: { createdAt: 'asc' } });
-      expect(logs.map(row => [row.oldValue, row.newValue])).toEqual([[null, loaded.contractHash], [loaded.contractHash, preserved.contractHash], [preserved.contractHash, latest.contractHash], [latest.contractHash, cleared.contractHash]]);
+      expect(logs.map(row => [row.oldValue, row.newValue])).toEqual([[null, loaded.contractHash], [loaded.contractHash, preserved.contractHash],
+        [preserved.contractHash, latest.contractHash], [latest.contractHash, preservedMulti.contractHash], [preservedMulti.contractHash, cleared.contractHash]]);
     } finally { validate.mockRestore(); }
   });
 });

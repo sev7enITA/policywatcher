@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { PositionedPdfPage } from '../pdfPolicy';
 
 const SHA256 = /^[a-f0-9]{64}$/;
 const MAX_PAGES = 250;
@@ -12,11 +13,13 @@ const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').diges
 
 // The final slot addresses the already hashed unit in the attachment's independent inventory.
 type ReviewedUnit = [role: typeof roles[number], wordCount: number, referenceUnit: number];
-type ReviewedPage = { page: number; normalizedTextSha256: string; units: ReviewedUnit[] };
+type ReviewedPosition = { geometrySha256: string; widgetCount: number; runs: number[][] };
+type ReviewedPage = { page: number; normalizedTextSha256: string; units: ReviewedUnit[]; positioned?: ReviewedPosition };
 export type ReviewedPdfStructure = { schemaVersion: 1; pages: ReviewedPage[] };
 type ReferenceUnits = readonly { textSha256: string; occurrences: number }[];
 type PageEvidence = {
   page: number; backend: 'pdfjs' | 'pdfium'; normalizedTextSha256?: string; widgetCount: number;
+  geometrySha256?: string; originalTextSha256?: string;
 };
 export type PdfPageInput = PageEvidence & { text: string; textSha256: string; issues: string[] };
 
@@ -31,9 +34,12 @@ export function parseReviewedPdfStructure(value: unknown, referenceUnits: Refere
     || !Array.isArray(value.pages) || !value.pages.length || value.pages.length > MAX_PAGES) return invalid();
   let unitCount = 0;
   let wordCount = 0;
+  let spanCount = 0;
   const occurrences = referenceUnits.map(unit => unit.occurrences);
   const pages = value.pages.map((page, index): ReviewedPage => {
-    if (!exactFields(page, ['page', 'normalizedTextSha256', 'units']) || page.page !== index + 1
+    const fields = typeof page === 'object' && page && Object.hasOwn(page, 'positioned')
+      ? ['page', 'normalizedTextSha256', 'units', 'positioned'] : ['page', 'normalizedTextSha256', 'units'];
+    if (!exactFields(page, fields) || page.page !== index + 1
       || typeof page.normalizedTextSha256 !== 'string' || !SHA256.test(page.normalizedTextSha256)
       || !Array.isArray(page.units) || !page.units.length || unitCount + page.units.length > MAX_UNITS) return invalid();
     unitCount += page.units.length;
@@ -46,7 +52,29 @@ export function parseReviewedPdfStructure(value: unknown, referenceUnits: Refere
       occurrences[index]--;
       return [role, count, index];
     });
-    return { page: index + 1, normalizedTextSha256: page.normalizedTextSha256, units };
+    const positioned = page.positioned;
+    if (positioned === undefined) return { page: index + 1, normalizedTextSha256: page.normalizedTextSha256, units };
+    if (!exactFields(positioned, ['geometrySha256', 'widgetCount', 'runs']) || typeof positioned.geometrySha256 !== 'string'
+      || !SHA256.test(positioned.geometrySha256) || typeof positioned.widgetCount !== 'number'
+      || !Number.isSafeInteger(positioned.widgetCount) || positioned.widgetCount < 0 || positioned.widgetCount > 250
+      || !Array.isArray(positioned.runs) || positioned.runs.length !== units.length) return invalid();
+    const indices = new Set<number>();
+    let greatestIndex = -1;
+    const runs = positioned.runs.map(run => {
+      if (!Array.isArray(run) || !run.length || run.length > 5000) return invalid();
+      return run.map((value, offset) => {
+        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value >= 10_000
+          || (offset === 0 && value % 2 !== 0)) return invalid();
+        const ordinal = Math.floor(value / 2);
+        if (indices.has(ordinal) || ++spanCount > 20_000) return invalid();
+        indices.add(ordinal);
+        greatestIndex = Math.max(greatestIndex, ordinal);
+        return value;
+      });
+    });
+    if (indices.size !== greatestIndex + 1 || positioned.widgetCount > indices.size) return invalid();
+    return { page: index + 1, normalizedTextSha256: page.normalizedTextSha256, units,
+      positioned: { geometrySha256: positioned.geometrySha256, widgetCount: positioned.widgetCount, runs } };
   });
   if (occurrences.some(remaining => remaining !== 0)) return invalid();
   return { schemaVersion: 1, pages };
@@ -60,9 +88,52 @@ export function normalizeReviewedPdfText(text: string): string {
 export const normalizedPdfTextSha256 = (text: string) => sha256(normalizeReviewedPdfText(text));
 
 function samePage(expected: ReviewedPage, observed: PageEvidence | undefined): boolean {
-  return !!observed && observed.page === expected.page && observed.widgetCount === 0
+  return !!observed && observed.page === expected.page
+    && (expected.positioned
+      ? observed.backend === 'pdfjs' && observed.widgetCount === expected.positioned.widgetCount
+        && observed.geometrySha256 === expected.positioned.geometrySha256
+        && typeof observed.originalTextSha256 === 'string' && SHA256.test(observed.originalTextSha256)
+      : observed.widgetCount === 0 && !observed.geometrySha256)
     && (observed.backend === 'pdfjs' || observed.backend === 'pdfium')
     && observed.normalizedTextSha256 === expected.normalizedTextSha256;
+}
+
+/** Apply only reviewed ordering to an unchanged, fully observed set of PDF text and field positions. */
+export function applyReviewedPdfPositions(expected: ReviewedPdfStructure, referenceUnits: ReferenceUnits, observed: PdfPageInput[],
+  positions: ReadonlyMap<number, PositionedPdfPage>): PdfPageInput[] | null {
+  if (observed.length !== expected.pages.length) return null;
+  const result: PdfPageInput[] = [];
+  for (const page of expected.pages) {
+    const source = observed[page.page - 1], plan = page.positioned;
+    if (!source || source.page !== page.page) return null;
+    if (!plan) { result.push(source); continue; }
+    const position = positions.get(page.page);
+    if (!position || source.backend !== 'pdfjs' || source.widgetCount !== plan.widgetCount
+      || position.widgetCount !== plan.widgetCount || position.geometrySha256 !== plan.geometrySha256
+      || source.issues.some(issue => !['pdf_widget_reading_order_unreviewed', 'pdf_line_order_unreviewed'].includes(issue))) return null;
+    const consumed = new Set<number>();
+    const lines: string[] = [];
+    for (const [index, run] of plan.runs.entries()) {
+      let raw = '';
+      for (const token of run) {
+        const ordinal = Math.floor(token / 2);
+        const span = position.spans[ordinal];
+        if (span === undefined || consumed.has(ordinal)) return null;
+        raw += (token % 2 ? ' ' : '') + span;
+        consumed.add(ordinal);
+      }
+      const line = normalizeReviewedPdfText(raw);
+      const [, words, reference] = page.units[index];
+      if (!line || line.split(' ').length !== words || sha256(line) !== referenceUnits[reference]?.textSha256) return null;
+      lines.push(line);
+    }
+    const text = lines.join(' ');
+    if (consumed.size !== position.spans.length || sha256(text) !== page.normalizedTextSha256
+      || /[\u0000\uFFFD]/u.test(text)) return null;
+    result.push({ ...source, text, textSha256: sha256(text), normalizedTextSha256: sha256(text),
+      originalTextSha256: source.textSha256, geometrySha256: position.geometrySha256, issues: [] });
+  }
+  return result;
 }
 
 /** Repartition the captured transcript at independently reviewed boundaries, without reordering text. */

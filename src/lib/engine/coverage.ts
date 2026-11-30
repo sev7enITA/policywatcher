@@ -41,6 +41,8 @@ export interface PdfPageEvidence {
   backend: 'pdfjs' | 'pdfium';
   textSha256: string;
   normalizedTextSha256?: string;
+  originalTextSha256?: string;
+  geometrySha256?: string;
   chars: number;
   widgetCount: number;
 }

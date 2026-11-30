@@ -331,7 +331,7 @@
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "ddc4fa54b2228af01e3f94c91bd4e60c9d4f61e496db8875100c91f6b269c10b"
+      "219bb9f101c4787d7f824a0bd50b52dc97dcd5d199d2410c7d8bf5fa45581551"
     ],
     [
       "src/lib/engine/channelReports.ts",
@@ -351,11 +351,11 @@
     ],
     [
       "src/lib/engine/coverage.ts",
-      "d9cc9c386479a19bd5c765ba63e27a1581b691cc68700e24a3f222ae7e5db06f"
+      "7da4ae911b5c219727eff8d0cdce20d98df46266c53302480ae4b641539484d3"
     ],
     [
       "src/lib/engine/document.ts",
-      "c7083ada10af7e16938f7801f08d0f7bd879bf6527b6d946accce332a0a68587"
+      "e1ac02209ec0fa7765bccd1b10b620e0eac36daf2fc1003169c7fc43b6692520"
     ],
     [
       "src/lib/engine/failures.ts",
@@ -391,7 +391,7 @@
     ],
     [
       "src/lib/engine/reviewedPdfStructure.ts",
-      "009ee37d303e1bb397a834a5e4bb30b0edf1e2ce7611219d00e4d47cc346158e"
+      "53d007f728b4309d85573a4172f2801eb900c3ae1da309c59ef3866fe766f6ab"
     ],
     [
       "src/lib/engine/store.ts",
@@ -403,7 +403,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "e5abc8e583b1716a02a632335a2721feba7728a7300ae61d1ee77f79489c46a8"
+      "086b759b12995866daf6cd471e9f3572e3124d24402a3434a4cfb733e9726a23"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -447,7 +447,7 @@
     ],
     [
       "src/lib/pdfPolicy.ts",
-      "097f9ff61fb755a61b1c42dde46bb295d264820e31685242f4d020652dc73866"
+      "cef1da8c369b1d4ff334ce10a40d4959f6b366773861f2553eb6d556ad78d136"
     ],
     [
       "src/lib/policyAnalysisManifest.ts",
@@ -550,5 +550,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "cd50492a7d8f19db23c8eb89c9c1ab9b299b299c72bbeb56b0a7ed6b405f34f4"
+  "hash": "af229ce02561477213444cb43ca95cb6653c1e8d287a658469a14cfde235e358"
 }
