@@ -93,10 +93,13 @@ export async function POST(request: NextRequest) {
         db.engineSourceContract.findUnique({ where: { policyId: body.policyId } }),
       ]);
       if (expected !== (prior?.contractHash ?? null)) return json({ error: 'source_contract_conflict' }, 409);
-      const previousInventory = prior ? JSON.parse(prior.contractJson).completenessInventory : undefined;
-      // A client editing ordinary contract fields may omit the inventory. Preserve it.
+      const previous = prior ? JSON.parse(prior.contractJson) : undefined;
+      // Older clients can omit contract evidence fields when editing ordinary text.
       const contract = parseSourceContract({ ...submitted,
-        ...(submitted.completenessInventory === undefined && previousInventory ? { completenessInventory: previousInventory } : {}) });
+        ...(submitted.completenessInventory === undefined && previous?.completenessInventory
+          ? { completenessInventory: previous.completenessInventory } : {}),
+        reviewedDocumentScope: submitted.reviewedDocumentScope === null
+          ? undefined : submitted.reviewedDocumentScope ?? previous?.reviewedDocumentScope });
       if (contract.sourceUrl !== (policy.retrievalUrl || policy.url)) return json({ error: 'contract_source_mismatch' }, 400);
       const destination = await validateOutboundUrl(contract.sourceUrl);
       if (!destination.ok) return json({ error: 'contract_source_not_public' }, 400);

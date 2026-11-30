@@ -43,7 +43,7 @@ function dependency(name, parent = '') {
   dependencies[path] = { version: pkg.version, integrity: pkg.integrity };
   for (const child of Object.keys(pkg.dependencies || {}).sort()) dependency(child, path);
 }
-['cheerio', 'unpdf'].forEach(name => dependency(name));
+['@embedpdf/pdfium', 'cheerio', 'unpdf'].forEach(name => dependency(name));
 const orderedDependencies = Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b)));
 const profile = { version: 2, files, dependencies: orderedDependencies, hash: hash(JSON.stringify([files, orderedDependencies])) };
 const target = 'src/lib/extractionProfile.generated.json';

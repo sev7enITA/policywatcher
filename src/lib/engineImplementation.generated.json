@@ -3,15 +3,15 @@
   "files": [
     [
       "next.config.ts",
-      "d5543830a9060ceb32569f83267f41ad91d38b22599780393a86ceefe09f2f74"
+      "ebf89381191f0f5b11010609159e63aca2a25d10341dcdf883f25479f87396ab"
     ],
     [
       "package-lock.json",
-      "7b87b67a522bdfac749b57e807b18ee33d097a752d3a16380e252850dda5a494"
+      "1e8e8f1f65718ba02f4981b26b7aae568492f3df7d00775381c9c1599612d553"
     ],
     [
       "package.json",
-      "ebc925064f0b4a68f53636aca6367390f766e8db1e2dae8786cfffd6692a7e77"
+      "699d3c0bafde80784f3146c96422d8e30970ad543dc8f18ce13ac88743d29210"
     ],
     [
       "prisma/migrations/20260706213500_init/migration.sql",
@@ -215,7 +215,7 @@
     ],
     [
       "src/app/api/admin/engine/route.ts",
-      "b54bbb19f5b7ac3fdf35b1d53d9622ba525d20b1cc4acc33bc39715c7e1c1a73"
+      "7bf337e511c48a18b4196f0fda9fd2282ab7c48fed2b07097bff46804d8ae6cc"
     ],
     [
       "src/app/api/cron/check-all/route.ts",
@@ -331,7 +331,7 @@
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "fbe565a1807b39399215fb2ba1220510307cbf3ad3fca197cdb30c5a0bb2ae87"
+      "a525367b5fa83b7fcafdb5e0e77d6c4f9e6d1c9493466eeb787ed84df6a6411b"
     ],
     [
       "src/lib/engine/channelReports.ts",
@@ -355,7 +355,7 @@
     ],
     [
       "src/lib/engine/document.ts",
-      "5c97ccb9754977e5317b81a0a0e4ec2c812e69115865dd520687a2d95575b0d0"
+      "410ca7d98af90f658584d476a4aef26efc06077ed2a4643c984cf284963b9c64"
     ],
     [
       "src/lib/engine/failures.ts",
@@ -386,6 +386,10 @@
       "fa10e207c9f03db1d9be12ccc88d7eeccba0490d169b3c80c90a680fa96718f9"
     ],
     [
+      "src/lib/engine/reviewedDocumentScope.ts",
+      "be715c4527e3fad0841e5fb2704fb2cca233c5ff652caa8eb685bf65923e2dde"
+    ],
+    [
       "src/lib/engine/store.ts",
       "956bf92e9da48419f8d3eeab2f63c10ef1510458d72ee397c74278b1ebe34a74"
     ],
@@ -395,7 +399,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "58719ac23cfde5a87f437a97d4cc17c91e60b4bc9ef73075480eae393bfcf5a6"
+      "e0e9d263827b34c4941a92a27b5403d228a35cbf6d11426c95c567fa904b7182"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -439,7 +443,7 @@
     ],
     [
       "src/lib/pdfPolicy.ts",
-      "ef7b981db5cf9c84830550c135322ec086f005307accaec903b08d6b6482c05c"
+      "116a1bd4d06c08dee3e0eacb945a7a010c70c1b2d3cbb5452e7de374588e04a5"
     ],
     [
       "src/lib/policyAnalysisManifest.ts",
@@ -542,5 +546,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "2734fa325d35288a9422343291082e949d7b69c7fd979ff14d2fa12e96b71d3d"
+  "hash": "e669ed0d209b5ec194c1f718b57794a9d5d75e7f6e81f65e6c40432dbc905f98"
 }

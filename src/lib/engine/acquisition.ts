@@ -7,6 +7,7 @@ import { db } from '../db';
 import { digest, normalized, structureDocument, assessDocument, type SourceContract, type StructuredDocument } from './document';
 import { DAILY_MS, putArtifact, readArtifact, type TaskInput, type Tx } from './store';
 import type { AttachmentCapture, CoverageReceipt } from './coverage';
+import { matchReviewedDocumentScope } from './reviewedDocumentScope';
 
 export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
@@ -14,7 +15,7 @@ export interface CaptureBody {
   transportProof?: TransportProof;
   entity?: { artifactId: string; sha256: string };
   extraction?: { retainedDisclosureIds: string[]; retainedDocumentHeaders: number; restoredTitleFromDom: boolean; retainedUnstructuredRuns?: number; issues?: Array<{ reason: string; target: string | null; chars: number }>;
-    reviewedExclusionHash?: string; appliedExclusions?: Array<{ selector: string; htmlSha256: string; reviewNote: string }> };
+    reviewedDocumentScopeHash?: string; reviewedExclusionHash?: string; appliedExclusions?: Array<{ selector: string; htmlSha256: string; reviewNote: string }> };
 }
 export interface Observation {
   artifactId: string | null; observedAt: string; source: string; httpStatus: number; finalUrl: string;
@@ -229,7 +230,29 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
   if (Buffer.byteLength(html) > 5_000_000) throw new Error('response_body_too_large');
   if (detectBlockPage(html) || detectSoft404(html)) throw new Error('source_block_or_soft_404');
   // Identity is established by the reviewed contract, not English keyword counts.
-  const prepared = prepareEngineHtml(html, contract);
+  let extractionHtml = html;
+  let reviewedDocumentScopeHash: string | undefined;
+  let boundaryIssue: string | undefined;
+  if (contract?.reviewedDocumentScope) {
+    const original = load(html);
+    const current = matchReviewedDocumentScope(original, contract.reviewedDocumentScope);
+    if ('node' in current) {
+      const scoped = original(current.node);
+      extractionHtml = scoped.is('section') ? `<main>${original.html(scoped)}</main>` : original.html(scoped);
+      reviewedDocumentScopeHash = digest(JSON.stringify(contract.reviewedDocumentScope));
+    } else boundaryIssue = current.reason;
+  }
+  const prepared = prepareEngineHtml(extractionHtml, contract);
+  const $source = load(html);
+  $source('article > section[data-pw-pdf-page][data-pw-pdf-issues]').each((_, section) => {
+    const node = $source(section);
+    const target = node.attr('data-pw-pdf-page') || null;
+    for (const reason of (node.attr('data-pw-pdf-issues') || '').split(' ')) {
+      if (['pdf_unreadable_glyph', 'pdf_page_text_missing', 'pdf_widget_reading_order_unreviewed',
+        'pdf_alternate_reading_order_unreviewed', 'pdf_line_order_unreviewed'].includes(reason)) prepared.issues.push({ reason, target, chars: node.text().length });
+    }
+  });
+  if (boundaryIssue) prepared.issues.push({ reason: boundaryIssue, target: contract!.reviewedDocumentScope!.selector, chars: 0 });
   let text = extractPolicyText(prepared.html, sourceUrl, { minimumTextLength: 100, preserveNestedBlockOrder: true });
   const scoped = Boolean(new URL(sourceUrl).hash);
   const restoredTitleFromDom = !scoped && text.length >= 100 && prepared.titles.length === 1
@@ -237,17 +260,20 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
   if (restoredTitleFromDom) text = `# ${prepared.titles[0]}\n\n${text}`;
   if (text.length < 100) throw new Error(policyFragmentFailure(prepared.html, sourceUrl) ?? 'extraction_size_out_of_bounds');
   if (text.length > 500_000) throw new Error('extraction_size_out_of_bounds');
-  const language = load(html)('html').attr('lang') || contentLanguage;
+  const language = $source('html').attr('lang') || contentLanguage;
   return { html, captureId: randomUUID(), document: structureDocument(text), ...(language ? { language } : {}),
     extraction: { retainedDisclosureIds: prepared.retainedDisclosureIds, retainedDocumentHeaders: prepared.retainedDocumentHeaders, retainedUnstructuredRuns: prepared.retainedUnstructuredRuns, restoredTitleFromDom, issues: prepared.issues, appliedExclusions: prepared.appliedExclusions,
-      reviewedExclusionHash: digest(JSON.stringify(contract?.reviewedExclusions || [])) } };
+      reviewedDocumentScopeHash, reviewedExclusionHash: digest(JSON.stringify(contract?.reviewedExclusions || [])) } };
 }
 /** Extraction uncertainty is a hard evidence gate, including cached/replayed bodies. */
 export function assessCapture(body: CaptureBody, contract: SourceContract | null, sourceUrl: string) {
   const assessment = assessDocument(body.document, contract, sourceUrl, body.language, { captureId: body.captureId,
     attachmentLinks: expectedAttachmentLinks(body.html, sourceUrl, contract, body.linkBaseUrl), attachments: body.attachments });
   const exclusionsChanged = contract?.reviewedExclusions?.length && body.extraction?.reviewedExclusionHash !== digest(JSON.stringify(contract.reviewedExclusions));
-  const reasons = [...new Set([...assessment.reasons, ...(exclusionsChanged ? ['reviewed_exclusion_context_mismatch'] : []), ...(body.extraction?.issues || []).map(issue => issue.reason), ...(body.attachmentErrors || []).map(error => error.reason)])];
+  const scopeHash = contract?.reviewedDocumentScope ? digest(JSON.stringify(contract.reviewedDocumentScope)) : undefined;
+  const scopeChanged = body.extraction?.reviewedDocumentScopeHash !== scopeHash;
+  const reasons = [...new Set([...assessment.reasons, ...(scopeChanged ? ['reviewed_document_scope_context_mismatch'] : []),
+    ...(exclusionsChanged ? ['reviewed_exclusion_context_mismatch'] : []), ...(body.extraction?.issues || []).map(issue => issue.reason), ...(body.attachmentErrors || []).map(error => error.reason)])];
   return { ...assessment, reasons, eligible: reasons.length === 0,
     completeness: body.extraction?.issues?.length ? 'unknown' : assessment.completeness };
 }
@@ -366,6 +392,12 @@ export function expectedAttachmentLinks(html: string, sourceUrl: string, contrac
   if (contract?.completenessInventory?.schemaVersion !== 2) return counts;
   const $ = load(html);
   let roots = $('main, article, [role="main"]');
+  if (contract.reviewedDocumentScope) {
+    const current = matchReviewedDocumentScope($, contract.reviewedDocumentScope);
+    if (!('node' in current)) return { unresolved_reviewed_document_scope: 1 };
+    roots = $(current.node);
+  }
+
   try {
     const fragment = decodeURIComponent(new URL(sourceUrl).hash.slice(1));
     if (fragment) {

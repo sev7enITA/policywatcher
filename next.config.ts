@@ -6,6 +6,8 @@ const projectRoot = dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  serverExternalPackages: ['@embedpdf/pdfium'],
+  outputFileTracingIncludes: { '/*': ['./node_modules/@embedpdf/pdfium/dist/pdfium.wasm'] },
   // Hostinger reports the machine's CPU count; its per-account process budget is smaller.
   ...(['staging', 'production'].includes(process.env.POLICYWATCHER_DEPLOYMENT_TARGET || '')
     ? { experimental: { cpus: 2 } } : {}),

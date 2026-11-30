@@ -49,6 +49,8 @@ export default function EngineWorkspace() {
   const [note, setNote] = useState('');
   const [exclusions, setExclusions] = useState('[]');
   const [exclusionsError, setExclusionsError] = useState('');
+  const [reviewedScope, setReviewedScope] = useState('');
+  const [reviewedScopeError, setReviewedScopeError] = useState('');
   const [contractLoading, setContractLoading] = useState(false);
   const [contractError, setContractError] = useState('');
   const [contractHash, setContractHash] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export default function EngineWorkspace() {
     contractRequest.current?.abort();
     const controller = new AbortController();
     contractRequest.current = controller;
-    setContractHash(null); setInventory(''); setInventoryError('');
+    setContractHash(null); setInventory(''); setInventoryError(''); setReviewedScope(''); setReviewedScopeError('');
     setPolicyId(nextPolicyId); setLoadedPolicyId(''); setContractError(''); setExclusionsError('');
     setTitles(''); setHeadings(''); setTerminal(''); setLanguage('en'); setTransport('direct'); setNote(''); setExclusions('[]');
     setContractBounds({ minimumChars: 100, maximumChars: 500000 });
@@ -94,6 +96,7 @@ export default function EngineWorkspace() {
         setTitles(contract.titleAliases.join('\n')); setHeadings(contract.requiredHeadings.join('\n')); setTerminal(contract.terminalText);
         setLanguage(contract.language); setTransport(contract.preferredTransport); setNote(contract.reviewNote);
         setExclusions(JSON.stringify(contract.reviewedExclusions || [], null, 2));
+        setReviewedScope(contract.reviewedDocumentScope ? JSON.stringify(contract.reviewedDocumentScope, null, 2) : '');
         setContractBounds({ minimumChars: contract.minimumChars, maximumChars: contract.maximumChars });
       }
       setLoadedPolicyId(nextPolicyId);
@@ -226,12 +229,15 @@ export default function EngineWorkspace() {
             if (completenessInventory !== undefined && (!completenessInventory || typeof completenessInventory !== 'object' || Array.isArray(completenessInventory))) throw new Error();
             setInventoryError('');
           } catch { setInventoryError('Enter a reviewed inventory as a JSON object.'); return; }
+          let reviewedDocumentScope: unknown;
+          try { reviewedDocumentScope = JSON.parse(reviewedScope.trim() || 'null'); setReviewedScopeError(''); }
+          catch { setReviewedScopeError('Use a valid JSON object to set the document scope.'); return; }
           let reviewedExclusions: EditableExclusion[];
           try { reviewedExclusions = parseReviewedExclusions(exclusions); setExclusionsError(''); }
           catch (error) { setExclusionsError(error instanceof Error ? error.message : 'Unable to parse reviewed exclusions.'); return; }
           void action({ action: 'contract', policyId, expectedContractHash: contractHash,
           contract: { schemaVersion: 1, sourceUrl: selected.retrievalUrl || selected.url, titleAliases: titles.split('\n').filter(Boolean), requiredHeadings: headings.split('\n').filter(Boolean), terminalText: terminal,
-            language, preferredTransport, ...contractBounds, reviewedExclusions, ...(completenessInventory ? { completenessInventory } : {}), reviewedAt: new Date().toISOString(), reviewNote: note } }); }}>
+            language, preferredTransport, ...contractBounds, reviewedExclusions, reviewedDocumentScope, ...(completenessInventory ? { completenessInventory } : {}), reviewedAt: new Date().toISOString(), reviewNote: note } }); }}>
           <label>Policy<select required disabled={busy} style={fieldStyle} value={policyId} onChange={e => void selectPolicy(e.target.value)}><option value="">Select a policy</option>{status.policies.map(p => <option key={p.id} value={p.id}>{policyName(p.id)}</option>)}</select></label>
           {contractLoading && <p role="status">Loading the reviewed source contract…</p>}
           {contractError && <div><p role="alert">{contractError}</p><button type="button" style={buttonStyle} disabled={busy || !policyId || contractLoading} onClick={() => void selectPolicy(policyId)}>Retry loading source contract</button></div>}
@@ -245,6 +251,11 @@ export default function EngineWorkspace() {
           <label>Reviewed exclusions (optional JSON array)<textarea rows={8} spellCheck={false} style={{ ...fieldStyle, fontFamily: 'var(--font-mono)' }} value={exclusions} aria-describedby="reviewed-exclusions-help reviewed-exclusions-error" aria-invalid={Boolean(exclusionsError)} onChange={e => { setExclusions(e.target.value); setExclusionsError(''); }} /></label>
           <p id="reviewed-exclusions-help">Use [] for none. Every exclusion must identify a specific reviewed node with selector and htmlSha256, purpose &quot;non_document_ui&quot;, and a reviewNote of at least 20 characters. Optional dialogHeadings records reviewed dialog headings. Exclude only non-document interface content, never policy provisions. Each exclusion is pinned to the reviewed HTML hash; new or changed nodes remain held for review.</p>
           <p id="reviewed-exclusions-error" role={exclusionsError ? 'alert' : undefined}>{exclusionsError}</p>
+          <details style={{ marginBottom: 16 }}><summary>Reviewed document scope</summary>
+            <label>Scope JSON<textarea rows={8} spellCheck={false} style={{ ...fieldStyle, fontFamily: 'monospace' }} value={reviewedScope} aria-invalid={Boolean(reviewedScopeError)} aria-describedby="reviewed-scope-help" onChange={e => { setReviewedScope(e.target.value); setReviewedScopeError(''); }} /></label>
+            <p id="reviewed-scope-help">A version 2 inventory can select one full document via selector, reviewNote and outsideUi. Each outsideUi entry has a selector and htmlSha256 for one independently reviewed interface node. An empty field clears the scope.</p>
+            {reviewedScopeError && <p role="alert">{reviewedScopeError}</p>}
+          </details>
           <details style={{ marginBottom: 16 }}><summary>Independently reviewed content inventory</summary>
             <p>Use a version 2 inventory from a separately retained reference. Record expected sections, clauses, repeated occurrences, table rows and attachments. Version 1 supports observation only. Copying a candidate extraction can reproduce its omissions.</p>
             <label>Inventory JSON<textarea rows={12} spellCheck={false} style={{ ...fieldStyle, fontFamily: 'monospace' }} value={inventory} aria-invalid={Boolean(inventoryError)} aria-describedby="inventory-help" onChange={e => { setInventory(e.target.value); setInventoryError(''); }} /></label>

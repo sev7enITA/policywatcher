@@ -76,6 +76,12 @@ export interface ReviewedExclusion {
   dialogHeadings?: string[];
   reviewNote: string;
 }
+export interface ReviewedDocumentScope {
+  /** One full document region. URL fragments retain their own boundary rules. */
+  selector: string;
+  reviewNote: string;
+  outsideUi: Array<{ selector: string; htmlSha256: string }>;
+}
 export interface SourceContract {
   schemaVersion: 1;
   /** Exact approved retrieval URL, including the document fragment. */
@@ -88,6 +94,7 @@ export interface SourceContract {
   maximumChars: number;
   preferredTransport: 'direct' | 'rendered';
   reviewedExclusions?: ReviewedExclusion[];
+  reviewedDocumentScope?: ReviewedDocumentScope;
   completenessInventory?: ReviewedCoverageInventory;
   reviewedAt: string;
   reviewNote: string;
@@ -120,11 +127,24 @@ export function parseSourceContract(value: unknown): SourceContract {
   }
   const completenessInventory = c.completenessInventory === undefined ? undefined : parseCoverageInventory(c.completenessInventory);
   if (completenessInventory && (completenessInventory.scope.sourceUrl !== c.sourceUrl || completenessInventory.scope.language !== c.language)) throw new Error('completeness_contract_scope_mismatch');
+  const scoped = c.reviewedDocumentScope;
+  if (scoped !== undefined) {
+    const isSelector = (input: unknown) => typeof input === 'string' && input.trim() === input
+      && input.length > 0 && input.length <= 300 && !/[,():]/.test(input);
+    if (!scoped || typeof scoped !== 'object' || url.hash || completenessInventory?.schemaVersion !== 2
+      || !isSelector(scoped.selector) || typeof scoped.reviewNote !== 'string' || scoped.reviewNote.trim().length < 20 || scoped.reviewNote.length > 1000
+      || !Array.isArray(scoped.outsideUi) || scoped.outsideUi.length > 20
+      || scoped.outsideUi.some(node => !node || !isSelector(node.selector) || !/^[a-f0-9]{64}$/.test(node.htmlSha256))
+      || new Set(scoped.outsideUi.map(node => node.selector)).size !== scoped.outsideUi.length) throw new Error('invalid_reviewed_document_scope');
+  }
+
   return { schemaVersion: 1, sourceUrl: c.sourceUrl,
     ...(completenessInventory ? { completenessInventory } : {}), titleAliases: [...c.titleAliases],
     requiredHeadings: [...c.requiredHeadings], terminalText: c.terminalText, language: c.language,
     minimumChars: c.minimumChars, maximumChars: c.maximumChars,
     ...(c.reviewedExclusions?.length ? { reviewedExclusions: c.reviewedExclusions.map(e => ({ selector: e.selector, htmlSha256: e.htmlSha256, purpose: e.purpose, reviewNote: e.reviewNote, ...(e.dialogHeadings ? { dialogHeadings: [...e.dialogHeadings] } : {}) })) } : {}),
+    ...(scoped ? { reviewedDocumentScope: { selector: scoped.selector, reviewNote: scoped.reviewNote,
+      outsideUi: scoped.outsideUi.map(node => ({ selector: node.selector, htmlSha256: node.htmlSha256 })) } } : {}),
     preferredTransport: c.preferredTransport, reviewedAt: c.reviewedAt, reviewNote: c.reviewNote };
 }
 

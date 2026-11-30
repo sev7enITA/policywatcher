@@ -10,7 +10,7 @@ import { digest, structureDocument, compareDocuments, assessDocument, parseSourc
 import { validateClaims, validateVerification, validateModelPair, engineModelPair, modelEvidence, CLAIM_SCHEMA, type AnalysisInput, type ClaimSet, type AnalysisProvider } from '../engine/claims';
 import type { CaptureBody, Observation } from '../engine/acquisition';
 import type { TaskInput } from '../engine/store';
-import { coverageScopeId, observedCoverageUnits, observedCoverageSequenceDigest, type ReviewedCoverageInventory } from '../engine/coverage';
+import { coverageInventoryDigest, coverageScopeId, observedCoverageUnits, observedCoverageSequenceDigest, type ReviewedCoverageInventory } from '../engine/coverage';
 
 const dir = mkdtempSync(join(tmpdir(), 'pw-engine-v6-'));
 const url = `file:${join(dir, 'engine.db')}`;
@@ -388,6 +388,41 @@ describe('V6 evidence contracts', () => {
     const missing = acquisition.extractEngineBody(html.replace(ui, ''), fixtureUrl, undefined, reviewed);
     expect(acquisition.assessCapture(missing, reviewed, fixtureUrl).reasons).toContain('reviewed_exclusion_target_changed');
     expect(acquisition.assessCapture(acquisition.extractEngineBody(html, fixtureUrl), reviewed, fixtureUrl).reasons).toContain('reviewed_exclusion_context_mismatch');
+  });
+  it('uses one reviewed DOM scope for extraction and links, and holds changed or uncovered boundaries', () => {
+    const text = '# Privacy Policy\n\n## Data use\n\nWe respond to support questions within 30 days.\n\n## Contact\n\nContact the privacy team for information about this policy.';
+    const nav = '<header><div id="legacy-menu" aria-hidden="true"><main><a href="/menu">Unrelated catalogue</a></main></div></header>';
+    const help = '<aside id="assistance"><h2>Need help?</h2><a href="/help">Contact support</a></aside>';
+    const legal = '<section id="document"><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p><a href="/contact">Contact the privacy team for information about this policy.</a></p></section>';
+    const html = `<html lang="en"><body>${nav}<article id="policy">${legal}${help}</article></body></html>`;
+    const $ = load(html);
+    const inventory = fixtureInventory(fixtureUrl, text);
+    const { inventorySha256: ignoredScopeHash, ...content } = inventory; void ignoredScopeHash;
+    const scoped = { ...content, links: [{ url: new URL('/contact', fixtureUrl).href, occurrences: 1, purpose: 'reference' as const }] };
+    const contractWithScope = parseSourceContract({ ...contract,
+      completenessInventory: { ...scoped, inventorySha256: coverageInventoryDigest(scoped) },
+      reviewedDocumentScope: { selector: '#policy > #document', reviewNote: 'Verified original policy body and pinned external support widgets.',
+        outsideUi: ['#legacy-menu', '#assistance'].map(selector => ({ selector, htmlSha256: digest($.html($(selector))) })) },
+    });
+    function evaluate(candidateHtml: string) {
+      const candidate = acquisition.extractEngineBody(candidateHtml, fixtureUrl, undefined, contractWithScope);
+      return { candidate, result: acquisition.assessCapture(candidate, contractWithScope, fixtureUrl) };
+    }
+    const { candidate, result } = evaluate(html);
+    expect(candidate.html).toBe(html);
+    expect(candidate.document.text).toBe(text);
+    expect(result.eligible).toBe(true);
+    expect(evaluate(html.replace(help, help.replace('Need help?', 'Changed site widget'))).result.reasons)
+      .toContain('reviewed_document_boundary_changed');
+    expect(evaluate(html.replace(legal, legal + legal)).result.reasons).toContain('reviewed_document_root_changed');
+    expect(evaluate(html.replace(legal, legal.replace('id="document"', 'id="different"'))).result.reasons)
+      .toContain('reviewed_document_root_changed');
+    expect(evaluate(html.replace(help, '<p>New substantive terms outside the reviewed body.</p>' + help)).result.reasons)
+      .toContain('reviewed_document_boundary_unaccounted');
+    expect(acquisition.assessCapture(candidate, { ...contractWithScope, reviewedDocumentScope: undefined }, fixtureUrl).reasons)
+      .toContain('reviewed_document_scope_context_mismatch');
+    expect(() => parseSourceContract({ ...contractWithScope, sourceUrl: fixtureUrl + '#document',
+      completenessInventory: fixtureInventory(fixtureUrl + '#document', text) })).toThrow('invalid_reviewed_document_scope');
   });
   it('refuses blanket exclusions, document containers and duplicated selector targets', () => {
     const html = `<html lang="en"><main><h1>Privacy Policy</h1><p>${'This is substantive document text which must not be waived. '.repeat(4)}</p><div class="ui">One</div><div class="ui">Two</div></main></html>`;
