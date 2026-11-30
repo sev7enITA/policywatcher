@@ -1,0 +1,55 @@
+{
+  "count": 2,
+  "fileSha256": "e005715d838fd003894a2c53afe905fec651e29e76b69e8e6cf14b6322a3d331",
+  "cases": [
+    {
+      "id": "5ee82ff93af632a20861dd4",
+      "name": "Data Processing Addendum",
+      "company": "Atlassian",
+      "contractSha256": "266089080d6abeaffb64334c39f5edc7e125836873ae8395a860f3b979a474f9",
+      "rawPdfSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+      "expectedPages": 20,
+      "independentlyPositionedPages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "contractBytes": 139730
+    },
+    {
+      "id": "a8ab06701346a8d60eff923",
+      "name": "Privacy Statement",
+      "company": "Salesforce",
+      "contractSha256": "38e4b07535f8a6aa1d78b50e65d53f6343a95914b575e97973ca62af4775ca06",
+      "rawPdfSha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+      "expectedPages": 17,
+      "independentlyPositionedPages": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        15
+      ],
+      "contractBytes": 208156
+    }
+  ]
+}

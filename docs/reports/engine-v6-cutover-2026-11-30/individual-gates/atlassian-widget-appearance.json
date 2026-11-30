@@ -1,0 +1,536 @@
+{
+  "sourcePdfSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+  "renderer": "MuPDF with source render and baked appearance verified separately. Original bytes untouched.",
+  "pages": [
+    {
+      "page": 1,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 11,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 13,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 14,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 15,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 16,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 17,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 7,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        },
+        {
+          "role": "signed_date",
+          "rect": [
+            310.16,
+            299.16,
+            595.32,
+            313.28
+          ],
+          "fieldValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "appearanceValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 12870
+        },
+        {
+          "role": "signed_date",
+          "rect": [
+            310.16,
+            419.16,
+            595.32,
+            433.28
+          ],
+          "fieldValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "appearanceValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 12870
+        },
+        {
+          "role": "signed_date",
+          "rect": [
+            310.16,
+            501.24,
+            595.32,
+            515.36
+          ],
+          "fieldValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "appearanceValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 12870
+        },
+        {
+          "role": "signed_date",
+          "rect": [
+            310.16,
+            580.92,
+            595.32,
+            595.04
+          ],
+          "fieldValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "appearanceValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 13728
+        },
+        {
+          "role": "signed_date",
+          "rect": [
+            312.08,
+            663.0,
+            595.32,
+            677.12
+          ],
+          "fieldValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "appearanceValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 12780
+        },
+        {
+          "role": "signed_date",
+          "rect": [
+            310.16,
+            746.04,
+            595.32,
+            760.16
+          ],
+          "fieldValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "appearanceValueSha256": "071fabe207a137f55429831eb30130886ec9a538f292bd79f702092e958d73d8",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 12870
+        }
+      ]
+    },
+    {
+      "page": 18,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 19,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    },
+    {
+      "page": 20,
+      "rawAndBakedPageIdentical": false,
+      "visibleTextWidgets": 1,
+      "widgets": [
+        {
+          "role": "envelope",
+          "rect": [
+            14.0,
+            7.8,
+            266.672,
+            20.2
+          ],
+          "fieldValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "appearanceValueSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+          "valueMatchesVisibleAppearance": true,
+          "rawRenderMatchesBakedAppearance": false,
+          "rasterMaxChannelDelta": 1,
+          "rasterChannelSamples": 10626
+        }
+      ]
+    }
+  ]
+}

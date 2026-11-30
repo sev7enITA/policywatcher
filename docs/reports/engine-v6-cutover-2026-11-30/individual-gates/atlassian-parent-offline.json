@@ -1,0 +1,191 @@
+[
+  {
+    "parentClosureOffline": true,
+    "linksAndTextMatch": true,
+    "issues": [],
+    "id": "5ee82ff93af632a20861dd4",
+    "company": "Atlassian",
+    "policy": "Data Processing Addendum",
+    "sectionCount": 19,
+    "tableRows": 0,
+    "archiveSha256": "bb453db60bc558362f4bcd2bdfc6244f8eb8d385e1862826772ff2cf907ecfd1",
+    "retainedSha256": "ab8fe7763a0e735112e81db52493e526112644feee2cda9886780ce908b978f5",
+    "referenceSha256": "19af6ae8ec1bd0cbfcb1c49694cdee111369ca4d27a350b7647c16142bb1c2f2",
+    "archive": {
+      "eligible": false,
+      "reasons": [
+        "independent_content_inventory_mismatch"
+      ],
+      "units": 173,
+      "observed": 173,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "retained": {
+      "eligible": false,
+      "reasons": [
+        "independent_content_inventory_mismatch"
+      ],
+      "units": 173,
+      "observed": 173,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "negatives": {
+      "clauseDeletionHeld": true,
+      "linkDeletionHeld": true,
+      "annexLinkDeletionHeld": true,
+      "clauseOrderSwapHeld": true,
+      "uiDriftHeld": true
+    }
+  },
+  {
+    "parentClosureOffline": false,
+    "linksAndTextMatch": false,
+    "issues": [
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 122
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 104
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 388
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 262
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 1377
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 3299
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 502
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 4189
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 183
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 5448
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 2886
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 643
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 877
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 5432
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 516
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 610
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 1089
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 282
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 3330
+      },
+      {
+        "reason": "document_header_metadata_unreviewed",
+        "target": null,
+        "chars": 129
+      }
+    ],
+    "id": "a8ab06701346a8d60eff923",
+    "company": "Salesforce",
+    "policy": "Privacy Statement",
+    "sectionCount": 39,
+    "tableRows": 53,
+    "archiveSha256": "37d8d0c9f69616b093eeb91c6b31ab89f57e30e8d84ceb8064bd045f71f50801",
+    "retainedSha256": "a8c9164068b7095410c8acc79b5fb6ffa682db79240fd638b3013644eef0314f",
+    "referenceSha256": "d430b20f624ce2a0219b5404da9c5993f28c6e20fc6362bfe96457402d19aefe",
+    "archive": {
+      "eligible": false,
+      "reasons": [
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "units": 339,
+      "observed": 339,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "retained": {
+      "eligible": false,
+      "reasons": [
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "units": 339,
+      "observed": 339,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 1,
+      "linksUnexpected": 1
+    },
+    "negatives": {}
+  }
+]

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "bcc8bc60-641b-45b6-b8ce-560447166ee2",
+    "company": "Amazon",
+    "policy": "AWS Privacy Notice",
+    "sectionCount": 16,
+    "tableRows": 10,
+    "archiveSha256": "f4f70dc58736252796e72c95e3b1ce0f7a43c9548c622665127fe0894f903d3c",
+    "retainedSha256": "3547fa8a59225d3fa06ec1fcb3d58d797deb32db05eab33f423b258c015f62a6",
+    "referenceSha256": "b17842444f7f7154ef195ef55a5cc9cb2be26ff9132519ade5ef70a68995a0ec",
+    "archive": {
+      "eligible": true,
+      "reasons": [],
+      "units": 306,
+      "observed": 306,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "retained": {
+      "eligible": true,
+      "reasons": [],
+      "units": 306,
+      "observed": 306,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "negatives": {
+      "clauseDeletionHeld": true,
+      "linkDeletionHeld": true,
+      "tableCellDeletionHeld": true,
+      "clauseOrderSwapHeld": true
+    }
+  },
+  {
+    "id": "9e7ca672-d487-4edc-92b9-8567f4c1adcf",
+    "company": "OpenAI",
+    "policy": "Privacy Policy",
+    "sectionCount": 15,
+    "tableRows": 11,
+    "archiveSha256": "9aa893c2b990a9d355e3e7e9f3c1a2d0b5c88343f7bd85ee9835027215274b77",
+    "retainedSha256": "2c5fedc74872a6e2aa091c0c654d7b39da55057606fced88a8b3a3ab2e3c7b66",
+    "referenceSha256": "15ad9ac0a409d80e32e43ffbcaaa28cddaa01186a7c6847b4f6a5d783439480e",
+    "archive": {
+      "eligible": true,
+      "reasons": [],
+      "units": 129,
+      "observed": 129,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "retained": {
+      "eligible": true,
+      "reasons": [],
+      "units": 129,
+      "observed": 129,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "negatives": {
+      "clauseDeletionHeld": true,
+      "linkDeletionHeld": true,
+      "tableCellDeletionHeld": true,
+      "clauseOrderSwapHeld": true,
+      "uiDriftHeld": true
+    }
+  },
+  {
+    "id": "b4651c03-839a-4379-a4dd-08337ffac02a",
+    "company": "OpenAI",
+    "policy": "Usage Policies",
+    "sectionCount": 2,
+    "tableRows": 0,
+    "archiveSha256": "ae099f2f8d4f5a47286d678bbdb76eea10be60d7417ec69802aaffcee304b74f",
+    "retainedSha256": "1501103bd1a5c9754e3df21379aabb74486cc8a21734f06e9ba344979e0a2bdf",
+    "referenceSha256": "ac34718700f09576c8fa944122e53f05cfe012d9d7316954b921ce1546b32245",
+    "archive": {
+      "eligible": true,
+      "reasons": [],
+      "units": 85,
+      "observed": 85,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "retained": {
+      "eligible": true,
+      "reasons": [],
+      "units": 85,
+      "observed": 85,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "negatives": {
+      "clauseDeletionHeld": true,
+      "linkDeletionHeld": true,
+      "clauseOrderSwapHeld": true,
+      "uiDriftHeld": true
+    }
+  },
+  {
+    "id": "48c57d06-ab8e-4758-b9c4-f5a7e1e8a681",
+    "company": "Stripe",
+    "policy": "Privacy Policy",
+    "sectionCount": 32,
+    "tableRows": 29,
+    "archiveSha256": "e9728cb84ca7219a08814ada735642f247b2c6b3ebd74c1bfcb32d28a91aa3d6",
+    "retainedSha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+    "referenceSha256": "f216f5a72f0bb05ad5308939eeeb9acb53985aedb67853d700eef47234882ff7",
+    "archive": {
+      "eligible": true,
+      "reasons": [],
+      "units": 272,
+      "observed": 272,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "retained": {
+      "eligible": true,
+      "reasons": [],
+      "units": 272,
+      "observed": 272,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "negatives": {
+      "clauseDeletionHeld": true,
+      "linkDeletionHeld": true,
+      "tableCellDeletionHeld": true,
+      "clauseOrderSwapHeld": true
+    }
+  },
+  {
+    "id": "6e4db68c-6998-43dd-83ba-08eeab76e7f9",
+    "company": "Wise",
+    "policy": "Privacy Policy",
+    "sectionCount": 52,
+    "tableRows": 20,
+    "archiveSha256": "2eae23362aaba0888c9b7dd9a4815ebdfd4474d6a1ca89ae8de494f8f9ae0144",
+    "retainedSha256": "6e702442f4f92e510b306cfc195c10c40bc422057f89c08112d40c7266708981",
+    "referenceSha256": "e6f8f22496008ae14dd4d84e4f1c5449e29fa317eaf3d0d7e0db6182d8670f22",
+    "archive": {
+      "eligible": true,
+      "reasons": [],
+      "units": 238,
+      "observed": 238,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "retained": {
+      "eligible": true,
+      "reasons": [],
+      "units": 238,
+      "observed": 238,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linksMissing": 0,
+      "linksUnexpected": 0
+    },
+    "negatives": {
+      "clauseDeletionHeld": true,
+      "linkDeletionHeld": true,
+      "tableCellDeletionHeld": true,
+      "clauseOrderSwapHeld": true,
+      "translationLinkDeletionHeld": true
+    }
+  }
+]

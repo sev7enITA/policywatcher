@@ -1,0 +1,1339 @@
+{
+  "policyId": "a8ab06701346a8d60eff923",
+  "pdfSha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+  "pages": 17,
+  "independentlyMatchedLayoutDisputes": 7,
+  "unchangedOrderedText": [
+    {
+      "page": 1,
+      "orderedTextSha256": "15ef7327470265d313839293236a4555044650fa15c95cb08e7364b6b14ce125"
+    },
+    {
+      "page": 2,
+      "orderedTextSha256": "58ef6eab9a597827c1cab1f41637606083ea7604157fbb155bd56376ec9c09de"
+    },
+    {
+      "page": 3,
+      "orderedTextSha256": "2dcca539478d87e7a987dcd1392693b250c600e903507ee94eebf99746260996"
+    },
+    {
+      "page": 4,
+      "orderedTextSha256": "4b76f64db9080fd51bea38256eca84445e5769e6d20d05de2b09261d82e172fc"
+    },
+    {
+      "page": 5,
+      "orderedTextSha256": "d17cad6a1d5f79e3705f54e50ade6105ccdba731176086dba451d7f1d1ad8be0"
+    },
+    {
+      "page": 12,
+      "orderedTextSha256": "282afb450021577595f55b5f751af81134a6eaa2cc6ab6a76da53ae6b0bbec57"
+    },
+    {
+      "page": 13,
+      "orderedTextSha256": "b3e2201f87dc98455c15d14e2fa40b6f66f44277be0f7f6bdd0f2d332ab498ec"
+    },
+    {
+      "page": 14,
+      "orderedTextSha256": "161e16ebed0e32ccad33ee53d08f2053362f4f43283f70d0168df168ccbab9a8"
+    },
+    {
+      "page": 16,
+      "orderedTextSha256": "4cf3f5353de6eb20898a3d759f0345fb7f8499f3469e264a04c49c35e9fe94d9"
+    },
+    {
+      "page": 17,
+      "orderedTextSha256": "ae0f5da0402f069a630bcbfd635aa7a031eaac33614c9ced7a7c6ac03ef53991"
+    }
+  ],
+  "proof": [
+    {
+      "page": 6,
+      "nonWhitespaceGlyphMultisetMatch": true,
+      "retainedCandidateTextSha256": "8f8f790bcac22404046057a37eb6f7e2bc5afb20ddbe6a23b4f413b380e35f9e",
+      "popplerLayoutTextSha256": "fdd49885ab5cc475f1a4431ab28b1f932cc9b5ddb18a95246ca62c83a6c7e0b8",
+      "interactiveWidgets": 0,
+      "signatureImages": 1,
+      "cards": [
+        {
+          "row": 1,
+          "side": "left",
+          "signatureY": 670.6,
+          "image": null,
+          "entitySha256": "8df6bc3f93a218ee4cb31427312f62d4498cabd22742e5dea3561e16b3e5b260",
+          "printNameSha256": "f04a02a88c82a1f45684078839a58252e221322643f4e5dc5a4ff445225057cf",
+          "titleSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "dateSha256": "263d41bfbfdb7310bc3f105a5c3cfc2f897a66289e416099a4bfcdde60b3a4c0",
+          "fullScopeSha256": "cb620d5adbd3e746fb443be8d050ffbd6cae8db7ff465f7c3bcb8b2a7d2a42a4"
+        },
+        {
+          "row": 1,
+          "side": "right",
+          "signatureY": 693.5,
+          "image": {
+            "rect": [
+              344.12,
+              674.478,
+              410.696,
+              700.356
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "9635c497d3fc4fac23181502be995f603a51727b98cac1aa3527f24698c00e20",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "fd7dd73c7bc77651ecf37a5ed38219596f5341ec096dd932ea0ae6a3d53071cb",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "415f01ae4d2fdaa6524b12eb0b412ad110a42e28bce807e8127cedebf40e025d",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "deb2b49dd1211524a5560971813f79f51669d84ba3bc3bb9adf87cd5e13f8d38"
+        }
+      ],
+      "geometryMatch": true,
+      "cardCount": 2,
+      "fullPositionedProjectionMatches": true,
+      "completeExpectedProjectionSha256": "4983600a4a9c66f7a69925ea266475930700a848140440528053c09532cb4f54",
+      "completeCandidateProjectionSha256": "4983600a4a9c66f7a69925ea266475930700a848140440528053c09532cb4f54",
+      "positionedUnits": [
+        "17b0ba637af74059364f03c4f34c55f6eee178c390d73ff3b2c4658df6fbcd43",
+        "c7495ab8af0a85580ec376741142f23663dd936a64e925b5f51999a2b8c7d060",
+        "73ab9a3fdf594c09862fa6ea66522ceb7f8f6bd6c6a0aed891e60b2aa49e2676",
+        "23ebd9ba7398128cc6ead0d89274b87949ebd7433331c5c1b7f3141c21c8a286",
+        "8f2aef67e65f1d02d177cab89cf9d9a7dcc59589162e2c2ee87f2039f4e5c131",
+        "80201f9476e6cd65699aa874b33cd528c731cf1d258cf10386ac9ae50cdaa119",
+        "d3d2035d3cdd94ea14d28c4f72e084c602f45de87d207e1632465fd2f0111c64",
+        "81c50739a9e30d27b54f861e339771f040794004ffd51d01505271aae376bee1",
+        "10c208be9534b7a316d9173a4a7390262276907381f4fb867ef41bc7d92fee62",
+        "6e69b26337b4fc4a2083a7149c0951576349d54798d04c71d3d670807ea16704",
+        "bddc412256915bc2fe745006bb9eb55d55e6a997aa6db04890a4afa90bfc6cf5",
+        "3351ae377e27c5bd75c388369957a032f5acd700074dd40f57df46a2899383c7",
+        "098308625f327dc6ee49135d02a64f245c2d29db803ef68ca49236149e0de141",
+        "61fb657edcc6bb1d0d1d8345f841935dfe99df63fbc43ee77fac513d27607af4",
+        "ebd72c31a2d1bdd548256517f1a34df60af8a38fe27e33ecc7437dd93b3bfc2d",
+        "96cfde3d111f6b6ffa72b859dc57bd78289cd65bf527b2652d349b1c9f24eaf7",
+        "05c7cfb3a0ceb80fa3df4c921cb9ee8a225f1ea7e8e3d915ef6ee15f7663c904",
+        "015fe03bd1ff3e38d65fb86dc252fd27efbb8b95f30ad32bbf5f6a8474dd2d0c",
+        "2b43ea4499ed718f2b69c6d46dfb7999c5552e4c4a6c8854a671cd203b22386d",
+        "7789e4803a548b4e10ed3dd7fa1d951cd5d1a68bdbf6ae631c6406ca2ee8c059",
+        "56a232a4c3ca1ae1fdf2edd1ded827f9a9c81c5e8243e05e5bf39fe956a5220a",
+        "9fea0538671efea422b4ce12cd002f5d446266a0dbe7d916c97d1ba40e1241d9",
+        "8da4f8f7e66a96175260e8e6026c02a329f7d5a1082c5620e645a438158aa090",
+        "0a915e867c771f9b94c724244f58afba521381b2abe48820589dd5a1dcf952af",
+        "6b5077c0395edb90ed19a5f2807e7430c456eda5c5051ba66ad1f884258b58b5",
+        "4ccb745991ddd7ed6eacd08d05ae1bdaf536cc48f10ee168d96176384b3629db",
+        "407fa84a697382f65abe01cf1ce1f444f0810b58ee23d03236ac345d1ab152f4",
+        "e9dd36d495cc2f645c7a5c4c07342ec9e53863c67ea53f3cbcea43e63f6c3449",
+        "e6771924b7dc121ccbe814edaba0c6a0128e5be5d39e422d189e293ecf224284",
+        "de24c4ebbca0bad2ea79acff9a1b71d7a8ffb7fcaa2705e8889a3dca5b53e3b6",
+        "76f1d6d8f60072543b97d5b3e47082f849f5053ec6d307a1b49570b644a83893",
+        "f597d061ee45a6ea81fcceaa8f44e5a4cec8856b2c81545c10643a921d39e5e5",
+        "ed9dd395be5f2b1c768e9ac64f4b73395bc7fdbab68b1aa93df8aeae689ee134",
+        "b5e83b06c3722fef3e0baaea71649124ab439da63eed7a0ab1cd6d5f199e19d2",
+        "ae7e311c635e854b9296ab0189edc38937b38354aa78c0add31a45543f67b834",
+        "cb4f90e1e4fe65c8bb24c2e3bc1f66b12050dd023a407289049e558fda2144ec",
+        "56b1104fe784e35081b0f25d82a1cb98292f4bce2dcce979b30fdb8b6c9dabf4",
+        "4deb794f04932e5dab9e81eba111fe326079e316ed3250c5f789e5a5ef9152df",
+        "2394ff6084af4d72d9e88f311c47c6ca89211b7b70697cc2e2de2725f7b58ef3",
+        "c101a096713db4fcb6bbaffd08e6d54dabe683825442e05e7383151ead06a413",
+        "cb620d5adbd3e746fb443be8d050ffbd6cae8db7ff465f7c3bcb8b2a7d2a42a4",
+        "deb2b49dd1211524a5560971813f79f51669d84ba3bc3bb9adf87cd5e13f8d38",
+        "a5e7d6559038a222cc461e273b5a1ed87560c451e7e6de6b28708313ff8c0e73",
+        "f6fc84c9f21c24907d6bee6eec38cabab5fa9a7be8c4a7827fe9e56f245bd2d5"
+      ]
+    },
+    {
+      "page": 7,
+      "nonWhitespaceGlyphMultisetMatch": true,
+      "retainedCandidateTextSha256": "9b033e7aacaaa967eeac6e3ae10bd4ea657036a0cebe61dc6f302b5f7f77bc1d",
+      "popplerLayoutTextSha256": "e705991855197e7fbe98ec9f04b4437efe4c66e16b89d97545d704676aa449bf",
+      "interactiveWidgets": 0,
+      "signatureImages": 10,
+      "cards": [
+        {
+          "row": 1,
+          "side": "left",
+          "signatureY": 106.3,
+          "image": {
+            "rect": [
+              81.08,
+              87.438,
+              147.656,
+              113.316
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "52ea4f4287bce2661215d221fe5edaf48aa273e6f8972ae4a034179c565cc28d",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "d294964539b43fb884e0f4aa49abf55f4ca226162fd4806dd19fd0f47bae9d4f",
+          "printNameSha256": "1ad690034525106babff7b996643aecc82dff65ca345fa02817ab3a3b0065fd6",
+          "titleSha256": "ca1fc4859d5c6ad81f6030932e03cd560d92b2dd559d91232d4c110be0574d14",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "0dbb16c24b52d7bb489ed84416a71458dd1595ff43514129cb2b4092b9b26070"
+        },
+        {
+          "row": 2,
+          "side": "left",
+          "signatureY": 244.2,
+          "image": {
+            "rect": [
+              74.84,
+              226.638,
+              152.807,
+              252.516
+            ],
+            "sourceImagePixelMd5": "4b032e42ca950db097410d47547aa927",
+            "visibleCropRgbSha256": "c4889bda9bf7fa4a49b3b2f6a3571fe70ebb1011808353df2501c806260a49c3",
+            "renderScale": 2,
+            "renderedWidth": 157,
+            "renderedHeight": 53
+          },
+          "entitySha256": "d2a9e71caddaad9a10e1e59688a109eb2fd33c03bc7112db2871faea4b741499",
+          "printNameSha256": "e77a3bb43ea4986b964d91ea770ad3aef35fb4df06baf9bcf9af103d1a217314",
+          "titleSha256": "d293d6bf5b06a556e4a6c9bc939a0ed6a48bf822b5587430ada69aada907054d",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "f0fb84b26d1ce0c33a0f5f7b3173165474faf65b186425ddec663738b41ebcd2"
+        },
+        {
+          "row": 3,
+          "side": "left",
+          "signatureY": 382.2,
+          "image": {
+            "rect": [
+              79.16,
+              362.478,
+              157.127,
+              388.356
+            ],
+            "sourceImagePixelMd5": "4b032e42ca950db097410d47547aa927",
+            "visibleCropRgbSha256": "4639e4d1518e45cbd770963fe680f47e3e265f32bc609fcde7647b3e30b225be",
+            "renderScale": 2,
+            "renderedWidth": 157,
+            "renderedHeight": 53
+          },
+          "entitySha256": "4813b5dcfa7db99469b5e5be333a224b499f9037b58cacbc8f4e7f99af519a3c",
+          "printNameSha256": "e77a3bb43ea4986b964d91ea770ad3aef35fb4df06baf9bcf9af103d1a217314",
+          "titleSha256": "d293d6bf5b06a556e4a6c9bc939a0ed6a48bf822b5587430ada69aada907054d",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "a2412c97b482bf17ca8aa0b68504d280352e0879c352140d171648fc3dacdf8c"
+        },
+        {
+          "row": 4,
+          "side": "left",
+          "signatureY": 531.8,
+          "image": {
+            "rect": [
+              79.16,
+              512.718,
+              134.677,
+              538.596
+            ],
+            "sourceImagePixelMd5": "4d9de9c9ea436b999f46f7e8c5c4ad9f",
+            "visibleCropRgbSha256": "53b4f483be39dca39925a9e36de221b6ea5da052cee42d53e084c6f576f3af56",
+            "renderScale": 2,
+            "renderedWidth": 112,
+            "renderedHeight": 53
+          },
+          "entitySha256": "c451cbe94f6ee7300635e6acb5fb8783fb60bc62be5f645d60faaf917897753d",
+          "printNameSha256": "d93d7f81a6e1b2f272628242a9c8b37ea0a1686c6f8624dfabf16d77b68e2efc",
+          "titleSha256": "57f0df0e3d01f3f2b0aaf23f34e9555027766525ce779fbe5f0b044021d6fd15",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "973b75adc9875a161a4f0811a487f6e7f15ddc09e95b62d62cbd6f482c7eb013"
+        },
+        {
+          "row": 5,
+          "side": "left",
+          "signatureY": 681.2,
+          "image": {
+            "rect": [
+              81.08,
+              662.478,
+              134.938,
+              688.356
+            ],
+            "sourceImagePixelMd5": "c64c7d9cb2f7d35122b5a110b0b23fba",
+            "visibleCropRgbSha256": "f5d75890d85d2d446046e112b5bc02f66aa420930322ec5d238e73a2ca054884",
+            "renderScale": 2,
+            "renderedWidth": 108,
+            "renderedHeight": 53
+          },
+          "entitySha256": "cda892bf9c3bef7d59e5ceb2a9f095bda4307322fd601e5a9d103bce52f461a9",
+          "printNameSha256": "2d01abe5c7929eda6d163f0e8b958e51149f17917659a5b2a36df4ed412e49c3",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "9b0ee68a75d807ac3c244bee4acdd11cad4c4767a5f3314ce9aafe0bfb01801b"
+        },
+        {
+          "row": 1,
+          "side": "right",
+          "signatureY": 106.3,
+          "image": {
+            "rect": [
+              344.12,
+              89.358,
+              422.087,
+              115.236
+            ],
+            "sourceImagePixelMd5": "4b032e42ca950db097410d47547aa927",
+            "visibleCropRgbSha256": "4732792865f7fbbda8945655a2d3a31fd377a16d3b757edb28b850b983e7dae9",
+            "renderScale": 2,
+            "renderedWidth": 157,
+            "renderedHeight": 53
+          },
+          "entitySha256": "18819045fd65f979cba1db1a3f0f1dd31bfc3fb87f203cd288a95df88adb4f7c",
+          "printNameSha256": "e77a3bb43ea4986b964d91ea770ad3aef35fb4df06baf9bcf9af103d1a217314",
+          "titleSha256": "d293d6bf5b06a556e4a6c9bc939a0ed6a48bf822b5587430ada69aada907054d",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "ef4c876532e7abd65939aefca9b5d303573c35302b1e7bd3f2dd7f7e37f248a5"
+        },
+        {
+          "row": 2,
+          "side": "right",
+          "signatureY": 244.2,
+          "image": {
+            "rect": [
+              345.08,
+              224.718,
+              414.532,
+              250.596
+            ],
+            "sourceImagePixelMd5": "19a73d4ba268aae5af9f1974fb1dd3a8",
+            "visibleCropRgbSha256": "5c5cb07096fc7423184b0ff8b15588454f4b1c307bbec039bd9d84f682fd1b9d",
+            "renderScale": 2,
+            "renderedWidth": 140,
+            "renderedHeight": 53
+          },
+          "entitySha256": "c57dbe8b2b778ccf1559533c9a234bac2f2b39eb6dbe2f5278e42ed48f38bf40",
+          "printNameSha256": "fb051643688d7bc8419b70ca096aebd700a1b8c00a96921756c3a6caf17450a0",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "64bf17ea0638ea0894cf9dda9bec012956e23ae77b9de283e09b19e0a1a7b7ee"
+        },
+        {
+          "row": 3,
+          "side": "right",
+          "signatureY": 382.2,
+          "image": {
+            "rect": [
+              344.12,
+              362.478,
+              396.651,
+              388.356
+            ],
+            "sourceImagePixelMd5": "bbf9bad442b2f037bc191f97d2e096b3",
+            "visibleCropRgbSha256": "2956c27b7c99a0e4c80f307cf167effbd92de8f614d39afdf0149491a79f2eb7",
+            "renderScale": 2,
+            "renderedWidth": 106,
+            "renderedHeight": 53
+          },
+          "entitySha256": "fd63bd896ad3d2fc0176137c29f7178db3dfe6072edda145ba069b77b0396cf8",
+          "printNameSha256": "dcd5a3c2d4b60fcae971dcf719fd15e1c26ad7f56bb514842346ed0a3bc15e5f",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "737432c4f9a06e67a5de6ec449cf17fe2e9f1fa03721e6628a719c78d53068b5"
+        },
+        {
+          "row": 4,
+          "side": "right",
+          "signatureY": 531.8,
+          "image": {
+            "rect": [
+              345.08,
+              511.758,
+              423.047,
+              537.636
+            ],
+            "sourceImagePixelMd5": "4b032e42ca950db097410d47547aa927",
+            "visibleCropRgbSha256": "7023559b8263aeb14a5e9ec6e832bae2219dcae9ab57a8c3ad5aa0a3808b499c",
+            "renderScale": 2,
+            "renderedWidth": 157,
+            "renderedHeight": 53
+          },
+          "entitySha256": "2f1115a88fb156358e1f4c4db837a077af6c4f6638a5af054c4551479dbde0a3",
+          "printNameSha256": "35e3caada3eb14b66a55feec24d1209b07c7a2b4d2a006e44681fdf13d16863f",
+          "titleSha256": "d293d6bf5b06a556e4a6c9bc939a0ed6a48bf822b5587430ada69aada907054d",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "8a4422f9718325abe71420c3bbee1dad605ded4bf571ea1f029d5d48e629336d"
+        },
+        {
+          "row": 5,
+          "side": "right",
+          "signatureY": 681.2,
+          "image": {
+            "rect": [
+              344.12,
+              663.438,
+              422.087,
+              689.316
+            ],
+            "sourceImagePixelMd5": "4b032e42ca950db097410d47547aa927",
+            "visibleCropRgbSha256": "446e7ea248af702b8d72256ff070fc06f50398eb249053fc637148043ca8e471",
+            "renderScale": 2,
+            "renderedWidth": 157,
+            "renderedHeight": 53
+          },
+          "entitySha256": "1355394e39c63dedcacbb5cb762ea087d8acab351fa6782dbb3380dd93479dbc",
+          "printNameSha256": "e77a3bb43ea4986b964d91ea770ad3aef35fb4df06baf9bcf9af103d1a217314",
+          "titleSha256": "d293d6bf5b06a556e4a6c9bc939a0ed6a48bf822b5587430ada69aada907054d",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "7bf1825d79c42544c0ff1de7fea412bcb365cd18dd5904cff2e93961735aeab3"
+        }
+      ],
+      "geometryMatch": true,
+      "cardCount": 10,
+      "swappedUnchangedFieldsHeld": true,
+      "missingAndDuplicateSignatureImagesHeld": true,
+      "fullPositionedProjectionMatches": true,
+      "completeExpectedProjectionSha256": "7b7577a294622e65ffc2adb0667f233a63b34d79270f5a111fe95ffeb242f065",
+      "completeCandidateProjectionSha256": "7b7577a294622e65ffc2adb0667f233a63b34d79270f5a111fe95ffeb242f065",
+      "positionedUnits": [
+        "17b0ba637af74059364f03c4f34c55f6eee178c390d73ff3b2c4658df6fbcd43",
+        "0dbb16c24b52d7bb489ed84416a71458dd1595ff43514129cb2b4092b9b26070",
+        "ef4c876532e7abd65939aefca9b5d303573c35302b1e7bd3f2dd7f7e37f248a5",
+        "f0fb84b26d1ce0c33a0f5f7b3173165474faf65b186425ddec663738b41ebcd2",
+        "64bf17ea0638ea0894cf9dda9bec012956e23ae77b9de283e09b19e0a1a7b7ee",
+        "a2412c97b482bf17ca8aa0b68504d280352e0879c352140d171648fc3dacdf8c",
+        "737432c4f9a06e67a5de6ec449cf17fe2e9f1fa03721e6628a719c78d53068b5",
+        "973b75adc9875a161a4f0811a487f6e7f15ddc09e95b62d62cbd6f482c7eb013",
+        "8a4422f9718325abe71420c3bbee1dad605ded4bf571ea1f029d5d48e629336d",
+        "9b0ee68a75d807ac3c244bee4acdd11cad4c4767a5f3314ce9aafe0bfb01801b",
+        "7bf1825d79c42544c0ff1de7fea412bcb365cd18dd5904cff2e93961735aeab3",
+        "e6ffc321b647645788b0e55b3f1e46afe2234e4412c79a362c435f677c9b58da",
+        "f6fc84c9f21c24907d6bee6eec38cabab5fa9a7be8c4a7827fe9e56f245bd2d5"
+      ]
+    },
+    {
+      "page": 8,
+      "nonWhitespaceGlyphMultisetMatch": true,
+      "retainedCandidateTextSha256": "4e8c4d2cbdd20c33e8f50bb18738abf542b76cbcb6a34fb4938f54162e4f14d1",
+      "popplerLayoutTextSha256": "a2a08f7e970935334131c30b05bda2e5bb8154e115000955401489f3fc8c1cd5",
+      "interactiveWidgets": 0,
+      "signatureImages": 10,
+      "cards": [
+        {
+          "row": 1,
+          "side": "left",
+          "signatureY": 94.7,
+          "image": {
+            "rect": [
+              83.0,
+              75.438,
+              135.531,
+              101.316
+            ],
+            "sourceImagePixelMd5": "bbf9bad442b2f037bc191f97d2e096b3",
+            "visibleCropRgbSha256": "8b9faad7628a67f212e3e7dfc6b7d330bf619852e0bf0405dbd7fae6208810ca",
+            "renderScale": 2,
+            "renderedWidth": 106,
+            "renderedHeight": 53
+          },
+          "entitySha256": "32c480eb27d445af28ad7e994a037d14ef9ae505fb3ab7d51a88a429b0e96fcf",
+          "printNameSha256": "dcd5a3c2d4b60fcae971dcf719fd15e1c26ad7f56bb514842346ed0a3bc15e5f",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "d638da4096da25992109de12863be69ee301f018e459d06a70fc486d0b1c9520",
+          "fullScopeSha256": "eb58328ce8a520b6f1c750fcdb80fae214f1e9bf738fd79b08adef6b663b089b"
+        },
+        {
+          "row": 2,
+          "side": "left",
+          "signatureY": 221.2,
+          "image": {
+            "rect": [
+              79.16,
+              201.678,
+              145.736,
+              227.556
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "3ba604b907e99e5b0df3c49aaaa2902964eaf7a55bc8cf2096523d6f8dfb9bfe",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "8aff983fafac48be1322bdf3ca8668aed2d93e3ab0c13ea42f7a7a665e631575",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "e964ffa2de19e609922aefe71849bca04f52c88c5ac8ef3447802cad1603e6f7"
+        },
+        {
+          "row": 3,
+          "side": "left",
+          "signatureY": 347.7,
+          "image": {
+            "rect": [
+              79.16,
+              328.398,
+              145.736,
+              354.276
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "3ba604b907e99e5b0df3c49aaaa2902964eaf7a55bc8cf2096523d6f8dfb9bfe",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "2d8969f8e04f391c0df8e1b6d7bc2aed48d6a99dbb98712a2ea1bb4cf4997e9d",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "48c0c0ec39febd0b1fe2ab6cdbfe5b0d849405b653d6af4ce34cdab9359f5bc8"
+        },
+        {
+          "row": 4,
+          "side": "left",
+          "signatureY": 485.7,
+          "image": {
+            "rect": [
+              77.24,
+              467.598,
+              143.816,
+              493.476
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "bbb985a2b2f92aa85f1651ea75f1bc703f9745ea7a8b7f7b50ef3275910f6ff4",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 52
+          },
+          "entitySha256": "4b0064ec453b2c4a212337d5bbc96d37df4c844b00e444729a03f54bba2f6864",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "ef8667d7508209712813b11c38d483d2d4c97f2190d2c52c086a9e747564d5d6"
+        },
+        {
+          "row": 5,
+          "side": "left",
+          "signatureY": 623.8,
+          "image": {
+            "rect": [
+              80.12,
+              605.358,
+              143.268,
+              631.236
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "fffc3921f2ae7fe3eeab21976154e8d7bc18efe2e43a4ad1ef7bee6ae776f3ce",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "d5678f7bf5bd68f6e1c26f093d8b0286da5a985a0c81202e175a0a586cc2980d",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "087e6dd19f5779a4710262599fbb1b518d3e5205a2c44dcdabebd81fc47386a3"
+        },
+        {
+          "row": 1,
+          "side": "right",
+          "signatureY": 94.7,
+          "image": {
+            "rect": [
+              346.04,
+              75.438,
+              405.649,
+              101.316
+            ],
+            "sourceImagePixelMd5": "791104259aeb20c7fdfcd4860c9bcd02",
+            "visibleCropRgbSha256": "cfaed100c0bade0c49ccefaea0ca394da72054e584ba563090bc0322fefcef44",
+            "renderScale": 2,
+            "renderedWidth": 120,
+            "renderedHeight": 53
+          },
+          "entitySha256": "af9c9998438c86db162ed74c086bfc2d32545b21f40ee4dfdf9095ab97229908",
+          "printNameSha256": "44d63c8ab751855b289fb5e909514cc55d18425a704fdf6972a6377ddceb2a82",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "5088986b9b507e69806a1f3d2f5f423f316cda5996f59372e14e0fa3510c1dad"
+        },
+        {
+          "row": 2,
+          "side": "right",
+          "signatureY": 221.2,
+          "image": {
+            "rect": [
+              347.0,
+              201.678,
+              413.576,
+              227.556
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "37632fd680f69932c9a55aa63bd045c1d9c89b63acc2519c8516789a5a125255",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "a39bf607e811e88a1920c499284b6b7bce5a2b8260e449f0121d292570363e43",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "675cd849d75d697d2e15a2ec868d087449f1f8a80c0aedb86134741731793378"
+        },
+        {
+          "row": 3,
+          "side": "right",
+          "signatureY": 347.7,
+          "image": {
+            "rect": [
+              345.08,
+              327.438,
+              404.689,
+              353.316
+            ],
+            "sourceImagePixelMd5": "791104259aeb20c7fdfcd4860c9bcd02",
+            "visibleCropRgbSha256": "fa173b589bf917cde33c83d109ec2011efb9bf2f6d73a6d767d53f8f0099fffe",
+            "renderScale": 2,
+            "renderedWidth": 120,
+            "renderedHeight": 53
+          },
+          "entitySha256": "7ee17a4895520d87d536d28868bcd840040924053defb707893ffb73cce4f225",
+          "printNameSha256": "44d63c8ab751855b289fb5e909514cc55d18425a704fdf6972a6377ddceb2a82",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "1f5b302e3584734a52e1fe46905b012ae97c7a6eb3adc0a554a22d9fdf8e95de"
+        },
+        {
+          "row": 4,
+          "side": "right",
+          "signatureY": 485.7,
+          "image": {
+            "rect": [
+              346.04,
+              467.598,
+              412.616,
+              493.476
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "a6b2cc784a2613c4d405fe64e706dcc9041abfa8f50e818cb5567bf181074e6d",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 52
+          },
+          "entitySha256": "eaf3731f181fc5f35bb8a683e3a4bfbdb9e25737476cef49685bce5f0ca7377f",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "7c42c3955f5361dbcaec3c379aace2f3c484ee53ba72fc7757dffa43abd89f38"
+        },
+        {
+          "row": 5,
+          "side": "right",
+          "signatureY": 623.8,
+          "image": {
+            "rect": [
+              345.08,
+              604.398,
+              408.228,
+              630.276
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "3fbcf8e498a66552ab9be0ee72e35e7a706aa9264465d8200cca7813b2039596",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "5a5a62461723ee8caca2d346f3a8e025605b08224261ce6452fa2bf75891a4be",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "d4ce802b666eeeabe18e5aaa5cf48464f3d7bdc3aa1f2a41bae254eb0d2ebf6a"
+        }
+      ],
+      "geometryMatch": true,
+      "cardCount": 10,
+      "fullPositionedProjectionMatches": true,
+      "completeExpectedProjectionSha256": "df1b065a4294ea9e5207d68d826752df44096002e2df7ca2e219d2589100e517",
+      "completeCandidateProjectionSha256": "df1b065a4294ea9e5207d68d826752df44096002e2df7ca2e219d2589100e517",
+      "positionedUnits": [
+        "17b0ba637af74059364f03c4f34c55f6eee178c390d73ff3b2c4658df6fbcd43",
+        "eb58328ce8a520b6f1c750fcdb80fae214f1e9bf738fd79b08adef6b663b089b",
+        "5088986b9b507e69806a1f3d2f5f423f316cda5996f59372e14e0fa3510c1dad",
+        "e964ffa2de19e609922aefe71849bca04f52c88c5ac8ef3447802cad1603e6f7",
+        "675cd849d75d697d2e15a2ec868d087449f1f8a80c0aedb86134741731793378",
+        "48c0c0ec39febd0b1fe2ab6cdbfe5b0d849405b653d6af4ce34cdab9359f5bc8",
+        "1f5b302e3584734a52e1fe46905b012ae97c7a6eb3adc0a554a22d9fdf8e95de",
+        "ef8667d7508209712813b11c38d483d2d4c97f2190d2c52c086a9e747564d5d6",
+        "7c42c3955f5361dbcaec3c379aace2f3c484ee53ba72fc7757dffa43abd89f38",
+        "087e6dd19f5779a4710262599fbb1b518d3e5205a2c44dcdabebd81fc47386a3",
+        "d4ce802b666eeeabe18e5aaa5cf48464f3d7bdc3aa1f2a41bae254eb0d2ebf6a",
+        "5b731e8ca112b6ce318d423688da6404fffde14ed57773cfbba66bd61e2a9eda",
+        "f6fc84c9f21c24907d6bee6eec38cabab5fa9a7be8c4a7827fe9e56f245bd2d5"
+      ]
+    },
+    {
+      "page": 9,
+      "nonWhitespaceGlyphMultisetMatch": true,
+      "retainedCandidateTextSha256": "5534f154504300cfd212ab1a806c6f7599014b309dca0881d82e35d254a86afe",
+      "popplerLayoutTextSha256": "6d193acba186d02397e9ed8bc3a10fd3de01eab75cec79b29135b70eddfc0c11",
+      "interactiveWidgets": 0,
+      "signatureImages": 10,
+      "cards": [
+        {
+          "row": 1,
+          "side": "left",
+          "signatureY": 94.7,
+          "image": {
+            "rect": [
+              80.12,
+              75.438,
+              143.268,
+              101.316
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "6427dc66706680bc715b14c894b4f0b5de67c049fc5b4252859e7935dc04766a",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "90ec72cfe42f11331813f37112e85316f33c04413c857d619debb91ac91f7793",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "c138317d15ac7d06ee2046439b72225ccc118ae142c5818fa47620dd38b2f675"
+        },
+        {
+          "row": 2,
+          "side": "left",
+          "signatureY": 232.8,
+          "image": {
+            "rect": [
+              80.12,
+              213.678,
+              143.268,
+              239.556
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "6427dc66706680bc715b14c894b4f0b5de67c049fc5b4252859e7935dc04766a",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "fc927310d9976b7d88aa34adcae249743a6b7c14a3ab4071619061c56d5694e4",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "75437be537922c8d0f666d4d530f93605ce91afb49a12e2563fdad98c5874147"
+        },
+        {
+          "row": 3,
+          "side": "left",
+          "signatureY": 370.8,
+          "image": {
+            "rect": [
+              81.08,
+              352.398,
+              132.948,
+              378.276
+            ],
+            "sourceImagePixelMd5": "51f5d27120656aba027d929a5cfef695",
+            "visibleCropRgbSha256": "4457d3d8480635fcad50052c604b31ce8851f9342d24063d743590f06d01492a",
+            "renderScale": 2,
+            "renderedWidth": 104,
+            "renderedHeight": 53
+          },
+          "entitySha256": "c414e642d9b61428c4638bb77603faedfadd2d2f9f9a1202d68a378358a1b93a",
+          "printNameSha256": "0567f88416eb2b5c6f5a630ebcaf9cf693f26afaf93879636cc3da27794d1f43",
+          "titleSha256": "6e9d2e2df02e49a43924bd91eafe54285a1776f3fb2a1c70b0e4c91c5f0b40c6",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "b35d287346c75d3357aedea5ef1230630cb7b649952a414b89eb03e19887f97d"
+        },
+        {
+          "row": 4,
+          "side": "left",
+          "signatureY": 520.2,
+          "image": {
+            "rect": [
+              80.12,
+              501.678,
+              146.696,
+              527.556
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "16cb24761afa5735eaa570ceabce42adb2601ced8766fc9b7c9bf1282c944325",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "7941b69bc5c5e4b39840ec3c3d9b647f440f1a0b59d4180f8000e5eff74688bc",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "89f07ecebe8420cb332f6571a4e9942ef7b5a6a7660ed02ec7112e59f23f8b59"
+        },
+        {
+          "row": 5,
+          "side": "left",
+          "signatureY": 658.3,
+          "image": {
+            "rect": [
+              78.2,
+              639.438,
+              130.068,
+              665.316
+            ],
+            "sourceImagePixelMd5": "51f5d27120656aba027d929a5cfef695",
+            "visibleCropRgbSha256": "fd4f8ee80ffba07ee9ad728dd7c419e917753b13ef70b97e8397137465dd1d58",
+            "renderScale": 2,
+            "renderedWidth": 105,
+            "renderedHeight": 53
+          },
+          "entitySha256": "151c31a14a58be2514126c7bc6ea3479310d341d345ffa90f45fba47d45316be",
+          "printNameSha256": "0567f88416eb2b5c6f5a630ebcaf9cf693f26afaf93879636cc3da27794d1f43",
+          "titleSha256": "35b032ad21a0b9f4a540de6a8f110fef19e5099e2d1a5db44a2cd92de46dcc47",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "68d3a5f3c9456d4b393a9d372c6162816129b19027cc60c9dfe73afcf89bc059"
+        },
+        {
+          "row": 1,
+          "side": "right",
+          "signatureY": 94.7,
+          "image": {
+            "rect": [
+              344.12,
+              75.438,
+              407.268,
+              101.316
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "2b625a8b2442c252e79efb4369c21246f24b8282a90a7554faa232ae79c8f83d",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "6d90b03002227087186438c2743b3d7e1659780c5e6f222937e33735cea98136",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "d15832b6f4ca0ddd6bd7bf9028289925dee6336d1693a3f31397aab24e5a257c"
+        },
+        {
+          "row": 2,
+          "side": "right",
+          "signatureY": 232.8,
+          "image": {
+            "rect": [
+              345.08,
+              213.678,
+              429.793,
+              239.556
+            ],
+            "sourceImagePixelMd5": "fedd565f85ad5cedb12d00db97f90056",
+            "visibleCropRgbSha256": "361d08dc232f85903851973758c2854d13ec6f983844a96ea64633524fe485de",
+            "renderScale": 2,
+            "renderedWidth": 170,
+            "renderedHeight": 53
+          },
+          "entitySha256": "6aa7cbb9042a1ad2b7f07477e5214645127cf8623ae2c05c43c8fccc6cc28823",
+          "printNameSha256": "00f98fc34eec99b6a3e1e35124ea33f8be51e8430aa8f00721cde3e3ccc823ca",
+          "titleSha256": "704515e24aaafe2ebac14b690bb0d5094bf7815c259094f3b7aa38549be15adb",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "e1ec86a8e3351331119d3a8e8ab637b5f394dd35cbaab3937b4cc90d9423d94d"
+        },
+        {
+          "row": 3,
+          "side": "right",
+          "signatureY": 370.8,
+          "image": {
+            "rect": [
+              344.12,
+              352.398,
+              395.988,
+              378.276
+            ],
+            "sourceImagePixelMd5": "51f5d27120656aba027d929a5cfef695",
+            "visibleCropRgbSha256": "a6e06696e1d934123a11722b8bfbf05e6e51fab50e393b90bbec550071a5f98e",
+            "renderScale": 2,
+            "renderedWidth": 104,
+            "renderedHeight": 53
+          },
+          "entitySha256": "87b4236be0318fa1dbbb6adbefa80ce93cbaf718cec6c9ca90720a0bddd7af50",
+          "printNameSha256": "0567f88416eb2b5c6f5a630ebcaf9cf693f26afaf93879636cc3da27794d1f43",
+          "titleSha256": "d7dce16578d4de923b95d812337bb90d2a56ec3954cb4370da7350deda9dd295",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "c747350b4b1a65399873f7f33684db6931916f20298e30e25815a17ed19f10f6"
+        },
+        {
+          "row": 4,
+          "side": "right",
+          "signatureY": 520.2,
+          "image": {
+            "rect": [
+              345.08,
+              502.638,
+              405.795,
+              528.516
+            ],
+            "sourceImagePixelMd5": "21752dcab5068f49e6e07fc127350adb",
+            "visibleCropRgbSha256": "8e8cd4dbb75a1ae8b00bf229d4cb7e400023dd6ac6a072d45233afa9c7037464",
+            "renderScale": 2,
+            "renderedWidth": 122,
+            "renderedHeight": 53
+          },
+          "entitySha256": "bfc6121eec8001fc077914573dbee4b7ef57418f1402fbe76f49da3ee113f960",
+          "printNameSha256": "43bc15f70bc405e8a73056b55d607e17af63f58b38f53930033759391a2ef915",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "1401093f1a70fd411f2bfdecd9ad3970ebc1a76b7e8742907872d1c0ab864538"
+        },
+        {
+          "row": 5,
+          "side": "right",
+          "signatureY": 658.3,
+          "image": {
+            "rect": [
+              344.12,
+              638.478,
+              395.988,
+              664.356
+            ],
+            "sourceImagePixelMd5": "51f5d27120656aba027d929a5cfef695",
+            "visibleCropRgbSha256": "7e465a1a6755c3cb17276764c962ad8fea82895063750d020bd456df39dac2b9",
+            "renderScale": 2,
+            "renderedWidth": 104,
+            "renderedHeight": 53
+          },
+          "entitySha256": "771c85d692601d608cbf647275fad46acb417ec99b8a87ff9946ed1fb8bd644f",
+          "printNameSha256": "0567f88416eb2b5c6f5a630ebcaf9cf693f26afaf93879636cc3da27794d1f43",
+          "titleSha256": "35b032ad21a0b9f4a540de6a8f110fef19e5099e2d1a5db44a2cd92de46dcc47",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "c8a4bfc90f636ddd220b9d4b6706dbd92a0b41da9cc8588f43e65636a5f1ec84"
+        }
+      ],
+      "geometryMatch": true,
+      "cardCount": 10,
+      "fullPositionedProjectionMatches": true,
+      "completeExpectedProjectionSha256": "83a4a0b71ace9fd326e432169dcf295728942041f9458165be4a3596c4945cfb",
+      "completeCandidateProjectionSha256": "83a4a0b71ace9fd326e432169dcf295728942041f9458165be4a3596c4945cfb",
+      "positionedUnits": [
+        "17b0ba637af74059364f03c4f34c55f6eee178c390d73ff3b2c4658df6fbcd43",
+        "c138317d15ac7d06ee2046439b72225ccc118ae142c5818fa47620dd38b2f675",
+        "d15832b6f4ca0ddd6bd7bf9028289925dee6336d1693a3f31397aab24e5a257c",
+        "75437be537922c8d0f666d4d530f93605ce91afb49a12e2563fdad98c5874147",
+        "e1ec86a8e3351331119d3a8e8ab637b5f394dd35cbaab3937b4cc90d9423d94d",
+        "b35d287346c75d3357aedea5ef1230630cb7b649952a414b89eb03e19887f97d",
+        "c747350b4b1a65399873f7f33684db6931916f20298e30e25815a17ed19f10f6",
+        "89f07ecebe8420cb332f6571a4e9942ef7b5a6a7660ed02ec7112e59f23f8b59",
+        "1401093f1a70fd411f2bfdecd9ad3970ebc1a76b7e8742907872d1c0ab864538",
+        "68d3a5f3c9456d4b393a9d372c6162816129b19027cc60c9dfe73afcf89bc059",
+        "c8a4bfc90f636ddd220b9d4b6706dbd92a0b41da9cc8588f43e65636a5f1ec84",
+        "ac9fa244b4cf250e8f4fae19f39bef9c70a825ce960a683ec676f53c4195ffb2",
+        "f6fc84c9f21c24907d6bee6eec38cabab5fa9a7be8c4a7827fe9e56f245bd2d5"
+      ]
+    },
+    {
+      "page": 10,
+      "nonWhitespaceGlyphMultisetMatch": true,
+      "retainedCandidateTextSha256": "6c3bcac811fe54636e239de712add2f00edb4c6e868d2fee80edff296e2fa1bf",
+      "popplerLayoutTextSha256": "54a56c55b66e1f3203b432d39f0d02cf8bb35ab840f2ffaacb33a1e6381dee9d",
+      "interactiveWidgets": 0,
+      "signatureImages": 10,
+      "cards": [
+        {
+          "row": 1,
+          "side": "left",
+          "signatureY": 83.2,
+          "image": {
+            "rect": [
+              77.24,
+              65.358,
+              129.108,
+              91.236
+            ],
+            "sourceImagePixelMd5": "51f5d27120656aba027d929a5cfef695",
+            "visibleCropRgbSha256": "3abdb1da162002e81d2c2f726857ac0e62e0f7fc8d08e270f03cb87cdaf8d1e4",
+            "renderScale": 2,
+            "renderedWidth": 105,
+            "renderedHeight": 53
+          },
+          "entitySha256": "f555c1d079cb6d0a64e74606a04d086a57a3d5384a61814ff0629ec3cc6e1da5",
+          "printNameSha256": "0567f88416eb2b5c6f5a630ebcaf9cf693f26afaf93879636cc3da27794d1f43",
+          "titleSha256": "35b032ad21a0b9f4a540de6a8f110fef19e5099e2d1a5db44a2cd92de46dcc47",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "5e2ae95c3c697749a2dd42e882bc4d58c5d2e07ee4b14349a9e37206519442df"
+        },
+        {
+          "row": 2,
+          "side": "left",
+          "signatureY": 232.8,
+          "image": {
+            "rect": [
+              79.16,
+              215.598,
+              133.018,
+              241.476
+            ],
+            "sourceImagePixelMd5": "c64c7d9cb2f7d35122b5a110b0b23fba",
+            "visibleCropRgbSha256": "1d7a1682f8c253426dc2063e7cca1b086f6639b8525388797a47d4f0ae371adf",
+            "renderScale": 2,
+            "renderedWidth": 109,
+            "renderedHeight": 52
+          },
+          "entitySha256": "e2e47fd78d74a80682b5c22f332d24004c151b060f1e6b2cc21a74788fa8b76f",
+          "printNameSha256": "2d01abe5c7929eda6d163f0e8b958e51149f17917659a5b2a36df4ed412e49c3",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "3fe427d4cf9950454a3b3c4f221a20fd984ed66bb8ef8b42d86f692ac02126df",
+          "fullScopeSha256": "5f28e9c6f80e34dfd5a51b06f6cb91cdf59b01147c125279926956ae2c24a7ab"
+        },
+        {
+          "row": 3,
+          "side": "left",
+          "signatureY": 382.2,
+          "image": {
+            "rect": [
+              77.24,
+              365.358,
+              140.388,
+              391.236
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "0d5bdea0c4edc6acb43b37d31e9e958d5a03699aea9c0eedfee6c92653f1e088",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "43f7e51b4dee4c51545db87523768919a90e4527a996c375f1f04005d64271c3",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "d21a69e55350172016bbcaff11cfbf46c45e7f67d19415a4519ee7eb5facb450"
+        },
+        {
+          "row": 4,
+          "side": "left",
+          "signatureY": 520.2,
+          "image": {
+            "rect": [
+              79.16,
+              501.678,
+              163.873,
+              527.556
+            ],
+            "sourceImagePixelMd5": "fedd565f85ad5cedb12d00db97f90056",
+            "visibleCropRgbSha256": "78059e12fb2fb7687b7b46ea5dce5de5a8003d3226df32dca56b8f0634604582",
+            "renderScale": 2,
+            "renderedWidth": 170,
+            "renderedHeight": 53
+          },
+          "entitySha256": "307d139990b770ebbf3e65e4f7029bde1999be1a08b1098679677180a6c0075f",
+          "printNameSha256": "00f98fc34eec99b6a3e1e35124ea33f8be51e8430aa8f00721cde3e3ccc823ca",
+          "titleSha256": "704515e24aaafe2ebac14b690bb0d5094bf7815c259094f3b7aa38549be15adb",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "a756df57ef92ee3ed012e9fd3cb7dcf304748deae65406f2f45bb9f86137471b"
+        },
+        {
+          "row": 5,
+          "side": "left",
+          "signatureY": 658.3,
+          "image": {
+            "rect": [
+              79.16,
+              641.358,
+              145.736,
+              667.236
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "34dd7beb6b2bc4953d575737d6d540479aa0ba6b5b6ead086be22eeaf89cba3b",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "554dc5229ace61d431a2e0b35f070e9177b19f2543e2700657f1e5c084710f9d",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "5152e7ce4ae6d63c3c277430f96096242ba6b08334a6207fc1b5590eeebf42ab"
+        },
+        {
+          "row": 1,
+          "side": "right",
+          "signatureY": 83.2,
+          "image": {
+            "rect": [
+              346.04,
+              65.358,
+              409.188,
+              91.236
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "bde5ee63808f488114c8307b2d9ea115e66793445aa16a37d2ffd2b6a924907b",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "728b34165e2ac51df87c5cb15551e16633bf629ef17dbdd60f83f21bed594f1e",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "6c97ff9359a943334b64fd92ddaee781b07ec799f0addb8a694dee9ef3ac5a96"
+        },
+        {
+          "row": 2,
+          "side": "right",
+          "signatureY": 232.8,
+          "image": {
+            "rect": [
+              344.12,
+              213.678,
+              407.268,
+              239.556
+            ],
+            "sourceImagePixelMd5": "8002828223d30fcc520ddec44122d252",
+            "visibleCropRgbSha256": "2b625a8b2442c252e79efb4369c21246f24b8282a90a7554faa232ae79c8f83d",
+            "renderScale": 2,
+            "renderedWidth": 127,
+            "renderedHeight": 53
+          },
+          "entitySha256": "212a0f2396c4833ff6477b8341a6d59ac9015aa675aa41c513c0879cb3b3c9ea",
+          "printNameSha256": "d00e424dbcd657cd13177b8d8674c37c4a04187e180a986e49f46dce1bb9600c",
+          "titleSha256": "573d7ad35e38fbb3b72389bc82cc73d2dfa6884dc977397c62fd1ce97c38e60c",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "cf50faaea0e724d42df682c8f99ddf5001e725219d0f1d069e47b02c5a22bf59"
+        },
+        {
+          "row": 3,
+          "side": "right",
+          "signatureY": 382.2,
+          "image": {
+            "rect": [
+              342.2,
+              364.398,
+              426.913,
+              390.276
+            ],
+            "sourceImagePixelMd5": "fedd565f85ad5cedb12d00db97f90056",
+            "visibleCropRgbSha256": "d612958e3ea401219f4a33ea2c420eeccadff15d28be9fd1eed1b428c676e3ed",
+            "renderScale": 2,
+            "renderedWidth": 170,
+            "renderedHeight": 53
+          },
+          "entitySha256": "887c6526082290b61804840d60d3d55ef194763bc920a93f5a3401967705631a",
+          "printNameSha256": "00f98fc34eec99b6a3e1e35124ea33f8be51e8430aa8f00721cde3e3ccc823ca",
+          "titleSha256": "704515e24aaafe2ebac14b690bb0d5094bf7815c259094f3b7aa38549be15adb",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "06692d6f51c09f812a5074673f41cf72dc39cdf8d3f11e06e205393f363a448a"
+        },
+        {
+          "row": 4,
+          "side": "right",
+          "signatureY": 520.2,
+          "image": {
+            "rect": [
+              344.12,
+              501.678,
+              396.651,
+              527.556
+            ],
+            "sourceImagePixelMd5": "bbf9bad442b2f037bc191f97d2e096b3",
+            "visibleCropRgbSha256": "d16d6e3ef65bcd16c6c24e974a645714db4c6a811fb894a18faa8d71461ca5cd",
+            "renderScale": 2,
+            "renderedWidth": 106,
+            "renderedHeight": 53
+          },
+          "entitySha256": "7c5da2d05ab66915a2140071578e361f2834107d760b7d4e550144cbaa5c598e",
+          "printNameSha256": "dcd5a3c2d4b60fcae971dcf719fd15e1c26ad7f56bb514842346ed0a3bc15e5f",
+          "titleSha256": "c149bc14e45c0d92e0adae72d5dfa10ad2fde44aebb562d6c1fedebf30ceaca1",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "4b2540252138601b6617010c423d8e72150b729c086749da776ffe9d4cce4a33"
+        },
+        {
+          "row": 5,
+          "side": "right",
+          "signatureY": 658.3,
+          "image": {
+            "rect": [
+              343.16,
+              639.438,
+              409.736,
+              665.316
+            ],
+            "sourceImagePixelMd5": "af7592e85d8ea634c74980b28650362c",
+            "visibleCropRgbSha256": "9832879edff54f534947bde6341cce8bdf2bdff1cbf35b6daf80d832f319f12b",
+            "renderScale": 2,
+            "renderedWidth": 134,
+            "renderedHeight": 53
+          },
+          "entitySha256": "350fafd1b250451a65e4ed3c4f030c9c8725bc9a0b6ee7635a63039b428d9607",
+          "printNameSha256": "343a04626ff226838daa7115f984e2e8085ea80b367b7f41971fbd2340d2ced9",
+          "titleSha256": "f50f5fc64f33d406d7ab43143ef0bda312bf4918a51936fd5dad256ac75e42c3",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "3eae4f65b346c15e6ed856b8b8910ea03effc68652ac9fa491d134cffc6bf94d"
+        }
+      ],
+      "geometryMatch": true,
+      "cardCount": 10,
+      "fullPositionedProjectionMatches": true,
+      "completeExpectedProjectionSha256": "4df320aacaf173ff8dfdc24688dc2aa2aff882f45f369e090fea743524ea2b25",
+      "completeCandidateProjectionSha256": "4df320aacaf173ff8dfdc24688dc2aa2aff882f45f369e090fea743524ea2b25",
+      "positionedUnits": [
+        "17b0ba637af74059364f03c4f34c55f6eee178c390d73ff3b2c4658df6fbcd43",
+        "5e2ae95c3c697749a2dd42e882bc4d58c5d2e07ee4b14349a9e37206519442df",
+        "6c97ff9359a943334b64fd92ddaee781b07ec799f0addb8a694dee9ef3ac5a96",
+        "5f28e9c6f80e34dfd5a51b06f6cb91cdf59b01147c125279926956ae2c24a7ab",
+        "cf50faaea0e724d42df682c8f99ddf5001e725219d0f1d069e47b02c5a22bf59",
+        "d21a69e55350172016bbcaff11cfbf46c45e7f67d19415a4519ee7eb5facb450",
+        "06692d6f51c09f812a5074673f41cf72dc39cdf8d3f11e06e205393f363a448a",
+        "a756df57ef92ee3ed012e9fd3cb7dcf304748deae65406f2f45bb9f86137471b",
+        "4b2540252138601b6617010c423d8e72150b729c086749da776ffe9d4cce4a33",
+        "5152e7ce4ae6d63c3c277430f96096242ba6b08334a6207fc1b5590eeebf42ab",
+        "3eae4f65b346c15e6ed856b8b8910ea03effc68652ac9fa491d134cffc6bf94d",
+        "b7daec3426f729ef122f5e2e2dcc1a91cf9db56a067abe6b9fc420eec4525446",
+        "f6fc84c9f21c24907d6bee6eec38cabab5fa9a7be8c4a7827fe9e56f245bd2d5"
+      ]
+    },
+    {
+      "page": 11,
+      "nonWhitespaceGlyphMultisetMatch": true,
+      "retainedCandidateTextSha256": "dc33484509150bd5323e4736f07157a94ed1a1e59d0559f5c7e6c18c9ff30849",
+      "popplerLayoutTextSha256": "2bf42c0eaa16f8c502a657d65ab7c86b9630075a5dd9abecbb61774a4b006ff8",
+      "interactiveWidgets": 0,
+      "signatureImages": 2,
+      "cards": [
+        {
+          "row": 1,
+          "side": "left",
+          "signatureY": 94.7,
+          "image": {
+            "rect": [
+              79.16,
+              76.398,
+              132.686,
+              102.276
+            ],
+            "sourceImagePixelMd5": "fc8618457dd4e9a0d0b7562174e4153a",
+            "visibleCropRgbSha256": "e4459428d41d79dce8bf40dc52a881afd094aac2a1b514de48a75f9460bfd434",
+            "renderScale": 2,
+            "renderedWidth": 108,
+            "renderedHeight": 53
+          },
+          "entitySha256": "468b1d87050407ea908e2a58a42f6122480a2e600e7bd6f14454449e5794d324",
+          "printNameSha256": "8451d1189f1adc15de226fa1bc821e4dddc39b5d2fa75bb71bd9d08280f08b85",
+          "titleSha256": "591e962e7514d1cce4a0d6d9c0c6539f9c41adec8751bcc14409fcebd7497ded",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "976c8a9620d2f50a25ede155ef48706b7feb5edf1a4a81caa20be7df8af25365"
+        },
+        {
+          "row": 1,
+          "side": "right",
+          "signatureY": 83.2,
+          "image": {
+            "rect": [
+              345.08,
+              64.398,
+              398.607,
+              90.276
+            ],
+            "sourceImagePixelMd5": "fc8618457dd4e9a0d0b7562174e4153a",
+            "visibleCropRgbSha256": "bc626d52d09e4a1ecff7279b3e4382684eac52353e4633af56f4004b8719b1b1",
+            "renderScale": 2,
+            "renderedWidth": 108,
+            "renderedHeight": 53
+          },
+          "entitySha256": "617eadeab9da7ee3cf96cdd8f7061d198d160470a136b45680b51f9655465951",
+          "printNameSha256": "8451d1189f1adc15de226fa1bc821e4dddc39b5d2fa75bb71bd9d08280f08b85",
+          "titleSha256": "591e962e7514d1cce4a0d6d9c0c6539f9c41adec8751bcc14409fcebd7497ded",
+          "dateSha256": "9f065e6137dcec658428398bb91176d774e749c5d4b96a6b88d73b20ec1ecc98",
+          "fullScopeSha256": "edb912f27a8f3605759ece2441b9778a9e48fb2f5d9bd65ac9dc9a2256ffd0c6"
+        }
+      ],
+      "geometryMatch": true,
+      "cardCount": 2,
+      "fullPositionedProjectionMatches": true,
+      "completeExpectedProjectionSha256": "fb9e77414aad40cdddcc86bdacb3b041af8b195734ab764a37d43cadd949f82a",
+      "completeCandidateProjectionSha256": "fb9e77414aad40cdddcc86bdacb3b041af8b195734ab764a37d43cadd949f82a",
+      "positionedUnits": [
+        "17b0ba637af74059364f03c4f34c55f6eee178c390d73ff3b2c4658df6fbcd43",
+        "976c8a9620d2f50a25ede155ef48706b7feb5edf1a4a81caa20be7df8af25365",
+        "edb912f27a8f3605759ece2441b9778a9e48fb2f5d9bd65ac9dc9a2256ffd0c6",
+        "f7cc8357689e4fcb74fcc544053b3f17d73ac61af99572195c4d01ef1ce4a0b4",
+        "f6fc84c9f21c24907d6bee6eec38cabab5fa9a7be8c4a7827fe9e56f245bd2d5"
+      ]
+    },
+    {
+      "page": 15,
+      "nonWhitespaceGlyphMultisetMatch": true,
+      "retainedCandidateTextSha256": "326ddaca943eb42f49f518028fdc3e7756ed1ea14846ea5e602e1c7ae71b7f48",
+      "popplerLayoutTextSha256": "0785f527373590a1893c7d265271a97c3e27333bdd47e1522eaffdc80a562999",
+      "interactiveWidgets": 0,
+      "signatureImages": 1,
+      "signatureAttribution": {
+        "signatureCaptionY": 486.76,
+        "signatureRect": [
+          118.04,
+          477.678,
+          189.595,
+          505.353
+        ],
+        "dateY": 513.27,
+        "dateX": 122.58,
+        "roleY": 532.72,
+        "dateSha256": "29242c1c5753eef4ef8ddc78d35aeafa7f42b2ea2e48941d2f771c3b0c75048e",
+        "pdfStreamDateAfterProcessorRole": true
+      },
+      "geometryMatch": true,
+      "misplacedSameDateHeld": true,
+      "fullPositionedProjectionMatches": true,
+      "completeExpectedProjectionSha256": "0785f527373590a1893c7d265271a97c3e27333bdd47e1522eaffdc80a562999",
+      "completeCandidateProjectionSha256": "0785f527373590a1893c7d265271a97c3e27333bdd47e1522eaffdc80a562999",
+      "positionedUnits": [
+        "17b0ba637af74059364f03c4f34c55f6eee178c390d73ff3b2c4658df6fbcd43",
+        "1d772e70b363cfbde81abfef987397dd1b642b1e2388e503aeb7919610c43f32",
+        "2ba0a5a1198df65a070faebece49825ea6a02dd5065ca7dd8791cf6d93176780",
+        "edf678bf8b50c1eda44b1258af7233ae7559b99f6e00d89349fa0495b8139128",
+        "b5ed5e3cb9c50e198c19febbf881e8f4ae462b7399641dd520e3db330e9794e5",
+        "dd16ec5d15da21b9891f4a4fbb2054c323a0fceec482ef192d66eea93d0f1462",
+        "fa0882e21637cbe7c0a19edfd5a01054822768cdc81ca66f639d3c4568c669a0",
+        "815731152bdcb93746c2ddc156fc1ea4d6a322c975b8b9283d3ef73fb0217a15",
+        "368bcfabcf9d91e638ea052caeb4c8815b47f66569033da92425110ae3796514",
+        "d9bad95eaed6ca251b40527ce9e41fff52922c04993927963feb9c70932688a2",
+        "20f7822c89acd302a1f5ef53ba758588a18b04391735c66592f1c7f98f6e0c47",
+        "e20d08b7cfc9abfcd4af4525ba7aefa07ac8bcb555a93d4d2042415e40117193",
+        "9a3e19fa7086e9305128072c31eaf2f871d152118fdf63fd205ddd4adcfefcb4",
+        "baa3764e3526062adbe71a1eae8017a1e8b183cdc1478799f12b84f9afdeb130",
+        "433c3507c372d907a357bb02e4632eebc85431812c03aa44ac31b6a66dc26e91",
+        "3c6155893feb86112bee1e80bcca57b532bef3bfe00600890b86daebd5624d15",
+        "a584dba02dda7916d916946da87122b7bdbf8f06b6ae4f1edfdd52d9cdaa9c30",
+        "c0863dfcdf4609242c5b0aed12cc6011bd7d0cbdaec0c07691dc1b9a426e18e9",
+        "368bcfabcf9d91e638ea052caeb4c8815b47f66569033da92425110ae3796514",
+        "d9bad95eaed6ca251b40527ce9e41fff52922c04993927963feb9c70932688a2",
+        "20f7822c89acd302a1f5ef53ba758588a18b04391735c66592f1c7f98f6e0c47",
+        "29242c1c5753eef4ef8ddc78d35aeafa7f42b2ea2e48941d2f771c3b0c75048e",
+        "236419d9360a574ad03c17e8927a00affd7653fc20b0bb3c7f9a62bcc51e9fd0",
+        "fddbc689e7a17bf28ce11caaadff3ed13b680fbf088a5f306d033ce21ac00036",
+        "fff3dec1a01a18edb635223c35c738fb9012c71bf015c47e33a8ca9666053f64",
+        "a1874554b4cc352a897d1cd2756267c664c57e13fee5a75754cfd1944dae0cd1",
+        "e23a2a46c64aba604feade28fae2ce18b9484e3e13e40a0ac0afb5af90bafbec",
+        "5fa86b0f36a00778912aaf530b593c28e3956350475a41ea599e33c3c6b5a424",
+        "ff11f59eab050df852815f2b8e970634c1f678e544a8ead225a8f030f578f32f",
+        "afbb9b82644996c2015a7f7386f58e1e9edef38269f365c8fba57db3a4e71ec8",
+        "b509fdb488d4f6437436feba3067958816ff17db987d907ebb04994f15c8b169",
+        "fff3dec1a01a18edb635223c35c738fb9012c71bf015c47e33a8ca9666053f64",
+        "933e5d910229cdc6ae4bc566b407e2d9412c8c43b40ccba815a04d0dffd9a0d0",
+        "1d5c683901e0a4a13ad03a905b5f22bfe95c6fab6d6f2ca8d911810d145962fa",
+        "4981331239beb38f4caeb4fd8400a36f6f7f0c42177635008b410b4c766d5468",
+        "68e1a4bd6680c97a41b6acb2089d5336e8d46beab9234f0246be09ca17e2cc23",
+        "f04b4ac77328ec6dc044152f1c1bb9599d1bb48a6bbd431b744f0375b90781a3",
+        "b56f939ca3f88763b2387646da1d6132de32fb273733b3a1076132cc280efdc6",
+        "202ae3b7c312ced1626ab78c6383dc127189e135cdd94ea6acd80b143b7382ca",
+        "f6fc84c9f21c24907d6bee6eec38cabab5fa9a7be8c4a7827fe9e56f245bd2d5"
+      ]
+    }
+  ],
+  "candidateCrossReadProjection": {
+    "unchangedMatchingPages": 10,
+    "positionedMatchingPages": 7,
+    "signedCards": 43,
+    "blankCards": 1,
+    "isolatedDatedSignature": 1,
+    "alteredByteDigestRejected": true
+  },
+  "geometricRoleAssociationsOnly": true,
+  "candidateCurrentPrivateGate": "hold",
+  "limitations": [
+    "Same character multiset is an observation about the compared extracted text, with physical positions verified separately.",
+    "Cross-reader geometry verifies association for these source bytes. Graphical signature pixels are scoped to a card and retained as PDF bytes, with image digests as evidence. It does not authenticate signers.",
+    "The current Engine 6 transcript stores neither positioned text nor image scope and still holds. This offline harness adds zero live observations."
+  ]
+}

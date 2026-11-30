@@ -1,0 +1,206 @@
+[
+  {
+    "policyId": "5ee82ff93af632a20861dd4",
+    "company": "Atlassian",
+    "sourceUrl": "https://www.atlassian.com/legal/data-processing-addendum",
+    "endpoint": "https://wac-cdn.atlassian.com/dam/jcr:2e292e18-e0a9-493d-84b6-162bc8c4eec8/Atlassian_EU%20SCCs_SIGNED_April%202024.pdf?cdnVersion=3703",
+    "rawPdfSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+    "rawParentSha256": "ab8fe7763a0e735112e81db52493e526112644feee2cda9886780ce908b978f5",
+    "heldBefore": [
+      "completeness_unexpected_units",
+      "completeness_order_mismatch",
+      "independent_content_inventory_mismatch",
+      "removed_document_content_unreviewed"
+    ],
+    "heldAfter": [],
+    "annexReceipts": [
+      {
+        "id": "annex-1",
+        "state": "matched",
+        "reasons": []
+      }
+    ],
+    "stagedArchiveOnly": true,
+    "publicEligibility": false,
+    "mutatedPdfHeld": true,
+    "exactGeometryPageHashes": [
+      {
+        "page": 1,
+        "sha256": "bbb75b94c9f99257377c49a61712d9d28babd33f76557a90c6137c74a8284266",
+        "widgetCount": 1
+      },
+      {
+        "page": 2,
+        "sha256": "37637bffdd8edf37ba79e8f7e05f7317d57d5901847feb1b33389390f8cf3f72",
+        "widgetCount": 1
+      },
+      {
+        "page": 3,
+        "sha256": "b61e02f5571f9d6967458b63257f0f346797812fbedeb7a7f59ec43b70abc4a0",
+        "widgetCount": 1
+      },
+      {
+        "page": 4,
+        "sha256": "15e1ffb4021382843451a6b1b38206d2a361c16621e6ba8b2c91ea524cae6854",
+        "widgetCount": 1
+      },
+      {
+        "page": 5,
+        "sha256": "2d804a40f7fda0e76c8c9d78383db0a3a61b2f9e135bea9687b5f929d15548f6",
+        "widgetCount": 1
+      },
+      {
+        "page": 6,
+        "sha256": "fef342094d140b7740795ac9fd3eb5ba8149cbc26c0a4c01a02da2de91619a0e",
+        "widgetCount": 1
+      },
+      {
+        "page": 7,
+        "sha256": "6f99f586cff440cf1b913b522a91fb5e721d2acdcc1b3c8c772d52317f9fe933",
+        "widgetCount": 1
+      },
+      {
+        "page": 8,
+        "sha256": "a61bf2f4fe92645744f25adc66050977cc8a92170fb5314bf50c8fb9552556e8",
+        "widgetCount": 1
+      },
+      {
+        "page": 9,
+        "sha256": "1e4fa15bf550dcc1d6651313eca9a30f28af5abedfa652ff588473c383de945c",
+        "widgetCount": 1
+      },
+      {
+        "page": 10,
+        "sha256": "00490e0ee37f9071b1adca82191d94184cd851ae06dede591b14d97d96283aec",
+        "widgetCount": 1
+      },
+      {
+        "page": 11,
+        "sha256": "e4a62c00d4d620f7e86db86fae58cc1657ffa18ba08a855f6ae325450297982d",
+        "widgetCount": 1
+      },
+      {
+        "page": 12,
+        "sha256": "177d3db4039bae9b80095f611160730e39f5c7d2e95f82b5bbedd1e69740e0ed",
+        "widgetCount": 1
+      },
+      {
+        "page": 13,
+        "sha256": "d4af8177f3acc0bca84d1cac2537177dd8d0f7edfc21aa1b506e647089aa4366",
+        "widgetCount": 1
+      },
+      {
+        "page": 14,
+        "sha256": "bfe51cd88349ef1adc364df01ee682728910364e7e37463b2fb85ee2f8bcc2c7",
+        "widgetCount": 1
+      },
+      {
+        "page": 15,
+        "sha256": "8fe579a95e1863c79dff0ba12b50a293621cebe4f241d0e6205c6fb881eba7a2",
+        "widgetCount": 1
+      },
+      {
+        "page": 16,
+        "sha256": "7e52b6a3793ce0afd7828d316da8a869e5bc69354fbc8ae7ac1ea1dd38dcae95",
+        "widgetCount": 1
+      },
+      {
+        "page": 17,
+        "sha256": "cdc110a51a97420a971a0ac36b1168b9db23cab9e88589fae655fe91e5cda92e",
+        "widgetCount": 7
+      },
+      {
+        "page": 18,
+        "sha256": "545d4cc5ff6a2c5d09a1a64b3c450d79c2b321ca827d0bbebd70e54afefb652e",
+        "widgetCount": 1
+      },
+      {
+        "page": 19,
+        "sha256": "246942c123db80809c53d59b8635787da92af9f8f290b76d0174c336d833a2f5",
+        "widgetCount": 1
+      },
+      {
+        "page": 20,
+        "sha256": "8c95ed8ba84b4dcfe84ee89e527cc62df51ebed3e7b4f5ad2bd3ce089e231afb",
+        "widgetCount": 1
+      }
+    ],
+    "matchedAttachment": true,
+    "parentInventory": "matched_reviewed_inventory",
+    "linkState": "matched",
+    "missingLinks": 0,
+    "unexpectedLinks": 0,
+    "eligiblePrivateReplay": true,
+    "pageCount": 20
+  },
+  {
+    "policyId": "a8ab06701346a8d60eff923",
+    "company": "Salesforce",
+    "sourceUrl": "https://www.salesforce.com/company/privacy/",
+    "endpoint": "https://www.salesforce.com/en-us/wp-content/uploads/sites/4/documents/legal/Agreements/data-processing-addendum.pdf?bc=HL",
+    "rawPdfSha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+    "rawParentSha256": "a8c9164068b7095410c8acc79b5fb6ffa682db79240fd638b3013644eef0314f",
+    "heldBefore": [
+      "completeness_reference_units_missing",
+      "completeness_unexpected_units",
+      "completeness_order_mismatch",
+      "independent_content_inventory_mismatch",
+      "document_header_metadata_unreviewed"
+    ],
+    "heldAfter": [],
+    "annexReceipts": [
+      {
+        "id": "annex-1",
+        "state": "matched",
+        "reasons": []
+      }
+    ],
+    "stagedArchiveOnly": true,
+    "publicEligibility": false,
+    "mutatedPdfHeld": true,
+    "exactGeometryPageHashes": [
+      {
+        "page": 6,
+        "sha256": "efdd9bc7c3ba3c233070bb0d71fbd20251a5ab2ff1250ea322298e8a5e4011df",
+        "widgetCount": 0
+      },
+      {
+        "page": 7,
+        "sha256": "95bd043c84973f0e5aeb818206e695dd6acef7e6b8754c25e0c9bc675f7e8c4d",
+        "widgetCount": 0
+      },
+      {
+        "page": 8,
+        "sha256": "806861c4249cbaf4c2a617198f16fd7d359a320220595e9c74a56d46ed61ed8b",
+        "widgetCount": 0
+      },
+      {
+        "page": 9,
+        "sha256": "3b383f43d7e505721e9a9da52fe99d0eb3069a71b09922db25ebbb4f36d605a3",
+        "widgetCount": 0
+      },
+      {
+        "page": 10,
+        "sha256": "edbd5306b530f1242b0069a48efcd7c0bb29a04af33b164bf5df0ade59a25d13",
+        "widgetCount": 0
+      },
+      {
+        "page": 11,
+        "sha256": "97c0950f17ee3a978b92a5081b0d397a13fb7ac7c5f3c0c33ae2029eac22c933",
+        "widgetCount": 0
+      },
+      {
+        "page": 15,
+        "sha256": "2c828eb4d03c01f596206186ca83e732b48b49fc33dbf838399049c66b800acc",
+        "widgetCount": 0
+      }
+    ],
+    "matchedAttachment": true,
+    "parentInventory": "matched_reviewed_inventory",
+    "linkState": "matched",
+    "missingLinks": 0,
+    "unexpectedLinks": 0,
+    "eligiblePrivateReplay": true,
+    "pageCount": 17
+  }
+]

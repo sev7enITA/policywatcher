@@ -1,0 +1,204 @@
+[
+  {
+    "id": "4b255c8b-197c-4046-b848-bce7e1485583",
+    "company": "Google",
+    "name": "Privacy Policy",
+    "sourceUrl": "https://policies.google.com/privacy?hl=it",
+    "selector": "#main-content[role=\"article\"]",
+    "sourceSha256": "182c51fb9e7ba977087a797db23d661e1c89166679d66719d873a7c4e7012a24",
+    "referenceSha256": "a43ee3f3f7925712d7a4830046d997341f5b80fd7381a12db1b187ffc22c2bbf",
+    "outsidePins": 7,
+    "excludedUi": 2,
+    "archived": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 419,
+      "observedUnits": 419,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "retainedLive": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 419,
+      "observedUnits": 419,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "controls": {
+      "clauseDeletionHeld": true,
+      "chromeDriftHeld": true,
+      "ambiguousScopeHeld": true,
+      "outsideLegalEvidenceHeld": true,
+      "realFootnoteDefinitionDeletionHeld": true,
+      "tableRowDeletionHeld": true
+    }
+  },
+  {
+    "id": "11539eab-9c04-4d21-8496-ac21de3bc7e2",
+    "company": "Google",
+    "name": "Privacy Policy",
+    "sourceUrl": "https://policies.google.com/privacy?hl=en",
+    "selector": "#main-content[role=\"article\"]",
+    "sourceSha256": "5f555e7cf3e4983c08877ae8232e240289901cf567a682cf4334c16debdc5f5c",
+    "referenceSha256": "09c921d819af3aa051920cef7a4cceb8928e740d86ed3377a497738f2e4e419c",
+    "outsidePins": 7,
+    "excludedUi": 2,
+    "archived": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 419,
+      "observedUnits": 419,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "retainedLive": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 419,
+      "observedUnits": 419,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "controls": {
+      "clauseDeletionHeld": true,
+      "chromeDriftHeld": true,
+      "ambiguousScopeHeld": true,
+      "outsideLegalEvidenceHeld": true,
+      "realFootnoteDefinitionDeletionHeld": true,
+      "tableRowDeletionHeld": true
+    }
+  },
+  {
+    "id": "fef3c1a1-5802-4aac-aaf4-8ca5db60c85a",
+    "company": "Google",
+    "name": "AI Terms of Service",
+    "sourceUrl": "https://policies.google.com/terms/generative-ai",
+    "selector": "#main-content[role=\"article\"]",
+    "sourceSha256": "cc446f43c8d9461a2069fa68737121d4fb752ad57013375873e689a2d6bf1ede",
+    "referenceSha256": "8c2a6ce3f33aea9d96748aec2f867c793e8237a87a4c97c1d8f64853ae23b57f",
+    "outsidePins": 6,
+    "excludedUi": 0,
+    "archived": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 17,
+      "observedUnits": 17,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "retainedLive": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 17,
+      "observedUnits": 17,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "controls": {
+      "clauseDeletionHeld": true,
+      "chromeDriftHeld": true,
+      "ambiguousScopeHeld": true,
+      "outsideLegalEvidenceHeld": true,
+      "authoredApplicabilityNoticeDeletionHeld": true
+    }
+  },
+  {
+    "id": "f8790fb1-f068-4209-af8a-c4b4eb1c6a0b",
+    "company": "Google",
+    "name": "Google Terms of Service",
+    "sourceUrl": "https://policies.google.com/terms?hl=en",
+    "selector": "#main-content[role=\"article\"]",
+    "sourceSha256": "95cdde999558079690f4a8a9957d194a6a696073aea96b7cdf4bedea615d676c",
+    "referenceSha256": "dc5d149fb0da0ca987c323f201dcd6eb3ffa81ae291feabe1e7b0cbb22daf51e",
+    "outsidePins": 7,
+    "excludedUi": 2,
+    "archived": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 326,
+      "observedUnits": 326,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "retainedLive": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 326,
+      "observedUnits": 326,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "controls": {
+      "clauseDeletionHeld": true,
+      "chromeDriftHeld": true,
+      "ambiguousScopeHeld": true,
+      "outsideLegalEvidenceHeld": true,
+      "tableRowDeletionHeld": true
+    }
+  },
+  {
+    "id": "2109a76273ace44c95c1cda",
+    "company": "Google Cloud",
+    "name": "Cloud Data Processing Addendum",
+    "sourceUrl": "https://cloud.google.com/terms/data-processing-addendum",
+    "selector": "article#cloud-site",
+    "sourceSha256": "9000270c67092ea562653af294979ce88f2ab052a21cca6198cf89880836001c",
+    "referenceSha256": "dc00ac09ebce0d385ddd93e8bfdec547bcd128e71359b5b6d7b3dbbbda3b23db",
+    "outsidePins": 8,
+    "excludedUi": 1,
+    "archived": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 577,
+      "observedUnits": 577,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "retainedLive": {
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 577,
+      "observedUnits": 577,
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "missingLinks": 0,
+      "unexpectedLinks": 0
+    },
+    "controls": {
+      "clauseDeletionHeld": true,
+      "chromeDriftHeld": true,
+      "ambiguousScopeHeld": true,
+      "outsideLegalEvidenceHeld": true,
+      "nestedLegalAmendmentClauseDeletionHeld": true
+    }
+  }
+]
