@@ -3,9 +3,11 @@
   "files": {
     "scraper:transform": "2c5af1a3e12ff80f09413c2897a736ac07b99ea57db2d22df627d454e89cbf3a",
     "engine:document": "f30b837c6eb185acf9b755b5dd1090a8cafb3de45c04b175f309461371f0a503",
-    "engine:transform": "d70fcb9a7dfedef848299220338bc593f8668b8c00b1c1fa5d667c7046607011",
+    "engine:transform": "8eacf7f7d62bb64965532a4639eed2b44a0a470e521fdbbdfb0dd12cfba758bd",
     "sourceReliability:identity": "116ee89de41eedb80dac797c4d7d96397a3f011c1a1398f5e1432cd15750d70a",
-    "src/lib/engine/coverage.ts": "06f125416e059c16f8310952007472b2f795c69dcb50aa75b7ea167f777e96f0",
+    "src/lib/engine/coverage.ts": "d9cc9c386479a19bd5c765ba63e27a1581b691cc68700e24a3f222ae7e5db06f",
+    "src/lib/engine/reviewedDocumentScope.ts": "ddd33a05a175e6421fe2151041ee6a96113190db6d7fdc039d2ae4067b460a23",
+    "src/lib/engine/reviewedPdfStructure.ts": "009ee37d303e1bb397a834a5e4bb30b0edf1e2ce7611219d00e4d47cc346158e",
     "src/lib/pdfPolicy.ts": "097f9ff61fb755a61b1c42dde46bb295d264820e31685242f4d020652dc73866",
     "src/lib/acquisitionScope.ts": "e3cc3ec89c8f223af18ee6c9c62f1dae3b7cb59268ac30037f2338782abc38d9"
   },
@@ -111,5 +113,5 @@
       "integrity": "sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg=="
     }
   },
-  "hash": "b5b3840dac46443c168d7d627ebc24aaf7fb1c42d1a8c8c0713e4841e72e1d9f"
+  "hash": "cb5ef83dc31c8bc2ceaf63dfe127a389076b331a06c5b1a03727fdf424958fbc"
 }

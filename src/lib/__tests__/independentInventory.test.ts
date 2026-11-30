@@ -5,6 +5,7 @@ import { assessCoverage, coverageInventoryDigest, coverageScopeId, observedCover
   parseCoverageInventory, publicationCoverageSatisfied, type AttachmentCapture, type CoverageEvidence, type ReviewedCoverageInventory } from '../engine/coverage';
 import { reviewedFixture } from './fixtures/independentCoverage';
 import type { TransportProof } from '../scraper';
+import { normalizedPdfTextSha256, parseReviewedPdfStructure, type ReviewedPdfStructure } from '../engine/reviewedPdfStructure';
 
 const mainUrl = 'https://example.org/terms';
 const attachmentUrl = 'https://example.org/annex';
@@ -215,6 +216,75 @@ describe('bounded attachment acquisition and retained evidence', () => {
           reference: { ...coverage.reference, url: endpoint, sha256: bytesSha256 } }) };
     });
     expect(() => parseCoverageInventory(seal(ref))).toThrow('duplicate_attachment_endpoint');
+  });
+  it('uses an independently pinned PDF page projection without waiving other evidence gates', async () => {
+    const value = input();
+    const ref = value.contract!.completenessInventory!;
+    const firstPage = 'Required retention notices must preserve all records for the reviewed contractual period.';
+    const secondPage = 'Escalation contacts must receive the request through the approved and documented channel.';
+    const attachment = ref.attachments![0];
+    const originalPdf = Buffer.from('%PDF-1.7 synthetic structure fixture');
+    attachment.mediaType = 'application/pdf';
+    attachment.bytesSha256 = sha(originalPdf);
+    const reference = legacy(firstPage + '\n\n' + secondPage, attachmentUrl);
+    attachment.coverage = seal({ ...reference, reference: { ...reference.reference, sha256: attachment.bytesSha256 } });
+    attachment.reviewedPdfStructure = parseReviewedPdfStructure({ schemaVersion: 1,
+      pages: [firstPage, secondPage].map((page, index) => ({ page: index + 1, normalizedTextSha256: digest(page),
+        units: [['paragraph', page.split(' ').length, attachment.coverage.units.findIndex(unit => unit.textSha256 === digest(page))]] })),
+    }, attachment.coverage.units);
+    value.contract!.completenessInventory = parseCoverageInventory(seal(ref));
+    expect(value.contract!.completenessInventory.attachments![0].reviewedPdfStructure).toEqual(attachment.reviewedPdfStructure);
+
+    const wrapAt = firstPage.indexOf(' all');
+    const page1 = (issue = 'pdf_alternate_reading_order_unreviewed') =>
+      `<section data-pw-pdf-page="1" data-pw-pdf-backend="pdfium" data-pw-pdf-issues="${issue}">
+        <p>${firstPage.slice(0, wrapAt)}</p><p>${firstPage.slice(wrapAt).trimStart()}</p></section>`;
+    const page2 = `<section data-pw-pdf-page="2" data-pw-pdf-backend="pdfjs"><p>${secondPage}</p></section>`;
+    const html = '<html><article>' + page1() + page2 + '</article></html>';
+    const makeFetch = (body: string, retained = originalPdf, language = 'en') => vi.fn(async () => ({
+      bytes: retained, html: body, status: 200, finalUrl: attachmentUrl, mediaType: 'application/pdf', language,
+      transportProof: { ...proof, receivedBytes: retained.byteLength, declaredContentLength: retained.byteLength },
+    }));
+    const result = await acquire(value, rootTransport, makeFetch(html));
+    expect(result.eligible).toBe(true);
+    expect(result.coverage?.detail.matchedAttachments).toBe(1);
+    expect(publicationCoverageSatisfied({ eligible: result.eligible, coverage: result.coverage })).toBe(false);
+    const body = stored.bodies[0] as Parameters<typeof assessCapture>[0];
+    expect(body.attachments![0].document.text).toBe(firstPage + '\n\n' + secondPage);
+    expect(body.attachments![0].pdfPages?.[0].normalizedTextSha256).toBe(normalizedPdfTextSha256(firstPage));
+
+    for (const mutated of [
+      makeFetch(html.replace('all records', 'every record')),
+      makeFetch(html.replace(page2, '')),
+      makeFetch(html.replace(page1() + page2, page2 + page1())),
+      makeFetch(html.replace(page1(), page1('pdf_line_order_unreviewed'))),
+      makeFetch(html.replace('<p>Required', '<p data-pw-pdf-widget="true">Required')),
+      makeFetch(html.replace('pdf_alternate_reading_order_unreviewed', 'hidden_document_content_unresolved')),
+      makeFetch(html.replace('</article>', '<section data-pw-pdf-page="3">Unexpected text</section></article>')),
+      makeFetch(html, Buffer.from('%PDF-1.7 different retained bytes')),
+      makeFetch(html, originalPdf, 'it'),
+    ]) {
+      const held = await acquire(value, rootTransport, mutated);
+      expect(held.eligible).toBe(false);
+      expect(held.coverage?.detail.matchedAttachments).toBe(0);
+    }
+    const tampered = structuredClone(body);
+    tampered.attachments![0].document = structureDocument(secondPage + '\n\n' + firstPage);
+    expect(assessCapture(tampered, value.contract, mainUrl).coverage.detail.attachments[0].reasons).toContain('attachment_pdf_structure_mismatch');
+  });
+  it('rejects malformed, reassigned or unbounded reviewed PDF structure', () => {
+    const page = { page: 1, normalizedTextSha256: digest('sample'), units: [['paragraph', 1, 0]] };
+    const references = [{ textSha256: digest('sample'), occurrences: 1 }];
+    expect(() => parseReviewedPdfStructure({ schemaVersion: 1, pages: [page, page] }, references)).toThrow('invalid_reviewed_pdf_structure');
+    expect(() => parseReviewedPdfStructure({ schemaVersion: 1, pages: [{ ...page, units: [['paragraph', 250_001, 0]] }] }, references))
+      .toThrow('invalid_reviewed_pdf_structure');
+    expect(() => parseReviewedPdfStructure({ schemaVersion: 1, pages: [{ ...page, units: [['paragraph', 1, 1]] }] }, references))
+      .toThrow('invalid_reviewed_pdf_structure');
+    const ref = inventory(true);
+    ref.attachments![0].reviewedPdfStructure = { schemaVersion: 1, pages: [page] } as ReviewedPdfStructure;
+    expect(() => parseCoverageInventory(seal(ref))).toThrow('reviewed_pdf_reference_bytes_mismatch');
+    ref.attachments![0].mediaType = 'application/pdf';
+    expect(() => parseCoverageInventory(seal(ref))).toThrow('reviewed_pdf_reference_bytes_mismatch');
   });
   it('holds cross-origin attachments without issuing an unleased request', async () => {
     const value = input(); const ref = value.contract!.completenessInventory!;

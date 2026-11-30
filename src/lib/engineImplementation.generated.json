@@ -215,7 +215,7 @@
     ],
     [
       "src/app/api/admin/engine/route.ts",
-      "7bf337e511c48a18b4196f0fda9fd2282ab7c48fed2b07097bff46804d8ae6cc"
+      "f016f1fe1351b6ee99cd933a8e6705384e8613bf405d5febfb17c18c4c272087"
     ],
     [
       "src/app/api/cron/check-all/route.ts",
@@ -331,7 +331,7 @@
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "1e504bea70038705f2aa5f90dcec667233af69767a8e70770e39cb7f2e1ae26f"
+      "ddc4fa54b2228af01e3f94c91bd4e60c9d4f61e496db8875100c91f6b269c10b"
     ],
     [
       "src/lib/engine/channelReports.ts",
@@ -351,11 +351,11 @@
     ],
     [
       "src/lib/engine/coverage.ts",
-      "06f125416e059c16f8310952007472b2f795c69dcb50aa75b7ea167f777e96f0"
+      "d9cc9c386479a19bd5c765ba63e27a1581b691cc68700e24a3f222ae7e5db06f"
     ],
     [
       "src/lib/engine/document.ts",
-      "410ca7d98af90f658584d476a4aef26efc06077ed2a4643c984cf284963b9c64"
+      "c7083ada10af7e16938f7801f08d0f7bd879bf6527b6d946accce332a0a68587"
     ],
     [
       "src/lib/engine/failures.ts",
@@ -387,7 +387,11 @@
     ],
     [
       "src/lib/engine/reviewedDocumentScope.ts",
-      "be715c4527e3fad0841e5fb2704fb2cca233c5ff652caa8eb685bf65923e2dde"
+      "ddd33a05a175e6421fe2151041ee6a96113190db6d7fdc039d2ae4067b460a23"
+    ],
+    [
+      "src/lib/engine/reviewedPdfStructure.ts",
+      "009ee37d303e1bb397a834a5e4bb30b0edf1e2ce7611219d00e4d47cc346158e"
     ],
     [
       "src/lib/engine/store.ts",
@@ -399,7 +403,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "efa568f0ea3648ac5f43795832e51d6d51961bc345ece12776de2e2b90703e1b"
+      "e5abc8e583b1716a02a632335a2721feba7728a7300ae61d1ee77f79489c46a8"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -546,5 +550,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "05317366ab5f207d6212fb2636d128cf23bebe8528327f951fd4b2ee62c505b2"
+  "hash": "cd50492a7d8f19db23c8eb89c9c1ab9b299b299c72bbeb56b0a7ed6b405f34f4"
 }

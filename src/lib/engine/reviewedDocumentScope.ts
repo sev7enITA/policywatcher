@@ -2,7 +2,7 @@ import type { CheerioAPI } from 'cheerio';
 import { isTag, type AnyNode, type Element } from 'domhandler';
 import { digest, type ReviewedDocumentScope } from './document';
 
-const semanticRoots = 'main,article,[role="main"]';
+const semanticRoots = 'main,article,[role="main"],[role="article"]';
 const unsuitableRoot = 'nav,footer,aside,[role="banner"],[role="contentinfo"],[role="dialog"],[hidden],[aria-hidden="true"],template,script,style';
 
 export function matchReviewedDocumentScope($: CheerioAPI, scope: ReviewedDocumentScope):

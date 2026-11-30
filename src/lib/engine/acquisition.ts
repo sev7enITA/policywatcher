@@ -8,6 +8,7 @@ import { digest, normalized, structureDocument, assessDocument, type SourceContr
 import { DAILY_MS, putArtifact, readArtifact, type TaskInput, type Tx } from './store';
 import type { AttachmentCapture, CoverageReceipt, PdfPageEvidence } from './coverage';
 import { matchReviewedDocumentScope } from './reviewedDocumentScope';
+import { normalizedPdfTextSha256, projectReviewedPdfStructure, type PdfPageInput } from './reviewedPdfStructure';
 
 export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
@@ -16,7 +17,8 @@ export interface CaptureBody {
   pdfPages?: PdfPageEvidence[];
   entity?: { artifactId: string; sha256: string };
   extraction?: { retainedDisclosureIds: string[]; retainedDocumentHeaders: number; restoredTitleFromDom: boolean; retainedUnstructuredRuns?: number; issues?: Array<{ reason: string; target: string | null; chars: number }>;
-    reviewedDocumentScopeHash?: string; reviewedExclusionHash?: string; appliedExclusions?: Array<{ selector: string; htmlSha256: string; reviewNote: string }> };
+    reviewedDocumentScopeHash?: string; reviewedHeaderMetadataHash?: string; reviewedExclusionHash?: string;
+    appliedExclusions?: Array<{ selector: string; htmlSha256: string; reviewNote: string }> };
 }
 export interface Observation {
   artifactId: string | null; observedAt: string; source: string; httpStatus: number; finalUrl: string;
@@ -24,6 +26,24 @@ export interface Observation {
   coverage?: CoverageReceipt; transportProof?: TransportProof;
   diagnostics: Array<{ source: string; status: number; reason: string; transportProof?: TransportProof }>;
   cache?: { key: string; etag: string | null; lastModified: string | null; profileHash: string };
+}
+
+function readPdfPages(source: ReturnType<typeof load>): PdfPageInput[] {
+  const pages: PdfPageInput[] = [];
+  const sections = source('article > section[data-pw-pdf-page]');
+  if (sections.length > 250) return [];
+  for (const section of sections.toArray()) {
+    const node = source(section);
+    const page = Number(node.attr('data-pw-pdf-page'));
+    const backend = node.attr('data-pw-pdf-backend');
+    if (page !== pages.length + 1 || (backend !== 'pdfjs' && backend !== 'pdfium')
+      || node.contents().toArray().some(part => !source(part).is('p') && source(part).text().trim())) return [];
+    const text = node.children('p').map((_, part) => source(part).text()).get().join('\n');
+    pages.push({ page, backend, text, textSha256: digest(text), normalizedTextSha256: normalizedPdfTextSha256(text),
+      widgetCount: node.children('p[data-pw-pdf-widget="true"]').length,
+      issues: (node.attr('data-pw-pdf-issues') || '').split(' ').filter(Boolean) });
+  }
+  return pages;
 }
 /** Called only inside a fenced baseline/unchanged commit, never for an unconfirmed candidate. */
 export async function saveRepresentation(tx: Tx, observation: Observation) {
@@ -57,8 +77,8 @@ function prepareEngineHtml(html: string, contract?: SourceContract | null) {
       const headings = node.find('h1,h2,h3,h4,h5,h6').map((_, h) => normalized($(h).text())).get();
       const reviewedDialog = node.is('[role="dialog"]') && rule.dialogHeadings
         && JSON.stringify(headings) === JSON.stringify(rule.dialogHeadings.map(normalized));
-      if (node.is('html, body, main, article, [role="main"], h1, h2, h3, h4, h5, h6')
-          || node.find('main, article, [role="main"]').length || (headings.length && !reviewedDialog)) {
+      if (node.is('html, body, main, article, [role="main"], [role="article"], h1, h2, h3, h4, h5, h6')
+          || node.find('main, article, [role="main"], [role="article"]').length || (headings.length && !reviewedDialog)) {
         issues.push({ reason: 'reviewed_exclusion_document_boundary', target: rule.selector, chars: node.text().length }); continue;
       }
       if (htmlSha256 !== rule.htmlSha256) {
@@ -66,6 +86,67 @@ function prepareEngineHtml(html: string, contract?: SourceContract | null) {
       }
       appliedExclusions.push({ selector: rule.selector, htmlSha256, reviewNote: rule.reviewNote }); node.remove();
     } catch { issues.push({ reason: 'reviewed_exclusion_selector_invalid', target: rule.selector, chars: 0 }); }
+  }
+  const approvedMetadata = new Set<AnyNode>();
+  const approvedLanguageControls = new Set<AnyNode>();
+  const reviewedMetadata = contract?.reviewedHeaderMetadata;
+  if (reviewedMetadata) {
+    try {
+      const node = $(reviewedMetadata.selector);
+      if (node.length !== 1 || digest($.html(node)) !== reviewedMetadata.htmlSha256) {
+        issues.push({ reason: 'reviewed_header_metadata_changed', target: reviewedMetadata.selector, chars: node.text().length });
+      } else if (reviewedMetadata.kind === 'authored_header') {
+        const unsupported = 'nav,details,button,input,select,textarea,iframe,form,object,script,style,template,svg,[contenteditable],[hidden],[aria-hidden="true"],[aria-controls],[role="button"],[role="combobox"]';
+        if (node.is('header') && node.parents(scope).length && node.find('h1').length === 1
+          && !node.closest(`${chrome}, [hidden], [aria-hidden="true"]`).length && !node.find(unsupported).length) {
+          approvedMetadata.add(node[0]);
+        } else {
+          issues.push({ reason: 'reviewed_header_metadata_invalid', target: reviewedMetadata.selector, chars: node.text().length });
+        }
+      } else {
+        const header = node.closest('header');
+        const groups = node.children('div');
+        const pairs = groups.length && groups.length === node.children().length
+          ? groups.toArray().map(group => $(group).children().toArray())
+          : Array.from({ length: Math.ceil(node.children().length / 2) }, (_, index) => node.children().toArray().slice(index * 2, index * 2 + 2));
+        const labels = new Set<string>();
+        const acceptedControls: AnyNode[] = [];
+        const valid = node.is('dl') && header.parents(scope).length > 0 && header.find('h1').length === 1
+          && !node.closest(`${chrome}, [hidden], [aria-hidden="true"]`).length && pairs.length > 0 && pairs.length <= 4
+          && !node.find('a,dl,h1,h2,h3,h4,h5,h6,p,ul,ol,table,details,select,textarea,iframe,form,[contenteditable]').length
+          && pairs.every(pair => {
+            if (pair.length !== 2 || !$(pair[0]).is('dt') || !$(pair[1]).is('dd')) return false;
+            const label = normalized($(pair[0]).text());
+            const value = $(pair[1]);
+            const text = normalized(value.text());
+            if (labels.has(label) || !['effective', 'type', 'audience', 'language'].includes(label) || !text || text.length > 80) return false;
+            labels.add(label);
+            const controls = value.find('button,[role="button"],[role="combobox"],input');
+            if (label === 'effective') {
+              const date = value.find('time[datetime]');
+              return !controls.length && date.length === 1 && Number.isFinite(Date.parse(date.attr('datetime')!))
+                && normalized(date.text()) === text;
+            }
+            if (label !== 'language' || !controls.length) return !controls.length;
+            const language = controls.filter('button[role="combobox"][aria-label="Document language"][aria-expanded="false"]');
+            const current = controls.filter('input[aria-hidden="true"][value]');
+            if (controls.length !== 2 || language.length !== 1 || current.length !== 1
+                || normalized(language.text()) !== text || current.attr('value')?.toLowerCase() !== contract.language) return false;
+            acceptedControls.push(language[0]);
+            return true;
+          })
+          && Array.from(node.find('button,[role="button"],[role="combobox"]')).every(control => acceptedControls.includes(control))
+          && node.find('input').length === acceptedControls.length;
+        if (valid) {
+          approvedMetadata.add(node[0]);
+          for (const control of acceptedControls) approvedLanguageControls.add(control);
+        } else {
+          issues.push({ reason: 'reviewed_header_metadata_invalid', target: reviewedMetadata.selector, chars: node.text().length });
+        }
+      }
+    } catch {
+      issues.push({ reason: 'reviewed_header_metadata_invalid', target: reviewedMetadata.selector, chars: 0 });
+    }
   }
   // Exclusion hashes bind the original DOM; presentation/code text is removed
   // only afterwards, before text-based scope gates and title recovery.
@@ -107,7 +188,7 @@ function prepareEngineHtml(html: string, contract?: SourceContract | null) {
   $('button, [role="button"], select, [role="combobox"]').each((_, element) => {
     const node = $(element); const chars = node.text().replace(/\s+/g, ' ').trim().length;
     const inlineLink = node.is('a[href][role="button"]') && !node.attr('aria-controls');
-    if (chars && !inlineLink && !retainedDisclosureControls.has(element)
+    if (chars && !inlineLink && !retainedDisclosureControls.has(element) && !approvedLanguageControls.has(element)
         && (node.parents(scope).length || node.is(scope) || node.find(scope).length)) {
       issues.push({ reason: 'interactive_document_content_unreviewed', target: node.attr('id') || element.name, chars });
     }
@@ -155,8 +236,11 @@ function prepareEngineHtml(html: string, contract?: SourceContract | null) {
     el.find('h1').each((_, h) => { documentTitles.add(h); });
     const external = !el.parents(scope).length;
     if (external && el.find('h1').length !== 1) issues.push({ reason: 'document_header_title_ambiguous', target: el.attr('id') || null, chars: el.text().trim().length });
-    const extra = el.clone(); extra.find(external ? 'h1,nav' : 'h1,h2,h3,h4,h5,h6,nav').remove();
-    const chars = extra.text().replace(/\s+/g, ' ').trim().length;
+    const extra = el.clone();
+    const lists = el.find('dl').toArray();
+    extra.find('dl').filter(index => approvedMetadata.has(lists[index])).remove();
+    extra.find(external ? 'h1,nav' : 'h1,h2,h3,h4,h5,h6,nav').remove();
+    const chars = approvedMetadata.has(header) ? 0 : extra.text().replace(/\s+/g, ' ').trim().length;
     if (chars) issues.push({ reason: 'document_header_metadata_unreviewed', target: el.attr('id') || null, chars });
     // Keep attributes: fragment IDs and existing boilerplate classes are evidence.
     header.name = 'div'; retainedDocumentHeaders++;
@@ -239,28 +323,22 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
     const current = matchReviewedDocumentScope(original, contract.reviewedDocumentScope);
     if ('node' in current) {
       const scoped = original(current.node);
-      extractionHtml = scoped.is('section') ? `<main>${original.html(scoped)}</main>` : original.html(scoped);
+      extractionHtml = scoped.is('section,[role="article"]:not(article)') ? `<main>${original.html(scoped)}</main>` : original.html(scoped);
       reviewedDocumentScopeHash = digest(JSON.stringify(contract.reviewedDocumentScope));
     } else boundaryIssue = current.reason;
   }
   const prepared = prepareEngineHtml(extractionHtml, contract);
   const $source = load(html);
   const pdfPages: PdfPageEvidence[] = [];
-  $source('article > section[data-pw-pdf-page][data-pw-pdf-backend]').slice(0, 250).each((_, section) => {
-    const node = $source(section);
-    const page = Number(node.attr('data-pw-pdf-page'));
-    const backend = node.attr('data-pw-pdf-backend');
-    if (page !== pdfPages.length + 1 || (backend !== 'pdfjs' && backend !== 'pdfium')) return false;
-    const text = node.children('p').map((_, part) => $source(part).text()).get().join('\n');
-    pdfPages.push({ page, backend, textSha256: digest(text), chars: text.length,
-      widgetCount: node.children('p[data-pw-pdf-widget="true"]').length });
-    for (const reason of (node.attr('data-pw-pdf-issues') || '').split(' ')) {
+  for (const { page, backend, text, textSha256, normalizedTextSha256, widgetCount, issues } of readPdfPages($source)) {
+    pdfPages.push({ page, backend, textSha256, normalizedTextSha256, chars: text.length, widgetCount });
+    for (const reason of issues) {
       if (['pdf_unreadable_glyph', 'pdf_page_text_missing', 'pdf_widget_reading_order_unreviewed',
         'pdf_alternate_reading_order_unreviewed', 'pdf_line_order_unreviewed'].includes(reason)) {
         prepared.issues.push({ reason, target: String(page), chars: text.length });
       }
     }
-  });
+  }
   if (boundaryIssue) prepared.issues.push({ reason: boundaryIssue, target: contract!.reviewedDocumentScope!.selector, chars: 0 });
   let text = extractPolicyText(prepared.html, sourceUrl, { minimumTextLength: 100, preserveNestedBlockOrder: true });
   const scoped = Boolean(new URL(sourceUrl).hash);
@@ -272,7 +350,8 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
   const language = $source('html').attr('lang') || contentLanguage;
   return { html, captureId: randomUUID(), document: structureDocument(text), ...(language ? { language } : {}), ...(pdfPages.length ? { pdfPages } : {}),
     extraction: { retainedDisclosureIds: prepared.retainedDisclosureIds, retainedDocumentHeaders: prepared.retainedDocumentHeaders, retainedUnstructuredRuns: prepared.retainedUnstructuredRuns, restoredTitleFromDom, issues: prepared.issues, appliedExclusions: prepared.appliedExclusions,
-      reviewedDocumentScopeHash, reviewedExclusionHash: digest(JSON.stringify(contract?.reviewedExclusions || [])) } };
+      reviewedDocumentScopeHash, reviewedExclusionHash: digest(JSON.stringify(contract?.reviewedExclusions || [])),
+      ...(contract?.reviewedHeaderMetadata ? { reviewedHeaderMetadataHash: digest(JSON.stringify(contract.reviewedHeaderMetadata)) } : {}) } };
 }
 /** Extraction uncertainty is a hard evidence gate, including cached/replayed bodies. */
 export function assessCapture(body: CaptureBody, contract: SourceContract | null, sourceUrl: string) {
@@ -281,7 +360,10 @@ export function assessCapture(body: CaptureBody, contract: SourceContract | null
   const exclusionsChanged = contract?.reviewedExclusions?.length && body.extraction?.reviewedExclusionHash !== digest(JSON.stringify(contract.reviewedExclusions));
   const scopeHash = contract?.reviewedDocumentScope ? digest(JSON.stringify(contract.reviewedDocumentScope)) : undefined;
   const scopeChanged = body.extraction?.reviewedDocumentScopeHash !== scopeHash;
+  const metadataHash = contract?.reviewedHeaderMetadata ? digest(JSON.stringify(contract.reviewedHeaderMetadata)) : undefined;
+  const metadataChanged = body.extraction?.reviewedHeaderMetadataHash !== metadataHash;
   const reasons = [...new Set([...assessment.reasons, ...(scopeChanged ? ['reviewed_document_scope_context_mismatch'] : []),
+    ...(metadataChanged ? ['reviewed_header_metadata_context_mismatch'] : []),
     ...(exclusionsChanged ? ['reviewed_exclusion_context_mismatch'] : []), ...(body.extraction?.issues || []).map(issue => issue.reason), ...(body.attachmentErrors || []).map(error => error.reason)])];
   return { ...assessment, reasons, eligible: reasons.length === 0,
     completeness: body.extraction?.issues?.length ? 'unknown' : assessment.completeness };
@@ -419,9 +501,15 @@ export function expectedAttachmentLinks(html: string, sourceUrl: string, contrac
   } catch { counts.unresolved_fragment_scope = 1; return counts; }
   const anchors = roots.length ? roots.find('a[href]').add(roots.filter('a[href]')) : $('a[href]');
   const seen = new Set<AnyNode>();
+  const reviewedAliases = new Map(contract.reviewedSelfLinkAliases?.map(alias => [alias.sourceHref, alias.inventoryHref]));
   anchors.each((_, node) => {
     if (seen.has(node)) return; seen.add(node);
-    try { const parsed = new URL($(node).attr('href')!, linkBaseUrl); const url = parsed.toString(); if (['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) counts[url] = (counts[url] || 0) + 1; } catch { /* malformed link cannot satisfy coverage */ }
+    try {
+      const parsed = new URL($(node).attr('href')!, linkBaseUrl);
+      if (!['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) return;
+      const url = reviewedAliases.get(parsed.href) ?? parsed.href;
+      counts[url] = (counts[url] || 0) + 1;
+    } catch { /* malformed link cannot satisfy coverage */ }
   });
   return counts;
 }
@@ -451,10 +539,18 @@ async function captureExpectedAttachments(body: CaptureBody, input: TaskInput, t
         && createHash('sha256').update(result.bytes).digest('hex') === attachment.bytesSha256
         ? attachment.coverage.scope.language : undefined;
       const captured = extractEngineBody(result.html, attachment.url, result.language || reviewedLanguage);
-      totalText += captured.document.text.length;
+      const projected = attachment.reviewedPdfStructure && reviewedLanguage
+        ? projectReviewedPdfStructure(attachment.reviewedPdfStructure, attachment.coverage.units,
+          readPdfPages(load(result.html)), result.bytes, attachment.bytesSha256)
+        : null;
+      const document = projected ? structureDocument(projected) : captured.document;
+      const issues = (captured.extraction?.issues || []).map(issue => issue.reason)
+        .filter(reason => !projected || reason !== 'pdf_alternate_reading_order_unreviewed');
+      if (attachment.reviewedPdfStructure && !projected) issues.push('pdf_reviewed_projection_mismatch');
+      totalText += document.text.length;
       if (totalText > 1_000_000) throw new Error('attachment_capture_budget_exceeded');
       body.attachments.push({ url: attachment.url, finalUrl: result.finalUrl, status: result.status,
-        mediaType: result.mediaType, bytesBase64: result.bytes.toString('base64'), extractionIssues: (captured.extraction?.issues || []).map(issue => issue.reason), document: captured.document,
+        mediaType: result.mediaType, bytesBase64: result.bytes.toString('base64'), extractionIssues: issues, document,
         language: captured.language, transportProof: result.transportProof, ...(captured.pdfPages && result.bytes.subarray(0, 5).toString('ascii') === '%PDF-' ? { pdfPages: captured.pdfPages } : {}) });
     } catch (error) {
       const token = error instanceof Error && ['attachment_capture_budget_exceeded', 'attachment_identity_or_type_mismatch',

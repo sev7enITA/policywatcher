@@ -37,7 +37,8 @@ const spec = JSON.parse(boundedFile(specPath, 512 * 1024).toString('utf8')) as {
   independence: NonNullable<ReviewedCoverageInventory['independence']>;
   links: NonNullable<ReviewedCoverageInventory['links']>;
   attachments: Array<{ id: string; url: string; mediaType: ExpectedAttachment['mediaType']; rawFile: string;
-    referenceTextFile: string; linkOccurrences: number; reviewedFetchUrl?: string; reference: ReviewedCoverageInventory['reference'] }>;
+    referenceTextFile: string; linkOccurrences: number; reviewedFetchUrl?: string;
+    reviewedPdfStructure?: ExpectedAttachment['reviewedPdfStructure']; reference: ReviewedCoverageInventory['reference'] }>;
 };
 if (!spec || !Array.isArray(spec.attachments) || spec.attachments.length > 4 || spec.contract.completenessInventory !== undefined) throw new Error('invalid_reference_spec');
 const base = dirname(specPath);
@@ -65,7 +66,8 @@ const attachments = spec.attachments.map(attachment => {
   if (attachment.mediaType === 'application/pdf' && bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new Error('reference_pdf_signature_missing');
   return { id: attachment.id, url: attachment.url, mediaType: attachment.mediaType, linkOccurrences: attachment.linkOccurrences,
     bytesSha256: sha(bytes), coverage: inventory(text.toString('utf8'), attachment.url, attachment.reference, sha(bytes)),
-    ...(attachment.reviewedFetchUrl !== undefined ? { reviewedFetchUrl: attachment.reviewedFetchUrl } : {}) };
+    ...(attachment.reviewedFetchUrl !== undefined ? { reviewedFetchUrl: attachment.reviewedFetchUrl } : {}),
+    ...(attachment.reviewedPdfStructure !== undefined ? { reviewedPdfStructure: attachment.reviewedPdfStructure } : {}) };
 });
 const { inventorySha256: ignored, ...body } = mainInventory; void ignored;
 const detailed = { ...body, schemaVersion: 2 as const, independence: spec.independence, links: spec.links,

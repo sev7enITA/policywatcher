@@ -424,17 +424,63 @@ describe('V6 evidence contracts', () => {
     expect(() => parseSourceContract({ ...contractWithScope, sourceUrl: fixtureUrl + '#document',
       completenessInventory: fixtureInventory(fixtureUrl + '#document', text) })).toThrow('invalid_reviewed_document_scope');
   });
+  it('recognizes an explicit ARIA article while holding competing document evidence', () => {
+    const content = 'We retain support messages for the period stated in the agreement. Contact the privacy team for more details.';
+    const ui = '<nav id="controls"><h2>Document menu</h2><a href="/menu">Site menu</a></nav>';
+    const legal = `<div id="document" role="article"><h1>Privacy Policy</h1><h2>Data use</h2><p>${content}</p></div>`;
+    const html = `<html lang="en"><body><main>${ui}${legal}</main></body></html>`;
+    const $ = load(html);
+    const reviewed = parseSourceContract({ ...contract, requiredHeadings: ['Data use'], terminalText: content,
+      completenessInventory: fixtureInventory(fixtureUrl, `# Privacy Policy\n\n## Data use\n\n${content}`),
+      reviewedDocumentScope: { selector: '#document[role="article"]', reviewNote: 'Reviewed the publisher article and site menu.',
+        outsideUi: [{ selector: '#controls', htmlSha256: digest($.html($('#controls'))) }] } });
+    const assess = (value: string) => acquisition.assessCapture(acquisition.extractEngineBody(value, fixtureUrl, 'en', reviewed), reviewed, fixtureUrl);
+    expect(assess(html).eligible).toBe(true);
+    expect(assess(html.replace(legal, legal + legal)).reasons).toContain('reviewed_document_root_changed');
+    expect(assess(html.replace('role="article"', 'role="group"')).reasons).toContain('reviewed_document_root_changed');
+    expect(assess(html.replace(ui, ui + '<div role="article"><h2>Regional terms</h2></div>')).reasons)
+      .toContain('reviewed_document_boundary_unaccounted');
+    expect(assess(html.replace('Site menu', 'Changed menu')).reasons).toContain('reviewed_document_boundary_changed');
+  });
   it('refuses blanket exclusions, document containers and duplicated selector targets', () => {
-    const html = `<html lang="en"><main><h1>Privacy Policy</h1><p>${'This is substantive document text which must not be waived. '.repeat(4)}</p><div class="ui">One</div><div class="ui">Two</div></main></html>`;
+    const html = `<html lang="en"><main><h1>Privacy Policy</h1><div role="article"><p>${'This is substantive document text which must not be waived. '.repeat(4)}</p></div><div class="ui">One</div><div class="ui">Two</div></main></html>`;
     const $ = load(html);
     expect(() => parseSourceContract({ ...contract, reviewedExclusions: [{ selector: '#ui', purpose: 'non_document_ui', reviewNote: 'Reviewed user interface metadata.' }] })).toThrow('invalid_reviewed_exclusion');
-    for (const selector of ['main', '.ui']) {
+    for (const selector of ['main', '[role="article"]', '.ui']) {
       const reviewed = parseSourceContract({ ...contract, reviewedExclusions: [{ selector, htmlSha256: digest($.html($(selector).first())), purpose: 'non_document_ui', reviewNote: 'Synthetic attempted exclusion for the boundary test.' }] });
       const body = acquisition.extractEngineBody(html, fixtureUrl, undefined, reviewed);
       expect(body.extraction?.appliedExclusions).toEqual([]);
       expect(body.extraction?.issues?.some(i => i.reason.startsWith('reviewed_exclusion_'))).toBe(true);
       expect(body.document.text).toContain('substantive document text');
     }
+  });
+  it('retains reviewed publisher metadata and holds removed, changed, duplicated and interactive fields', () => {
+    const fields = '<dl id="publisher-fields"><dt>Effective</dt><dd><time datetime="2025-10-08">Oct 8, 2025</time></dd><dt>Audience</dt><dd>Individual</dd></dl>';
+    const html = `<html lang="en"><main><header><h1>Privacy Policy</h1>${fields}</header><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
+    const expected = oldText.replace('# Privacy Policy\n\n', '# Privacy Policy\n\nEffective\n\nOct 8, 2025\n\nAudience\n\nIndividual\n\n');
+    const selector = '#publisher-fields';
+    const reviewNote = 'Verified and retained the authored effective date and applicable audience.';
+    const metadataHash = (content: string) => {
+      const $ = load(content);
+      return digest($.html($(selector)));
+    };
+    const pin = { selector, htmlSha256: metadataHash(html), reviewNote };
+    const reviewed = parseSourceContract({ ...contract, completenessInventory: fixtureInventory(fixtureUrl, expected), reviewedHeaderMetadata: pin });
+    const body = acquisition.extractEngineBody(html, fixtureUrl, undefined, reviewed);
+    expect(body.document.text).toBe(expected);
+    expect(acquisition.assessCapture(body, reviewed, fixtureUrl).eligible).toBe(true);
+    for (const mutated of [html.replace(fields, ''), html.replace('Individual', 'Business'), html.replace(fields, fields + fields)]) {
+      const capture = acquisition.extractEngineBody(mutated, fixtureUrl, undefined, reviewed);
+      expect(acquisition.assessCapture(capture, reviewed, fixtureUrl).reasons).toContain('reviewed_header_metadata_changed');
+    }
+    const interactive = html.replace('Individual', '<button>Individual</button>');
+    const rePinned = { ...reviewed, reviewedHeaderMetadata: { ...pin, htmlSha256: metadataHash(interactive) } };
+    const interactiveBody = acquisition.extractEngineBody(interactive, fixtureUrl, undefined, rePinned);
+    expect(acquisition.assessCapture(interactiveBody, rePinned, fixtureUrl).reasons)
+      .toEqual(expect.arrayContaining(['reviewed_header_metadata_invalid', 'interactive_document_content_unreviewed']));
+    expect(acquisition.assessCapture(body, { ...reviewed, reviewedHeaderMetadata: undefined }, fixtureUrl).reasons)
+      .toContain('reviewed_header_metadata_context_mismatch');
+    expect(() => parseSourceContract({ ...contract, reviewedHeaderMetadata: pin })).toThrow('invalid_reviewed_header_metadata');
   });
   it('requires explicit dialog-heading acknowledgement before excluding a complete reviewed UI dialog', () => {
     const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p><div id="consent" role="dialog"><h2>Cookie settings</h2><p>${'Interface controls for unrelated cookie preferences. '.repeat(4)}</p></div></main></html>`;

@@ -99,7 +99,11 @@ export async function POST(request: NextRequest) {
         ...(submitted.completenessInventory === undefined && previous?.completenessInventory
           ? { completenessInventory: previous.completenessInventory } : {}),
         reviewedDocumentScope: submitted.reviewedDocumentScope === null
-          ? undefined : submitted.reviewedDocumentScope ?? previous?.reviewedDocumentScope });
+          ? undefined : submitted.reviewedDocumentScope ?? previous?.reviewedDocumentScope,
+        reviewedHeaderMetadata: submitted.reviewedHeaderMetadata === null
+          ? undefined : submitted.reviewedHeaderMetadata ?? previous?.reviewedHeaderMetadata,
+        reviewedSelfLinkAliases: submitted.reviewedSelfLinkAliases === null
+          ? undefined : submitted.reviewedSelfLinkAliases ?? previous?.reviewedSelfLinkAliases });
       if (contract.sourceUrl !== (policy.retrievalUrl || policy.url)) return json({ error: 'contract_source_mismatch' }, 400);
       const destination = await validateOutboundUrl(contract.sourceUrl);
       if (!destination.ok) return json({ error: 'contract_source_not_public' }, 400);

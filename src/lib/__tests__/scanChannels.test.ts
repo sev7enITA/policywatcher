@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client';
 import { NextRequest } from 'next/server';
 import { parseChannelRequest, experimentalChannelsAvailable, channelImplementationHash } from '../scanChannels';
 import { reviewedFixture } from './fixtures/independentCoverage';
-import { coverageScopeId, observedCoverageUnits, observedCoverageSequenceDigest } from '../engine/coverage';
+import { coverageInventoryDigest, coverageScopeId, observedCoverageUnits, observedCoverageSequenceDigest } from '../engine/coverage';
 import { digest, structureDocument, type SourceContract } from '../engine/document';
 import type { CaptureBody } from '../engine/acquisition';
 
@@ -366,22 +366,41 @@ describe('administrator source contract editor', () => {
         units: observedCoverageUnits(doc), sequenceSha256: observedCoverageSequenceDigest(doc) });
     };
     try {
-      const first = reference('first-reference');
+      const v2 = reference('first-reference');
+      const pdfUrl = 'https://example.com/annex.pdf';
+      const pdfText = 'This separately reviewed attachment contains the controlling record retention clause.';
+      const pdfDoc = structureDocument(pdfText);
+      const pdfSha = digest('%PDF- fixture attachment');
+      const pdfScope = { sourceUrl: pdfUrl, language: 'en' as const, referenceVersion: pdfSha };
+      const pdfReference = { schemaVersion: 1 as const, scope: pdfScope, scopeId: coverageScopeId(pdfScope),
+        reference: { ...v2.reference, url: pdfUrl, sha256: pdfSha },
+        units: observedCoverageUnits(pdfDoc), sequenceSha256: observedCoverageSequenceDigest(pdfDoc) };
+      const firstInventory = { ...v2, links: [{ url: pdfUrl, occurrences: 1, purpose: 'attachment' as const }],
+        attachments: [{ id: 'editor-annex', url: pdfUrl, mediaType: 'application/pdf' as const, bytesSha256: pdfSha, linkOccurrences: 1,
+          coverage: { ...pdfReference, inventorySha256: coverageInventoryDigest(pdfReference) },
+          reviewedPdfStructure: { schemaVersion: 1 as const, pages: [{ page: 1, normalizedTextSha256: digest(pdfText),
+            units: [['paragraph', pdfText.split(' ').length, 0] as ['paragraph', number, number]] }] } }] };
+      const { inventorySha256: ignored, ...firstBody } = firstInventory; void ignored;
+      const first = { ...firstBody, inventorySha256: coverageInventoryDigest(firstBody) };
       expect(Buffer.byteLength(JSON.stringify(first))).toBeGreaterThan(64 * 1024);
       const empty = await read();
       expect(empty).toMatchObject({ contract: null, contractHash: null });
       const reviewedDocumentScope = { selector: 'main#policy', reviewNote: 'Synthetic reviewed document root for the authenticated editor test.', outsideUi: [] };
-      const initial = await edit({ ...contract, completenessInventory: first, reviewedDocumentScope }, null);
+      const reviewedHeaderMetadata = { selector: '#publisher-fields', htmlSha256: digest('Synthetic authored metadata'), reviewNote: 'Verified the exact authored header for the authenticated editor fixture.' };
+      const initial = await edit({ ...contract, completenessInventory: first, reviewedDocumentScope, reviewedHeaderMetadata }, null);
       expect(initial.status).toBe(200);
       const loaded = await read();
       expect(loaded.contract.completenessInventory).toEqual(first);
       expect(loaded.contract.reviewedDocumentScope).toEqual(reviewedDocumentScope);
+      expect(loaded.contract.reviewedHeaderMetadata).toEqual(reviewedHeaderMetadata);
       expect(loaded.contractHash).toBe((await initial.json()).contractHash);
       expect((await edit({ ...contract })).status).toBe(409);
       expect((await edit({ ...contract, reviewNote: 'Edit ordinary fields without resubmitting the inventory.' }, loaded.contractHash)).status).toBe(200);
       const preserved = await read();
       expect(preserved.contract.completenessInventory.inventorySha256).toBe(first.inventorySha256);
+      expect(preserved.contract.completenessInventory.attachments[0].reviewedPdfStructure).toEqual(first.attachments[0].reviewedPdfStructure);
       expect(preserved.contract.reviewedDocumentScope).toEqual(reviewedDocumentScope);
+      expect(preserved.contract.reviewedHeaderMetadata).toEqual(reviewedHeaderMetadata);
       expect((await edit({ ...contract, completenessInventory: null }, preserved.contractHash)).status).toBeGreaterThanOrEqual(400);
 
       let release!: () => void, signal!: () => void;
@@ -401,9 +420,10 @@ describe('administrator source contract editor', () => {
       expect((await edit({ ...contract }, preserved.contractHash)).status).toBe(409);
       expect((await edit({ ...contract, reviewNote: 'a'.repeat(512 * 1024) }, latest.contractHash)).status).toBe(413);
       expect((await read()).contractHash).toBe(latest.contractHash);
-      expect((await edit({ ...contract, reviewedDocumentScope: null }, latest.contractHash)).status).toBe(200);
+      expect((await edit({ ...contract, reviewedDocumentScope: null, reviewedHeaderMetadata: null }, latest.contractHash)).status).toBe(200);
       const cleared = await read();
       expect(cleared.contract.reviewedDocumentScope).toBeUndefined();
+      expect(cleared.contract.reviewedHeaderMetadata).toBeUndefined();
       const logs = await database.adminReviewLog.findMany({ where: { targetId: policy.id, action: 'engine_source_contract' }, orderBy: { createdAt: 'asc' } });
       expect(logs.map(row => [row.oldValue, row.newValue])).toEqual([[null, loaded.contractHash], [loaded.contractHash, preserved.contractHash], [preserved.contractHash, latest.contractHash], [latest.contractHash, cleared.contractHash]]);
     } finally { validate.mockRestore(); }

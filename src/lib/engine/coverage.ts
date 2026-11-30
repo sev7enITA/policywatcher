@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { structureDocument, type DocumentBlock, type StructuredDocument } from './document';
 import type { TransportProof } from '../scraper';
+import { matchesReviewedPdfStructure, parseReviewedPdfStructure, type ReviewedPdfStructure } from './reviewedPdfStructure';
 
 /** NFC preserves compatibility characters and case; only whitespace runs are collapsed. */
 export const normalizeCoverageUnit = (text: string) => text.normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -32,11 +33,14 @@ export interface ExpectedAttachment {
   bytesSha256: string; linkOccurrences: number; coverage: ReviewedCoverageInventory;
   /** Exact direct endpoint separately reviewed for this linked PDF. */
   reviewedFetchUrl?: string;
+  /** Ordered page and unit attestations from the exact independently retained PDF. */
+  reviewedPdfStructure?: ReviewedPdfStructure;
 }
 export interface PdfPageEvidence {
   page: number;
   backend: 'pdfjs' | 'pdfium';
   textSha256: string;
+  normalizedTextSha256?: string;
   chars: number;
   widgetCount: number;
 }
@@ -258,6 +262,7 @@ function parseInventoryDetail(raw: Record<string, unknown>, base: Omit<ReviewedC
   const attachments = raw.attachments.map(rawAttachment => {
     const fields = ['id', 'url', 'mediaType', 'bytesSha256', 'linkOccurrences', 'coverage'];
     if (rawAttachment && typeof rawAttachment === 'object' && Object.hasOwn(rawAttachment, 'reviewedFetchUrl')) fields.push('reviewedFetchUrl');
+    if (rawAttachment && typeof rawAttachment === 'object' && Object.hasOwn(rawAttachment, 'reviewedPdfStructure')) fields.push('reviewedPdfStructure');
     if (!exact(rawAttachment, fields)
       || !identifier(rawAttachment.id) || ids.has(rawAttachment.id as string) || !url(rawAttachment.url)
       || (rawAttachment.url as string).length > 2048 || new URL(rawAttachment.url as string).hash
@@ -268,6 +273,13 @@ function parseInventoryDetail(raw: Record<string, unknown>, base: Omit<ReviewedC
       || !rawAttachment.coverage || typeof rawAttachment.coverage !== 'object' || (rawAttachment.coverage as Record<string, unknown>).schemaVersion !== 1) throw new Error('invalid_expected_attachment');
     const coverage = parseCoverageInventory(rawAttachment.coverage);
     if (coverage.scope.sourceUrl !== rawAttachment.url || coverage.scope.language !== base.scope.language) throw new Error('attachment_reference_scope_mismatch');
+    let reviewedPdfStructure: ReviewedPdfStructure | undefined;
+    if (fields.includes('reviewedPdfStructure')) {
+      if (rawAttachment.mediaType !== 'application/pdf' || coverage.reference.sha256 !== rawAttachment.bytesSha256) {
+        throw new Error('reviewed_pdf_reference_bytes_mismatch');
+      }
+      reviewedPdfStructure = parseReviewedPdfStructure(rawAttachment.reviewedPdfStructure, coverage.units);
+    }
     const reviewedFetchUrl = rawAttachment.reviewedFetchUrl;
     if (fields.includes('reviewedFetchUrl')) {
       if (!url(reviewedFetchUrl) || rawAttachment.mediaType !== 'application/pdf'
@@ -285,7 +297,8 @@ function parseInventoryDetail(raw: Record<string, unknown>, base: Omit<ReviewedC
     return { id: rawAttachment.id as string, url: rawAttachment.url as string,
       mediaType: rawAttachment.mediaType as ExpectedAttachment['mediaType'], bytesSha256: rawAttachment.bytesSha256,
       linkOccurrences: rawAttachment.linkOccurrences as number, coverage,
-      ...(typeof reviewedFetchUrl === 'string' ? { reviewedFetchUrl } : {}) };
+      ...(typeof reviewedFetchUrl === 'string' ? { reviewedFetchUrl } : {}),
+      ...(reviewedPdfStructure ? { reviewedPdfStructure } : {}) };
   });
   if (attachments.some(attachment => !links.some(link => link.url === attachment.url && link.purpose === 'attachment' && link.occurrences === attachment.linkOccurrences))
     || links.some(link => link.purpose === 'attachment' && !attachments.some(attachment => attachment.url === link.url))) throw new Error('attachment_link_inventory_incomplete');
@@ -336,6 +349,10 @@ function assessDetail(document: StructuredDocument, reference: ReviewedCoverageI
       if (!bytes.length || bytes.length > 1_000_000 || bytes.toString('base64') !== capture.bytesBase64 || hashBytes(bytes) !== attachment.bytesSha256) reasons.push('attachment_bytes_mismatch');
       if (attachment.mediaType === 'application/pdf' && bytes.subarray(0, 5).toString('ascii') !== '%PDF-') reasons.push('attachment_pdf_signature_missing');
       if (!Array.isArray(capture.extractionIssues) || capture.extractionIssues.length) reasons.push('attachment_extraction_unverified');
+      if (attachment.reviewedPdfStructure && !matchesReviewedPdfStructure(attachment.reviewedPdfStructure,
+        attachment.coverage.units, capture.pdfPages, capture.document.text)) {
+        reasons.push('attachment_pdf_structure_mismatch');
+      }
       if (capture.document.hash !== hash(capture.document.text)
         || assessCoverage(capture.document, attachment.coverage, attachment.url, capture.language).state !== 'matched_reviewed_reference') reasons.push('attachment_extraction_coverage_mismatch');
     }
