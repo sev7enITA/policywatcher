@@ -10,7 +10,7 @@ import type { AttachmentCapture, CoverageReceipt } from './coverage';
 
 export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
-  captureId?: string; attachments?: AttachmentCapture[]; attachmentErrors?: Array<{ url: string; reason: string }>;
+  captureId?: string; linkBaseUrl?: string; attachments?: AttachmentCapture[]; attachmentErrors?: Array<{ url: string; reason: string }>;
   transportProof?: TransportProof;
   entity?: { artifactId: string; sha256: string };
   extraction?: { retainedDisclosureIds: string[]; retainedDocumentHeaders: number; restoredTitleFromDom: boolean; retainedUnstructuredRuns?: number; issues?: Array<{ reason: string; target: string | null; chars: number }>;
@@ -245,7 +245,7 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
 /** Extraction uncertainty is a hard evidence gate, including cached/replayed bodies. */
 export function assessCapture(body: CaptureBody, contract: SourceContract | null, sourceUrl: string) {
   const assessment = assessDocument(body.document, contract, sourceUrl, body.language, { captureId: body.captureId,
-    attachmentLinks: expectedAttachmentLinks(body.html, sourceUrl, contract), attachments: body.attachments });
+    attachmentLinks: expectedAttachmentLinks(body.html, sourceUrl, contract, body.linkBaseUrl), attachments: body.attachments });
   const exclusionsChanged = contract?.reviewedExclusions?.length && body.extraction?.reviewedExclusionHash !== digest(JSON.stringify(contract.reviewedExclusions));
   const reasons = [...new Set([...assessment.reasons, ...(exclusionsChanged ? ['reviewed_exclusion_context_mismatch'] : []), ...(body.extraction?.issues || []).map(issue => issue.reason), ...(body.attachmentErrors || []).map(error => error.reason)])];
   return { ...assessment, reasons, eligible: reasons.length === 0,
@@ -330,6 +330,7 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
       continue;
     }
     if (result.transportProof) body.transportProof = result.transportProof;
+    body.linkBaseUrl = finalUrl;
     if (result.entityBytes?.length) {
       body.entity = { artifactId: await putArtifact(result.entityBytes.toString('base64')),
         sha256: createHash('sha256').update(result.entityBytes).digest('hex') };
@@ -359,7 +360,8 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
 }
 
 /** Only exact reviewed attachment URLs are requested; no recursive crawler. */
-export function expectedAttachmentLinks(html: string, sourceUrl: string, contract: SourceContract | null): Record<string, number> {
+export function expectedAttachmentLinks(html: string, sourceUrl: string, contract: SourceContract | null,
+  linkBaseUrl = sourceUrl): Record<string, number> {
   const counts: Record<string, number> = Object.create(null);
   if (contract?.completenessInventory?.schemaVersion !== 2) return counts;
   const $ = load(html);
@@ -375,7 +377,7 @@ export function expectedAttachmentLinks(html: string, sourceUrl: string, contrac
   const seen = new Set<AnyNode>();
   anchors.each((_, node) => {
     if (seen.has(node)) return; seen.add(node);
-    try { const parsed = new URL($(node).attr('href')!, sourceUrl); const url = parsed.toString(); if (['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) counts[url] = (counts[url] || 0) + 1; } catch { /* malformed link cannot satisfy coverage */ }
+    try { const parsed = new URL($(node).attr('href')!, linkBaseUrl); const url = parsed.toString(); if (['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) counts[url] = (counts[url] || 0) + 1; } catch { /* malformed link cannot satisfy coverage */ }
   });
   return counts;
 }
@@ -384,7 +386,7 @@ async function captureExpectedAttachments(body: CaptureBody, input: TaskInput, t
   const expected = input.contract?.completenessInventory;
   if (expected?.schemaVersion !== 2 || !expected.attachments?.length) return;
   body.attachments = []; body.attachmentErrors = [];
-  const links = expectedAttachmentLinks(body.html, input.sourceUrl, input.contract);
+  const links = expectedAttachmentLinks(body.html, input.sourceUrl, input.contract, body.linkBaseUrl);
   let totalBytes = 0, totalText = 0;
   for (const attachment of expected.attachments) {
     const endpoint = attachment.reviewedFetchUrl ?? attachment.url;

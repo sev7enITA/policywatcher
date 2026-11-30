@@ -156,6 +156,8 @@ describe('bounded attachment acquisition and retained evidence', () => {
   it('counts links only in the exact fragment scope and rejects ambiguous targets', () => {
     const contract = input().contract!; const scoped = mainUrl + '#part';
     expect(expectedAttachmentLinks('<main><a href="/outside">Outside</a><section id="part"><a href="/annex">Annex</a></section></main>', scoped, contract)).toEqual({ [attachmentUrl]: 1 });
+    expect(expectedAttachmentLinks('<main><section id="part"><a href="annex">Annex</a></section></main>',
+      scoped, contract, 'https://example.org/terms/current/')).toEqual({ 'https://example.org/terms/current/annex': 1 });
     expect(expectedAttachmentLinks('<main><section id="part"></section><section id="part"></section></main>', scoped, contract)).toHaveProperty('unresolved_fragment_scope', 1);
   });
   it('fetches and preserves original entity bytes plus independently checked extraction', async () => {
