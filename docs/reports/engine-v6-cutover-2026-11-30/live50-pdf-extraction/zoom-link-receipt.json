@@ -1,0 +1,10 @@
+{
+  "policyId": "0ec3d4b4-79d4-4e2e-8a66-60dde69a5c10",
+  "study": "diagnostic only. Link target identity still requires independent publisher evidence.",
+  "queryKeyPresentOnlyInEarlierReference": "cms_guid",
+  "removedDistinctLinks": 13,
+  "addedDistinctLinks": 13,
+  "missingOccurrences": 34,
+  "unexpectedOccurrences": 34,
+  "sameHostPathAndFragmentAfterRemovingObservedKey": true
+}
