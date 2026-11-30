@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const root = realpathSync('.');
+assert.match(root, /\/domains\/staging\.policywatcher\.online\/engine6-private-qualification\/cutover-pdf-links-20261130-[a-f0-9]+$/);
+assert.equal(process.env.DATABASE_URL, `file:${root}/output/engine-channels/annex-five.db`);
+assert.equal(process.env.POLICYWATCHER_ENGINE_PUBLICATION, '0');
+assert.equal(process.env.POLICYWATCHER_ENGINE_NOTIFICATIONS, '0');
+assert.equal(process.env.POLICYWATCHER_ENGINE_CHANNELS, '1');
+assert.equal(process.env.POLICYWATCHER_ENGINE_V6, '1');
+
+async function main() {
+  const [{ db, databaseRuntimeConfiguration }, { enqueueRun }, { workerStep }, { channelRunReport },
+    { parseSourceContract, digest }, { channelImplementationHash }] = await Promise.all([
+    import('./src/lib/db'), import('./src/lib/engine/store'), import('./src/lib/engine/pipeline'),
+    import('./src/lib/engine/channelReports'), import('./src/lib/engine/document'), import('./src/lib/scanChannels'),
+  ]);
+  const contractFile = readFileSync('annex-reviewed-overlay.json');
+  const contractSha = createHash('sha256').update(contractFile).digest('hex');
+  assert.equal(contractSha, process.argv[2]);
+  const manifest = channelImplementationHash();
+  assert.equal(manifest,process.argv[3]);
+  const rows = JSON.parse(contractFile.toString());
+  assert.deepEqual(rows.map((r:{id:string})=>r.id).sort(), [
+    '5ee82ff93af632a20861dd4','7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc','a8ab06701346a8d60eff923',
+    'c51f6ead-7964-41b8-92cb-c4434ad524d5','f4168900-e4f5-4f91-b69d-9127a145335c',
+  ]);
+  await databaseRuntimeConfiguration;
+  try {
+    assert.equal(await db.policy.count(),0);
+    const group = await db.company.create({data:{ name:'Isolated publisher PDF qualification', slug:'staging-pdf-links',
+      industry:'qualification', website:'https://policywatcher.online/' }});
+    for (const row of rows) {
+      const contract = parseSourceContract(row.contract);
+      assert.equal(contract.sourceUrl,row.retrievalUrl);
+      assert.equal(contract.completenessInventory?.attachments?.length,1);
+      assert.ok(contract.completenessInventory?.attachments?.[0].coverage.reviewedPdfLinks);
+      await db.policy.create({data:{id:row.id, companyId:group.id,name:row.name,type:'qualification',
+        url:row.url,retrievalUrl:row.retrievalUrl,currentHash:digest(''),currentText:'',
+        lastCheckDate:new Date(0),lastSuccessfulCheckDate:new Date(0)}});
+      const contractJson = JSON.stringify(contract);
+      await db.engineSourceContract.create({data:{policyId:row.id,contractJson,contractHash:digest(contractJson),reviewedBy:'independent-pdf-link-review-staging'}});
+    }
+    const run = await enqueueRun({requestKey:'20261130-native-pdf-links-live-five',requestedBy:'staging-qa',
+      channel:'preview',limit:5,mode:'observe',notificationMode:'silent'});
+    assert.equal(run.selected,5);
+    const deadline = Date.now() + 360_000;
+    while (Date.now() < deadline) {
+      if (['completed','completed_with_errors','failed','cancelled'].includes((await db.engineRun.findUniqueOrThrow({where:{id:run.id}})).status)) break;
+      if (!await workerStep()) await delay(1000);
+    }
+    const report = await channelRunReport(run.id);
+    const effects = {outbox:await db.engineOutbox.count(),changes:await db.policyChange.count(),
+      snapshots:await db.policySnapshot.count(),invocations:await db.aiModelInvocation.count()};
+    assert.ok(Object.values(effects).every(value=>value===0));
+    writeFileSync('annex-five-result.json', JSON.stringify({report,implementation:manifest,contractSha,effects},null,2)+'\n',{flag:'wx',mode:0o600});
+    assert.equal(report?.status,'completed');
+  } finally { await db.$disconnect(); }
+}
+main().catch(error=>{console.error(error);process.exit(1);});
