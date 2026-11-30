@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { join } from 'node:path';
 
 const MAX_PDF_PAGES = 250;
 const MAX_PDF_TEXT = 5_000_000;
@@ -11,10 +11,9 @@ let pdfiumLoader: Promise<Awaited<ReturnType<typeof import('@embedpdf/pdfium').i
 
 async function recoverPdfPages(bytes: Uint8Array, indexes: number[], expectedPages: number) {
   pdfiumLoader ??= import('@embedpdf/pdfium').then(async ({ init }) => {
-    const resolve = createRequire(import.meta.url).resolve;
     // The pinned package ships the fallback. A missing asset leaves the page
     // in review, including when outbound network access is unavailable.
-    const wasmFile = resolve('@embedpdf/pdfium/pdfium.wasm');
+    const wasmFile = join(/* turbopackIgnore: true */ process.cwd(), 'node_modules', '@embedpdf', 'pdfium', 'dist', 'pdfium.wasm');
     const runtime = await init({ wasmBinary: await readFile(wasmFile) });
     runtime.PDFiumExt_Init();
     return runtime;

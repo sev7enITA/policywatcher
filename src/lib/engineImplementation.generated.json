@@ -399,7 +399,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "af46e41f62e9a0265616f75e22131a3c69da0c32d34be1372d233a6af2b60695"
+      "efa568f0ea3648ac5f43795832e51d6d51961bc345ece12776de2e2b90703e1b"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -443,7 +443,7 @@
     ],
     [
       "src/lib/pdfPolicy.ts",
-      "116a1bd4d06c08dee3e0eacb945a7a010c70c1b2d3cbb5452e7de374588e04a5"
+      "097f9ff61fb755a61b1c42dde46bb295d264820e31685242f4d020652dc73866"
     ],
     [
       "src/lib/policyAnalysisManifest.ts",
@@ -546,5 +546,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "93ca5613823bc29b3e0b13a1c644f00890a940e7f964136a04f5a6037437fe79"
+  "hash": "d8a75776457f3d4840b7155a35c330b1053d3dcc7508a65beef6ca7965c47c75"
 }
