@@ -12,6 +12,8 @@ by_id = {r["id"]: r for r in strict["ledger"]}
 individual = {r["id"]: r["conclusion"] for r in source_cases["caseReports"]}
 stripe = json.loads((root / "stripe-locales.json").read_bytes())
 individual.update({r["id"]:r["conclusion"] for r in stripe["rows"]})
+pdf_links = json.loads((root / "aws-primary-pdf-links.json").read_bytes())
+individual[pdf_links["scopeId"]] = pdf_links["sourceCoverageDisposition"]
 blue = json.loads((root / "bluesky-live.json").read_bytes())
 drafts = {r["policyId"]:r["outcome"] for r in blue["observations"]}
 assert len(by_id) == len(diagnostic["ledger"]) == 500

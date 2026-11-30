@@ -4,10 +4,11 @@
   "counts": {
     "authoritative_scope_needs_independent_review": 1,
     "await_independent_confirmation": 46,
-    "build_and_review_independent_reference": 99,
+    "build_and_review_independent_reference": 98,
     "http_client_cache_variance": 1,
     "investigate_document_scope_or_extraction": 233,
     "locale_dependent_redirect_and_distinct_document_text": 3,
+    "native_pdf_link_inventory_missing": 1,
     "publisher_page_shell_without_legal_document": 3,
     "registered_name_and_publisher_title_require_scope_review": 1,
     "review_authoritative_source_identity": 2,
@@ -22,7 +23,7 @@
       "PolicyWatcher public catalogue": 46
     },
     "build_and_review_independent_reference": {
-      "PolicyWatcher public catalogue": 10,
+      "PolicyWatcher public catalogue": 9,
       "OpenTermsArchive/contrib-declarations": 89
     },
     "http_client_cache_variance": {
@@ -34,6 +35,9 @@
     },
     "locale_dependent_redirect_and_distinct_document_text": {
       "PolicyWatcher public catalogue": 3
+    },
+    "native_pdf_link_inventory_missing": {
+      "PolicyWatcher public catalogue": 1
     },
     "publisher_page_shell_without_legal_document": {
       "PolicyWatcher public catalogue": 3
@@ -53,15 +57,6 @@
     }
   },
   "nextReferenceBatch": [
-    {
-      "id": "c26029b3-e270-443d-b93c-18ef3688295a",
-      "source": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
-      "host": "d1.awsstatic.com",
-      "provenance": "PolicyWatcher public catalogue",
-      "diagnosticState": "verified_transport_extraction_completed",
-      "strictOutcome": "review",
-      "state": "build_and_review_independent_reference"
-    },
     {
       "id": "d9e2da07-eaec-43e2-ab29-9286bca75911",
       "source": "https://www.microsoft.com/en/servicesagreement",
@@ -263,6 +258,15 @@
     {
       "id": "9eae22fd851f09831cd9ea19",
       "source": "https://bandcamp.com/copyright",
+      "host": "bandcamp.com",
+      "provenance": "OpenTermsArchive/contrib-declarations",
+      "diagnosticState": "verified_transport_extraction_completed",
+      "strictOutcome": "review",
+      "state": "build_and_review_independent_reference"
+    },
+    {
+      "id": "53e618b3fb7f83ca4a0e95ed",
+      "source": "https://bandcamp.com/privacy",
       "host": "bandcamp.com",
       "provenance": "OpenTermsArchive/contrib-declarations",
       "diagnosticState": "verified_transport_extraction_completed",
@@ -699,15 +703,6 @@
       }
     ],
     "build_and_review_independent_reference": [
-      {
-        "id": "c26029b3-e270-443d-b93c-18ef3688295a",
-        "source": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
-        "host": "d1.awsstatic.com",
-        "provenance": "PolicyWatcher public catalogue",
-        "diagnosticState": "verified_transport_extraction_completed",
-        "strictOutcome": "review",
-        "state": "build_and_review_independent_reference"
-      },
       {
         "id": "d9e2da07-eaec-43e2-ab29-9286bca75911",
         "source": "https://www.microsoft.com/en/servicesagreement",
@@ -3728,6 +3723,17 @@
         "diagnosticState": "verified_transport_extraction_completed",
         "strictOutcome": "review",
         "state": "locale_dependent_redirect_and_distinct_document_text"
+      }
+    ],
+    "native_pdf_link_inventory_missing": [
+      {
+        "id": "c26029b3-e270-443d-b93c-18ef3688295a",
+        "source": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+        "host": "d1.awsstatic.com",
+        "provenance": "PolicyWatcher public catalogue",
+        "diagnosticState": "verified_transport_extraction_completed",
+        "strictOutcome": "review",
+        "state": "native_pdf_link_inventory_missing"
       }
     ],
     "publisher_page_shell_without_legal_document": [
