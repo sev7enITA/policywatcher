@@ -1,0 +1,429 @@
+{
+  "format": "ontograph.release/1",
+  "domain": "policywatcher-engine6",
+  "purpose": "Interpret retained technical scan evidence for administrative review.",
+  "owner": "PolicyWatcher",
+  "scope": "Candidate report semantics for Engine 6. No decision or publication authority.",
+  "effective_at": "2026-11-30T00:00:00Z",
+  "evidence": [
+    {
+      "id": "report-definition",
+      "uri": "urn:policywatcher:engine6:report-definition:v1",
+      "excerpt": "For a completed policy task, report a source contract only when its frozen contract reference exists. Report capture coverage only when the acquisition records that contract, an artifact reference and a satisfied parent-document inventory gate.",
+      "sha256": "9bf1f0325fb14052bbc90a2d9e39eba0b0d2a621ce2f519b31e72f4b042108fe",
+      "observed_at": "2026-11-30T00:00:00Z",
+      "status": "confirmed",
+      "applicability": "Definition of the local reporting convention only."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "evidence",
+      "kind": "concept",
+      "label": "Scan evidence",
+      "definition": "Recorded technical facts about a policy task.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "source-evidence",
+      "kind": "concept",
+      "label": "Source evidence",
+      "definition": "Technical evidence recorded during acquisition.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "task-status",
+      "kind": "field",
+      "label": "Policy task status",
+      "definition": "Persisted EngineTask status at report time.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "contract-recorded",
+      "kind": "field",
+      "label": "Contract reference recorded",
+      "definition": "Frozen task input contains a SHA-256 source contract reference.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "artifact-recorded",
+      "kind": "field",
+      "label": "Capture reference recorded",
+      "definition": "Acquisition observation references a content-addressed artifact.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "inventory-matched",
+      "kind": "field",
+      "label": "Parent inventory gate satisfied",
+      "definition": "The recorded eligible observation matches the reviewed parent inventory and has no expected attachments.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "contract-check",
+      "kind": "control",
+      "label": "Identify source contract",
+      "definition": "Check that the task pinned its source contract.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "inventory-check",
+      "kind": "control",
+      "label": "Identify inventory evidence",
+      "definition": "Check the recorded contract, capture and parent-document coverage gate.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "report-contract",
+      "kind": "contract",
+      "label": "Private scan evidence report",
+      "definition": "Report recorded checks and unmet requirements for operator review.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "engine-report",
+      "kind": "application",
+      "label": "Engine 6 report",
+      "definition": "Read-only administrative report and JSON export.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "claim-category",
+      "kind": "concept",
+      "label": "Claim category",
+      "definition": "Claim category recorded in the Engine 6 claim ledger.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "claim-category-content",
+      "kind": "concept",
+      "label": "Policy content",
+      "definition": "A claim about a change in the substantive policy text.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.category.content"
+      ]
+    },
+    {
+      "id": "claim-category-last-updated-date",
+      "kind": "concept",
+      "label": "Last-update date",
+      "definition": "A claim about the date when the document was updated.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.category.last_updated_date"
+      ]
+    },
+    {
+      "id": "claim-category-effective-date",
+      "kind": "concept",
+      "label": "Effective date",
+      "definition": "A claim about the date when policy provisions take effect.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.category.effective_date"
+      ]
+    },
+    {
+      "id": "claim-operation",
+      "kind": "concept",
+      "label": "Change operation",
+      "definition": "Change operation recorded in the Engine 6 claim ledger.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "claim-operation-added",
+      "kind": "concept",
+      "label": "Addition",
+      "definition": "Content reported as added in the newer snapshot.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.operation.added"
+      ]
+    },
+    {
+      "id": "claim-operation-removed",
+      "kind": "concept",
+      "label": "Removal",
+      "definition": "Content reported as removed from the earlier snapshot.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.operation.removed"
+      ]
+    },
+    {
+      "id": "claim-operation-modified",
+      "kind": "concept",
+      "label": "Modification",
+      "definition": "Content reported as modified between the two snapshots.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.operation.modified"
+      ]
+    },
+    {
+      "id": "interpretation-status",
+      "kind": "concept",
+      "label": "Interpretation status",
+      "definition": "Interpretation status recorded in the Engine 6 claim ledger.",
+      "owner": "PolicyWatcher"
+    },
+    {
+      "id": "interpretation-status-inferred",
+      "kind": "concept",
+      "label": "Inferred interpretation",
+      "definition": "Model interpretation recorded by the claim ledger.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.interpretationStatus.inferred"
+      ]
+    },
+    {
+      "id": "interpretation-status-approved",
+      "kind": "concept",
+      "label": "Approved interpretation",
+      "definition": "Ledger interpretation explicitly approved through the review workflow.",
+      "owner": "PolicyWatcher",
+      "aliases": [
+        "claim.interpretationStatus.approved"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "source-evidence",
+      "predicate": "broader",
+      "target": "evidence"
+    },
+    {
+      "source": "contract-recorded",
+      "predicate": "mapsTo",
+      "target": "source-evidence"
+    },
+    {
+      "source": "artifact-recorded",
+      "predicate": "mapsTo",
+      "target": "source-evidence"
+    },
+    {
+      "source": "inventory-matched",
+      "predicate": "mapsTo",
+      "target": "source-evidence"
+    },
+    {
+      "source": "contract-check",
+      "predicate": "dependsOn",
+      "target": "task-status"
+    },
+    {
+      "source": "contract-check",
+      "predicate": "dependsOn",
+      "target": "contract-recorded"
+    },
+    {
+      "source": "contract-check",
+      "predicate": "implements",
+      "target": "report-contract"
+    },
+    {
+      "source": "inventory-check",
+      "predicate": "dependsOn",
+      "target": "task-status"
+    },
+    {
+      "source": "inventory-check",
+      "predicate": "dependsOn",
+      "target": "contract-recorded"
+    },
+    {
+      "source": "inventory-check",
+      "predicate": "dependsOn",
+      "target": "artifact-recorded"
+    },
+    {
+      "source": "inventory-check",
+      "predicate": "dependsOn",
+      "target": "inventory-matched"
+    },
+    {
+      "source": "inventory-check",
+      "predicate": "implements",
+      "target": "report-contract"
+    },
+    {
+      "source": "engine-report",
+      "predicate": "consumes",
+      "target": "report-contract"
+    },
+    {
+      "source": "claim-category-content",
+      "predicate": "broader",
+      "target": "claim-category"
+    },
+    {
+      "source": "claim-category-last-updated-date",
+      "predicate": "broader",
+      "target": "claim-category"
+    },
+    {
+      "source": "claim-category-effective-date",
+      "predicate": "broader",
+      "target": "claim-category"
+    },
+    {
+      "source": "claim-operation-added",
+      "predicate": "broader",
+      "target": "claim-operation"
+    },
+    {
+      "source": "claim-operation-removed",
+      "predicate": "broader",
+      "target": "claim-operation"
+    },
+    {
+      "source": "claim-operation-modified",
+      "predicate": "broader",
+      "target": "claim-operation"
+    },
+    {
+      "source": "interpretation-status-inferred",
+      "predicate": "broader",
+      "target": "interpretation-status"
+    },
+    {
+      "source": "interpretation-status-approved",
+      "predicate": "broader",
+      "target": "interpretation-status"
+    }
+  ],
+  "rules": [
+    {
+      "id": "source-contract",
+      "control": "contract-check",
+      "evidence": "report-definition",
+      "applies": {
+        "task-status": "completed"
+      },
+      "requires": {
+        "contract-recorded": true
+      }
+    },
+    {
+      "id": "parent-inventory",
+      "control": "inventory-check",
+      "evidence": "report-definition",
+      "applies": {
+        "task-status": "completed"
+      },
+      "requires": {
+        "contract-recorded": true,
+        "artifact-recorded": true,
+        "inventory-matched": true
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "source-contract-recorded",
+      "application": "engine-report",
+      "rule": "source-contract",
+      "facts": {
+        "task-status": "completed",
+        "contract-recorded": true
+      },
+      "expected": "allow"
+    },
+    {
+      "id": "source-contract-contract-recorded-missing",
+      "application": "engine-report",
+      "rule": "source-contract",
+      "facts": {
+        "task-status": "completed"
+      },
+      "expected": "hold"
+    },
+    {
+      "id": "source-contract-queued",
+      "application": "engine-report",
+      "rule": "source-contract",
+      "facts": {
+        "task-status": "queued"
+      },
+      "expected": "out_of_scope"
+    },
+    {
+      "id": "source-contract-status-unknown",
+      "application": "engine-report",
+      "rule": "source-contract",
+      "facts": {
+        "contract-recorded": true
+      },
+      "expected": "hold"
+    },
+    {
+      "id": "parent-inventory-recorded",
+      "application": "engine-report",
+      "rule": "parent-inventory",
+      "facts": {
+        "task-status": "completed",
+        "contract-recorded": true,
+        "artifact-recorded": true,
+        "inventory-matched": true
+      },
+      "expected": "allow"
+    },
+    {
+      "id": "parent-inventory-contract-recorded-missing",
+      "application": "engine-report",
+      "rule": "parent-inventory",
+      "facts": {
+        "task-status": "completed",
+        "artifact-recorded": true,
+        "inventory-matched": true
+      },
+      "expected": "hold"
+    },
+    {
+      "id": "parent-inventory-artifact-recorded-missing",
+      "application": "engine-report",
+      "rule": "parent-inventory",
+      "facts": {
+        "task-status": "completed",
+        "contract-recorded": true,
+        "inventory-matched": true
+      },
+      "expected": "hold"
+    },
+    {
+      "id": "parent-inventory-inventory-matched-missing",
+      "application": "engine-report",
+      "rule": "parent-inventory",
+      "facts": {
+        "task-status": "completed",
+        "contract-recorded": true,
+        "artifact-recorded": true
+      },
+      "expected": "hold"
+    },
+    {
+      "id": "parent-inventory-queued",
+      "application": "engine-report",
+      "rule": "parent-inventory",
+      "facts": {
+        "task-status": "queued"
+      },
+      "expected": "out_of_scope"
+    },
+    {
+      "id": "parent-inventory-status-unknown",
+      "application": "engine-report",
+      "rule": "parent-inventory",
+      "facts": {
+        "contract-recorded": true,
+        "artifact-recorded": true,
+        "inventory-matched": true
+      },
+      "expected": "hold"
+    }
+  ]
+}

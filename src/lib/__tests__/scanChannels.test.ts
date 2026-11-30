@@ -153,6 +153,12 @@ describe('manual stable and experimental channel boundary', () => {
     const response = await api.GET(get(`?channelRunId=${accepted.runId}`)); expect(response.headers.get('cache-control')).toBe('private, no-store');
     const report = await response.json(); expect(report.status).toBe('completed'); expect(report.rows[0].outcome).toBe('unchanged');
     expect(report.rows[0].comparison).toMatchObject({ captureInputHash: digest(html), identicalText: false, modelComparisonPerformed: false, acquisitionComparisonPerformed: false, completenessQualified: false });
+    expect(report.ontology.claimGroups).toEqual([]);
+    expect(report.ontology).toMatchObject({ authority: 'advisory', evaluation: 'report_time' });
+    expect(report.rows[0].ontology.checks).toMatchObject([
+      { rule: 'source-contract', decision: 'allow' },
+      { rule: 'parent-inventory', decision: 'hold', unmet: ['inventory-matched'] },
+    ]);
     expect(report.rows[0].comparison.preview.chars).toBeGreaterThan(report.rows[0].comparison.stable.chars);
     expect(report.rows[0].comparison.differences.some((part: { text: string }) => part.text.includes('never sell medical'))).toBe(true);
     expect(await database.policy.findUniqueOrThrow({ where: { id: policy.id } })).toEqual(before);
@@ -163,8 +169,31 @@ describe('manual stable and experimental channel boundary', () => {
     const accepted = await (await api.POST(request({ channel: 'compare', limit: 1 }))).json();
     for (let i = 0; i < 5; i++) if (!await pipeline.workerStep()) break;
     const report = await (await api.GET(get(`?channelRunId=${accepted.runId}`))).json();
+    expect(report.rows[0].ontology.checks).toMatchObject([
+      { rule: 'source-contract', decision: 'hold', unmet: ['contract-recorded'] },
+      { rule: 'parent-inventory', decision: 'hold', unmet: ['contract-recorded', 'artifact-recorded', 'inventory-matched'] },
+    ]);
     expect(report.rows[0].comparison).toBeNull(); expect(report.rows[0].reasons).toContain('source_contract_missing');
     expect(await database.policyChange.count()).toBe(0);
+  });
+  it('groups retained claims only for the requested run and retains the verifier verdict', async () => {
+    const { policy, body } = await seed();
+    const run = await (await api.POST(request({ channel: 'preview', limit: 1 }))).json();
+    await drain(body);
+    const task = await database.engineTask.findFirstOrThrow({ where: { runId: run.runId, kind: 'policy' } });
+    const data = { claimKey: 'one', ordinal: 0, policyId: policy.id, operation: 'modified', category: 'content',
+      textEn: 'Private analysis', textIt: 'Analisi privata', impact: 3, deltaIdsJson: '[]', analystModel: 'fixture',
+      promptVersion: 'fixture', analysisOutputHash: digest('fixture'), verifierVerdict: 'unsupported' };
+    await database.engineClaim.createMany({ data: [task.id, 'unrelated-task'].map(taskId => ({ ...data, taskId })) });
+    try {
+      const report = await (await api.GET(get(`?channelRunId=${run.runId}`))).json();
+      expect(report.ontology.claimGroups).toHaveLength(1);
+      expect(report.ontology.claimGroups[0]).toMatchObject({ count: 1, verifierVerdict: 'unsupported',
+        concepts: { operation: { label: 'Modification' }, interpretation: { label: 'Inferred interpretation' } } });
+      expect(JSON.stringify(report.ontology)).not.toContain('Private analysis');
+    } finally {
+      await database.engineClaim.deleteMany({ where: { policyId: policy.id } });
+    }
   });
   it('holds a queued preview when its model configuration changes instead of using a new identity', async () => {
     const { body } = await seed(); await api.POST(request({ channel: 'preview', limit: 1 }));

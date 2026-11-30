@@ -1,0 +1,76 @@
+{
+  "labels": {
+    "task-status": "Policy task status",
+    "contract-recorded": "Contract reference recorded",
+    "artifact-recorded": "Capture reference recorded",
+    "inventory-matched": "Parent inventory gate satisfied",
+    "contract-check": "Identify source contract",
+    "inventory-check": "Identify inventory evidence"
+  },
+  "concepts": {
+    "claim.category.content": {
+      "id": "urn:ontograph:policywatcher-engine6:node:claim-category-content",
+      "label": "Policy content"
+    },
+    "claim.category.last_updated_date": {
+      "id": "urn:ontograph:policywatcher-engine6:node:claim-category-last-updated-date",
+      "label": "Last-update date"
+    },
+    "claim.category.effective_date": {
+      "id": "urn:ontograph:policywatcher-engine6:node:claim-category-effective-date",
+      "label": "Effective date"
+    },
+    "claim.operation.added": {
+      "id": "urn:ontograph:policywatcher-engine6:node:claim-operation-added",
+      "label": "Addition"
+    },
+    "claim.operation.removed": {
+      "id": "urn:ontograph:policywatcher-engine6:node:claim-operation-removed",
+      "label": "Removal"
+    },
+    "claim.operation.modified": {
+      "id": "urn:ontograph:policywatcher-engine6:node:claim-operation-modified",
+      "label": "Modification"
+    },
+    "claim.interpretationStatus.inferred": {
+      "id": "urn:ontograph:policywatcher-engine6:node:interpretation-status-inferred",
+      "label": "Inferred interpretation"
+    },
+    "claim.interpretationStatus.approved": {
+      "id": "urn:ontograph:policywatcher-engine6:node:interpretation-status-approved",
+      "label": "Approved interpretation"
+    }
+  },
+  "modelSha256": "5df707e00f3bf4c78338fa6798491be365da2afca873eea47fdb41942de9c8ac",
+  "deliverySha256": "9ed652f571ae7194b22020054003a9356a5e46079c61847182bb04d540a109dc",
+  "delivery": {
+    "application": "engine-report",
+    "effective_at": "2026-11-30T00:00:00Z",
+    "rules": [
+      {
+        "id": "source-contract",
+        "control": "contract-check",
+        "evidence": "report-definition",
+        "applies": {
+          "task-status": "completed"
+        },
+        "requires": {
+          "contract-recorded": true
+        }
+      },
+      {
+        "id": "parent-inventory",
+        "control": "inventory-check",
+        "evidence": "report-definition",
+        "applies": {
+          "task-status": "completed"
+        },
+        "requires": {
+          "contract-recorded": true,
+          "artifact-recorded": true,
+          "inventory-matched": true
+        }
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { classifyLedgerClaim, reportOntology, scanEvidenceOntology } from './ontologyReport';
 import { db } from '../db';
 import { readArtifact, type TaskInput } from './store';
 import type { Observation } from './acquisition';
@@ -12,9 +13,22 @@ export async function recentChannelRuns() {
 
 /** Private, bounded report. No live re-extraction: comparisons were frozen by the worker. */
 export async function channelRunReport(id: string) {
-  const run = await db.engineRun.findUnique({ where: { id }, include: { tasks: { orderBy: { createdAt: 'asc' } } } });
-  if (!run?.channelMetadataJson) return null;
-  const metadata = JSON.parse(run.channelMetadataJson) as ChannelMetadata;
+  // Keep the claim counts and task outcomes on the same database snapshot
+  // when an operator opens a report while its worker is still committing.
+  const snapshot = await db.$transaction(async tx => {
+    const run = await tx.engineRun.findUnique({ where: { id }, include: { tasks: { orderBy: { createdAt: 'asc' } } } });
+    if (!run?.channelMetadataJson) return null;
+    const claimGroups = await tx.engineClaim.groupBy({
+      by: ['category', 'operation', 'interpretationStatus', 'verifierVerdict'],
+      where: { taskId: { in: run.tasks.filter(task => task.kind === 'policy').map(task => task.id) } },
+      orderBy: [{ category: 'asc' }, { operation: 'asc' }, { interpretationStatus: 'asc' }, { verifierVerdict: 'asc' }],
+      _count: { _all: true },
+    });
+    return { run, claimGroups, channelMetadataJson: run.channelMetadataJson };
+  }, { isolationLevel: 'Serializable' });
+  if (!snapshot) return null;
+  const { run, claimGroups } = snapshot;
+  const metadata = JSON.parse(snapshot.channelMetadataJson) as ChannelMetadata;
   const fetches = new Map(run.tasks.filter(task => task.kind === 'fetch').map(task => [task.id, task]));
   const rows = [];
   for (const task of run.tasks.filter(task => task.kind === 'policy')) {
@@ -35,11 +49,14 @@ export async function channelRunReport(id: string) {
       acquisition: observation ? { observedAt: observation.observedAt, httpStatus: observation.httpStatus,
         finalUrl: observation.finalUrl, source: observation.source, eligible: observation.eligible,
         artifactId: observation.artifactId } : null,
+      ontology: scanEvidenceOntology(task.status, input.contractHash, observation),
       comparisonState, comparisonArtifactId: observation?.comparisonArtifactId || null, comparison,
       analysisReceipt: checkpoint?.analysis?.receipt || null, verifierReceipt: checkpoint?.verification?.receipt || null });
   }
   return { schema: 'pw-channel-report-1', runId: run.id, requestKey: run.requestKey,
-    metadata,
+    metadata, ontology: { ...reportOntology, claimGroups: claimGroups.map(({ _count, ...values }) => ({
+      ...values, concepts: classifyLedgerClaim(values), count: _count._all,
+    })) },
     comparisonCounts: { policyRows: rows.length, compared: rows.filter(row => row.comparison).length,
       identicalUnqualified: rows.filter(row => row.comparisonState === 'identical_unqualified').length,
       different: rows.filter(row => row.comparisonState === 'different').length,

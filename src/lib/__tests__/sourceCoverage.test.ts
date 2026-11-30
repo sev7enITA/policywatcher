@@ -1,3 +1,4 @@
+import { scanEvidenceOntology } from '../engine/ontologyReport';
 import { reviewedFixture } from './fixtures/independentCoverage';
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -86,6 +87,8 @@ describe('reviewed source inventory coverage', () => {
     const a = assess(); expect(a.eligible).toBe(true); expect(a.completeness).toBe('matched_reviewed_reference');
     expect(a.coverage).toMatchObject({ state: 'matched_reviewed_reference', expectedUnits: 14, observedUnits: 14, expectedGroups: 13, observedGroups: 13, missingUnits: 0, unexpectedUnits: 0, reasons: [] });
     expect(publicationCoverageSatisfied(a)).toBe(true);
+    const report = scanEvidenceOntology('completed', 'a'.repeat(64), { ...a, artifactId: 'b'.repeat(64) });
+    expect(report.checks.map(check => check.decision)).toEqual(['allow', 'allow']);
   });
   it.each([
     ['middle clause', fullText.replace(middle + '\n\n', '')],
@@ -99,6 +102,7 @@ describe('reviewed source inventory coverage', () => {
       expect(assessDocument(structureDocument(text), contract(), sourceUrl, 'en').eligible).toBe(true);
     }
     const a = assess(text); expect(a.eligible).toBe(false); expect(a.coverage.state).toBe('mismatch');
+    expect(scanEvidenceOntology('completed', 'a'.repeat(64), { ...a, artifactId: 'b'.repeat(64) }).checks[1].decision).toBe('hold');
     expect(a.coverage.missingUnits).toBeGreaterThan(0); expect(publicationCoverageSatisfied(a)).toBe(false);
   });
   it('holds unexpected content and modifications as requiring a newly reviewed reference', () => {

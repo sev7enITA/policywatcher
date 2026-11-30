@@ -68,10 +68,14 @@ export default function ScanChannelControl({ channel, onChange, capabilities, ru
       }}>Export report JSON</button>
       <table style={{ width: '100%', marginTop: 16, textAlign: 'left' }}>
         <caption>Source outcomes. Missing captures remain unavailable; they are not counted as agreement.</caption>
-        <thead><tr><th>Source</th><th>Source outcome</th><th>Stable text</th><th>Preview text</th><th>Comparison</th></tr></thead>
+        <thead><tr><th>Source</th><th>Source outcome</th><th>Evidence checks (OntoGraph)</th><th>Stable text</th><th>Preview text</th><th>Comparison</th></tr></thead>
         <tbody>{report.rows.map(row => <tr key={row.taskId}>
           <td style={{ maxWidth: 350, overflowWrap: 'anywhere', padding: 8 }}>{row.sourceUrl}</td>
           <td>{row.outcome || row.status}<br />{row.error || row.reasons.join(', ')}</td>
+          <td>{row.ontology.checks.map(check => <div key={check.rule}>
+            {report.ontology.labels[check.control]} · {check.decision === 'allow' ? 'recorded' : check.decision === 'hold' ? 'requires review' : 'outside scope'}
+            {check.unmet.length > 0 && <small> ({check.unmet.map(key => report.ontology.labels[key]).join(', ')})</small>}
+          </div>)}</td>
           <td>{row.comparison ? `${row.comparison.stable.chars.toLocaleString()} characters` : 'Not compared'}</td>
           <td>{row.comparison ? `${row.comparison.preview.chars.toLocaleString()} characters` : 'Not compared'}</td>
           <td>{!row.comparison ? row.comparisonState === 'not_requested' ? 'Comparison not requested'
@@ -85,6 +89,14 @@ export default function ScanChannelControl({ channel, onChange, capabilities, ru
           </td>
         </tr>)}</tbody>
       </table>
+      <details><summary>OntoGraph reporting model</summary>
+        <p>These checks interpret the saved task when you open the report. A matching inventory covers the reviewed parent document. Publication requires a separate decision.</p>
+        {report.ontology.claimGroups.length ? <ul>{report.ontology.claimGroups.map(group =>
+          <li key={JSON.stringify([group.category, group.operation, group.interpretationStatus, group.verifierVerdict])}>
+            {group.count} · {group.concepts.category?.label ?? group.category} · {group.concepts.operation?.label ?? group.operation} · {group.concepts.interpretation?.label ?? group.interpretationStatus} · Verifier: {group.verifierVerdict ?? 'unrecorded'}
+          </li>)}</ul> : <p>No ledger claims recorded for this run.</p>}
+        <code style={{ overflowWrap: 'anywhere' }}>{report.ontology.modelSha256}</code>
+      </details>
       <details><summary>Run provenance</summary><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(report.metadata, null, 2)}</pre></details>
     </section>}
   </section>;

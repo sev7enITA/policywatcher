@@ -1061,7 +1061,9 @@ describe('claim ledger', () => {
     const { listClaimLedger } = await import('../engine/claimLedger');
     const { items: rows, nextCursor } = await listClaimLedger({ verdict: 'unsupported' });
     expect(rows).toHaveLength(1); expect(nextCursor).toBeNull();
-    expect(rows[0]).toMatchObject({ reviewId: review.id, changeId: null, interpretationStatus: 'inferred' });
+    expect(rows[0]).toMatchObject({ reviewId: review.id, changeId: null, interpretationStatus: 'inferred',
+      concepts: { category: { id: 'urn:ontograph:policywatcher-engine6:node:claim-category-content' },
+        interpretation: { label: 'Inferred interpretation' } } });
     expect(rows[0].evidence.map(e => e.quote)).toEqual(expect.arrayContaining(['We respond to support questions within 30 days.', 'We respond to support questions within 60 days.']));
     expect((await listClaimLedger({ verdict: 'supported' })).items).toHaveLength(0);
     await expect(pipeline.approveReview(review.id, 'Approval cannot waive an unsupported interpretation.', 'fixture-admin')).rejects.toThrow('review_hard_gate_unresolved');

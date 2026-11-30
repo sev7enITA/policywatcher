@@ -335,11 +335,11 @@
     ],
     [
       "src/lib/engine/channelReports.ts",
-      "7d2ceefecca2537931b4a1a13a60d97e130537c67026d3ef582f7725419e43cc"
+      "c2f0391af2cce7f055c1cae4af3001490821a3fe4c48e9cb01ad4caecf58755a"
     ],
     [
       "src/lib/engine/claimLedger.ts",
-      "dc494775b86694030a47b1a3dbe6cec92b696dc22b41951273ba33535c96c106"
+      "d471407274be0095f259ee0253254d8829603a53ab9752830a0f667eb31c3e16"
     ],
     [
       "src/lib/engine/claims.ts",
@@ -364,6 +364,14 @@
     [
       "src/lib/engine/hostedWorker.ts",
       "2f80f9054b8a40bf6826b6d02fe877c6e983e070614b5f1f31351675542f91e0"
+    ],
+    [
+      "src/lib/engine/ontologyReport.ts",
+      "e348f7c6936243052b61b3a15c88539d33c2d7b13128f95af7306068af73f125"
+    ],
+    [
+      "src/lib/engine/ontologyRules.generated.json",
+      "2d73d08ab8135c5a7bc4e2677fd9c286d3b8051c3ad818c748753f088687a70d"
     ],
     [
       "src/lib/engine/outbox.ts",
@@ -534,5 +542,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "3605c9f1b6620978252156e916e6c05effeae1e7af75ca9163a1c1ca1af16c48"
+  "hash": "2c074adc2cd193e5ef7ce64bc6d249dd0393d0f357c9076040c35519bb06215f"
 }
