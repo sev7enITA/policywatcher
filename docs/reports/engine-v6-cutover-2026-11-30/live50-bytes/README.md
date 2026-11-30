@@ -22,3 +22,22 @@ PolicyWatcher’s draft authoring tool validated all 50 contracts. They were att
 The review’s 95% initial capture criterion was met. The live qualification is **HOLD** because document coverage remains unconfirmed, four annexes were not acquired by the engine, and the cohort recorded no completed analysis or verification of policy changes. Stable remains the public default. The conditional public video is pending a successful qualification.
 
 [Gemini’s canary proposal](../ontograph/gemini-neon-review.md)
+
+## Recheck after correcting the link inventory
+
+The initial contract authoring step enumerated the five designated PDF links and omitted ordinary document links. The engine expects the full link inventory. Four initial text inventories already matched their documents and sequence, but the absent expected link counts kept all four in review. The original run is preserved above.
+
+For the follow-up, I rebuilt the link inventory from the original independent responses and retained the same 50 URLs, expected document units, order, and five annex digests. There were 1,865 distinct link entries summed across the 50 revised contracts. No Engine 6 outputs were used to author the new link lists. The follow-up used a fresh DB, the same binary implementation identity and a new contract digest. Two fresh runs of the same URLs can receive different bytes. Fourteen follow-up captures matched the independently captured entity SHA-256.
+
+| Measure | Follow-up |
+| --- | --- |
+| Run | `797d534d-8efa-4a2a-a527-9592eb0441a4` · 84.080 seconds elapsed |
+| Acquisition | 50 HTTP 200 · 50/50 rehashed · 11 direct HTTP/1 and 39 HTTP/2 · fetch p95 including queue 81.431 seconds |
+| Complete inventory match | AWS Site Terms, AWS Acceptable Use Policy, Apple Website Terms of Use and Coca-Cola US Terms of Service moved to confirmation pending. |
+| Holds | 46 policy tasks referred to review. 46 sequence mismatches, 43 with unexpected units and 30 with missing reference units. Counts overlap. |
+| Annexes | Klarna's PDF bytes matched again. The three cross-origin holds and one failed Salesforce acquisition recurred. All five parent policies stayed in review. |
+| Effects | Zero AI invocations, public changes, snapshots or notification outbox entries. SQLite quick check and foreign-key check passed. |
+
+Qualification remains **HOLD**. The four matching first observations have reached the next evidence gate. They require the subsequent independent observation that Engine 6 normally uses before evaluating a candidate change. Acquisition timing supplies no basis for estimating analyst and verifier throughput.
+
+[Follow-up staging receipt](staging-receipt-reviewed-links.json)
