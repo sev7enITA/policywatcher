@@ -1,3 +1,4 @@
+import { assertManagedWorkerContext, managedWorkerRequired, productionEngineEnabled, productionEngineWorkspaceAvailable } from '../productionEngine';
 import { REVIEW_FAILURES } from './failures';
 import { randomUUID } from 'node:crypto';
 import type { EngineRun, EngineTask, Prisma } from '@prisma/client';
@@ -31,7 +32,7 @@ export const engineExtractionProfileHash = (url: string) => digest(`engine-extra
 export const policyScopeHash = (policy: { url: string; retrievalUrl?: string | null; jurisdiction: string; type: string }) =>
   digest(JSON.stringify([policy.url, policy.retrievalUrl || policy.url, policy.jurisdiction, policy.type]));
 
-export async function enqueueRun(options: { requestKey: string; mode: 'observe' | 'publish'; requestedBy: string; limit?: number; companySlug?: string; notificationMode?: 'silent' | 'subscribers'; channel?: 'preview' | 'compare' }, retry = 0): Promise<EngineRun> {
+export async function enqueueRun(options: { requestKey: string; mode: 'observe' | 'publish'; requestedBy: string; limit?: number; companySlug?: string; notificationMode?: 'silent' | 'subscribers'; channel?: 'preview' | 'compare' | 'engine6' }, retry = 0): Promise<EngineRun> {
   if (isHostedPreview()) {
     assertHostedPreviewContext();
     if (!['preview', 'compare'].includes(options.channel || '') || options.mode !== 'observe'
@@ -41,16 +42,22 @@ export async function enqueueRun(options: { requestKey: string; mode: 'observe' 
   if (!/^[\w:.\-]{8,150}$/.test(options.requestKey)) throw new Error('invalid_request_key');
   const limit = options.limit ?? 500;
   if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new Error('invalid_engine_limit');
-  if (options.channel && (!experimentalChannelsAvailable() || options.mode !== 'observe' || options.notificationMode !== 'silent' || limit > 50)) throw new Error('experimental_channel_unavailable');
-  const metadata = options.channel ? channelMetadata({ channel: options.channel, limit, companySlug: options.companySlug }) : null;
-  if (isHostedPreview()) assertChannelWorkerContext(metadata!, options.mode, options.notificationMode!);
+  const production = productionEngineEnabled();
+  if (production !== (options.channel === 'engine6')) throw new Error('engine6_channel_unavailable');
+  if (!production && options.channel && (!experimentalChannelsAvailable() || options.mode !== 'observe' || options.notificationMode !== 'silent' || limit > 50)) throw new Error('experimental_channel_unavailable');
+  const metadata = options.channel ? channelMetadata({ channel: options.channel, limit, companySlug: options.companySlug }, options.mode) : null;
+  if (production || isHostedPreview()) assertChannelWorkerContext(metadata!, options.mode, options.notificationMode!);
   const existing = await db.engineRun.findUnique({ where: { requestKey: options.requestKey } });
   const checkExisting = (run: EngineRun) => {
-    if (run.mode !== options.mode || Boolean(run.channelMetadataJson) !== Boolean(metadata)
+    if (run.mode !== options.mode || (production && run.requestedBy !== options.requestedBy) || Boolean(run.channelMetadataJson) !== Boolean(metadata)
         || (metadata && JSON.parse(run.channelMetadataJson!).requestFingerprint !== channelRequestFingerprint({ channel: options.channel!, limit, companySlug: options.companySlug }))) throw new Error('request_key_conflict');
     return run;
   };
   if (existing) return checkExisting(existing);
+  if (production) {
+    const { getHostedWorkerStatus } = await import('./hostedWorker');
+    if (!(await getHostedWorkerStatus()).active) throw new Error('engine_worker_unavailable');
+  }
   const now = new Date();
   const [policies, contracts] = await Promise.all([
     db.policy.findMany({ where: options.companySlug ? { company: { slug: options.companySlug } } : undefined,
@@ -60,7 +67,7 @@ export async function enqueueRun(options: { requestKey: string; mode: 'observe' 
   const contractMap = new Map(contracts.map(c => [c.policyId, c]));
   try {
     return await db.$transaction(async tx => {
-      if (experimentalChannelsAvailable()) {
+      if (production || experimentalChannelsAvailable()) {
         const stable = await tx.scanRun.findFirst({ where: { status: 'running', leaseKey: 'policy-scan' } });
         // Expiry alone does not prove the old process has stopped. Keep the hold explicit.
         if (stable) throw new Error(stable.leaseExpiresAt && stable.leaseExpiresAt <= now ? 'stable_scan_recovery_required' : 'stable_scan_active');
@@ -113,9 +120,14 @@ export async function enqueueRun(options: { requestKey: string; mode: 'observe' 
 }
 
 export async function recoverExpiredTasks(now = new Date()) {
-  const expired = await db.engineTask.findMany({ where: { status: 'running', leaseExpiresAt: { lte: now } }, take: 500 });
+  const hosted = managedWorkerRequired();
+  if (hosted) assertManagedWorkerContext();
+  const assertLeader = hosted ? (await import('./hostedWorker')).assertHostedWorkerLease : null;
+  const runScope = hosted ? { notificationMode: 'silent', ...(process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1' ? {} : { mode: 'observe' }) } : {};
+  const expired = await db.engineTask.findMany({ where: { run: { ...runScope, status: { in: ['queued', 'running'] } }, status: 'running', leaseExpiresAt: { lte: now } }, take: 500 });
   for (const task of expired) {
     await db.$transaction(async tx => {
+      if (assertLeader) await assertLeader(tx);
       const terminal = task.attempt >= MAX_ATTEMPTS;
       const changed = await tx.engineTask.updateMany({ where: { id: task.id, status: 'running', leaseToken: task.leaseToken,
         leaseExpiresAt: { lte: now } }, data: { status: terminal ? 'failed' : 'queued', leaseToken: null, leaseExpiresAt: null,
@@ -126,26 +138,29 @@ export async function recoverExpiredTasks(now = new Date()) {
       if (terminal) await terminalFailure(tx, task, 'lease_attempts_exhausted');
     });
   }
-  const failedDependencies = await db.engineTask.findMany({ where: { kind: 'fetch', status: { in: ['failed', 'completed'] },
-    run: { status: { in: ['queued', 'running'] } } }, select: { id: true } });
-  if (failedDependencies.length) await db.engineTask.updateMany({ where: { status: 'blocked', dependencyId: { in: failedDependencies.map(d => d.id) } }, data: { status: 'queued' } });
-  // A process can die after the final task commits but before run reconciliation.
-  // Sweep persisted terminal runs even when no lease expired in this invocation.
-  // Predicates are checked in each UPDATE, rather than using a stale task snapshot.
-  const terminal = ['completed', 'failed', 'cancelled'];
-  await db.engineRun.updateMany({ where: { status: { in: ['queued', 'running'] },
-    tasks: { none: { status: { notIn: terminal } }, some: { status: 'failed' } } },
-    data: { status: 'completed_with_errors', completedAt: now } });
-  await db.engineRun.updateMany({ where: { status: { in: ['queued', 'running'] },
-    tasks: { none: { status: { notIn: ['completed', 'cancelled'] } } } },
-    data: { status: 'completed', completedAt: now } });
+  await db.$transaction(async tx => {
+    if (assertLeader) await assertLeader(tx);
+    const failedDependencies = await tx.engineTask.findMany({ where: { kind: 'fetch', status: { in: ['failed', 'completed'] },
+      run: { ...runScope, status: { in: ['queued', 'running'] } } }, select: { id: true } });
+    if (failedDependencies.length) await tx.engineTask.updateMany({ where: { status: 'blocked', dependencyId: { in: failedDependencies.map(d => d.id) } }, data: { status: 'queued' } });
+    // A process can die after the final task commits but before run reconciliation.
+    // Sweep persisted terminal runs even when no lease expired in this invocation.
+    // Predicates are checked in each UPDATE, rather than using a stale task snapshot.
+    const terminal = ['completed', 'failed', 'cancelled'];
+    await tx.engineRun.updateMany({ where: { ...runScope, status: { in: ['queued', 'running'] },
+      tasks: { none: { status: { notIn: terminal } }, some: { status: 'failed' } } },
+      data: { status: 'completed_with_errors', completedAt: now } });
+    await tx.engineRun.updateMany({ where: { ...runScope, status: { in: ['queued', 'running'] },
+      tasks: { none: { status: { notIn: ['completed', 'cancelled'] } } } },
+      data: { status: 'completed', completedAt: now } });
+  });
 }
 
 export async function claimTask(): Promise<Lease | null> {
-  const hosted = isHostedPreview();
+  const hosted = managedWorkerRequired();
   const assertLeader = hosted ? (await import('./hostedWorker')).assertHostedWorkerLease : null;
   if (hosted) {
-    assertHostedPreviewContext();
+    assertManagedWorkerContext();
     await db.$transaction(tx => assertLeader!(tx));
   }
   if (process.env.POLICYWATCHER_SCANS_PAUSED === '1') return null;
@@ -162,7 +177,7 @@ export async function claimTask(): Promise<Lease | null> {
     try {
       const claimed = await db.$transaction(async tx => {
         if (hosted) {
-          assertHostedPreviewContext();
+          assertManagedWorkerContext();
           await assertLeader!(tx);
           // One active task across all origins, even during process overlap or
           // leadership handover. Expired tasks retain their existing fencing.
@@ -196,12 +211,17 @@ export async function claimTask(): Promise<Lease | null> {
 
 /** Both checks use the database-owner process clock. No remote worker timestamp is trusted. */
 export async function fenced<T>(lease: Lease, work: (tx: Tx) => Promise<T>): Promise<T> {
-  const hosted = isHostedPreview();
+  const hosted = managedWorkerRequired();
   const assertLeader = hosted ? (await import('./hostedWorker')).assertHostedWorkerLease : null;
-  if (hosted) assertHostedPreviewContext();
+  if (hosted) assertManagedWorkerContext();
   return db.$transaction(async tx => {
     if (assertLeader) await assertLeader(tx);
-    const before = await tx.engineTask.findUniqueOrThrow({ where: { id: lease.id } });
+    const before = await tx.engineTask.findUniqueOrThrow({ where: { id: lease.id }, include: { run: { select: { mode: true } } } });
+    const assertMode = () => {
+      if (hosted && before.run.mode === 'publish'
+          && process.env.POLICYWATCHER_ENGINE_PUBLICATION !== '1') throw new Error('publication_disabled');
+    };
+    assertMode();
     const assert = async () => {
       const result = await tx.engineTask.updateMany({ where: { id: lease.id, leaseToken: lease.leaseToken,
         totalAttempts: lease.totalAttempts, status: 'running', leaseExpiresAt: { gt: new Date() } }, data: { updatedAt: new Date() } });
@@ -212,7 +232,8 @@ export async function fenced<T>(lease: Lease, work: (tx: Tx) => Promise<T>): Pro
     // No network calls in work. The transaction owns the row until commit; expiry is
     // checked again even if work cleared the lease while completing the task.
     if (!before.leaseExpiresAt || before.leaseExpiresAt.getTime() <= Date.now()) throw new Error('engine_lease_lost');
-    if (hosted) assertHostedPreviewContext();
+    if (hosted) assertManagedWorkerContext();
+    assertMode();
     return result;
   }, { timeout: 15_000 });
 }
@@ -322,11 +343,32 @@ export async function reconcileRun(runId: string) {
     failed: tasks.filter(t => t.kind === 'policy' && t.status === 'failed').length };
 }
 
+export function rollbackCancellationAvailable() {
+  return process.env.POLICYWATCHER_ENGINE_V6 === '0' && productionEngineWorkspaceAvailable();
+}
+
+function isPublicEngineRun(run: Pick<EngineRun, 'channelMetadataJson' | 'mode' | 'notificationMode'>) {
+  try {
+    const metadata = JSON.parse(run.channelMetadataJson || 'null');
+    return metadata?.schema === 'pw-scan-channel-1' && metadata.channel === 'engine6'
+      && metadata.executionMode === run.mode && metadata.notificationMode === 'silent' && run.notificationMode === 'silent';
+  } catch { return false; }
+}
+
+export async function pendingRollbackRuns() {
+  if (!rollbackCancellationAvailable()) return [];
+  const runs = await db.engineRun.findMany({ where: { status: { in: ['queued', 'running'] }, channelMetadataJson: { not: null } },
+    select: { id: true, status: true, mode: true, selected: true, notificationMode: true, channelMetadataJson: true }, orderBy: { createdAt: 'asc' } });
+  return runs.filter(isPublicEngineRun).map(({ id, status, mode, selected }) => ({ id, status, mode, selected }));
+}
+
 /** Cancel preserves artifacts/checkpoints and fences in-flight workers before releasing reservations. */
-export async function cancelRun(id: string, note: string, actor: string) {
+export async function cancelRun(id: string, note: string, actor: string, rollback = false) {
   if (note.trim().length < 20 || note.length > 2000) throw new Error('cancellation_note_required');
   return db.$transaction(async tx => {
     const run = await tx.engineRun.findUniqueOrThrow({ where: { id } });
+    if (rollback && (!rollbackCancellationAvailable() || !isPublicEngineRun(run)
+        || !['queued', 'running', 'cancelled'].includes(run.status))) throw new Error('rollback_run_not_eligible');
     if (['completed', 'completed_with_errors', 'cancelled'].includes(run.status)) return { status: run.status };
     const tasks = await tx.engineTask.findMany({ where: { runId: id, status: { in: ['queued', 'blocked', 'running'] } }, select: { id: true, leaseToken: true } });
     const tokens = tasks.map(t => t.leaseToken).filter((t): t is string => Boolean(t));
@@ -335,8 +377,8 @@ export async function cancelRun(id: string, note: string, actor: string) {
     await tx.engineAttempt.updateMany({ where: { taskId: { in: tasks.map(t => t.id) }, status: 'running' }, data: { status: 'cancelled', reason: 'run_cancelled', endedAt: new Date() } });
     if (tokens.length) await tx.engineOrigin.updateMany({ where: { leaseToken: { in: tokens } }, data: { leaseToken: null, leaseExpiresAt: null, nextAllowedAt: new Date(Date.now() + 1500) } });
     await tx.engineRun.update({ where: { id }, data: { status: 'cancelled', completedAt: new Date() } });
-    await tx.adminReviewLog.create({ data: { actorRole: actor, action: 'engine_run_cancelled', targetType: 'engine_run', targetId: id, note,
-      metadataJson: JSON.stringify({ cancelledTasks: tasks.length }) } });
+    await tx.adminReviewLog.create({ data: { actorRole: actor, action: rollback ? 'engine_rollback_cancelled' : 'engine_run_cancelled', targetType: 'engine_run', targetId: id, note,
+      metadataJson: JSON.stringify({ cancelledTasks: tasks.length, ...(rollback ? { previousStatus: run.status, mode: run.mode, requestKey: run.requestKey } : {}) }) } });
     return { status: 'cancelled' };
   });
 }

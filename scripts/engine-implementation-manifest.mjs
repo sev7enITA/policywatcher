@@ -4,14 +4,16 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const rootArgument = process.argv.indexOf('--root');
+const root = rootArgument === -1 ? sourceRoot : resolve(process.argv[rootArgument + 1]);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const target = 'src/lib/engineImplementation.generated.json';
 const files = [
   'package.json', 'package-lock.json', 'prisma/schema.prisma',
   'scripts/engine-implementation-manifest.mjs', 'scripts/engine-worker.ts',
   'scripts/hostinger-managed-build.mjs', 'scripts/hostinger-environment-gate.mjs', 'scripts/hosted-preview-preflight.mjs',
-  'scripts/hostinger-normalize-next-config.mjs',
+  'scripts/hostinger-normalize-next-config.mjs', 'scripts/hostinger-scheduled-scan.py', 'scripts/package-release.sh', 'server.js',
   'src/instrumentation.ts', 'src/lib/scanChannels.ts', 'src/lib/hostedPreview.ts', 'src/lib/db.ts', 'src/lib/databaseUrl.ts',
   'src/lib/scraper.ts', 'src/lib/extractionProfile.ts', 'src/lib/extractionProfile.generated.json',
   'src/lib/acquisitionScope.ts', 'src/lib/sourceReliability.ts', 'src/lib/pdfPolicy.ts',

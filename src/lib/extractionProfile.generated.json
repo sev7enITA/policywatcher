@@ -1,10 +1,11 @@
 {
   "version": 2,
   "files": {
-    "scraper:transform": "9b90111af1f281200d07b0056fc9609c0eaf948d09a4bb0802664bf3152f2530",
-    "engine:document": "fc05f8a2bf24de454014ecec6963296f2e2337dc127b3b5064e5a5d4a80332b4",
-    "engine:transform": "2553656573db89bf549e056f352e5b679d80241bf2b3fa9c3921368aaf774ab6",
+    "scraper:transform": "2c5af1a3e12ff80f09413c2897a736ac07b99ea57db2d22df627d454e89cbf3a",
+    "engine:document": "f30b837c6eb185acf9b755b5dd1090a8cafb3de45c04b175f309461371f0a503",
+    "engine:transform": "247961cc18e3eae58aeb5a8c99d9718d7461e091471b6451c57ac31e8d1cbafd",
     "sourceReliability:identity": "116ee89de41eedb80dac797c4d7d96397a3f011c1a1398f5e1432cd15750d70a",
+    "src/lib/engine/coverage.ts": "251333f554cfe78eb16e03ddc974ea1e44394213a439a9e45f24ec12936626c3",
     "src/lib/pdfPolicy.ts": "ef7b981db5cf9c84830550c135322ec086f005307accaec903b08d6b6482c05c",
     "src/lib/acquisitionScope.ts": "e3cc3ec89c8f223af18ee6c9c62f1dae3b7cb59268ac30037f2338782abc38d9"
   },
@@ -106,5 +107,5 @@
       "integrity": "sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg=="
     }
   },
-  "hash": "27e6f1a692dc0069112e259e6327a84e3986e29c3f91d6d04d0bd04443c4c3a3"
+  "hash": "74ba931ecda145f7e90bee0ac89b0eef70824bc0468e04109202b746190d874c"
 }

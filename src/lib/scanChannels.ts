@@ -5,7 +5,9 @@ import profile from './extractionProfile.generated.json';
 import implementation from './engineImplementation.generated.json';
 import { hostedPreviewAvailable, hostedPreviewWorkspaceAvailable, isHostedPreview } from './hostedPreview';
 
-export type ScanChannel = 'stable' | 'preview' | 'compare';
+import { productionEngineAvailable, productionEngineEnabled } from './productionEngine';
+
+export type ScanChannel = 'stable' | 'preview' | 'compare' | 'engine6';
 export type ChannelRequest = { channel: ScanChannel; requestKey: string; limit: number; companySlug?: string };
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const implementationFiles = implementation.files.map(([file]) => file);
@@ -24,7 +26,7 @@ function currentImplementationHash(): string | null {
 const loadedImplementationHash = currentImplementationHash();
 export function channelImplementationHash(): string | null {
   if (!manifestValid) return null;
-  if (!sourceAvailableAtLoad) return hostedPreviewAvailable() ? implementation.hash : null;
+  if (!sourceAvailableAtLoad) return hostedPreviewAvailable() || productionEngineAvailable() ? implementation.hash : null;
   return loadedImplementationHash === implementation.hash && currentImplementationHash() === implementation.hash ? implementation.hash : null;
 }
 
@@ -49,18 +51,26 @@ export function experimentalChannelsAvailable(): boolean {
     && process.env.POLICYWATCHER_ENGINE_NOTIFICATIONS === '0' && channelImplementationHash() !== null;
 }
 
+function defaultChannel(): ScanChannel {
+  if (isHostedPreview()) return 'preview';
+  return productionEngineEnabled() ? 'engine6' : 'stable';
+}
+
 export function scanChannelCapabilities() {
-  const experimental = experimentalChannelsAvailable();
-  return { defaultChannel: isHostedPreview() ? 'preview' as const : 'stable' as const, stable: !isHostedPreview() && (process.env.POLICYWATCHER_ENGINE_V6 !== '1' || experimental),
-    preview: experimental, compare: experimental, comparisonScope: 'same-capture-extraction' as const,
-    reason: experimental ? null : 'Preview and comparison are not enabled in this execution context.' };
+  const selected = defaultChannel();
+  const experimental = selected !== 'engine6' && experimentalChannelsAvailable();
+  const engine6 = selected === 'engine6' && productionEngineAvailable() && channelImplementationHash() !== null;
+  return { defaultChannel: selected, stable: selected === 'stable' && (process.env.POLICYWATCHER_ENGINE_V6 !== '1' || experimental),
+    engine6, preview: experimental, compare: experimental, comparisonScope: 'same-capture-extraction' as const,
+    reason: selected === 'engine6' ? (engine6 ? null : 'Engine 6 execution context or implementation is unavailable.')
+      : experimental ? null : 'Preview and comparison are not enabled in this execution context.' };
 }
 
 export function parseChannelRequest(body: Record<string, unknown>): ChannelRequest {
-  const channel = body.channel ?? (isHostedPreview() ? 'preview' : 'stable');
-  if (!['stable', 'preview', 'compare'].includes(String(channel))) throw new Error('invalid_scan_channel');
+  const channel = body.channel ?? defaultChannel();
+  if (!['stable', 'preview', 'compare', 'engine6'].includes(String(channel))) throw new Error('invalid_scan_channel');
   const limit = body.limit ?? 5;
-  if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 50) throw new Error('invalid_batch_limit');
+  if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > (channel === 'engine6' ? 500 : 50)) throw new Error('invalid_batch_limit');
   const requestKey = body.requestKey ?? randomUUID();
   if (typeof requestKey !== 'string' || !/^[\w:.\-]{8,150}$/.test(requestKey)) throw new Error('invalid_request_key');
   if (body.notificationMode !== undefined && body.notificationMode !== 'silent') throw new Error('manual_channels_are_silent');
@@ -74,8 +84,9 @@ export function channelRequestFingerprint(request: Omit<ChannelRequest, 'request
   return hash(JSON.stringify([request.channel, request.limit, request.companySlug || null]));
 }
 export type ChannelMetadata = ReturnType<typeof channelMetadata>;
-export function channelMetadata(request: Omit<ChannelRequest, 'requestKey'>) {
+export function channelMetadata(request: Omit<ChannelRequest, 'requestKey'>, mode: 'observe' | 'publish' = 'observe') {
   return { schema: 'pw-scan-channel-1' as const, channel: request.channel,
+    ...(request.channel === 'engine6' ? { executionMode: mode } : {}),
     requestFingerprint: channelRequestFingerprint(request), limit: request.limit, companySlug: request.companySlug || null,
     implementationHash: channelImplementationHash(), extractionProfileHash: profile.hash,
     stableVersion: '5.2.0', previewVersion: 'pw-engine-6.0.0-alpha.1',
@@ -85,9 +96,12 @@ export function channelMetadata(request: Omit<ChannelRequest, 'requestKey'>) {
 }
 
 export function assertChannelWorkerContext(metadata: ChannelMetadata, mode: string, notificationMode: string) {
-  if (!experimentalChannelsAvailable() || mode !== 'observe' || notificationMode !== 'silent'
-      || metadata.schema !== 'pw-scan-channel-1' || !Number.isInteger(metadata.limit) || metadata.limit < 1 || metadata.limit > 50
-      || !['preview', 'compare'].includes(metadata.channel)
+  const production = metadata.channel === 'engine6';
+  const available = production ? productionEngineAvailable() && channelImplementationHash() !== null : experimentalChannelsAvailable();
+  const modeAllowed = mode === 'observe' || (production && mode === 'publish' && process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1');
+  if (!available || !modeAllowed || (production && mode !== metadata.executionMode) || notificationMode !== 'silent'
+      || metadata.schema !== 'pw-scan-channel-1' || !Number.isInteger(metadata.limit) || metadata.limit < 1 || metadata.limit > (production ? 500 : 50)
+      || !['preview', 'compare', 'engine6'].includes(metadata.channel)
       || !(metadata.companySlug === null || (typeof metadata.companySlug === 'string' && /^[a-z0-9-]{1,120}$/.test(metadata.companySlug)))
       || metadata.extractionProfileHash !== profile.hash
       || metadata.notificationMode !== 'silent'

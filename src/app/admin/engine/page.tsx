@@ -11,7 +11,7 @@ type Task = { id: string; policyId: string | null; kind: string; stage: string; 
 type Run = { id: string; mode: string; status: string; selected: number; createdAt: string; tasks: Task[] };
 type Review = { status: string; mode: string; id: string; policyId: string; reasonsJson: string; createdAt: string };
 type Detail = { review: Review & { status: string }; payload: { observation?: { observedAt: string; source: string; httpStatus: number }; checkpoint?: { analysis?: { value: { claims: GroundedClaim[] } }; verification?: { value: Verification } } }; document?: StructuredDocument; oldDocument?: StructuredDocument; baselineCandidate?: StructuredDocument };
-type Status = { hostedPreview?: boolean; worker?: { active: boolean; leader?: { phase: string; lastHeartbeatAt: string; lastError: string | null } | null; error?: string | null } | null; implementationHash?: string | null; coverage?: { total: number; contracted: number; verified: number; awaitingConfirmation: number }; enabled: boolean; publicationEnabled: boolean; schema: string; runs: Run[]; reviews: Review[]; policies: Policy[] };
+type Status = { rollbackAvailable?: boolean; rollbackRuns?: Pick<Run, 'id' | 'mode' | 'status' | 'selected'>[]; productionEngine?: boolean; hostedPreview?: boolean; worker?: { active: boolean; leader?: { phase: string; lastHeartbeatAt: string; lastError: string | null } | null; error?: string | null } | null; implementationHash?: string | null; coverage?: { total: number; contracted: number; verified: number; awaitingConfirmation: number }; enabled: boolean; publicationEnabled: boolean; schema: string; runs: Run[]; reviews: Review[]; policies: Policy[] };
 const fieldStyle = { width: '100%', padding: 10, margin: '6px 0 16px', background: 'var(--bg-secondary)', color: 'var(--text-main)', border: '1px solid var(--border-color)', borderRadius: 6 };
 const buttonStyle = { padding: '10px 16px', marginRight: 12, marginBottom: 12, cursor: 'pointer', borderRadius: 6, border: '1px solid #7089ae', background: '#203a5a', color: '#fff' };
 const label = (value: string) => value.replaceAll('_', ' ');
@@ -56,6 +56,7 @@ export default function EngineWorkspace() {
   const contractRequest = useRef<AbortController | null>(null);
   const [reviewDetail, setReviewDetail] = useState<Detail | null>(null);
   const [reviewNote, setReviewNote] = useState('');
+  const [rollbackNote, setRollbackNote] = useState('');
   const refresh = useCallback(async () => {
     const response = await fetch('/api/admin/engine', { cache: 'no-store' });
     if (!response.ok) throw new Error('Unable to load engine status. Check your admin session.');
@@ -104,6 +105,7 @@ export default function EngineWorkspace() {
       setMessage(body.action === 'rebaseline'
         ? 'A newly confirmed baseline has been requested. Two fresh captures are still required; the old baseline and history are preserved. This request creates no public change or notification.'
         : result.run ? `Run accepted: ${result.run.selected} policies due. A worker processes the saved queue.` : 'Saved.');
+      if (body.action === 'rollback-cancel') setRollbackNote('');
       setReviewDetail(null); setReviewNote('');
       await refresh();
     } catch (e) { setMessage(e instanceof Error ? e.message : 'Request failed'); }
@@ -114,18 +116,30 @@ export default function EngineWorkspace() {
   const needsRebaseline = reviewReasons.length === 1 && reviewReasons[0] === 'parser_upgrade_rebaseline_required';
   const policyName = (id: string) => { const p = status?.policies.find(p => p.id === id); return p ? `${p.company.name} · ${p.name} (${p.jurisdiction})` : id; };
   return <div style={{ maxWidth: 1200 }}>
-    <h1 className={styles.pageTitle}>Engine 6 Preview</h1>
+    <h1 className={styles.pageTitle}>{status?.productionEngine ? 'Engine 6' : 'Engine 6 Preview'}</h1>
     <p className={styles.pageSubtitle}>Daily monitoring with traceable evidence, resumable work and explicit review.</p>
     <p role="status" aria-live="polite">{message}</p>
     {!status ? <p>Loading…</p> : !status.enabled ? <section className={styles.card}>
-      <h2>Preview is disabled</h2><p>The current scanner remains active. Enable the preview in an isolated environment after applying its additive database migration.</p>
+      {status.rollbackAvailable ? <>
+        <h2>Engine 6 rollback</h2>
+        {status.rollbackRuns?.length ? <>
+          <p>Stable waits while Engine 6 reservations remain. Cancel each interrupted run to release its tasks. Captures, completed results and review history are retained.</p>
+          <label>Reason for cancellation (at least 20 characters)
+            <textarea style={fieldStyle} value={rollbackNote} maxLength={2000} onChange={e => setRollbackNote(e.target.value)} />
+          </label>
+          {status.rollbackRuns.map(run => <p key={run.id}>{run.id} · {run.mode} · {run.status} · {run.selected} selected{' '}
+            <button style={buttonStyle} disabled={busy || rollbackNote.trim().length < 20} onClick={() => void action({ action: 'rollback-cancel', runId: run.id, note: rollbackNote })}>Cancel remaining tasks</button>
+          </p>)}
+        </> : <p>No outstanding public Engine 6 runs.</p>}
+      </> : <><h2>Preview is disabled</h2><p>The current scanner remains active. Enable the preview in an isolated environment after applying its additive database migration.</p></>}
+
     </section> : <>
-      {status.hostedPreview && <section className={styles.card} style={{ marginBottom: 24 }}>
-        <h2>6.0 Preview · separate private environment</h2>
-        <p>Live captures and reports stay in this preview database. Official baselines, public changes and subscriber notifications are disabled. Source completeness, observation over several days and operation at 500 sources remain under qualification.</p>
+      {(status.hostedPreview || status.productionEngine) && <section className={styles.card} style={{ marginBottom: 24 }}>
+        <h2>{status.productionEngine ? 'Engine 6 · operational scanner' : '6.0 Preview · separate private environment'}</h2>
+        <p>{status.productionEngine ? (status.publicationEnabled ? 'Scheduled runs verify evidence. An administrator must approve new baselines and official changes. Manual observation runs stay private. Subscriber notifications are disabled.' : 'Engine 6 records observations. Publication and subscriber notifications are disabled.') : 'Live captures and reports stay in this preview database. Official baselines, public changes and subscriber notifications are disabled. Source completeness, observation over several days and operation at 500 sources remain under qualification.'}</p>
         <p>Worker: {status.worker?.active ? 'active' : 'not active'}{status.worker?.leader?.lastHeartbeatAt ? ` · last heartbeat ${new Date(status.worker.leader.lastHeartbeatAt).toLocaleString()}` : ''}.</p>
         {(status.worker?.error || status.worker?.leader?.lastError) && <p role="alert">Worker status: {status.worker.error || status.worker.leader?.lastError}. Saved work is not evidence of a completed scan.</p>}
-        <p><Link href="/admin/cron">Start Preview or compare extractors</Link> · <a href="https://policywatcher.online" target="_blank" rel="noreferrer">Open stable PolicyWatcher</a></p>
+        {status.productionEngine ? <p><Link href="/admin/cron">Select a scan scope</Link></p> : <p><Link href="/admin/cron">Start Preview or compare extractors</Link> · <a href="https://policywatcher.online" target="_blank" rel="noreferrer">Open stable PolicyWatcher</a></p>}
         <details><summary>Implementation identity</summary><code style={{ overflowWrap: 'anywhere' }}>{status.implementationHash || 'Unavailable; execution is blocked'}</code></details>
       </section>}
       <section className={styles.card} style={{ marginBottom: 24 }}>
@@ -136,8 +150,8 @@ export default function EngineWorkspace() {
       <section className={styles.card} style={{ marginBottom: 24 }}>
         <h2>Start a durable run</h2>
         <p>{status.hostedPreview ? 'Start with five due policies. Use the scan selector for a company scope, extraction comparison or a batch of up to 50. A completed run can include held sources that require review.' : 'Up to 500 due policies. Observation keeps candidate changes private. Publication requires complete evidence and independent verification; high impact changes enter review.'}</p>
-        <button style={buttonStyle} disabled={busy || (status.hostedPreview && !status.worker?.active)} onClick={() => void action({ action: 'enqueue', mode: 'observe', requestKey: crypto.randomUUID(), ...(status.hostedPreview ? { channel: 'preview', limit: 5 } : {}) })}>Observe due policies</button>
-        {!status.hostedPreview && <button style={buttonStyle} disabled={busy || !status.publicationEnabled} onClick={() => void action({ action: 'enqueue', mode: 'publish', requestKey: crypto.randomUUID() })}>Scan with publication gates</button>}
+        <button style={buttonStyle} disabled={busy || ((status.hostedPreview || status.productionEngine) && !status.worker?.active)} onClick={() => void action({ action: 'enqueue', mode: 'observe', requestKey: crypto.randomUUID(), ...(status.hostedPreview ? { channel: 'preview', limit: 5 } : {}) })}>Observe due policies</button>
+        {!status.hostedPreview && <button style={buttonStyle} disabled={busy || !status.publicationEnabled || (status.productionEngine && !status.worker?.active)} onClick={() => void action({ action: 'enqueue', mode: 'publish', requestKey: crypto.randomUUID() })}>Scan with publication gates</button>}
         <p>These manual runs are silent: no subscriber notifications. Scheduled notification delivery has a separate configuration.</p>
       </section>
       <section className={styles.card} style={{ marginBottom: 24, overflowX: 'auto' }}>
@@ -186,7 +200,7 @@ export default function EngineWorkspace() {
             <p>This preview has no dedicated action to revoke a baseline replacement request. Scan-pause and publication controls remain available.</p>
             <button style={buttonStyle} disabled={busy || !status.publicationEnabled || reviewDetail.review.mode !== 'publish' || reviewDetail.review.status !== 'pending' || reviewNote.trim().length < 20} onClick={() => void action({ action: 'rebaseline', reviewId: reviewDetail.review.id, note: reviewNote })}>Request a newly confirmed baseline</button>
           </div>}
-          <button style={buttonStyle} disabled={busy || needsRebaseline || reviewDetail.review.status !== 'pending' || reviewDetail.review.mode !== 'publish' || !status.publicationEnabled || reviewNote.trim().length < 20 || !reviewReasons.every(r => ['high_impact_review_required', 'parser_upgrade_requires_baseline_review', 'formatting_requires_baseline_review'].includes(r))} onClick={() => void action({ action: 'approve', reviewId: reviewDetail.review.id, note: reviewNote })}>Approve reviewed evidence</button>
+          <button style={buttonStyle} disabled={busy || needsRebaseline || reviewDetail.review.status !== 'pending' || reviewDetail.review.mode !== 'publish' || !status.publicationEnabled || reviewNote.trim().length < 20 || !reviewReasons.every(r => ['high_impact_review_required', 'editorial_review_required', 'initial_baseline_editorial_review_required', 'parser_upgrade_requires_baseline_review', 'formatting_requires_baseline_review'].includes(r))} onClick={() => void action({ action: 'approve', reviewId: reviewDetail.review.id, note: reviewNote })}>Approve reviewed evidence</button>
           <button style={buttonStyle} disabled={busy || reviewNote.trim().length < 20} onClick={() => void action({ action: 'refresh', reviewId: reviewDetail.review.id, note: reviewNote })}>Request fresh evidence</button>
           <button style={buttonStyle} disabled={busy || reviewNote.trim().length < 20} onClick={() => void action({ action: 'reject', reviewId: reviewDetail.review.id, note: reviewNote })}>Close without publishing</button>
         </div>}

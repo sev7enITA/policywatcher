@@ -1,5 +1,7 @@
 import { extractionGuardEnabled } from '@/lib/extractionProfile';
 import { engineEnabled, enqueueRun } from '@/lib/engine/store';
+import { productionEngineAvailable, productionEngineDistribution, productionEngineEnabled } from '@/lib/productionEngine';
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { isHostedPreview } from '@/lib/hostedPreview';
 import { experimentalChannelsAvailable, type ChannelMetadata } from '@/lib/scanChannels';
 import { guardExtraction, anchorCommittedExtraction } from '@/lib/extractionGuard';
@@ -122,7 +124,7 @@ async function acquireScanRun(options: ScanOptions) {
         leaseExpiresAt: scanLeaseExpiry(now),
         optionsJson: JSON.stringify(options),
     };
-    if (experimentalChannelsAvailable()) {
+    if (productionEngineDistribution() || experimentalChannelsAvailable()) {
       return await db.$transaction(async tx => {
         if (await tx.engineRun.count({ where: { status: { in: ['queued', 'running'] } } })) throw new ScanAlreadyRunningError();
         return tx.scanRun.create({ data });
@@ -303,13 +305,20 @@ function archiveTimestampFromScrape(value: string | undefined): Date | null {
 
 class InvalidScanOptionsError extends Error {}
 
-function normalizeScanOptions(input: unknown): ScanOptions {
+function normalizeScanOptions(input: unknown, strict = false): ScanOptions {
   if (!input || typeof input !== 'object') return {};
   const source = input as Record<string, unknown>;
   if (source.notificationMode != null && !['silent', 'subscribers'].includes(String(source.notificationMode))) {
     throw new InvalidScanOptionsError('Invalid notification mode');
   }
   const limitValue = Number(source.limit);
+  if (strict && source.limit !== undefined && (!['number', 'string'].includes(typeof source.limit)
+      || !/^\d+$/.test(String(source.limit)) || !Number.isInteger(limitValue) || limitValue < 1 || limitValue > 500)) {
+    throw new InvalidScanOptionsError('invalid_engine_limit');
+  }
+  if (strict && source.companySlug !== undefined && (typeof source.companySlug !== 'string' || !/^[a-z0-9-]{1,120}$/i.test(source.companySlug.trim()))) {
+    throw new InvalidScanOptionsError('invalid_company_scope');
+  }
   const companySlug =
     typeof source.companySlug === 'string' ? source.companySlug.trim().toLowerCase() : '';
 
@@ -323,16 +332,23 @@ function normalizeScanOptions(input: unknown): ScanOptions {
   };
 }
 
-export async function readScanOptions(request: NextRequest): Promise<ScanOptions> {
+export async function readScanOptions(request: NextRequest, strict = false): Promise<ScanOptions> {
   const queryOptions = normalizeScanOptions({
-    limit: request.nextUrl.searchParams.get('limit'),
-    companySlug: request.nextUrl.searchParams.get('companySlug') || request.nextUrl.searchParams.get('company'),
+    limit: request.nextUrl.searchParams.get('limit') ?? undefined,
+    companySlug: request.nextUrl.searchParams.get('companySlug') ?? request.nextUrl.searchParams.get('company') ?? undefined,
     notificationMode: request.nextUrl.searchParams.get('notificationMode'),
-  });
+  }, strict);
 
   let body: unknown;
-  try { body = await request.json(); } catch { body = {}; }
-  const bodyOptions = normalizeScanOptions(body);
+  if (strict && request.body) {
+    const parsed = await readBoundedJsonObject(request, 16 * 1024);
+    if (!parsed.ok) throw new InvalidScanOptionsError(parsed.reason);
+    if (Object.keys(parsed.value).some(name => !['companySlug', 'limit', 'notificationMode'].includes(name))) throw new InvalidScanOptionsError('invalid_scheduler_option');
+    body = parsed.value;
+  } else if (!strict) {
+    try { body = await request.json(); } catch { body = {}; }
+  }
+  const bodyOptions = normalizeScanOptions(body, strict);
 
   return { ...queryOptions, ...bodyOptions };
 }
@@ -1575,7 +1591,22 @@ export async function runFullScan(
 /** Read-only capability handshake: old deployments must not silently ignore a silent request. */
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  return NextResponse.json({ contract: 'scan-notifications-v1', notificationModes: ['silent', 'subscribers'] }, { headers: { 'Cache-Control': 'no-store' } });
+  const production = productionEngineEnabled();
+  const headers = { 'Cache-Control': 'no-store' };
+  const runId = request.nextUrl.searchParams.get('runId');
+  if (runId !== null) {
+    if (!productionEngineAvailable()) return NextResponse.json({ error: 'engine6_channel_unavailable' }, { status: 409, headers });
+    if (!/^[\w:-]{1,160}$/.test(runId)) return NextResponse.json({ error: 'invalid_run_id' }, { status: 400, headers });
+    const run = await db.engineRun.findFirst({ where: { id: runId, requestedBy: 'scheduler' },
+      select: { id: true, status: true, selected: true, completedAt: true, mode: true, notificationMode: true, channelMetadataJson: true } });
+    if (!run?.channelMetadataJson || JSON.parse(run.channelMetadataJson).channel !== 'engine6') return NextResponse.json({ error: 'run_not_found' }, { status: 404, headers });
+    return NextResponse.json({ engine: 'engine6', runId: run.id, status: run.status, selected: run.selected, completedAt: run.completedAt, mode: run.mode, notificationMode: run.notificationMode }, { headers });
+  }
+  if (isHostedPreview()) return NextResponse.json({ error: 'hosted_preview_scheduler_disabled' }, { status: 409, headers });
+  if (engineEnabled() && !productionEngineAvailable()) return NextResponse.json({ error: 'engine6_channel_unavailable' }, { status: 503, headers });
+  return NextResponse.json({ contract: 'scan-notifications-v1', engine: production ? 'engine6' : 'stable',
+    ...(production ? { mode: process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1' ? 'publish' : 'observe' } : {}),
+    notificationModes: production ? ['silent'] : ['silent', 'subscribers'] }, { headers });
 }
 
 export async function POST(request: NextRequest) {
@@ -1590,16 +1621,32 @@ export async function POST(request: NextRequest) {
 
   if (process.env.POLICYWATCHER_SCANS_PAUSED === '1') return NextResponse.json({ error: 'policy_scans_paused' }, { status: 503 });
   try {
-    const options = await readScanOptions(request);
-    if (engineEnabled()) {
-      const run = await enqueueRun({ companySlug: options.companySlug, limit: options.limit || 500, requestedBy: 'scheduler', notificationMode: options.notificationMode || 'subscribers',
-        requestKey: request.headers.get('Idempotency-Key') || `scheduled:${new Date().toISOString().slice(0, 13)}:${createHash('sha256').update(JSON.stringify(options)).digest('hex').slice(0, 16)}`,
-        mode: process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1' ? 'publish' : 'observe' });
-      return NextResponse.json({ accepted: true, runId: run.id, status: run.status, statusUrl: '/api/admin/engine' }, { status: 202 });
+    const production = productionEngineEnabled();
+    const mode = production ? (process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1' ? 'publish' : 'observe') : null;
+    const expectedEngine = request.headers.get('X-PolicyWatcher-Engine');
+    const expectedMode = request.headers.get('X-PolicyWatcher-Mode');
+    if ((expectedEngine !== null && expectedEngine !== (production ? 'engine6' : 'stable')) || (expectedMode !== null && expectedMode !== mode)) {
+      return NextResponse.json({ error: 'scan_configuration_changed' }, { status: 409 });
     }
+    const options = await readScanOptions(request, production);
+    if (production && mode) {
+      if (!productionEngineAvailable()) return NextResponse.json({ error: 'engine6_channel_unavailable' }, { status: 503 });
+      if (options.notificationMode === 'subscribers') return NextResponse.json({ error: 'engine6_requires_silent' }, { status: 409 });
+      const limit = options.limit ?? 500;
+      const requestKey = request.headers.get('Idempotency-Key') ?? `scheduled:${new Date().toISOString().slice(0, 13)}:${createHash('sha256').update(JSON.stringify([mode, limit, options.companySlug || null])).digest('hex').slice(0, 16)}`;
+      const run = await enqueueRun({ channel: 'engine6', companySlug: options.companySlug, limit, requestedBy: 'scheduler',
+        notificationMode: 'silent', requestKey, mode });
+      return NextResponse.json({ accepted: true, engine: 'engine6', runId: run.id, status: run.status, mode: run.mode, notificationMode: run.notificationMode,
+        statusUrl: `/api/cron/check-all?runId=${encodeURIComponent(run.id)}` }, { status: 202 });
+    }
+    if (engineEnabled()) return NextResponse.json({ error: 'engine6_channel_unavailable' }, { status: 503 });
     const result = await runFullScan(undefined, options);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
+    const reason = error instanceof Error ? error.message : '';
+    if (['engine_worker_unavailable', 'channel_context_changed', 'policy_scans_paused'].includes(reason)) return NextResponse.json({ error: reason }, { status: 503 });
+    if (['request_key_conflict', 'stable_scan_active', 'stable_scan_recovery_required'].includes(reason)) return NextResponse.json({ error: reason }, { status: 409 });
+    if (reason === 'invalid_request_key') return NextResponse.json({ error: reason }, { status: 400 });
     if (error instanceof InvalidScanOptionsError) return NextResponse.json({ error: error.message }, { status: 400 });
     if (error instanceof ScanAlreadyRunningError) {
       return NextResponse.json(

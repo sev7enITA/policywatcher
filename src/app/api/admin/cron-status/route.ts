@@ -16,6 +16,7 @@ import { engineEnabled, enqueueRun } from '@/lib/engine/store';
 import { db } from '@/lib/db';
 import { readBoundedJsonObject } from '@/lib/requestBody';
 import { channelMetadata, isolatedChannelWorkspace, parseChannelRequest, scanChannelCapabilities } from '@/lib/scanChannels';
+import { productionEngineAvailable, productionEngineDistribution } from '@/lib/productionEngine';
 import { channelRunReport, recentChannelRuns } from '@/lib/engine/channelReports';
 import type { ScrapeDiagnostic } from '@/lib/scraper';
 import { formatScanCompletionLog } from '@/lib/adminScanSummary';
@@ -95,9 +96,10 @@ export async function GET(request: NextRequest) {
   }
 
   const channels = scanChannelCapabilities();
+  const reportsAvailable = isolatedChannelWorkspace() || productionEngineAvailable();
   const runId = request.nextUrl.searchParams.get('channelRunId');
   if (runId) {
-    if (!isolatedChannelWorkspace()) return NextResponse.json({ error: 'experimental_channel_unavailable' }, { status: 409 });
+    if (!reportsAvailable) return NextResponse.json({ error: 'experimental_channel_unavailable' }, { status: 409 });
     if (!/^[\w:-]{1,160}$/.test(runId)) return NextResponse.json({ error: 'invalid_run_id' }, { status: 400 });
     const report = await channelRunReport(runId);
     return NextResponse.json(report || { error: 'run_not_found' }, { status: report ? 200 : 404, headers: { 'Cache-Control': 'private, no-store' } });
@@ -106,7 +108,7 @@ export async function GET(request: NextRequest) {
     ...cronState,
     engineV6: engineEnabled(),
     channels,
-    channelRuns: isolatedChannelWorkspace() ? await recentChannelRuns() : [],
+    channelRuns: reportsAvailable ? await recentChannelRuns() : [],
     timestamp: new Date().toISOString(),
   }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
@@ -124,6 +126,7 @@ export async function POST(request: NextRequest) {
   catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : 'invalid_scan_request' }, { status: 400 }); }
   const channels = scanChannelCapabilities();
   if (process.env.POLICYWATCHER_SCANS_PAUSED === '1') return NextResponse.json({ error: 'policy_scans_paused' }, { status: 503 });
+  if (selected.channel === 'engine6' && !channels.engine6) return NextResponse.json({ error: 'engine6_channel_unavailable' }, { status: 503 });
   if (!channels[selected.channel]) return NextResponse.json({ error: selected.channel === 'stable' ? 'stable_channel_unavailable' : 'experimental_channel_unavailable' }, { status: 409 });
   if (selected.channel !== 'stable') {
     try {
@@ -132,6 +135,7 @@ export async function POST(request: NextRequest) {
         statusUrl: `/api/admin/cron-status?channelRunId=${encodeURIComponent(run.id)}` }, { status: 202 });
     } catch (error) {
       const reason = error instanceof Error ? error.message : '';
+      if (['engine_worker_unavailable', 'channel_context_changed', 'policy_scans_paused'].includes(reason)) return NextResponse.json({ error: reason }, { status: 503 });
       const expected = ['request_key_conflict', 'stable_scan_active', 'stable_scan_recovery_required', 'experimental_channel_unavailable'];
       return NextResponse.json({ error: expected.includes(reason) ? reason : 'unable_to_enqueue_channel' }, { status: expected.includes(reason) ? 409 : 500 });
     }
@@ -143,7 +147,7 @@ export async function POST(request: NextRequest) {
     if (prior?.channelMetadata?.requestFingerprint !== metadata.requestFingerprint) return NextResponse.json({ error: 'request_key_conflict' }, { status: 409 });
     return NextResponse.json({ accepted: true, channel: 'stable', runId: existing.id, status: existing.status, replayed: true });
   }
-  if (channels.preview && await db.engineRun.count({ where: { status: { in: ['queued', 'running'] } } })) return NextResponse.json({ error: 'preview_scan_active' }, { status: 409 });
+  if ((channels.preview || productionEngineDistribution()) && await db.engineRun.count({ where: { status: { in: ['queued', 'running'] } } })) return NextResponse.json({ error: 'preview_scan_active' }, { status: 409 });
 
   if (cronState.isRunning) {
     if (cronState.requestKey === selected.requestKey && cronState.requestFingerprint === metadata.requestFingerprint) return NextResponse.json({ accepted: true, channel: 'stable', runId: `stable:${selected.requestKey}`, status: 'running', replayed: true }, { status: 202 });

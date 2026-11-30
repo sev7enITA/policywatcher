@@ -49,5 +49,5 @@ export async function channelRunReport(id: string) {
     status: run.status, selected: run.selected, createdAt: run.createdAt, completedAt: run.completedAt,
     elapsedMs: run.completedAt ? run.completedAt.getTime() - run.createdAt.getTime() : null,
     mode: run.mode, notifications: run.notificationMode, rows,
-    boundary: 'Private experimental run. Completion does not imply source completeness. Comparison covers extraction of the same decoded capture, not both end-to-end scanners or AI models. No automatic fallback to the stable scanner.' };
+    boundary: metadata.channel === 'engine6' ? (metadata.executionMode === 'publish' ? 'Official changes and new baselines require complete evidence and administrator approval. Check individual outcomes and review holds. Notifications are silent.' : 'Observation only. Check individual policy outcomes and review holds. Public baselines and notifications are disabled.') : 'Private experimental run. Completion does not imply source completeness. Comparison covers extraction of the same decoded capture, not both end-to-end scanners or AI models. No automatic fallback to the stable scanner.' };
 }

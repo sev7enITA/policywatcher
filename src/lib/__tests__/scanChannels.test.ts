@@ -179,3 +179,111 @@ describe('manual stable and experimental channel boundary', () => {
     expect(a.identicalText).toBe(true); expect(a.completenessQualified).toBe(false); expect(a.captureInputHash).toBe(b.captureInputHash); expect(a.stable.textHash).toBe(b.stable.textHash); expect(a.preview.textHash).toBe(b.preview.textHash);
   });
 });
+
+
+describe('public Engine 6 scheduler and administrator routing', () => {
+  it('uses one durable observe/silent run, replays by scope, checks the worker and fences rollback', async () => {
+    const production = await import('../productionEngine');
+    const worker = await import('../engine/hostedWorker');
+    const cron = await import('../../app/api/cron/check-all/route');
+    const engineAdmin = await import('../../app/api/admin/engine/route');
+    const enabled = vi.spyOn(production, 'productionEngineEnabled').mockReturnValue(true);
+    vi.spyOn(production, 'productionEngineDistribution').mockReturnValue(true);
+    const workspace = vi.spyOn(production, 'productionEngineWorkspaceAvailable').mockReturnValue(true);
+    const available = vi.spyOn(production, 'productionEngineAvailable').mockReturnValue(true);
+    const healthy = { enabled: true, active: true, leader: null, local: null, oldestQueuedAt: null };
+    const health = vi.spyOn(worker, 'getHostedWorkerStatus').mockResolvedValue(healthy);
+    vi.stubEnv('API_SECRET', 'offline-routing-test');
+    const headers = { Authorization: 'Bearer offline-routing-test', 'Content-Type': 'application/json', 'Idempotency-Key': 'scheduler-routing-test' };
+    const endpoint = 'http://localhost/api/cron/check-all';
+    const schedule = (body: Record<string, unknown> = {}, key = headers['Idempotency-Key']) =>
+      cron.POST(new NextRequest(endpoint, { method: 'POST', headers: { ...headers, 'Idempotency-Key': key }, body: JSON.stringify(body) }));
+    try {
+      await seed('routing');
+      const status = await (await api.GET(get())).json();
+      expect(status.channels).toMatchObject({ defaultChannel: 'engine6', engine6: true, stable: false, compare: false, preview: false });
+      expect(await (await cron.GET(new NextRequest(endpoint, { headers }))).json()).toMatchObject({ engine: 'engine6', notificationModes: ['silent'] });
+      expect((await schedule({ notificationMode: 'subscribers' })).status).toBe(409);
+      for (const invalid of [{ limit: 0 }, { limit: 501 }, { companySlug: null }, { mode: 'publish' }]) expect((await schedule(invalid)).status).toBe(400);
+      const malformed = await cron.POST(new NextRequest(endpoint, { method: 'POST', headers, body: '{' }));
+      expect(malformed.status).toBe(400);
+      expect(await database.engineRun.count()).toBe(0);
+      for (const [name, value] of [['X-PolicyWatcher-Engine', 'stable'], ['X-PolicyWatcher-Mode', 'publish']]) {
+        const response = await cron.POST(new NextRequest(endpoint, { method: 'POST', headers: { ...headers, [name]: value } }));
+        expect(response.status).toBe(409);
+        expect(await database.engineRun.count()).toBe(0);
+      }
+      const accepted = await schedule({ limit: 500 });
+      expect(accepted.status).toBe(202);
+      const receipt = await accepted.json();
+      expect(receipt).toMatchObject({ engine: 'engine6', accepted: true, status: 'queued', statusUrl: '/api/cron/check-all?runId=' + receipt.runId });
+      const stored = await database.engineRun.findUniqueOrThrow({ where: { id: receipt.runId } });
+      expect(stored).toMatchObject({ requestedBy: 'scheduler', mode: 'observe', notificationMode: 'silent', selected: 1, requestKey: headers['Idempotency-Key'] });
+      expect(JSON.parse(stored.channelMetadataJson!)).toMatchObject({ channel: 'engine6', limit: 500 });
+      expect(await (await cron.GET(new NextRequest(endpoint + '?runId=' + receipt.runId, { headers }))).json()).toMatchObject({ runId: receipt.runId, status: 'queued', selected: 1 });
+      health.mockResolvedValue({ ...healthy, active: false });
+      expect(await (await schedule({ limit: 500 })).json()).toMatchObject({ runId: receipt.runId });
+      expect((await schedule({ limit: 499 })).status).toBe(409);
+      expect((await schedule({}, 'new-request-during-outage')).status).toBe(503);
+      expect((await api.POST(request({ requestKey: 'new-manual-request' }))).status).toBe(503);
+      expect((await api.POST(request({ channel: 'stable' }))).status).toBe(409);
+      health.mockResolvedValue(healthy);
+      const manual = await api.POST(request({ requestKey: 'new-manual-request', limit: 500 }));
+      expect(await manual.json()).toMatchObject({ accepted: true, channel: 'engine6' });
+      const admin = await engineAdmin.POST(request({ action: 'enqueue', mode: 'observe', requestKey: 'engine-admin-request' }));
+      expect(admin.status).toBe(202);
+      const adminRun = (await admin.json()).run;
+      expect(JSON.parse(adminRun.channelMetadataJson)).toMatchObject({ channel: 'engine6' });
+      expect((await cron.GET(new NextRequest(endpoint + '?runId=' + adminRun.id, { headers }))).status).toBe(404);
+      expect(await database.scanRun.count()).toBe(0);
+      expect((await engineAdmin.POST(request({ action: 'enqueue', mode: 'publish', requestKey: 'disabled-publish' }))).status).toBe(409);
+      vi.stubEnv('POLICYWATCHER_ENGINE_PUBLICATION', '1');
+      expect(await (await cron.GET(new NextRequest(endpoint, { headers }))).json()).toMatchObject({ mode: 'publish', notificationModes: ['silent'] });
+      expect((await schedule({ limit: 500 })).status).toBe(409);
+      const published = await (await schedule({}, 'opt-in-publish-request')).json();
+      expect(published).toMatchObject({ accepted: true, mode: 'publish', notificationMode: 'silent' });
+      const persisted = await database.engineRun.findUniqueOrThrow({ where: { id: published.runId } });
+      expect(JSON.parse(persisted.channelMetadataJson!)).toMatchObject({ executionMode: 'publish' });
+      const manualObserve = await api.POST(request({ requestKey: 'observe-during-publish' }));
+      expect((await database.engineRun.findUniqueOrThrow({ where: { id: (await manualObserve.json()).runId } })).mode).toBe('observe');
+      available.mockReturnValue(false);
+      expect((await schedule()).status).toBe(503);
+      expect((await api.POST(request({}))).status).toBe(503);
+      enabled.mockReturnValue(false);
+      vi.stubEnv('POLICYWATCHER_ENGINE_V6', '0');
+      expect(await (await cron.GET(new NextRequest(endpoint, { headers }))).json()).toMatchObject({ engine: 'stable', notificationModes: ['silent', 'subscribers'] });
+      expect((await schedule()).status).toBe(409);
+      expect((await api.POST(request({}))).status).toBe(409);
+      expect(await database.scanRun.count()).toBe(0);
+      const task = await database.engineTask.findFirstOrThrow({ where: { runId: receipt.runId, kind: 'fetch' } });
+      const token = 'claim-before-rollback';
+      const pending = await database.engineTask.update({ where: { id: task.id }, data: { status: 'running', leaseToken: token,
+        leaseExpiresAt: new Date(Date.now() + 60_000), totalAttempts: 1, checkpointJson: '{"preserved":true}' } });
+      await database.engineRun.update({ where: { id: receipt.runId }, data: { status: 'running' } });
+      await database.engineOrigin.create({ data: { origin: 'https://rollback.example', leaseToken: token, leaseExpiresAt: new Date(Date.now() + 60_000) } });
+      await database.engineAttempt.create({ data: { id: 'rollback-attempt', taskId: task.id, stage: 'acquire', generation: 1 } });
+      const unrelated = await database.engineRun.create({ data: { requestKey: 'unrelated-private-run', requestedBy: 'test', status: 'completed' } });
+      const cancel = (runId: string, note = 'Abort remaining work to restore the stable scanner.') => engineAdmin.POST(request({ action: 'rollback-cancel', runId, note }));
+      role = 'auditor';
+      expect((await cancel(receipt.runId)).status).toBe(403);
+      role = 'admin';
+      workspace.mockReturnValue(false);
+      expect((await cancel(receipt.runId)).status).toBe(409);
+      workspace.mockReturnValue(true);
+      const pendingStatus = await (await engineAdmin.GET(get())).json();
+      expect(pendingStatus.rollbackRuns).toEqual([{ id: receipt.runId, status: 'running', mode: 'observe', selected: 1 }]);
+      expect((await cancel(unrelated.id)).status).toBe(409);
+      expect((await cancel(receipt.runId, 'short')).status).toBe(409);
+      expect((await engineAdmin.POST(request({ action: 'enqueue', mode: 'observe', requestKey: 'rollback-must-not-enqueue' }))).status).toBe(409);
+      expect(await (await cancel(receipt.runId)).json()).toEqual({ status: 'cancelled' });
+      expect(await (await cancel(receipt.runId)).json()).toEqual({ status: 'cancelled' });
+      expect(await database.engineTask.count({ where: { runId: receipt.runId, activePolicyId: { not: null } } })).toBe(0);
+      expect(await database.engineTask.findUnique({ where: { id: task.id } })).toMatchObject({ status: 'cancelled', leaseToken: null, checkpointJson: '{"preserved":true}' });
+      expect(await database.engineOrigin.findUnique({ where: { origin: 'https://rollback.example' } })).toMatchObject({ leaseToken: null });
+      expect(await database.engineAttempt.findUnique({ where: { id: 'rollback-attempt' } })).toMatchObject({ status: 'cancelled' });
+      expect(await database.adminReviewLog.count({ where: { targetId: receipt.runId, action: 'engine_rollback_cancelled' } })).toBe(1);
+      await expect(store.fenced({ ...pending, leaseToken: token }, () => Promise.resolve())).rejects.toThrow('engine_lease_lost');
+      expect((await schedule({ companySlug: 'no-due-policies-for-rollback-test' })).status).toBe(200);
+    } finally { vi.restoreAllMocks(); }
+  });
+});

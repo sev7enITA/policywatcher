@@ -6,8 +6,9 @@ import { db } from '../db';
 import { dualWriteCanonicalPolicyGraph } from '../documentEvidenceSync';
 import { acquire, assessCapture, extractEngineBody, saveRepresentation, type Observation, type CaptureBody } from './acquisition';
 import { digest, structureDocument, compareDocuments, ENGINE_SCHEMA } from './document';
+import { publicationCoverageSatisfied } from './coverage';
 import { assertChannelWorkerContext, type ChannelMetadata } from '../scanChannels';
-import { assertHostedPreviewContext, isHostedPreview } from '../hostedPreview';
+import { assertManagedWorkerContext, managedWorkerRequired, productionEngineDistribution } from '../productionEngine';
 import { compareCapturedExtraction } from './comparison';
 import { liveAnalysis, validateClaims, validateVerification, validateModelPair, type AnalysisProvider, type AnalysisInput, type ClaimSet,
   type ModelOutput, type Verification } from './claims';
@@ -32,6 +33,13 @@ const defaults: EngineDependencies = { acquire, analysis: liveAnalysis };
 const clearCandidate = { candidateHash: null, candidateArtifactId: null, candidateRunId: null,
   candidateObservedAt: null, candidateProfileHash: null };
 
+function requirePublicationCoverage(body: CaptureBody, input: TaskInput) {
+  const assessment = assessCapture(body, input.contract, input.sourceUrl);
+  if (productionEngineDistribution() && (!body.transportProof || body.transportProof.scope !== 'origin_response'
+      || body.transportProof.framing !== 'complete' || body.transportProof.decoding !== 'completed')) throw new Error('source_transport_not_qualified');
+  if (!publicationCoverageSatisfied(assessment)) throw new Error('source_coverage_not_qualified');
+}
+
 function assessmentKey(input: TaskInput, policyId: string, contentHash: string, observation: Observation) {
   return digest(JSON.stringify([implementation.hash, input.mode, policyId, input.baselineHash, input.scopeHash,
     input.contractHash, input.profileHash, contentHash, observation.source, observation.finalUrl,
@@ -43,7 +51,14 @@ async function rememberAssessment(tx: Tx, lease: Lease, input: TaskInput, checkp
 }
 
 async function publicationMode(tx: Tx, runId: string) {
-  return (await tx.engineRun.findUniqueOrThrow({ where: { id: runId } })).mode === 'publish';
+  const run = await tx.engineRun.findUniqueOrThrow({ where: { id: runId } });
+  if (productionEngineDistribution()) {
+    assertManagedWorkerContext();
+    const metadata = JSON.parse(run.channelMetadataJson || 'null');
+    if (metadata?.channel !== 'engine6') throw new Error('channel_context_changed');
+    assertChannelWorkerContext(metadata, run.mode, run.notificationMode);
+  }
+  return run.mode === 'publish';
 }
 async function currentPolicy(tx: Tx, lease: Lease, input: TaskInput): Promise<Policy> {
   const policy = await tx.policy.findUniqueOrThrow({ where: { id: lease.policyId! } });
@@ -115,11 +130,13 @@ async function hold(lease: Lease, observation: Observation, reasons: string[], c
 }
 
 async function anchor(tx: Tx, policyId: string, input: TaskInput, body: CaptureBody, observation: Observation) {
+  requirePublicationCoverage(body, input);
   const data = { baselineHash: body.document.hash, profileHash: input.profileHash, inputHash: digest(body.html),
     input: body.html, sourceUrl: input.sourceUrl, capturedAt: new Date(observation.observedAt) };
   await tx.extractionBaseline.upsert({ where: { policyId }, create: { policyId, ...data }, update: data });
 }
 async function baseline(tx: Tx, policy: Policy, input: TaskInput, body: CaptureBody, observation: Observation) {
+  requirePublicationCoverage(body, input);
   const latest = await tx.policySnapshot.findFirst({ where: { policyId: policy.id }, orderBy: { version: 'desc' } });
   const snapshot = await tx.policySnapshot.create({ data: { policyId: policy.id, version: (latest?.version || 0) + 1,
     text: body.document.text, hash: body.document.hash, sourceUrl: policy.url, requestedUrl: input.sourceUrl,
@@ -138,6 +155,14 @@ async function evaluate(lease: Lease, input: TaskInput) {
     notModified: false, eligible: false, reasons: ['acquisition_failed'], diagnostics: [] };
   if (!observation.eligible || !observation.artifactId) return hold(lease, observation, observation.reasons);
   const body = await readArtifact<CaptureBody>(observation.artifactId);
+  // A legacy contract may support private observation, never public qualification.
+  // Recompute from the frozen artifact instead of trusting a persisted eligible flag.
+  const assessment = assessCapture(body, input.contract, input.sourceUrl);
+  if (!assessment.eligible) return hold(lease, observation, assessment.reasons);
+  if (input.mode === 'publish') {
+    try { requirePublicationCoverage(body, input); }
+    catch (error) { return hold(lease, observation, [error instanceof Error ? error.message : 'source_coverage_not_qualified']); }
+  }
   const policy = await db.policy.findUniqueOrThrow({ where: { id: lease.policyId! } });
   if (policy.currentHash !== lease.expectedBaselineHash || policyScopeHash(policy) !== input.scopeHash) return hold(lease, observation, ['engine_context_changed']);
   if (body.document.hash === policy.currentHash && !policy.sourceMigrationPending) {
@@ -221,6 +246,12 @@ async function evaluate(lease: Lease, input: TaskInput) {
     return;
   }
   if (establishing) {
+    if (productionEngineDistribution() && input.mode === 'publish') {
+      return hold(lease, observation, ['initial_baseline_editorial_review_required'], {
+        observation, oldArtifactId: '', confirmation: { firstRunId: state!.candidateRunId!, firstArtifactId: state!.candidateArtifactId!,
+          firstObservedAt: state!.candidateObservedAt!.toISOString(), secondRunId: lease.runId },
+      });
+    }
     await fenced(lease, async tx => {
       const fresh = await currentPolicy(tx, lease, input);
       const publish = await publicationMode(tx, lease.runId);
@@ -250,15 +281,27 @@ async function analysisInput(checkpoint: Checkpoint): Promise<AnalysisInput> {
   return { old, next: body.document, deltas: compareDocuments(old, body.document).deltas };
 }
 
+export function verifiedPublicationDiff(before: string, after: string) {
+  const diff = diffLines(before, after, { maxEditLength: 2000, timeout: 1000 });
+  if (!diff || diff.filter(part => !part.added).map(part => part.value).join('') !== before
+      || diff.filter(part => !part.removed).map(part => part.value).join('') !== after) {
+    throw new Error('comparison_incomplete');
+  }
+  return { diff, receipt: { schema: 'pw-diff-1', complete: true, oldSha256: digest(before),
+    newSha256: digest(after), diffSha256: digest(JSON.stringify(diff)) } };
+}
+
 async function publish(tx: Tx, policy: Policy, input: TaskInput, checkpoint: Checkpoint, taskId: string, body: CaptureBody) {
+  requirePublicationCoverage(body, input);
   const claims = checkpoint.analysis!.value.claims;
   const previous = await tx.policySnapshot.findFirst({ where: { policyId: policy.id, hash: policy.currentHash, publicEvidence: true }, orderBy: { version: 'desc' } });
-  if (!previous) throw new Error('public_old_snapshot_missing');
+  if (!previous || previous.text !== policy.currentText || digest(previous.text) !== previous.hash) throw new Error('public_old_snapshot_missing');
+  const { diff, receipt } = verifiedPublicationDiff(policy.currentText, body.document.text);
   const next = await baseline(tx, policy, input, body, checkpoint.observation);
   const score = Math.max(...claims.map(c => c.impact));
   const change = await tx.policyChange.create({ data: {
     policyId: policy.id, oldSnapshotId: previous.id, newSnapshotId: next.id,
-    diff: JSON.stringify(diffLines(policy.currentText, body.document.text)),
+    diff: JSON.stringify(diff),
     aiSummaryEn: claims.map(c => c.textEn).join('\n\n'), aiSummaryIt: claims.map(c => c.textIt).join('\n\n'),
     tldrEn: claims[0].textEn, tldrIt: claims[0].textIt,
     keyPointsJson: JSON.stringify(claims.map(c => ({ textEn: c.textEn, textIt: c.textIt, sentiment: 'neutral' }))),
@@ -267,7 +310,7 @@ async function publish(tx: Tx, policy: Policy, input: TaskInput, checkpoint: Che
     aiIpLicensing: 'Not assessed', aiPromptRetention: 'Not assessed', publicEvidence: true, publicPublishedAt: new Date(),
     analysisTraceId: taskId, analysisMethod: 'grounded-claims-independent-verifier', analysisSchemaVersion: ENGINE_SCHEMA,
     analysisPromptVersion: checkpoint.analysis!.receipt.promptVersion, analysisInputHash: checkpoint.analysis!.receipt.inputHash,
-    analysisEvidenceJson: JSON.stringify({ claims: checkpoint.analysis!.value, analysis: checkpoint.analysis!.receipt, confirmation: checkpoint.confirmation,
+    analysisEvidenceJson: JSON.stringify({ diffReceipt: receipt, claims: checkpoint.analysis!.value, analysis: checkpoint.analysis!.receipt, confirmation: checkpoint.confirmation,
       verification: checkpoint.verification, artifactId: checkpoint.observation.artifactId, oldArtifactId: checkpoint.oldArtifactId }),
   } });
   await dualWriteCanonicalPolicyGraph(tx, policy.id);
@@ -285,9 +328,11 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
   let channel: ChannelMetadata | null;
   try { channel = run.channelMetadataJson ? JSON.parse(run.channelMetadataJson) as ChannelMetadata : null; }
   catch { throw new Error('channel_context_changed'); }
-  if (isHostedPreview()) {
-    assertHostedPreviewContext();
-    if (!channel || input.mode !== 'observe' || run.mode !== 'observe' || run.notificationMode !== 'silent') throw new Error('channel_context_changed');
+  if (managedWorkerRequired()) {
+    assertManagedWorkerContext();
+    if (productionEngineDistribution() && channel?.channel !== 'engine6') throw new Error('channel_context_changed');
+    const modeAllowed = run.mode === 'observe' || (productionEngineDistribution() && run.mode === 'publish' && process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1');
+    if (!channel || input.mode !== run.mode || !modeAllowed || run.notificationMode !== 'silent') throw new Error('channel_context_changed');
   }
   if (channel) assertChannelWorkerContext(channel, run.mode, run.notificationMode);
   if (lease.kind === 'fetch') {
@@ -322,10 +367,18 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
   if (lease.stage !== 'commit') throw new Error('unknown_engine_stage');
   const reasons = [...validateVerification(checkpoint.verification?.value, validation.claims),
     ...validateModelPair(checkpoint.analysis?.receipt, checkpoint.verification?.receipt)];
+  if (productionEngineDistribution() && run.mode === 'publish') {
+    try { verifiedPublicationDiff(evidence.old.text, evidence.next.text); }
+    catch { reasons.push('comparison_incomplete'); }
+    reasons.push('editorial_review_required');
+  }
   if (validation.highImpact) reasons.push('high_impact_review_required');
   if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS) reasons.push('evidence_stale');
   if (reasons.length) return hold(lease, checkpoint.observation, reasons, checkpoint, true);
   const body = await readArtifact<CaptureBody>(checkpoint.observation.artifactId!);
+  if (input.mode === 'publish' && !publicationCoverageSatisfied(assessCapture(body, input.contract, input.sourceUrl))) {
+    return hold(lease, checkpoint.observation, ['source_coverage_not_qualified'], checkpoint, true);
+  }
   await fenced(lease, async tx => {
     const policy = await currentPolicy(tx, lease, input);
     const shouldPublish = await publicationMode(tx, lease.runId);
@@ -399,11 +452,17 @@ export async function approveReview(id: string, note: string, actor: string) {
   if (review.status !== 'pending') throw new Error('review_not_pending');
   const payload = JSON.parse(review.payloadJson) as { checkpoint?: Checkpoint; input: TaskInput; runId: string };
   const reasons = JSON.parse(review.reasonsJson) as string[];
-  if (reasons.length === 1 && ['parser_upgrade_requires_baseline_review', 'formatting_requires_baseline_review'].includes(reasons[0])) return approveBaselineReview(review, payload, note, actor);
+  if (reasons.length === 1 && ['parser_upgrade_requires_baseline_review', 'formatting_requires_baseline_review', 'initial_baseline_editorial_review_required'].includes(reasons[0])) return approveBaselineReview(review, payload, note, actor);
   // Human approval resolves impact, not missing/invalid evidence or an observe-only run.
-  if (!payload.checkpoint || reasons.some(r => r !== 'high_impact_review_required')) throw new Error('review_hard_gate_unresolved');
+  if (!payload.checkpoint || (!reasons.length || reasons.some(r => !['high_impact_review_required', 'editorial_review_required'].includes(r)))) throw new Error('review_hard_gate_unresolved');
   const evidence = await analysisInput(payload.checkpoint);
   const body = await readArtifact<CaptureBody>(payload.checkpoint.observation.artifactId!);
+  requirePublicationCoverage(body, payload.input);
+  if (productionEngineDistribution()) {
+    if (payload.input.mode !== 'publish') throw new Error('observe_run_cannot_publish');
+    // Reconstruct both frozen texts before the reviewer may approve this action.
+    verifiedPublicationDiff(evidence.old.text, body.document.text);
+  }
   const validated = validateClaims(payload.checkpoint.analysis?.value, evidence);
   if (!validated.claims || validated.reasons.length || validateVerification(payload.checkpoint.verification?.value, validated.claims).length
     || validateModelPair(payload.checkpoint.analysis?.receipt, payload.checkpoint.verification?.receipt).length
@@ -433,7 +492,7 @@ async function approveBaselineReview(review: { id: string; taskId: string }, pay
   const replay = Boolean(checkpoint.baselineCandidateArtifactId);
   const body = await readArtifact<CaptureBody>(checkpoint.baselineCandidateArtifactId || checkpoint.observation.artifactId!);
   if (body.document.hash !== digest(body.document.text)) throw new Error('artifact_integrity_failure');
-  if (!assessCapture(body, payload.input.contract, payload.input.sourceUrl).eligible) throw new Error('review_hard_gate_unresolved');
+  if (!publicationCoverageSatisfied(assessCapture(body, payload.input.contract, payload.input.sourceUrl))) throw new Error('review_hard_gate_unresolved');
   if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS || (!replay && !checkpoint.confirmation)) throw new Error('review_hard_gate_unresolved');
   return db.$transaction(async tx => {
     const task = await tx.engineTask.findUniqueOrThrow({ where: { id: review.taskId } });
@@ -444,8 +503,8 @@ async function approveBaselineReview(review: { id: string; taskId: string }, pay
     const prior = await tx.extractionBaseline.findUnique({ where: { policyId: policy.id } });
     if (replay && (!prior || prior.baselineHash !== policy.currentHash || digest(body.html) !== prior.inputHash)) throw new Error('review_hard_gate_unresolved');
     const previous = await tx.policySnapshot.findFirst({ where: { policyId: policy.id, hash: policy.currentHash, publicEvidence: true }, orderBy: { version: 'desc' } });
-    if (!previous) throw new Error('public_old_snapshot_missing');
-    const observation = replay ? { ...checkpoint.observation, source: 'replayed', finalUrl: previous.finalUrl || prior!.sourceUrl,
+    if (!previous && (replay || (policy.currentText.trim() || policy.currentHash !== digest('')))) throw new Error('public_old_snapshot_missing');
+    const observation = replay ? { ...checkpoint.observation, source: 'replayed', finalUrl: previous!.finalUrl || prior!.sourceUrl,
       observedAt: prior!.capturedAt.toISOString(), cache: undefined } : checkpoint.observation;
     if (replay && body.document.hash === policy.currentHash) await anchor(tx, policy.id, payload.input, body, observation);
     else await baseline(tx, policy, payload.input, body, observation);

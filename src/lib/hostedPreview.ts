@@ -13,7 +13,7 @@ export function isHostedPreview(): boolean {
 
 /** Also permits private report reads after execution flags are disabled. */
 export function hostedPreviewWorkspaceAvailable(): boolean {
-  if (process.env.POLICYWATCHER_HOSTED_PREVIEW !== '1' || process.env.NODE_ENV !== 'production'
+  if (POLICYWATCHER_DISTRIBUTION_CHANNEL !== 'private-preview' || process.env.POLICYWATCHER_HOSTED_PREVIEW !== '1' || process.env.NODE_ENV !== 'production'
       || process.env.POLICYWATCHER_DEPLOYMENT_TARGET !== 'staging'
       || process.env.APP_URL !== HOSTED_PREVIEW_ORIGIN
       || process.env.NEXT_PUBLIC_APP_URL !== HOSTED_PREVIEW_ORIGIN) return false;
