@@ -1,0 +1,201 @@
+{
+  "logicalRestoreVerified": true,
+  "sourceBytes": 80474112,
+  "restoredBytes": 80474112,
+  "backupSeconds": 0.42227571830153465,
+  "tables": 48,
+  "tableFingerprints": {
+    "AdminAccessLog": {
+      "rows": 0,
+      "sha256": "8e5882e1ea6e047de631b2ffe5793e0be73300f941125bdc5a062f953973dca6"
+    },
+    "AdminDashboardMetricEvent": {
+      "rows": 0,
+      "sha256": "34383d5e829e9b5016a4f0405a04df6f54e23a1e41ecb00a60fd87388e4fdd08"
+    },
+    "AdminReviewLog": {
+      "rows": 0,
+      "sha256": "6b962d26489223a434fe47ad91734b881489039c14a18323ccf4dad136743ef1"
+    },
+    "AiModelInvocation": {
+      "rows": 0,
+      "sha256": "996de4c4ca2a26ebd021ddd077077c92977bb63b7e8c7385c6f2da4e3bb45019"
+    },
+    "Change": {
+      "rows": 0,
+      "sha256": "f1c9175a9fd15cbf54ff778a36103c62288afac5c4bb4270901a8676a18708ef"
+    },
+    "Company": {
+      "rows": 214,
+      "sha256": "3f2f318720946890a467900575105d2fd73152f5d21aa1c88a74e2028d341d7b"
+    },
+    "ContentArtifact": {
+      "rows": 0,
+      "sha256": "9b70a80496ab4eaf0199a10666e7fe61ec86855504103750e13228cd60a01a8c"
+    },
+    "DatasetQaIssueReview": {
+      "rows": 0,
+      "sha256": "8a8045b08cc8a466d81edc05f10daad6a9354073aec00e5fc650ac99ef563f93"
+    },
+    "Document": {
+      "rows": 0,
+      "sha256": "3a1df0622327b873bbfdad77a8b5d1732d34702c53cd73666d829d7ab70b1cf3"
+    },
+    "EngineArtifact": {
+      "rows": 92,
+      "sha256": "52c2acc7d8029f42b5c739712342a3cb028ed9c15311871ed0a694eb54a2e101"
+    },
+    "EngineAttempt": {
+      "rows": 1000,
+      "sha256": "d07b05a8e77003ef5818e24297459b2a248b95d3e316689c00494728adf8994b"
+    },
+    "EngineClaim": {
+      "rows": 0,
+      "sha256": "bca4fbc222d7d86b364559bbeffd4e01f27a5b700be863d2a6bae5588a50b50f"
+    },
+    "EngineClaimEvidence": {
+      "rows": 0,
+      "sha256": "4bd374fe01990b3c5fd3bb6dc0c523456239ed1fe2d94cc0df0f2f07160ab993"
+    },
+    "EngineHttpCache": {
+      "rows": 0,
+      "sha256": "e19c345b578078007e2e95ae3e77aec3037ab484557984832ca6df7be58db0ab"
+    },
+    "EngineOrigin": {
+      "rows": 201,
+      "sha256": "532652137002a2e881b20c0ad97027934758e9627b38297f0f2de8ea56171bac"
+    },
+    "EngineOutbox": {
+      "rows": 0,
+      "sha256": "157b1bcc6a44ebc1c45095ac9ced03cdffbcd31bf0acae4ddd9ced7ab882f64c"
+    },
+    "EnginePolicyState": {
+      "rows": 500,
+      "sha256": "4fd772451c11d0867fecceccd06b719260cc63140cfd30da8ec51ec59bac4cbd"
+    },
+    "EngineReview": {
+      "rows": 454,
+      "sha256": "70f2bbc3ecd23deafcd67ee7f041fda6915c684b796409f668d1aae217641e20"
+    },
+    "EngineRun": {
+      "rows": 1,
+      "sha256": "e53cca564202b9ac05ac85bc3d533577d62f158f31825f2bd73584d3106710cd"
+    },
+    "EngineSourceContract": {
+      "rows": 46,
+      "sha256": "4a6a61236d34094ed97164c3e0fdcc087dde7a9d3981059e2d5f07c12348eab4"
+    },
+    "EngineTask": {
+      "rows": 1000,
+      "sha256": "a7b6645ecfc92cf9655566a8d35afc34eee95bb1292c813ff905f067ced625f7"
+    },
+    "Entity": {
+      "rows": 0,
+      "sha256": "a2f3c721465bfe6a797fb7e5ffed7ac99f186c4b1ca102e7e79bac5a62553511"
+    },
+    "EvidenceQualityReview": {
+      "rows": 0,
+      "sha256": "f0d05f062adb95fca2fc789b20c97b93946c8d9dad9bcb0e51c1c40ea3bb958e"
+    },
+    "ExternalDocumentReference": {
+      "rows": 0,
+      "sha256": "4b2a6653bcd336de973b5be8bf78535b84024ad78e164352398b18f3803baa47"
+    },
+    "ExtractionBaseline": {
+      "rows": 0,
+      "sha256": "d57247941c83b36233186cb8c578a19ce5c36762fe6a7fae6927332a0cad2136"
+    },
+    "HistoricalSourceReference": {
+      "rows": 0,
+      "sha256": "e810582b08a179d199f66165a838a4d15ecd8917f7b0c356b69d2e08db5407da"
+    },
+    "InvestorAccessEvent": {
+      "rows": 0,
+      "sha256": "0ba85dd3b1ea4eea40ca81da44791cdd8b73b3a29d852b1e44d44f6092548dcc"
+    },
+    "InvestorAccessGrant": {
+      "rows": 0,
+      "sha256": "f036ca62ae200b5fcd6bd0f608a007b5d6ff4a8dfcea6844173ce8b56ec4fa55"
+    },
+    "Policy": {
+      "rows": 500,
+      "sha256": "5e2f6adbb4da5c86da5d8f7b736a2e8bb502e8a2745244dcf71ace254fe3fd20"
+    },
+    "PolicyChange": {
+      "rows": 0,
+      "sha256": "5612c7fc784fe0d29a5a389243d30e1c10fbb5f4f4f76a9fe7c61c6ca182b8d7"
+    },
+    "PolicyCheckLog": {
+      "rows": 0,
+      "sha256": "000be00027aa77389cb581a2d1f1c3a184500e8ffd6114115754a2dff4f1f93e"
+    },
+    "PolicyDiscoveryCandidate": {
+      "rows": 0,
+      "sha256": "b26484367fc87d1a17d0a96a861a0910d00bc2dad88c739b7ed14cabd416da47"
+    },
+    "PolicyDiscoveryJob": {
+      "rows": 0,
+      "sha256": "043f765892480d3e9307dc802fd7613ae2fa2d0a64b91bb2d0ed8cebe3d36b7b"
+    },
+    "PolicyInquiry": {
+      "rows": 0,
+      "sha256": "abde977b9a3afbcccebe7cce0e61f5242d153dc7e409f4dbbbc89c9c6cf9aeab"
+    },
+    "PolicySnapshot": {
+      "rows": 0,
+      "sha256": "4ab3bec38d576aa188d91600fe9d3727f94827d19c4f60564de04ed167d649b3"
+    },
+    "PressMetricEvent": {
+      "rows": 0,
+      "sha256": "a380a79521d6b7e8b2924f1776e175d51ae4f32a0ea014bf3d542e3d4c2ed478"
+    },
+    "Provision": {
+      "rows": 0,
+      "sha256": "978c13d45197eb59e4d98d31b677bcc9bd0fb38b8e4db9267a7bf48a45822f0a"
+    },
+    "RegionImpact": {
+      "rows": 0,
+      "sha256": "8a06afa01739c6219ae95e70604a4475b39108a0a882f112f435e5b9c80511e8"
+    },
+    "ScanRun": {
+      "rows": 0,
+      "sha256": "55eaa8b9e5f2ca5deb2a9d288d7b06acc3c00bb0dfae8f404204138edc684189"
+    },
+    "SourceOnboardingBatch": {
+      "rows": 0,
+      "sha256": "3dae1b2f3b8a8ffc01ebe1f77c127e06af812cd2a0906e9e43983ff6ed088f05"
+    },
+    "SourceOnboardingItem": {
+      "rows": 0,
+      "sha256": "d1921983b18a10b191ed67ecabb48be6327e973903363ca66726bf2e0c51b2da"
+    },
+    "SourceRemediationIssue": {
+      "rows": 0,
+      "sha256": "09db0e1513a740062b12cb0f8310d217b8d77d9021ed30fff3557f885beec1aa"
+    },
+    "SourceRetrieval": {
+      "rows": 0,
+      "sha256": "9107b5e1301e3e6cffd9b93623111a443463573195cdd760a8e1155d7b2f92d0"
+    },
+    "Subscriber": {
+      "rows": 0,
+      "sha256": "50c223f408ace3b24ef8dd4c2865db79c2137b8d72b16c58f63394cf143bec5e"
+    },
+    "Version": {
+      "rows": 0,
+      "sha256": "86a619b503625ba2247963a108ef28c8f4f81bd8e61766ef17b5f81212a8a486"
+    },
+    "WebhookDelivery": {
+      "rows": 0,
+      "sha256": "3f92f7691c14bc993d8df3cecbb8f266e95744d7c799824ca41f9cbdb6dc2ec5"
+    },
+    "WebhookDeliveryAttempt": {
+      "rows": 0,
+      "sha256": "a18fb46ec32444ae1b9a93221157bb887466999d7f30ef4916bd9b714a4442e7"
+    },
+    "_prisma_migrations": {
+      "rows": 23,
+      "sha256": "e443f2ea68c602206fb363ca11f2608abbc27216ac3056da818f2e35ff955a5c"
+    }
+  }
+}

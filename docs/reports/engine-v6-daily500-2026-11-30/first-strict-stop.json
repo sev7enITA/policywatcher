@@ -1,0 +1,53 @@
+{
+  "workerExitedGracefully": true,
+  "run": [
+    "6fa3b68b-f171-46b2-bad2-2c813b704809",
+    "running",
+    500
+  ],
+  "taskStates": [
+    [
+      "fetch",
+      "completed",
+      null,
+      145
+    ],
+    [
+      "fetch",
+      "queued",
+      null,
+      354
+    ],
+    [
+      "fetch",
+      "running",
+      null,
+      1
+    ],
+    [
+      "policy",
+      "blocked",
+      null,
+      355
+    ],
+    [
+      "policy",
+      "failed",
+      "engine_context_changed",
+      145
+    ]
+  ],
+  "policyTimestampTypes": [
+    [
+      "text",
+      500
+    ]
+  ],
+  "contractTimestampTypes": [
+    [
+      "text",
+      46
+    ]
+  ],
+  "verifiedByteEvidenceNotCounted": true
+}

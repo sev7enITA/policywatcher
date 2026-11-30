@@ -1,0 +1,127 @@
+{
+  "rows": [
+    {
+      "id": "ebd51ebc-ade0-4c3f-bfc7-3b030a45772d",
+      "name": "Privacy Policy",
+      "source": "https://stripe.com/privacy",
+      "stagingFinalUrl": "https://stripe.com/en-nl/privacy",
+      "staging": {
+        "entitySha256": "3c700da5c82369d6b6b76c10eea846a58ca0fc15b1f257e964c0f9c6632f2848",
+        "documentLang": "en-NL",
+        "title": "Privacybeleid",
+        "hiddenContentUnits": 0,
+        "mainTextSha256": "d5029f1ae727c5c1a9164d877c211d971e17914fb3dd1991056a537bcc0ab9b8"
+      },
+      "defaultLocalResponseStatus": 307,
+      "localRedirectUrl": "https://stripe.com/it/privacy",
+      "independentExplicitTargets": {
+        "staging-target": {
+          "entitySha256": "8a06bc3a1378b3be8a0f0ea54271fe8cfef372e7e79884e40be37d5c823df8fa",
+          "documentLang": "en-NL",
+          "title": "Privacybeleid",
+          "hiddenContentUnits": 0,
+          "mainTextSha256": "d5029f1ae727c5c1a9164d877c211d971e17914fb3dd1991056a537bcc0ab9b8"
+        },
+        "local-target": {
+          "entitySha256": "928fd7aaee9a3495131ea757b9412796ad9f39a317190ebd820f14e28b1312b9",
+          "documentLang": "it-IT",
+          "title": "Informativa sulla privacy",
+          "hiddenContentUnits": 0,
+          "mainTextSha256": "e13eacccd9c80c6d671ab35c299496971893f49e995a07c5874a585773a30752"
+        }
+      },
+      "conclusion": "locale_dependent_redirect_and_distinct_document_text"
+    },
+    {
+      "id": "775c0c08-14f0-4e3f-b3e0-293dc8a4965c",
+      "name": "Services Agreement",
+      "source": "https://stripe.com/it/legal/ssa",
+      "stagingFinalUrl": "https://stripe.com/it/legal/ssa",
+      "staging": {
+        "entitySha256": "6d91f0ee26f4cd4bf6dffdb2c012cd98ec417e378328619125a27c0f7740263a",
+        "documentLang": "it-IT",
+        "title": "Stripe Services Agreement\u2014General Terms",
+        "hiddenContentUnits": 0,
+        "mainTextSha256": "bf27e407566be4291e674f3248984fce85aceabc927e4d047f1df186c01cbb28"
+      },
+      "defaultLocalResponseStatus": 200,
+      "localPublisher": {
+        "entitySha256": "6bd6cfa32d5573a60f38c8dd6f355e28fb7a6022ab1e600225f64219cc7bd07c",
+        "documentLang": "it-IT",
+        "title": "Stripe Services Agreement\u2014General Terms",
+        "hiddenContentUnits": 0,
+        "mainTextSha256": "bf27e407566be4291e674f3248984fce85aceabc927e4d047f1df186c01cbb28"
+      },
+      "mainMatches": true,
+      "conclusion": "authoritative_scope_needs_independent_review"
+    },
+    {
+      "id": "bfd14408-93ac-44ea-be57-6047ca5c7f1c",
+      "name": "Data Processing Addendum",
+      "source": "https://stripe.com/legal/dpa",
+      "stagingFinalUrl": "https://stripe.com/en-nl/legal/dpa",
+      "staging": {
+        "entitySha256": "82ebd1a239328d1b3ec5e319b402242dc252b36aacc9ed1788ccbfb5492fc4f6",
+        "documentLang": "en-NL",
+        "title": "Data Processing Agreement",
+        "hiddenContentUnits": 0,
+        "mainTextSha256": "e1c7b9ef196f2c387acb0d1ec837fee6c3ccfcebe8a07639a047317070d485cb"
+      },
+      "defaultLocalResponseStatus": 307,
+      "localRedirectUrl": "https://stripe.com/it/legal/dpa",
+      "independentExplicitTargets": {
+        "staging-target": {
+          "entitySha256": "55f25e50ad9991b241479a4505e9cd12cb42bbfe669ae016f54120a5003042c8",
+          "documentLang": "en-NL",
+          "title": "Data Processing Agreement",
+          "hiddenContentUnits": 0,
+          "mainTextSha256": "e1c7b9ef196f2c387acb0d1ec837fee6c3ccfcebe8a07639a047317070d485cb"
+        },
+        "local-target": {
+          "entitySha256": "4a675ef5f0bc469a57b34c5328955d07359da6c6a278162d037544bcf1c10caf",
+          "documentLang": "it-IT",
+          "title": "Accordo sul trattamento dei dati",
+          "hiddenContentUnits": 0,
+          "mainTextSha256": "e3b1915e76403ffd6ce44988904362fc54331909396f2d54785c101c948c0575"
+        }
+      },
+      "conclusion": "locale_dependent_redirect_and_distinct_document_text"
+    },
+    {
+      "id": "1f71d4a3-dddd-4562-9b89-38888c3d07a4",
+      "name": "Prohibited and Restricted Businesses",
+      "source": "https://stripe.com/legal/restricted-businesses",
+      "stagingFinalUrl": "https://stripe.com/en-nl/legal/restricted-businesses",
+      "staging": {
+        "entitySha256": "b8c194ea16338c3a8cba8c6fc5892c9f9f2c89a4644bec41af9d781e5e74e37f",
+        "documentLang": "en-NL",
+        "title": "Prohibited and Restricted Businesses | Stripe",
+        "hiddenContentUnits": 0,
+        "mainTextSha256": "95635a8ee1b180b013151e207874a8da96bf8e9cecd26fb6cfa421089e047e84"
+      },
+      "defaultLocalResponseStatus": 307,
+      "localRedirectUrl": "https://stripe.com/it/legal/restricted-businesses",
+      "independentExplicitTargets": {
+        "staging-target": {
+          "entitySha256": "e62d7566e86c32010ff59a92ffb82378291d6b1f30663a960af22ba0ff5ca1ea",
+          "documentLang": "en-NL",
+          "title": "Prohibited and Restricted Businesses | Stripe",
+          "hiddenContentUnits": 0,
+          "mainTextSha256": "95635a8ee1b180b013151e207874a8da96bf8e9cecd26fb6cfa421089e047e84"
+        },
+        "local-target": {
+          "entitySha256": "105588402a97c85a4b47ba1bb7601f1609d9dcfc8781232d0430f00f283c0f16",
+          "documentLang": "it-IT",
+          "title": "Attività vietate e soggette a restrizioni | Stripe",
+          "hiddenContentUnits": 0,
+          "mainTextSha256": "f3386bdadeeb9ad942a5a9958357cdd3c93344b68d3b6a07a081746bcc42f658"
+        }
+      },
+      "conclusion": "locale_dependent_redirect_and_distinct_document_text"
+    }
+  ],
+  "conclusions": {
+    "locale_dependent_redirect_and_distinct_document_text": 3,
+    "authoritative_scope_needs_independent_review": 1
+  }
+}
