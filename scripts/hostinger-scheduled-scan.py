@@ -9,12 +9,15 @@ import argparse
 from contextlib import closing
 from datetime import datetime, timezone
 import fcntl
+import http.client
 import json
 import os
 from pathlib import Path
 import re
 import shlex
+import socket
 import sqlite3
+import stat
 import time
 import tempfile
 import urllib.error
@@ -33,6 +36,51 @@ class ScanError(Exception):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ScanError("Authenticated endpoint redirected; request stopped")
+
+
+class QualificationSocketHandler(urllib.request.HTTPHandler):
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+        self.identity = path.stat()
+
+    def http_open(self, request):
+        if request.host != "127.0.0.1:1":
+            raise ScanError("Unexpected qualification socket origin")
+        path, identity = self.path, self.identity
+
+        class Connection(http.client.HTTPConnection):
+            def connect(self):
+                current = path.lstat()
+                if not os.path.samestat(current, identity) or current.st_uid != os.geteuid():
+                    raise ScanError("Qualification socket changed during the request")
+                # The Hostinger account path can exceed the AF_UNIX sun_path limit.
+                address = path.name if Path.cwd() == path.parent else str(path)
+                self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                try:
+                    self.sock.settimeout(self.timeout)
+                    self.sock.connect(address)
+                except BaseException:
+                    self.close()
+                    raise
+        return self.do_open(Connection, request)
+
+
+def qualification_socket(path, directory):
+    candidate = Path(path).absolute()
+    if candidate != directory / "qualification.sock" or candidate.resolve() != candidate:
+        raise ScanError("Expected qualification.sock in the selected staging database directory")
+    info = candidate.lstat()
+    if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.geteuid() or info.st_nlink != 1:
+        raise ScanError("Qualification socket must be a single-link Unix socket owned by the current user")
+    return candidate
+
+
+def response_json(response):
+    payload = response.read(65_537)
+    if len(payload) > 65_536:
+        raise ScanError("Scheduler response exceeds the receipt size limit")
+    return json.loads(payload)
 
 
 def read_environment(path):
@@ -100,7 +148,7 @@ def validate_capabilities(secret, opener, notification_mode="silent", origin=ORI
     })
     try:
         with opener.open(req, timeout=20) as response:
-            payload = json.loads(response.read())
+            payload = response_json(response)
         if not isinstance(payload, dict) or payload.get("contract") != "scan-notifications-v1":
             raise ScanError("Scan notification contract is not supported; no scan was requested")
         engine = payload.get("engine", "stable")
@@ -125,7 +173,7 @@ def request_scan(secret, opener, notification_mode, engine="stable", request_key
     try:
         with opener.open(req, timeout=90) as response:
             try:
-                payload = json.loads(response.read())
+                payload = response_json(response) if engine == "engine6" else json.loads(response.read())
             except ValueError:
                 if engine == "engine6":
                     raise ScanError("Engine 6 enqueue receipt is not JSON")
@@ -241,17 +289,23 @@ def staging_fixture_file(root, path, name):
     return candidate
 
 
-def execute(home, check_only, notification_mode, target="production", database_path=None, env_file=None, loopback_origin=None):
+def execute(home, check_only, notification_mode, target="production", database_path=None, env_file=None, loopback_origin=None, socket_path=None):
     domain = "policywatcher.online" if target == "production" else "staging.policywatcher.online"
     origin = "https://" + domain
     root = home / "domains" / domain
     db_path = "policywatcher-data/production.db" if target == "production" else "policywatcher-staging-data/staging.db"
     database = root / db_path
     config = root / "hbuilds/config/.env"
-    if database_path or env_file or loopback_origin:
+    if database_path or env_file or loopback_origin or socket_path:
         if target != "staging" or not database_path:
             raise ScanError("Only a staging qualification database can be selected explicitly")
         database = staging_fixture_file(root, database_path, "staging.db")
+        if socket_path:
+            if loopback_origin:
+                raise ScanError("Choose one staging qualification transport")
+            socket_path = qualification_socket(socket_path, database.parent)
+            # The HTTP Host is logical. QualificationSocketHandler only opens AF_UNIX.
+            loopback_origin = "http://127.0.0.1:1"
         if not loopback_origin or not re.fullmatch(r"http://127[.]0[.]0[.]1:[1-9][0-9]{0,4}", loopback_origin) or int(loopback_origin.rsplit(":", 1)[1]) > 65535:
             raise ScanError("Qualification requires an explicit http://127.0.0.1:PORT origin")
         origin = loopback_origin
@@ -262,7 +316,10 @@ def execute(home, check_only, notification_mode, target="production", database_p
     validate_environment(values, database, target)
     if notification_mode not in ("silent", "subscribers"):
         raise ScanError("An explicit notification mode is required")
-    opener = urllib.request.build_opener(NoRedirect())
+    if socket_path:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), QualificationSocketHandler(socket_path), NoRedirect())
+    else:
+        opener = urllib.request.build_opener(NoRedirect())
     if target == "staging" and notification_mode != "silent":
         raise ScanError("Staging scans must be silent")
     mode = "publish" if values.get("POLICYWATCHER_ENGINE_PUBLICATION") == "1" else "observe"
@@ -320,7 +377,7 @@ def execute(home, check_only, notification_mode, target="production", database_p
                     status_url = origin + "/api/cron/check-all?" + urllib.parse.urlencode({"runId": prior["id"]})
                     req = urllib.request.Request(status_url, headers={"Authorization": "Bearer " + values["API_SECRET"]})
                     with opener.open(req, timeout=20) as response:
-                        receipt = json.loads(response.read())
+                        receipt = response_json(response)
                     if (not isinstance(receipt, dict) or receipt.get("runId") != prior["id"] or receipt.get("engine") != "engine6"
                             or receipt.get("mode") != mode or receipt.get("notificationMode") != notification_mode):
                         raise ScanError("Existing qualification receipt does not match the loopback runtime")
@@ -351,15 +408,17 @@ def main():
     parser.add_argument("--target", choices=("production", "staging"), default="production")
     parser.add_argument("--database", type=Path, help="Staging qualification SQLite database")
     parser.add_argument("--env-file", type=Path, help="Dedicated staging qualification .env file")
+    parser.add_argument("--socket", type=Path, help="Isolated staging qualification.sock (run from the cutover directory on Hostinger)")
     parser.add_argument("--origin", help="Loopback HTTP origin of the isolated staging process")
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        result = execute(Path.home(), args.check, args.notifications, args.target, args.database, args.env_file, args.origin)
+        result = execute(Path.home(), args.check, args.notifications, args.target, args.database, args.env_file, args.origin, args.socket)
         exit_code = int(result["status"] == "failed")
     except (ScanError, OSError, ValueError, sqlite3.Error) as error:
         result = {"status": "failed", "reason": str(error) if isinstance(error, ScanError) else type(error).__name__}
         exit_code = 1
+    result["transport"] = "unix-http" if args.socket else ("loopback-http" if args.origin else "https")
     result["notificationMode"] = args.notifications
     result["checkedAt"] = datetime.now(timezone.utc).isoformat()
     if not args.check:

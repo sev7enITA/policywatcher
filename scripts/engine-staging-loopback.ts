@@ -34,7 +34,14 @@ async function main() {
     if (Date.now() > deadline) throw new Error('worker_start_timeout');
     await new Promise(resolve => setTimeout(resolve, 250));
   }
-  server.listen(0, '127.0.0.1', () => {
+  if (process.argv.includes('--unix')) {
+    // The Hostinger SSH shell supports filesystem sockets but can refuse TCP loopback.
+    // The caller starts this process inside the private qualification directory with umask 077.
+    if (process.env.DATABASE_URL !== 'file:' + process.cwd() + '/staging.db'
+        || !/\/engine6-private-qualification\/cutover-[\w-]+$/.test(process.cwd())) throw new Error('private_socket_directory_required');
+    process.umask(0o077);
+    server.listen('qualification.sock');
+  } else server.listen(0, '127.0.0.1', () => {
     const address = server.address();
     if (address && typeof address !== 'string') writeFileSync('loopback-port', String(address.port), {mode: 0o600, flag: 'wx'});
   });

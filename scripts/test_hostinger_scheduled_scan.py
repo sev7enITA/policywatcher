@@ -1,8 +1,12 @@
+from http.server import BaseHTTPRequestHandler
 import importlib.util
 import io
 import json
+import os
+import socketserver
 import sqlite3
 import tempfile
+import threading
 from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
@@ -83,6 +87,7 @@ class DurableLauncherTests(unittest.TestCase):
         binding = patch.object(m.urllib.request, 'build_opener', return_value=self.opener)
         binding.start()
         self.addCleanup(binding.stop)
+        self.binding = binding
 
     def serve(self, request, timeout):
         if request.full_url == self.expected_origin + "/api/cron/check-all?runId=run-id":
@@ -201,6 +206,70 @@ class DurableLauncherTests(unittest.TestCase):
         self.assertTrue(run()['reusedRun'])
         self.assertEqual(len(self.posts), 1)
         self.assertEqual(self.opener.open.call_args.args[0].full_url, self.expected_origin + '/api/cron/check-all?runId=run-id')
+
+    def test_real_unix_transport_through_authenticated_launcher(self):
+        self.binding.stop()
+        path, config = self.make_sandbox()
+        previous = Path.cwd()
+        os.chdir(path.parent)
+        self.addCleanup(os.chdir, previous)
+        requests = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, format, *args):
+                pass
+
+            def reply(self, status, body):
+                data = json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self):
+                requests.append((self.command, self.headers.get("Authorization"), self.path))
+                self.reply(200, {"engine":"engine6", "mode":"observe", "notificationModes":["silent"], "contract":"scan-notifications-v1"})
+
+            def do_POST(self):
+                requests.append((self.command, self.headers.get("Authorization"), self.path))
+                length = int(self.headers["Content-Length"])
+                if (json.loads(self.rfile.read(length)) != {"notificationMode":"silent"}
+                        or self.headers.get("X-PolicyWatcher-Mode") != "observe"):
+                    self.reply(400, {}); return
+                with m.closing(sqlite3.connect(path)) as db:
+                    db.execute("INSERT INTO EngineRun VALUES ('local-id', ?, 'completed', 1, 10, 20, 'scheduler', 'observe', 'silent', ?)",
+                               (self.headers['Idempotency-Key'], '{"channel":"engine6"}'))
+                    db.execute("INSERT INTO EngineTask VALUES ('local-id','policy','completed',?)", ('{"outcome":"unchanged"}',))
+                    db.commit()
+                self.reply(202, {"engine":"engine6","accepted":True,"runId":"local-id","mode":"observe","notificationMode":"silent"})
+
+        with socketserver.UnixStreamServer('qualification.sock', Handler) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with patch.dict(os.environ, {"HTTP_PROXY":"http://127.0.0.1:2", "NO_PROXY":"", "no_proxy":""}), patch.object(m.socket, "create_connection", side_effect=AssertionError("unexpected TCP connection")):
+                    result = m.execute(self.home, False, "silent", "staging", path, config, socket_path="qualification.sock")
+            finally:
+                server.shutdown()
+                thread.join(3)
+        self.assertEqual(result["scan"]["id"], "local-id")
+        self.assertEqual(requests, [("GET","Bearer fixture","/api/cron/check-all"),("POST","Bearer fixture","/api/cron/check-all")])
+
+    def test_unix_transport_rejects_non_socket_symlink_and_external_path(self):
+        path, config = self.make_sandbox()
+        socket = path.parent / "qualification.sock"
+        socket.touch()
+        with self.assertRaisesRegex(m.ScanError, "Unix socket"):
+            m.execute(self.home, True, "silent", "staging", path, config, socket_path=socket)
+        socket.unlink()
+        socket.symlink_to(config)
+        with self.assertRaisesRegex(m.ScanError, "selected staging"):
+            m.execute(self.home, True, "silent", "staging", path, config, socket_path=socket)
+        with self.assertRaisesRegex(m.ScanError, "selected staging"):
+            m.execute(self.home, True, "silent", "staging", path, config, socket_path=self.home / "qualification.sock")
+        with self.assertRaisesRegex(m.ScanError, "Only a staging"):
+            m.execute(self.home, True, "silent", "production", path, config, socket_path=socket)
+        self.assertEqual(self.opener.open.call_count, 0)
 
     def test_publish_opt_in_requires_matching_receipts(self):
         path, config = self.make_sandbox()

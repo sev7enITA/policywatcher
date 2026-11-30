@@ -183,7 +183,7 @@
     ],
     [
       "scripts/hostinger-scheduled-scan.py",
-      "1fff574caf5626a1b7a03602e596069376cc9ae0eb1859c19667f2593f17ddf1"
+      "cd65875e09fc0a80a774d9c3068dae0c7a39841e583117ccd842343b1da74de2"
     ],
     [
       "scripts/package-release.sh",
@@ -518,5 +518,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "203d95460dc58cb63f3caface0ad09ea24090f5484ab795ce1677e14a72436bf"
+  "hash": "39a489322c756ca2c0dc4fd54e4eb3d829597933b6922b713373a036a6194114"
 }
