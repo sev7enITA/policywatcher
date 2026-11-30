@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   const policyId = request.nextUrl.searchParams.get('policyId');
   if (policyId) {
     const stored = await db.engineSourceContract.findUnique({ where: { policyId } });
-    return json({ contract: stored ? JSON.parse(stored.contractJson) : null });
+    return json({ contract: stored ? JSON.parse(stored.contractJson) : null, contractHash: stored?.contractHash ?? null });
   }
   const reviewId = request.nextUrl.searchParams.get('reviewId');
   if (reviewId) {
@@ -56,8 +56,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!authorized(request)) return json({ error: 'Admin access required' }, 403);
   if (!engineEnabled() && !rollbackCancellationAvailable()) return json({ error: 'engine_disabled' }, 409);
-  const parsed = await readBoundedJsonObject(request, 64 * 1024);
-  if (!parsed.ok) return json({ error: parsed.reason }, 400);
+  const parsed = await readBoundedJsonObject(request, 512 * 1024);
+  if (!parsed.ok) return json({ error: parsed.reason }, parsed.reason === 'body_too_large' ? 413 : 400);
   const body = parsed.value;
   try {
     if (!engineEnabled()) {
@@ -84,22 +84,42 @@ export async function POST(request: NextRequest) {
     }
     if (body.action === 'contract') {
       if (typeof body.policyId !== 'string') return json({ error: 'policy_id_required' }, 400);
-      const contract = parseSourceContract(body.contract);
-      const policy = await db.policy.findUniqueOrThrow({ where: { id: body.policyId } });
+      const expected = body.expectedContractHash ?? null;
+      if (expected !== null && (typeof expected !== 'string' || !/^[a-f0-9]{64}$/.test(expected))) return json({ error: 'invalid_expected_contract_hash' }, 400);
+      if (!body.contract || typeof body.contract !== 'object' || Array.isArray(body.contract)) return json({ error: 'invalid_source_contract' }, 400);
+      const submitted = body.contract as Record<string, unknown>;
+      const [policy, prior] = await Promise.all([
+        db.policy.findUniqueOrThrow({ where: { id: body.policyId } }),
+        db.engineSourceContract.findUnique({ where: { policyId: body.policyId } }),
+      ]);
+      if (expected !== (prior?.contractHash ?? null)) return json({ error: 'source_contract_conflict' }, 409);
+      const previousInventory = prior ? JSON.parse(prior.contractJson).completenessInventory : undefined;
+      // A client editing ordinary contract fields may omit the inventory. Preserve it.
+      const contract = parseSourceContract({ ...submitted,
+        ...(submitted.completenessInventory === undefined && previousInventory ? { completenessInventory: previousInventory } : {}) });
       if (contract.sourceUrl !== (policy.retrievalUrl || policy.url)) return json({ error: 'contract_source_mismatch' }, 400);
       const destination = await validateOutboundUrl(contract.sourceUrl);
       if (!destination.ok) return json({ error: 'contract_source_not_public' }, 400);
       contract.reviewedAt = new Date().toISOString();
       const contractJson = JSON.stringify(contract), contractHash = digest(contractJson);
       await db.$transaction(async tx => {
-        await tx.engineSourceContract.upsert({ where: { policyId: policy.id }, create: { policyId: policy.id, contractJson, contractHash, reviewedBy: 'admin' },
-          update: { contractJson, contractHash, reviewedBy: 'admin' } });
+        const values = { contractJson, contractHash, reviewedBy: 'admin' };
+        if (expected !== null) {
+          const changed = await tx.engineSourceContract.updateMany({ where: { policyId: policy.id, contractHash: expected }, data: values });
+          if (!changed.count) throw new Error('source_contract_conflict');
+        } else {
+          try { await tx.engineSourceContract.create({ data: { policyId: policy.id, ...values } }); }
+          catch (error) {
+            if ((error as { code?: string })?.code === 'P2002') throw new Error('source_contract_conflict');
+            throw error;
+          }
+        }
         await tx.enginePolicyState.upsert({ where: stateKey(policy.id, 'publish'), create: { policyId: policy.id, mode: 'publish', reason: 'contract_updated' },
           update: { nextDueAt: new Date(), reason: 'contract_updated', candidateHash: null, candidateObservedAt: null, candidateRunId: null, candidateArtifactId: null, candidateProfileHash: null } });
         await tx.enginePolicyState.updateMany({ where: { policyId: policy.id, mode: 'observe' }, data: { nextDueAt: new Date(), reason: 'contract_updated', candidateHash: null, candidateObservedAt: null, candidateRunId: null, candidateArtifactId: null, candidateProfileHash: null } });
         await tx.engineReview.updateMany({ where: { policyId: policy.id, status: { in: ['pending', 'observed'] } }, data: { status: 'superseded', reviewedAt: new Date(), reviewNote: 'Source contract revised.' } });
         await tx.adminReviewLog.create({ data: { actorRole: 'admin', action: 'engine_source_contract', targetType: 'policy', targetId: policy.id,
-          note: contract.reviewNote, newValue: contractHash } });
+          note: contract.reviewNote, oldValue: expected, newValue: contractHash } });
       });
       return json({ contractHash });
     }

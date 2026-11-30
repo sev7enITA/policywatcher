@@ -6,6 +6,9 @@ const projectRoot = dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Hostinger reports the machine's CPU count; its per-account process budget is smaller.
+  ...(['staging', 'production'].includes(process.env.POLICYWATCHER_DEPLOYMENT_TARGET || '')
+    ? { experimental: { cpus: 2 } } : {}),
   poweredByHeader: false,
   // Keep canonical, language and social metadata in the initial head for every reader.
   htmlLimitedBots: /.*/,

@@ -187,6 +187,8 @@ fi
 if [[ "${POLICYWATCHER_FORCE_SQLITE_FALLBACK:-0}" != "1" ]] && [[ -d "${APP_DIR}/prisma/migrations" ]] && [[ -x "${LOCAL_PRISMA}" ]]; then
   repair_prisma_schema_engine_mode
   if run_prisma generate; then
+    # The generator can materialize a new engine after the first permission check.
+    repair_prisma_schema_engine_mode
     resolve_materialized_migrations
     if ! run_prisma migrate deploy; then
       echo "Prisma migration engine unavailable; using the bundled Node or Python SQLite initializer."

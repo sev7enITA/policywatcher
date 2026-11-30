@@ -3,7 +3,7 @@
   "files": [
     [
       "next.config.ts",
-      "d1b810645346e2b8bf104107357fd3644e9ea7be861dcd41b0592f635e9caabf"
+      "d5543830a9060ceb32569f83267f41ad91d38b22599780393a86ceefe09f2f74"
     ],
     [
       "package-lock.json",
@@ -151,7 +151,7 @@
     ],
     [
       "scripts/engine-implementation-manifest.mjs",
-      "048f07e852d3cb2ebbfeaf7bd6b916b6bbc389cff4bddbe0aece18d73b35e1ba"
+      "692969cc90891c7939d2828c009139f3512ee5235471e42344b995dc33917756"
     ],
     [
       "scripts/engine-worker.ts",
@@ -160,6 +160,10 @@
     [
       "scripts/hosted-preview-preflight.mjs",
       "7d3265f7e60be58a6ab2931931041f8585c746cab0839fe49a0a57b249112fd2"
+    ],
+    [
+      "scripts/hostinger-detect-materialized-migrations.mjs",
+      "6386f2f6616685713a4e4616e5cae0baac240c9469525803ec94cdbab91b30ac"
     ],
     [
       "scripts/hostinger-environment-gate.mjs",
@@ -174,12 +178,20 @@
       "0f75e00c22ab50575d331cd100561cc85003eec44f496bab49a52c90cbb1912f"
     ],
     [
+      "scripts/hostinger-init-db.sh",
+      "e45f60ea943e4b3e5b63cf0a96d271651b4de5e1986ad6384bd14cef2745948f"
+    ],
+    [
       "scripts/hostinger-managed-build.mjs",
-      "dfac2cd566dafd7581cee23db91186e723d795ffb7dba9eb0f0d597062313f35"
+      "a6d8a8558a997b30459ca9c6256b0cf6e050fca6a4db6a3afb78bd6ec3b0ae3a"
     ],
     [
       "scripts/hostinger-normalize-next-config.mjs",
       "96e30d696d93718f39b4c76efcb752348e8e8007aefe9c8e2875d88f3db8a677"
+    ],
+    [
+      "scripts/hostinger-normalize-sqlite-datetimes.mjs",
+      "d74a061ebd5133bbc59aa1b537556813addc5001c25ae153a05e19aff70091c5"
     ],
     [
       "scripts/hostinger-scheduled-scan.py",
@@ -188,6 +200,10 @@
     [
       "scripts/package-release.sh",
       "3c1f09e8fed21c7092c643d643e62cc7f11dd7f52bbd8a32cefe630f505810ba"
+    ],
+    [
+      "scripts/prepare-database.sh",
+      "9f07c16f9228cbd7d6e14459e4044fab84caee3d9e9da6bed9257b94338ec7f8"
     ],
     [
       "server.js",
@@ -199,7 +215,7 @@
     ],
     [
       "src/app/api/admin/engine/route.ts",
-      "71a061edf4a19e0173496fc253cd29679b87fa71ef85a127c3687a3891787d78"
+      "b54bbb19f5b7ac3fdf35b1d53d9622ba525d20b1cc4acc33bc39715c7e1c1a73"
     ],
     [
       "src/app/api/cron/check-all/route.ts",
@@ -518,5 +534,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "39a489322c756ca2c0dc4fd54e4eb3d829597933b6922b713373a036a6194114"
+  "hash": "3605c9f1b6620978252156e916e6c05effeae1e7af75ca9163a1c1ca1af16c48"
 }

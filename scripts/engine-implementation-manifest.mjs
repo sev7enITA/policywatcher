@@ -21,7 +21,9 @@ const files = [
   'src/app/api/cron/check-all/route.ts',
   'src/proxy.ts', 'next.config.ts',
   'src/lib/encryptedBackup.ts', 'src/lib/databaseReadiness.ts',
-  'scripts/hostinger-init-db.mjs', 'scripts/hostinger-init-db.py',
+  'scripts/hostinger-init-db.mjs', 'scripts/hostinger-init-db.py', 'scripts/hostinger-init-db.sh',
+  'scripts/prepare-database.sh', 'scripts/hostinger-detect-materialized-migrations.mjs',
+  'scripts/hostinger-normalize-sqlite-datetimes.mjs',
 ];
 function collect(directory) {
   for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {

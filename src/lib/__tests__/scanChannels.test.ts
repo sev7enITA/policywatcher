@@ -5,7 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { PrismaClient } from '@prisma/client';
 import { NextRequest } from 'next/server';
 import { parseChannelRequest, experimentalChannelsAvailable, channelImplementationHash } from '../scanChannels';
-import { digest, type SourceContract } from '../engine/document';
+import { reviewedFixture } from './fixtures/independentCoverage';
+import { coverageScopeId, observedCoverageUnits, observedCoverageSequenceDigest } from '../engine/coverage';
+import { digest, structureDocument, type SourceContract } from '../engine/document';
 import type { CaptureBody } from '../engine/acquisition';
 
 mkdirSync(resolve('output/engine-channels'), { recursive: true });
@@ -285,5 +287,64 @@ describe('public Engine 6 scheduler and administrator routing', () => {
       await expect(store.fenced({ ...pending, leaseToken: token }, () => Promise.resolve())).rejects.toThrow('engine_lease_lost');
       expect((await schedule({ companySlug: 'no-due-policies-for-rollback-test' })).status).toBe(200);
     } finally { vi.restoreAllMocks(); }
+  });
+});
+
+
+describe('administrator source contract editor', () => {
+  it('preserves independent evidence, accepts a reviewed replacement and fences stale editors', async () => {
+    const { policy } = await seed('editor-inventory');
+    await database.engineSourceContract.delete({ where: { policyId: policy.id } });
+    const engine = await import('../../app/api/admin/engine/route');
+    const scraper = await import('../scraper');
+    const destination = { ok: true as const, url: source, pinnedIp: '203.0.113.1' };
+    const validate = vi.spyOn(scraper, 'validateOutboundUrl').mockResolvedValue(destination);
+    const read = async () => (await engine.GET(get('?policyId=' + policy.id))).json();
+    const edit = (contractData: Record<string, unknown>, expectedContractHash?: string | null) =>
+      engine.POST(request({ action: 'contract', policyId: policy.id, expectedContractHash, contract: contractData }));
+    const referenceText = '# Test reference\n\n' + Array.from({ length: 200 }, (_, n) => 'Reviewed clause number ' + n + ' from an independently authored document.').join('\n\n');
+    const doc = structureDocument(referenceText);
+    const reference = (referenceVersion: string) => {
+      const scope = { sourceUrl: source, language: 'en' as const, referenceVersion };
+      return reviewedFixture({ schemaVersion: 1, scope, scopeId: coverageScopeId(scope),
+        reference: { method: 'manual_reference', url: source, sha256: digest(referenceText), capturedAt: '2026-11-01T00:00:00Z', reviewedAt: '2026-11-01T00:05:00Z', reviewNote: 'Synthetic inventory reviewed independently for offline editor checks.' },
+        units: observedCoverageUnits(doc), sequenceSha256: observedCoverageSequenceDigest(doc) });
+    };
+    try {
+      const first = reference('first-reference');
+      expect(Buffer.byteLength(JSON.stringify(first))).toBeGreaterThan(64 * 1024);
+      const empty = await read();
+      expect(empty).toMatchObject({ contract: null, contractHash: null });
+      const initial = await edit({ ...contract, completenessInventory: first }, null);
+      expect(initial.status).toBe(200);
+      const loaded = await read();
+      expect(loaded.contract.completenessInventory).toEqual(first);
+      expect(loaded.contractHash).toBe((await initial.json()).contractHash);
+      expect((await edit({ ...contract })).status).toBe(409);
+      expect((await edit({ ...contract, reviewNote: 'Edit ordinary fields without resubmitting the inventory.' }, loaded.contractHash)).status).toBe(200);
+      const preserved = await read();
+      expect(preserved.contract.completenessInventory.inventorySha256).toBe(first.inventorySha256);
+      expect((await edit({ ...contract, completenessInventory: null }, preserved.contractHash)).status).toBeGreaterThanOrEqual(400);
+
+      let release!: () => void, signal!: () => void;
+      const waiting = new Promise<void>(resolve => { signal = resolve; });
+      const resume = new Promise<void>(resolve => { release = resolve; });
+      validate.mockImplementationOnce(async () => { signal(); await resume; return destination; });
+      const race = edit({ ...contract, reviewNote: 'Stale write must fail inside the database transaction.' }, preserved.contractHash);
+      await waiting;
+      const replacement = reference('second-reference');
+      let accepted: Response;
+      try { accepted = await edit({ ...contract, completenessInventory: replacement }, preserved.contractHash); }
+      finally { release(); }
+      expect(accepted.status).toBe(200);
+      expect((await race).status).toBe(409);
+      const latest = await read();
+      expect(latest.contract.completenessInventory).toEqual(replacement);
+      expect((await edit({ ...contract }, preserved.contractHash)).status).toBe(409);
+      expect((await edit({ ...contract, reviewNote: 'a'.repeat(512 * 1024) }, latest.contractHash)).status).toBe(413);
+      expect((await read()).contractHash).toBe(latest.contractHash);
+      const logs = await database.adminReviewLog.findMany({ where: { targetId: policy.id, action: 'engine_source_contract' }, orderBy: { createdAt: 'asc' } });
+      expect(logs.map(row => [row.oldValue, row.newValue])).toEqual([[null, loaded.contractHash], [loaded.contractHash, preserved.contractHash], [preserved.contractHash, latest.contractHash]]);
+    } finally { validate.mockRestore(); }
   });
 });

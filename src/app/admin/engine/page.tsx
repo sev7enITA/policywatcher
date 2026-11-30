@@ -51,6 +51,9 @@ export default function EngineWorkspace() {
   const [exclusionsError, setExclusionsError] = useState('');
   const [contractLoading, setContractLoading] = useState(false);
   const [contractError, setContractError] = useState('');
+  const [contractHash, setContractHash] = useState<string | null>(null);
+  const [inventory, setInventory] = useState('');
+  const [inventoryError, setInventoryError] = useState('');
   const [loadedPolicyId, setLoadedPolicyId] = useState('');
   const [contractBounds, setContractBounds] = useState({ minimumChars: 100, maximumChars: 500000 });
   const contractRequest = useRef<AbortController | null>(null);
@@ -72,6 +75,7 @@ export default function EngineWorkspace() {
     contractRequest.current?.abort();
     const controller = new AbortController();
     contractRequest.current = controller;
+    setContractHash(null); setInventory(''); setInventoryError('');
     setPolicyId(nextPolicyId); setLoadedPolicyId(''); setContractError(''); setExclusionsError('');
     setTitles(''); setHeadings(''); setTerminal(''); setLanguage('en'); setTransport('direct'); setNote(''); setExclusions('[]');
     setContractBounds({ minimumChars: 100, maximumChars: 500000 });
@@ -80,10 +84,13 @@ export default function EngineWorkspace() {
     try {
       const response = await fetch(`/api/admin/engine?policyId=${encodeURIComponent(nextPolicyId)}`, { cache: 'no-store', signal: controller.signal });
       if (!response.ok) throw new Error('Unable to load the reviewed source contract. Retry loading it before saving.');
-      const result: { contract: SourceContract | null } = await response.json();
+      const result: { contract: SourceContract | null; contractHash: string | null } = await response.json();
       if (controller.signal.aborted || contractRequest.current !== controller) return;
+      if (result.contract && !/^[a-f0-9]{64}$/.test(result.contractHash || '')) throw new Error('Missing contract version. Reload before saving.');
+      setContractHash(result.contractHash);
       if (result.contract) {
         const contract = result.contract;
+        setInventory(contract.completenessInventory ? JSON.stringify(contract.completenessInventory, null, 2) : '');
         setTitles(contract.titleAliases.join('\n')); setHeadings(contract.requiredHeadings.join('\n')); setTerminal(contract.terminalText);
         setLanguage(contract.language); setTransport(contract.preferredTransport); setNote(contract.reviewNote);
         setExclusions(JSON.stringify(contract.reviewedExclusions || [], null, 2));
@@ -101,7 +108,12 @@ export default function EngineWorkspace() {
     try {
       const response = await fetch('/api/admin/engine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const result = await response.json();
+      if (!response.ok && result.error === 'source_contract_conflict' && body.action === 'contract') {
+        setContractError('Another edit changed this contract. Copy any draft changes, then reload the current version before saving.');
+        setLoadedPolicyId('');
+      }
       if (!response.ok) throw new Error(label(result.error || 'Request failed'));
+      if (body.action === 'contract' && typeof body.policyId === 'string') await selectPolicy(body.policyId);
       setMessage(body.action === 'rebaseline'
         ? 'A newly confirmed baseline has been requested. Two fresh captures are still required; the old baseline and history are preserved. This request creates no public change or notification.'
         : result.run ? `Run accepted: ${result.run.selected} policies due. A worker processes the saved queue.` : 'Saved.');
@@ -208,12 +220,18 @@ export default function EngineWorkspace() {
       <section className={styles.card}>
         <h2>Review a source contract</h2><p>A source contract defines the document identity and completeness checks. Read the official document before recording these expectations. A changed title or missing terminal section will require review.</p>
         <form onSubmit={e => { e.preventDefault(); if (!selected || busy || contractLoading || loadedPolicyId !== policyId) return;
+          let completenessInventory: SourceContract['completenessInventory'];
+          try {
+            completenessInventory = inventory.trim() ? JSON.parse(inventory) : undefined;
+            if (completenessInventory !== undefined && (!completenessInventory || typeof completenessInventory !== 'object' || Array.isArray(completenessInventory))) throw new Error();
+            setInventoryError('');
+          } catch { setInventoryError('Enter a reviewed inventory as a JSON object.'); return; }
           let reviewedExclusions: EditableExclusion[];
           try { reviewedExclusions = parseReviewedExclusions(exclusions); setExclusionsError(''); }
           catch (error) { setExclusionsError(error instanceof Error ? error.message : 'Unable to parse reviewed exclusions.'); return; }
-          void action({ action: 'contract', policyId,
+          void action({ action: 'contract', policyId, expectedContractHash: contractHash,
           contract: { schemaVersion: 1, sourceUrl: selected.retrievalUrl || selected.url, titleAliases: titles.split('\n').filter(Boolean), requiredHeadings: headings.split('\n').filter(Boolean), terminalText: terminal,
-            language, preferredTransport, ...contractBounds, reviewedExclusions, reviewedAt: new Date().toISOString(), reviewNote: note } }); }}>
+            language, preferredTransport, ...contractBounds, reviewedExclusions, ...(completenessInventory ? { completenessInventory } : {}), reviewedAt: new Date().toISOString(), reviewNote: note } }); }}>
           <label>Policy<select required disabled={busy} style={fieldStyle} value={policyId} onChange={e => void selectPolicy(e.target.value)}><option value="">Select a policy</option>{status.policies.map(p => <option key={p.id} value={p.id}>{policyName(p.id)}</option>)}</select></label>
           {contractLoading && <p role="status">Loading the reviewed source contract…</p>}
           {contractError && <div><p role="alert">{contractError}</p><button type="button" style={buttonStyle} disabled={busy || !policyId || contractLoading} onClick={() => void selectPolicy(policyId)}>Retry loading source contract</button></div>}
@@ -227,6 +245,12 @@ export default function EngineWorkspace() {
           <label>Reviewed exclusions (optional JSON array)<textarea rows={8} spellCheck={false} style={{ ...fieldStyle, fontFamily: 'var(--font-mono)' }} value={exclusions} aria-describedby="reviewed-exclusions-help reviewed-exclusions-error" aria-invalid={Boolean(exclusionsError)} onChange={e => { setExclusions(e.target.value); setExclusionsError(''); }} /></label>
           <p id="reviewed-exclusions-help">Use [] for none. Every exclusion must identify a specific reviewed node with selector and htmlSha256, purpose &quot;non_document_ui&quot;, and a reviewNote of at least 20 characters. Optional dialogHeadings records reviewed dialog headings. Exclude only non-document interface content, never policy provisions. Each exclusion is pinned to the reviewed HTML hash; new or changed nodes remain held for review.</p>
           <p id="reviewed-exclusions-error" role={exclusionsError ? 'alert' : undefined}>{exclusionsError}</p>
+          <details style={{ marginBottom: 16 }}><summary>Independently reviewed content inventory</summary>
+            <p>Use a version 2 inventory from a separately retained reference. Record expected sections, clauses, repeated occurrences, table rows and attachments. Version 1 supports observation only. Copying a candidate extraction can reproduce its omissions.</p>
+            <label>Inventory JSON<textarea rows={12} spellCheck={false} style={{ ...fieldStyle, fontFamily: 'monospace' }} value={inventory} aria-invalid={Boolean(inventoryError)} aria-describedby="inventory-help" onChange={e => { setInventory(e.target.value); setInventoryError(''); }} /></label>
+            <p id="inventory-help">Paste a reviewed replacement to update the inventory. An empty field preserves any saved inventory. The request limit is 512 KiB.</p>
+            {inventoryError && <p role="alert">{inventoryError}</p>}
+          </details>
           <label>What did you verify?<textarea required minLength={10} style={fieldStyle} value={note} onChange={e => setNote(e.target.value)} /></label>
           <button style={buttonStyle} disabled={busy || !selected || contractLoading || loadedPolicyId !== policyId}>Save reviewed contract</button>
           </fieldset>
