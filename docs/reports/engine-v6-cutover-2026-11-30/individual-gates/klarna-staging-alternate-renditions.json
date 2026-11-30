@@ -1,0 +1,49 @@
+{
+  "observedUtc": "2026-11-30T07:45:11.310425+00:00",
+  "userAgent": "curl",
+  "accept": "application/pdf, application/octet-stream;q=0.5",
+  "links": [
+    {
+      "id": "0fed73f4-ac93-4699-9d66-dd65ab6780cc",
+      "url": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/privacy/pdf",
+      "status": 404,
+      "contentType": "text/html",
+      "curlExit": 0
+    },
+    {
+      "id": "6b03f215-97db-4a24-b92a-22ef3e11fea5",
+      "url": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/privacy/pdf",
+      "status": 404,
+      "contentType": "text/html",
+      "curlExit": 0
+    },
+    {
+      "id": "f0281764-cc55-4db9-b9ed-d6f6ab9811fb",
+      "url": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/user/pdf",
+      "status": 404,
+      "contentType": "text/html",
+      "curlExit": 0
+    },
+    {
+      "id": "f4168900-e4f5-4f91-b69d-9127a145335c",
+      "url": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/user/pdf",
+      "status": 404,
+      "contentType": "text/html",
+      "curlExit": 0
+    },
+    {
+      "id": "9191b215-1443-448b-b0c3-cb0739367fc2",
+      "url": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms/pdf",
+      "status": 404,
+      "contentType": "text/html",
+      "curlExit": 0
+    },
+    {
+      "id": "37469295-57a6-408e-bfdf-864534018810",
+      "url": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/klarna-membership-plan-v2/pdf",
+      "status": 404,
+      "contentType": "text/html",
+      "curlExit": 0
+    }
+  ]
+}

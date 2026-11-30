@@ -1,0 +1,21 @@
+{
+  "anonymousEngineStatus": 401,
+  "authenticatedEngineStatus": 200,
+  "authenticatedRole": "admin",
+  "authenticationMethod": "isolated fixture session signed with production helper",
+  "adminPageServerRendered": 200,
+  "publishRequestStatus": 503,
+  "exactPolicyContractsRead": 50,
+  "implementationHash": "af229ce02561477213444cb43ca95cb6653c1e8d287a658469a14cfde235e358",
+  "publicationEnabled": false,
+  "hostedPreview": true,
+  "defaultChannel": "preview",
+  "mutationRejectedAtProxy": "client_identity_unavailable",
+  "sourceDatabaseUsedReadOnly": true,
+  "coverage": {
+    "total": 50,
+    "contracted": 50,
+    "verified": 0,
+    "awaitingConfirmation": 50
+  }
+}
