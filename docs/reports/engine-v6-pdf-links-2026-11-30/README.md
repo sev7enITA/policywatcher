@@ -38,3 +38,5 @@ This is one observation on the new candidate. The standalone AWS DPA also needs 
 To reproduce the live test, use a separate private staging directory and empty database. Copy the [test adapter](stage-annex-five.ts.txt) into the staged package root as `stage-annex-five.ts`. Verify the archive, overlay and implementation hashes above, prepare the database, set observe/silent flags and run the adapter with the overlay and implementation digests. The full original publisher entities and contract patches remain in the protected staging evidence.
 
 [Separate 24-scope catalogue follow-up](priority-24.md).
+
+[Same-day confirmations on the two prior candidates](prior-candidate-confirmations.md).
