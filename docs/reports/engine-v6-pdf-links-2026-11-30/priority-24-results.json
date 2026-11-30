@@ -1,0 +1,915 @@
+{
+  "scopes": 24,
+  "initialIndependentHttpStatuses": {
+    "200": 20,
+    "302": 1,
+    "301": 3
+  },
+  "dispositions": {
+    "contract_reference_review_open": 2,
+    "locale_identity_review_open": 1,
+    "native_pdf_links_reviewed_primary_scope_open": 4,
+    "live_primary_inventory_confirmation_pending": 4,
+    "redirect_target_confirmed_text_review_open": 1,
+    "linked_scope_requires_independent_review": 5,
+    "document_language_signal_unavailable": 3,
+    "related_scope_and_incorporated_documents_review_open": 1,
+    "disclosure_scope_and_language_interface_review_open": 1,
+    "canonical_document_identity_review_open": 1,
+    "combined_document_scope_review_open": 1
+  },
+  "scopesWithFullPriorityLiveEvidence": 4,
+  "explicitDependencyProbes": [
+    {
+      "url": "https://wise.com/terms-of-use",
+      "lastHttpStatus": 301,
+      "location": [
+        "https://wise.com/en/legal/terms-and-conditions"
+      ],
+      "sha256": "766b3e4639a395dcaa94e0631182dfd0e9debe61fe37aa0fcea276ba9fade46e",
+      "disposition": "dependency_review_open"
+    },
+    {
+      "url": "https://wise.com/gb/pricing/",
+      "lastHttpStatus": 200,
+      "location": [],
+      "sha256": "6e276073dc7e1b85db5cd6f5c27489a91c8e6d471eaf71aeb9053bc27f10ed2d",
+      "disposition": "dependency_review_open"
+    },
+    {
+      "url": "https://wise.com/us/pricing/business",
+      "lastHttpStatus": 200,
+      "location": [],
+      "sha256": "3889b122e1824bc771c9bc30bdb9dc6380a69583fd13e9520c309ad0a3aea406",
+      "disposition": "dependency_review_open"
+    },
+    {
+      "url": "https://www.amazon.com/gp/help/customer/display.html/ref=hp_left_sib?ie=UTF8&nodeId=468496",
+      "lastHttpStatus": 503,
+      "location": [],
+      "sha256": "470de24561f8fdb4c965acb40542fe9fad14e1843793a497a3bacd906d05544c",
+      "disposition": "dependency_review_open"
+    }
+  ],
+  "policies": [
+    {
+      "policyId": "d9e2da07-eaec-43e2-ab29-9286bca75911",
+      "retrievalUrl": "https://www.microsoft.com/en/servicesagreement",
+      "observedAt": "2026-11-30T09:48:36.162782+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "428241377981ab6690a48a492abd8fb5976f5ad2505c5772b707a7b48ecf63d9",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 310034,
+      "localEntityFile": "d9e2da07-eaec-43e2-ab29-9286bca75911.bin",
+      "disposition": "contract_reference_review_open",
+      "retainedPublisherInspection": {
+        "canonicals": [
+          "https://www.microsoft.com/en/servicesagreement"
+        ],
+        "title": "Microsoft Services Agreement",
+        "firstLegalHeading": "Microsoft Services Agreement",
+        "headingCount": 37,
+        "observedPublicLinkOccurrences": 115
+      },
+      "specificScopeFinding": "Multiple sections refer to separately published service terms. Review whether they are integral to this scope."
+    },
+    {
+      "policyId": "03c2d44e-5c5c-44b3-8b3e-42be71fef7ac",
+      "retrievalUrl": "https://www.microsoft.com/privacy/microsoft-consumer-health-data-privacy-policy",
+      "observedAt": "2026-11-30T09:48:38.125786+00:00",
+      "status": 302,
+      "curlExit": 0,
+      "mediaType": "",
+      "bodySha256": null,
+      "stageExactEntityMatch": false,
+      "retainedBytes": 0,
+      "localEntityFile": "03c2d44e-5c5c-44b3-8b3e-42be71fef7ac.bin",
+      "redirectEvidence": {
+        "policyId": "03c2d44e-5c5c-44b3-8b3e-42be71fef7ac",
+        "source": "https://www.microsoft.com/privacy/microsoft-consumer-health-data-privacy-policy",
+        "localStatus": 302,
+        "localTarget": "https://www.microsoft.com/it-it/privacy/microsoft-consumer-health-data-privacy-policy",
+        "stagingTarget": "https://www.microsoft.com/nl-nl/privacy/microsoft-consumer-health-data-privacy-policy",
+        "matchesApprovedTestBoundary": false,
+        "stagingEntitySha256": "7bc6cafc98cd0a28814d31fc4541bc6731554ee961ab0ede085df9491e92afb8",
+        "explicitResult": "regional_target_differs_unfollowed"
+      },
+      "disposition": "locale_identity_review_open"
+    },
+    {
+      "policyId": "afb20e9d-2e61-4a04-961c-9f13400438e0",
+      "retrievalUrl": "https://cdn.revolut.com/terms_and_conditions/pdf/personal_terms_e59ea0d9_1.5.0_1765469787_en.pdf",
+      "observedAt": "2026-11-30T09:48:35.646103+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "application/pdf",
+      "bodySha256": "ded1d14ad7b4233f17f00077a637be281aac20feb5abaf440312a8950197c97e",
+      "stageExactEntityMatch": true,
+      "retainedBytes": 347235,
+      "localEntityFile": "afb20e9d-2e61-4a04-961c-9f13400438e0.bin",
+      "pdfAnnotations": {
+        "policyId": "afb20e9d-2e61-4a04-961c-9f13400438e0",
+        "pdfSha256": "ded1d14ad7b4233f17f00077a637be281aac20feb5abaf440312a8950197c97e",
+        "pages": 35,
+        "externalAnnotations": 38,
+        "independentUriAndGeometryMatch": true,
+        "stage": "primary_identity_and_content_review_open"
+      },
+      "pdfTextDiagnostic": {
+        "policyId": "afb20e9d-2e61-4a04-961c-9f13400438e0",
+        "pages": 35,
+        "pdfLanguageMetadata": "en",
+        "engineHtmlHasHeadings": 0,
+        "engineHtmlLanguage": null,
+        "normalizedPageTextMatches": 34,
+        "boundary": "Diagnostic only. Word counts neither reconcile reading order nor attest document scope or legal completeness."
+      },
+      "disposition": "native_pdf_links_reviewed_primary_scope_open"
+    },
+    {
+      "policyId": "e85abf12-e25c-4e95-8294-5d6d3955f6aa",
+      "retrievalUrl": "https://wise.com/us/legal/privacy-notice",
+      "observedAt": "2026-11-30T09:48:35.600335+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "b0271588d6de5fb239872e54ca7efcf76be4a3c19c4cdc8f17e14ff78c0b99f2",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 572662,
+      "localEntityFile": "e85abf12-e25c-4e95-8294-5d6d3955f6aa.bin",
+      "live": {
+        "policyId": "e85abf12-e25c-4e95-8294-5d6d3955f6aa",
+        "sourceUrl": "https://wise.com/us/legal/privacy-notice",
+        "outcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3748bbbfe566bbca41f983ea74c5b7e0999ead0ead4649024ce230a7f116e8b9",
+        "documentSha256": "32a6c20f7cc70475ccd67b471fac2361a9dd12b300aa7596db40fd4a959f664a",
+        "observedAt": "2026-11-30T09:57:43.744Z",
+        "coverage": "matched_reviewed_reference"
+      },
+      "offlinePrimaryComparison": {
+        "policyId": "e85abf12-e25c-4e95-8294-5d6d3955f6aa",
+        "source": "https://wise.com/us/legal/privacy-notice",
+        "stageEntitySha256": "18f1d0a95807489619c6102be5677af040ca23119ab4aca5ba204e4bca089000",
+        "independentEntitySha256": "b0271588d6de5fb239872e54ca7efcf76be4a3c19c4cdc8f17e14ff78c0b99f2",
+        "expectedUnits": 54,
+        "expectedLinks": 0,
+        "primaryTables": 6,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "32a6c20f7cc70475ccd67b471fac2361a9dd12b300aa7596db40fd4a959f664a"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "32a6c20f7cc70475ccd67b471fac2361a9dd12b300aa7596db40fd4a959f664a"
+        },
+        "clauseDeletionHeld": true
+      },
+      "disposition": "live_primary_inventory_confirmation_pending"
+    },
+    {
+      "policyId": "b12c369f-415a-42cf-b4b8-11d70e823cbf",
+      "retrievalUrl": "https://wise.com/us/legal/terms-of-use",
+      "observedAt": "2026-11-30T09:48:37.270202+00:00",
+      "status": 301,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=iso-8859-1",
+      "bodySha256": "7acf7f4f6f0241e2f268f3a1d2f3ac3a3fb5397d4fe8e5dd4b61cf756fe6abea",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 295,
+      "localEntityFile": "b12c369f-415a-42cf-b4b8-11d70e823cbf.bin",
+      "redirectEvidence": {
+        "policyId": "b12c369f-415a-42cf-b4b8-11d70e823cbf",
+        "source": "https://wise.com/us/legal/terms-of-use",
+        "localStatus": 301,
+        "localTarget": "https://wise.com/us/legal/terms-of-use-personal",
+        "stagingTarget": "https://wise.com/us/legal/terms-of-use-personal",
+        "matchesApprovedTestBoundary": true,
+        "stagingEntitySha256": "a06a9e7ad434288ead466ab92774e2e15346cf619a3c582f66cdd5b569eb3f7e",
+        "explicitResult": "verified_same_redirect_target",
+        "explicitEntitySha256": "c9a2c7a5571b83879ba84e4203c667609265b8da4533d2765b06ef6b8b2417a9",
+        "explicitStageByteMatch": false,
+        "explicitFormat": "html"
+      },
+      "disposition": "redirect_target_confirmed_text_review_open"
+    },
+    {
+      "policyId": "fc0287e0-8b1b-488e-b623-05f4a188e8fb",
+      "retrievalUrl": "https://wise.com/us/legal/acceptable-use-policy",
+      "observedAt": "2026-11-30T09:48:39.036661+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "85f73740fd95d12057f77ff421e4b0b82542150de20a3542b4d1ba44312d2f2c",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 597987,
+      "localEntityFile": "fc0287e0-8b1b-488e-b623-05f4a188e8fb.bin",
+      "dependentRefsToQualify": [
+        "https://wise.com/terms-of-use"
+      ],
+      "offlinePrimaryComparison": {
+        "policyId": "fc0287e0-8b1b-488e-b623-05f4a188e8fb",
+        "source": "https://wise.com/us/legal/acceptable-use-policy",
+        "stageEntitySha256": "3ab5f23e9973bc7bc45a42f3fea135864a39acca4811047416b630e2d5ee4b55",
+        "independentEntitySha256": "85f73740fd95d12057f77ff421e4b0b82542150de20a3542b4d1ba44312d2f2c",
+        "expectedUnits": 139,
+        "expectedLinks": 5,
+        "primaryTables": 0,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "a81d662a27ef60ee134a60e962272d166056e708e75fca171750d8316928b56d"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "a81d662a27ef60ee134a60e962272d166056e708e75fca171750d8316928b56d"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "linked_scope_requires_independent_review"
+    },
+    {
+      "policyId": "9801aa3b-73a6-4aa2-9d97-f24c7f2df4ef",
+      "retrievalUrl": "https://wise.com/gb/legal/terms-of-use-personal",
+      "observedAt": "2026-11-30T09:48:41.165821+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "756a8bd38a58f5a2f26c35d8a02ad28838a9009ae4c3d54cb4288d762d113bb1",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 938090,
+      "localEntityFile": "9801aa3b-73a6-4aa2-9d97-f24c7f2df4ef.bin",
+      "dependentRefsToQualify": [
+        "https://wise.com/gb/pricing/"
+      ],
+      "offlinePrimaryComparison": {
+        "policyId": "9801aa3b-73a6-4aa2-9d97-f24c7f2df4ef",
+        "source": "https://wise.com/gb/legal/terms-of-use-personal",
+        "stageEntitySha256": "737403b790e651d0726172396fa1618fdc319f28ab12542cadcd9c68b91bfc20",
+        "independentEntitySha256": "756a8bd38a58f5a2f26c35d8a02ad28838a9009ae4c3d54cb4288d762d113bb1",
+        "expectedUnits": 427,
+        "expectedLinks": 43,
+        "primaryTables": 0,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "5c214b1ddf4f58c695651622e4409a91b5f1222851b0d8707d9b1fbc721f9d77"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "5c214b1ddf4f58c695651622e4409a91b5f1222851b0d8707d9b1fbc721f9d77"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "linked_scope_requires_independent_review"
+    },
+    {
+      "policyId": "4f9049fc-627c-4f18-8b1d-c781b287d13d",
+      "retrievalUrl": "https://wise.com/us/legal/terms-of-use-business",
+      "observedAt": "2026-11-30T09:48:42.975817+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "b88d0659878f68b8552e7ec3ed563f1e70a27599c419be22df34f3863c755ffd",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 1000655,
+      "localEntityFile": "4f9049fc-627c-4f18-8b1d-c781b287d13d.bin",
+      "dependentRefsToQualify": [
+        "https://wise.com/us/pricing/business",
+        "https://wise.com/us/legal/acceptable-use-policy"
+      ],
+      "offlinePrimaryComparison": {
+        "policyId": "4f9049fc-627c-4f18-8b1d-c781b287d13d",
+        "source": "https://wise.com/us/legal/terms-of-use-business",
+        "stageEntitySha256": "e4a5767b564313541dfffef84dfc6fcbe969781d330da5bf31d1d1b9f4560971",
+        "independentEntitySha256": "b88d0659878f68b8552e7ec3ed563f1e70a27599c419be22df34f3863c755ffd",
+        "expectedUnits": 436,
+        "expectedLinks": 88,
+        "primaryTables": 0,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "a686405c82aa0aecea434c31f79811bf8c733e6212715d0461f584777ce16896"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "a686405c82aa0aecea434c31f79811bf8c733e6212715d0461f584777ce16896"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "linked_scope_requires_independent_review"
+    },
+    {
+      "policyId": "4cb8eff5-72ef-440c-b9a6-b614a2e47ae0",
+      "retrievalUrl": "https://wise.com/gb/legal/privacy-notice-business-en",
+      "observedAt": "2026-11-30T09:48:44.825250+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "abd9929f2fa7375ac091bb1a76e7867c79b8facb13a5c12be7c9e03ef468d9d5",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 750963,
+      "localEntityFile": "4cb8eff5-72ef-440c-b9a6-b614a2e47ae0.bin",
+      "dependentRefsToQualify": [
+        "http://www.wise.com/gb/legal/privacy-data-controllers",
+        "https://wise.com/us/legal/privacy-notice"
+      ],
+      "offlinePrimaryComparison": {
+        "policyId": "4cb8eff5-72ef-440c-b9a6-b614a2e47ae0",
+        "source": "https://wise.com/gb/legal/privacy-notice-business-en",
+        "stageEntitySha256": "5616a3f785f609d8825943f4acdfa2fa3ba52d6c46b690f995c5cee83df16935",
+        "independentEntitySha256": "abd9929f2fa7375ac091bb1a76e7867c79b8facb13a5c12be7c9e03ef468d9d5",
+        "expectedUnits": 229,
+        "expectedLinks": 55,
+        "primaryTables": 2,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "0c50166bffca5d44308ea1759e8c8eb5758c490f5c670dd837f27996d455b899"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "0c50166bffca5d44308ea1759e8c8eb5758c490f5c670dd837f27996d455b899"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "linked_scope_requires_independent_review"
+    },
+    {
+      "policyId": "92649c844b28e96aaecfa510",
+      "retrievalUrl": "https://www.google.com/about/company/user-consent-policy/",
+      "observedAt": "2026-11-30T09:48:37.279433+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html",
+      "bodySha256": "81d4ac1f4db21c6fa60354803859eaa802e2e666b402a212d2535ca51b19d909",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 60337,
+      "localEntityFile": "92649c844b28e96aaecfa510.bin",
+      "live": {
+        "policyId": "92649c844b28e96aaecfa510",
+        "sourceUrl": "https://www.google.com/about/company/user-consent-policy/",
+        "outcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "e38480b62df794e9113b0e963c0efffd1b39d4a9fdb5c2a2c84c727e4c37b0fd",
+        "documentSha256": "ad105ee12b34facebf875da12f87b6c123137ceee52bdcbd08113231a3033e49",
+        "observedAt": "2026-11-30T09:57:41.746Z",
+        "coverage": "matched_reviewed_reference"
+      },
+      "offlinePrimaryComparison": {
+        "policyId": "92649c844b28e96aaecfa510",
+        "source": "https://www.google.com/about/company/user-consent-policy/",
+        "stageEntitySha256": "2ac874a007f1f68c576e86ba6273b57a590172124b1deb6f0ddda6e1690dae58",
+        "independentEntitySha256": "81d4ac1f4db21c6fa60354803859eaa802e2e666b402a212d2535ca51b19d909",
+        "expectedUnits": 15,
+        "expectedLinks": 1,
+        "primaryTables": 0,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "ad105ee12b34facebf875da12f87b6c123137ceee52bdcbd08113231a3033e49"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "ad105ee12b34facebf875da12f87b6c123137ceee52bdcbd08113231a3033e49"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "live_primary_inventory_confirmation_pending"
+    },
+    {
+      "policyId": "c4fb88e057a5ca3f72fbb2d7",
+      "retrievalUrl": "https://www.adsupply.com/privacy-policy/",
+      "observedAt": "2026-11-30T09:48:39.111021+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=UTF-8",
+      "bodySha256": "41b241947926aeb81d1b38362227dcdeacf80dea77285f3488902dd401c0e992",
+      "stageExactEntityMatch": true,
+      "retainedBytes": 123117,
+      "localEntityFile": "c4fb88e057a5ca3f72fbb2d7.bin",
+      "languageEvidence": {
+        "policyId": "c4fb88e057a5ca3f72fbb2d7",
+        "source": "https://www.adsupply.com/privacy-policy/",
+        "httpContentLanguage": [],
+        "htmlLang": null,
+        "documentLang": [],
+        "alternateLang": [],
+        "publisherLocaleMetadata": [
+          "en_US"
+        ],
+        "byteMatchesStaging": true
+      },
+      "disposition": "document_language_signal_unavailable"
+    },
+    {
+      "policyId": "77daad5b4cba0cdb3d72d69f",
+      "retrievalUrl": "https://www.adsupply.com/advertiser-publisher-terms/",
+      "observedAt": "2026-11-30T09:48:41.143787+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=UTF-8",
+      "bodySha256": "89b607273cd2f7ee3619a9104ba41d57199745730b7e058e08a68d0c36eb473c",
+      "stageExactEntityMatch": true,
+      "retainedBytes": 122262,
+      "localEntityFile": "77daad5b4cba0cdb3d72d69f.bin",
+      "languageEvidence": {
+        "policyId": "77daad5b4cba0cdb3d72d69f",
+        "source": "https://www.adsupply.com/advertiser-publisher-terms/",
+        "httpContentLanguage": [],
+        "htmlLang": null,
+        "documentLang": [],
+        "alternateLang": [],
+        "publisherLocaleMetadata": [
+          "en_US"
+        ],
+        "byteMatchesStaging": true
+      },
+      "disposition": "document_language_signal_unavailable"
+    },
+    {
+      "policyId": "6c4bf900a6fa4e2adce8c6be",
+      "retrievalUrl": "https://www.adsupply.com/cookie-policy/",
+      "observedAt": "2026-11-30T09:48:43.462739+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=UTF-8",
+      "bodySha256": "0ef8212f772ad4726b51a5bc251769fb7a8bb3bb4c4c9084137001337dae82db",
+      "stageExactEntityMatch": true,
+      "retainedBytes": 75151,
+      "localEntityFile": "6c4bf900a6fa4e2adce8c6be.bin",
+      "languageEvidence": {
+        "policyId": "6c4bf900a6fa4e2adce8c6be",
+        "source": "https://www.adsupply.com/cookie-policy/",
+        "httpContentLanguage": [],
+        "htmlLang": null,
+        "documentLang": [],
+        "alternateLang": [],
+        "publisherLocaleMetadata": [
+          "en_US"
+        ],
+        "byteMatchesStaging": true
+      },
+      "disposition": "document_language_signal_unavailable"
+    },
+    {
+      "policyId": "875f2447bbe86aacec0c8935",
+      "retrievalUrl": "https://www.alphavantage.co/privacy/?.pdf",
+      "observedAt": "2026-11-30T09:48:40.494428+00:00",
+      "status": 301,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": null,
+      "stageExactEntityMatch": false,
+      "retainedBytes": 0,
+      "localEntityFile": "875f2447bbe86aacec0c8935.bin",
+      "pdfAnnotations": {
+        "policyId": "875f2447bbe86aacec0c8935",
+        "pdfSha256": "178fd84c0c0966bffdc400540593826d804fdf2a357308f27e6c42fbac61cf37",
+        "pages": 8,
+        "externalAnnotations": 1,
+        "independentUriAndGeometryMatch": true,
+        "stage": "primary_identity_and_content_review_open"
+      },
+      "pdfTextDiagnostic": {
+        "policyId": "875f2447bbe86aacec0c8935",
+        "pages": 8,
+        "pdfLanguageMetadata": "en-US",
+        "engineHtmlHasHeadings": 0,
+        "engineHtmlLanguage": null,
+        "normalizedPageTextMatches": 8,
+        "boundary": "Diagnostic only. Word counts neither reconcile reading order nor attest document scope or legal completeness."
+      },
+      "redirectEvidence": {
+        "policyId": "875f2447bbe86aacec0c8935",
+        "source": "https://www.alphavantage.co/privacy/?.pdf",
+        "localStatus": 301,
+        "localTarget": "https://www.alphavantage.co/privacy/",
+        "stagingTarget": "https://www.alphavantage.co/privacy/",
+        "matchesApprovedTestBoundary": true,
+        "stagingEntitySha256": "178fd84c0c0966bffdc400540593826d804fdf2a357308f27e6c42fbac61cf37",
+        "explicitResult": "verified_same_redirect_target",
+        "explicitEntitySha256": "178fd84c0c0966bffdc400540593826d804fdf2a357308f27e6c42fbac61cf37",
+        "explicitStageByteMatch": true,
+        "explicitFormat": "pdf"
+      },
+      "disposition": "native_pdf_links_reviewed_primary_scope_open"
+    },
+    {
+      "policyId": "196b958f79ca0c83ead58126",
+      "retrievalUrl": "https://www.alphavantage.co/terms_of_service/?.pdf",
+      "observedAt": "2026-11-30T09:48:42.715539+00:00",
+      "status": 301,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": null,
+      "stageExactEntityMatch": false,
+      "retainedBytes": 0,
+      "localEntityFile": "196b958f79ca0c83ead58126.bin",
+      "pdfAnnotations": {
+        "policyId": "196b958f79ca0c83ead58126",
+        "pdfSha256": "88ed3d22fe0f3624e76e53a210db3498b4a90712ab0d934356cc84b19ed1468a",
+        "pages": 4,
+        "externalAnnotations": 2,
+        "independentUriAndGeometryMatch": true,
+        "stage": "primary_identity_and_content_review_open"
+      },
+      "pdfTextDiagnostic": {
+        "policyId": "196b958f79ca0c83ead58126",
+        "pages": 4,
+        "pdfLanguageMetadata": "en-US",
+        "engineHtmlHasHeadings": 0,
+        "engineHtmlLanguage": null,
+        "normalizedPageTextMatches": 4,
+        "boundary": "Diagnostic only. Word counts neither reconcile reading order nor attest document scope or legal completeness."
+      },
+      "redirectEvidence": {
+        "policyId": "196b958f79ca0c83ead58126",
+        "source": "https://www.alphavantage.co/terms_of_service/?.pdf",
+        "localStatus": 301,
+        "localTarget": "https://www.alphavantage.co/terms_of_service/",
+        "stagingTarget": "https://www.alphavantage.co/terms_of_service/",
+        "matchesApprovedTestBoundary": true,
+        "stagingEntitySha256": "88ed3d22fe0f3624e76e53a210db3498b4a90712ab0d934356cc84b19ed1468a",
+        "explicitResult": "verified_same_redirect_target",
+        "explicitEntitySha256": "88ed3d22fe0f3624e76e53a210db3498b4a90712ab0d934356cc84b19ed1468a",
+        "explicitStageByteMatch": true,
+        "explicitFormat": "pdf"
+      },
+      "disposition": "native_pdf_links_reviewed_primary_scope_open"
+    },
+    {
+      "policyId": "f93eb2c513ef56f34edf64fc",
+      "retrievalUrl": "https://aps.amazon.com/aps/privacy-policy/",
+      "observedAt": "2026-11-30T09:48:45.016515+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html",
+      "bodySha256": "944d9b362389bac9c7b901b1abd0470767ce5e2ee2e4c7e84832eeca50feeeb0",
+      "stageExactEntityMatch": true,
+      "retainedBytes": 119683,
+      "localEntityFile": "f93eb2c513ef56f34edf64fc.bin",
+      "dependentRefsToQualify": [
+        "https://www.amazon.com/gp/help/customer/display.html/ref=hp_left_sib?ie=UTF8&nodeId=468496"
+      ],
+      "offlinePrimaryComparison": {
+        "policyId": "f93eb2c513ef56f34edf64fc",
+        "source": "https://aps.amazon.com/aps/privacy-policy/",
+        "stageEntitySha256": "944d9b362389bac9c7b901b1abd0470767ce5e2ee2e4c7e84832eeca50feeeb0",
+        "independentEntitySha256": "944d9b362389bac9c7b901b1abd0470767ce5e2ee2e4c7e84832eeca50feeeb0",
+        "expectedUnits": 5,
+        "expectedLinks": 1,
+        "primaryTables": 0,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "2f85e6c89167da4781504e5f94fe809d75238cd9eb9c05d105ddb0a7838daa6b"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "2f85e6c89167da4781504e5f94fe809d75238cd9eb9c05d105ddb0a7838daa6b"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "linked_scope_requires_independent_review"
+    },
+    {
+      "policyId": "e3a4d7c320669057a7038a66",
+      "retrievalUrl": "https://aws.amazon.com/trademark-guidelines/",
+      "observedAt": "2026-11-30T09:48:45.477050+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html;charset=utf-8",
+      "bodySha256": "bb74dd7127ddec243f8690f3c1f5c23bb69d99e751ee354db6a21adcb67d940c",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 337015,
+      "localEntityFile": "e3a4d7c320669057a7038a66.bin",
+      "disposition": "contract_reference_review_open",
+      "retainedPublisherInspection": {
+        "canonicals": [
+          "https://aws.amazon.com/trademark-guidelines/"
+        ],
+        "title": "AWS Trademark Guidelines",
+        "firstLegalHeading": "AWS Trademark Guidelines & License Terms",
+        "headingCount": 1,
+        "observedPublicLinkOccurrences": 7
+      },
+      "specificScopeFinding": "The licence uses defined terms and compliance obligations from the AWS Customer Agreement and AWS Partner Network Terms."
+    },
+    {
+      "policyId": "974f0a981bbc21d046af7528",
+      "retrievalUrl": "https://aws.amazon.com/service-terms/",
+      "observedAt": "2026-11-30T09:48:47.466621+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html;charset=utf-8",
+      "bodySha256": "ba23d8ad0516d6342b3c09cc1dc5a78c9130fb84d2be2d6ab84ee94a6e62dec8",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 1051698,
+      "localEntityFile": "974f0a981bbc21d046af7528.bin",
+      "disposition": "related_scope_and_incorporated_documents_review_open",
+      "retainedPublisherInspection": {
+        "canonicals": [
+          "https://aws.amazon.com/service-terms/"
+        ],
+        "title": "AWS Service Terms",
+        "firstLegalHeading": "AWS Service Terms",
+        "headingCount": 111,
+        "observedPublicLinkOccurrences": 129
+      },
+      "specificScopeFinding": "This registered alternate path declares its own canonical URL. Visible supplemental links need a separate review."
+    },
+    {
+      "policyId": "531189605cd6569b127c9d61",
+      "retrievalUrl": "https://www.apple.com/legal/internet-services/maps/business-connect/apple-business-connect-business-terms-english.pdf",
+      "observedAt": "2026-11-30T09:48:47.169207+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "application/pdf",
+      "bodySha256": "be555bf0dfef8b6bcd69e1626972b4d7645d344b169256443a90489d11960663",
+      "stageExactEntityMatch": true,
+      "retainedBytes": 192801,
+      "localEntityFile": "531189605cd6569b127c9d61.bin",
+      "pdfAnnotations": {
+        "policyId": "531189605cd6569b127c9d61",
+        "pdfSha256": "be555bf0dfef8b6bcd69e1626972b4d7645d344b169256443a90489d11960663",
+        "pages": 15,
+        "externalAnnotations": 6,
+        "independentUriAndGeometryMatch": true,
+        "stage": "primary_identity_and_content_review_open"
+      },
+      "pdfTextDiagnostic": {
+        "policyId": "531189605cd6569b127c9d61",
+        "pages": 15,
+        "pdfLanguageMetadata": null,
+        "engineHtmlHasHeadings": 0,
+        "engineHtmlLanguage": null,
+        "normalizedPageTextMatches": 15,
+        "boundary": "Diagnostic only. Word counts neither reconcile reading order nor attest document scope or legal completeness."
+      },
+      "disposition": "native_pdf_links_reviewed_primary_scope_open"
+    },
+    {
+      "policyId": "017ef20a62e6bcd83af5ce87",
+      "retrievalUrl": "https://www.apple.com/legal/privacy/en-ww/",
+      "observedAt": "2026-11-30T09:48:48.781399+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "e76489dab2cf373130f8bc9987504fb7d799b25a1f1de76b9ff160571d1fd220",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 141161,
+      "localEntityFile": "017ef20a62e6bcd83af5ce87.bin",
+      "disposition": "disclosure_scope_and_language_interface_review_open",
+      "retainedPublisherInspection": {
+        "canonicals": [
+          "https://www.apple.com/legal/privacy/en-ww/"
+        ],
+        "title": "Legal - Apple Privacy Policy - Apple",
+        "firstLegalHeading": "Apple Privacy Policy",
+        "headingCount": 14,
+        "observedPublicLinkOccurrences": 40
+      },
+      "specificScopeFinding": "The legal heading sequence is retained with an accordion and a language chooser. Review both representations and disclosure completeness."
+    },
+    {
+      "policyId": "4babea68ef0eb0e7e4bffc6c",
+      "retrievalUrl": "https://arc.net/privacy",
+      "observedAt": "2026-11-30T09:48:46.668836+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=utf-8",
+      "bodySha256": "fe9d8d27e2bbed9818dabcde6d6ffc8b90946aa995737bdfdfe51ac547fcb046",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 128905,
+      "localEntityFile": "4babea68ef0eb0e7e4bffc6c.bin",
+      "disposition": "canonical_document_identity_review_open",
+      "retainedPublisherInspection": {
+        "canonicals": [
+          "https://arc.net/"
+        ],
+        "title": "Privacy Policy",
+        "firstLegalHeading": "Overview",
+        "headingCount": 19,
+        "observedPublicLinkOccurrences": 33
+      },
+      "specificScopeFinding": "The privacy route returns the home URL as canonical. The policy article must be independently bound to the registered path."
+    },
+    {
+      "policyId": "21fbbb0ff42d9b485cf3b86a",
+      "retrievalUrl": "https://www.arweave.org/legal-policies",
+      "observedAt": "2026-11-30T09:48:49.081518+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html",
+      "bodySha256": "9c3d530667b4eaa5f81fae0ad1cfd7b0ae2bad116f4989092b2b7eca9c6905ee",
+      "stageExactEntityMatch": true,
+      "retainedBytes": 43832,
+      "localEntityFile": "21fbbb0ff42d9b485cf3b86a.bin",
+      "disposition": "combined_document_scope_review_open",
+      "retainedPublisherInspection": {
+        "canonicals": [],
+        "title": "Arweave: Legal Policies",
+        "firstLegalHeading": "Privacy Policy(Last update 19.01.2023)",
+        "headingCount": 32,
+        "observedPublicLinkOccurrences": 5
+      },
+      "specificScopeFinding": "One publisher page contains a Privacy Policy, Cookie Information and Legal Notice and Imprint without separate authoritative section URLs observed here."
+    },
+    {
+      "policyId": "9eae22fd851f09831cd9ea19",
+      "retrievalUrl": "https://bandcamp.com/copyright",
+      "observedAt": "2026-11-30T09:48:49.219054+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=UTF-8",
+      "bodySha256": "33b16eca596277c88eeddc034e88ae255dd069d18aee5ad8a1b09cbe3650af0b",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 41997,
+      "localEntityFile": "9eae22fd851f09831cd9ea19.bin",
+      "live": {
+        "policyId": "9eae22fd851f09831cd9ea19",
+        "sourceUrl": "https://bandcamp.com/copyright",
+        "outcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "30431a36ba7fc130e6882f53a8958536cf53f03d966e554818856b6f5ca7d2cb",
+        "documentSha256": "790795c7ea22c33e2969465df7b761d830296a5a11c7a3c1b8872501bbc6c96c",
+        "observedAt": "2026-11-30T09:57:44.932Z",
+        "coverage": "matched_reviewed_reference"
+      },
+      "offlinePrimaryComparison": {
+        "policyId": "9eae22fd851f09831cd9ea19",
+        "source": "https://bandcamp.com/copyright",
+        "stageEntitySha256": "32a92e74e9f4033378b54505989da67bb4aaf8f530bfaefacf0482876bdf6b90",
+        "independentEntitySha256": "33b16eca596277c88eeddc034e88ae255dd069d18aee5ad8a1b09cbe3650af0b",
+        "expectedUnits": 32,
+        "expectedLinks": 5,
+        "primaryTables": 0,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "790795c7ea22c33e2969465df7b761d830296a5a11c7a3c1b8872501bbc6c96c"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "790795c7ea22c33e2969465df7b761d830296a5a11c7a3c1b8872501bbc6c96c"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "live_primary_inventory_confirmation_pending"
+    },
+    {
+      "policyId": "53e618b3fb7f83ca4a0e95ed",
+      "retrievalUrl": "https://bandcamp.com/privacy",
+      "observedAt": "2026-11-30T09:48:51.096701+00:00",
+      "status": 200,
+      "curlExit": 0,
+      "mediaType": "text/html; charset=UTF-8",
+      "bodySha256": "80198b94ca44b6cc8f91309883baa42074781174e620cfcd9b321299c1b83cfe",
+      "stageExactEntityMatch": false,
+      "retainedBytes": 55654,
+      "localEntityFile": "53e618b3fb7f83ca4a0e95ed.bin",
+      "live": {
+        "policyId": "53e618b3fb7f83ca4a0e95ed",
+        "sourceUrl": "https://bandcamp.com/privacy",
+        "outcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "9295f6dfd776a23bbe82877ce349c372242058b4477d4f8473cf8b84d0aca1ff",
+        "documentSha256": "6fd45bd07e7404be8e07e9e000b8644e2991f5a44286b7ce842dcb601d1b1fb0",
+        "observedAt": "2026-11-30T09:57:40.953Z",
+        "coverage": "matched_reviewed_reference"
+      },
+      "offlinePrimaryComparison": {
+        "policyId": "53e618b3fb7f83ca4a0e95ed",
+        "source": "https://bandcamp.com/privacy",
+        "stageEntitySha256": "ca2f4cb5d49b887d18e8e956bd8046fa6a58440ec15661cae4c0f10ba7bf8738",
+        "independentEntitySha256": "80198b94ca44b6cc8f91309883baa42074781174e620cfcd9b321299c1b83cfe",
+        "expectedUnits": 84,
+        "expectedLinks": 3,
+        "primaryTables": 0,
+        "publisherReference": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "6fd45bd07e7404be8e07e9e000b8644e2991f5a44286b7ce842dcb601d1b1fb0"
+        },
+        "retainedStaging": {
+          "eligible": true,
+          "reasons": [],
+          "missing": 0,
+          "unexpected": 0,
+          "linkMissing": 0,
+          "linkUnexpected": 0,
+          "order": true,
+          "documentSha256": "6fd45bd07e7404be8e07e9e000b8644e2991f5a44286b7ce842dcb601d1b1fb0"
+        },
+        "clauseDeletionHeld": true,
+        "linkDeletionHeld": true
+      },
+      "disposition": "live_primary_inventory_confirmation_pending"
+    }
+  ],
+  "addedQualificationDays": 0
+}

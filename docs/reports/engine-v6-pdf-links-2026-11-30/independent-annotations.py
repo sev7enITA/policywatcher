@@ -25,7 +25,9 @@ for path in sorted(root.glob("*.pdf")):
             label, rect = document.xref_get_key(link["xref"], "Rect")
             assert label == "array"
             coords = [Decimal(value) for value in rect[1:-1].split()]
-            assert len(coords) == 4 and coords[0] <= coords[2] and coords[1] <= coords[3]
+            assert len(coords) == 4
+            x0, y0, x1, y1 = coords
+            coords = [min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)]
             # Same declared unit, independent PDF-space coordinates read directly from the annotation object.
             rect100 = [int((coordinate * 100 + Decimal("0.5")).quantize(Decimal(1), rounding=ROUND_FLOOR)) for coordinate in coords]
             links.append({"page": page.number + 1, "destination": link["uri"], "rect": rect100})
