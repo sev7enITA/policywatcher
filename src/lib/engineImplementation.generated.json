@@ -3,7 +3,7 @@
   "files": [
     [
       "next.config.ts",
-      "ebf89381191f0f5b11010609159e63aca2a25d10341dcdf883f25479f87396ab"
+      "1acd8946ed8c36e07243dbe004b7b03316c094461eb1478560c16ad612046b04"
     ],
     [
       "package-lock.json",
@@ -546,5 +546,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "d8a75776457f3d4840b7155a35c330b1053d3dcc7508a65beef6ca7965c47c75"
+  "hash": "05317366ab5f207d6212fb2636d128cf23bebe8528327f951fd4b2ee62c505b2"
 }
