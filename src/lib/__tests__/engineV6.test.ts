@@ -328,6 +328,21 @@ describe('V6 evidence contracts', () => {
     expect(brand.document.text).not.toContain('ACME');
     expect(brand.extraction?.restoredTitleFromDom).toBe(false);
   });
+  it('retains a headingless article header version and date without clearing unrelated text', () => {
+    const metadata = '<div><div><p>v1.0.0</p></div><small>Published on <strong>November 13, 2025</strong></small></div>';
+    const content = `<h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p>`;
+    const read = (extra = '') => acquisition.extractEngineBody(
+      `<html lang="en"><main><article><header>${metadata}${extra}</header>${content}</article></main></html>`, fixtureUrl);
+    const article = read();
+    expect(article.document.blocks.slice(0, 3).map(block => block.text)).toEqual([
+      'v1.0.0', 'Published on November 13, 2025', '# Privacy Policy',
+    ]);
+    expect(acquisition.assessCapture(article, contract, fixtureUrl).eligible).toBe(true);
+    const ambiguous = read('<p>Except where consent is withdrawn.</p><a href="/versions"><small>Updated: January 1, 2025</small></a>');
+    expect(ambiguous.document.text).toContain('Published on November 13, 2025');
+    expect(ambiguous.document.text).not.toContain('Updated: January 1, 2025');
+    expect(acquisition.assessCapture(ambiguous, contract, fixtureUrl).reasons).toContain('removed_document_content_unreviewed');
+  });
   it.each(['We sell data.', 'Non vendiamo dati.', 'No.'])('holds short unresolved legal text inside the document: %s', clause => {
     const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><div aria-hidden="true"><p>${clause}</p></div><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
     const body = acquisition.extractEngineBody(html, fixtureUrl);

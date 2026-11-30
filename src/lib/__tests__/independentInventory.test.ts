@@ -172,6 +172,48 @@ describe('bounded attachment acquisition and retained evidence', () => {
     expect(failing).toHaveBeenCalledTimes(1); expect(result.eligible).toBe(false);
     expect(result.reasons).toContain('attachment_capture_failed'); expect(JSON.stringify(stored.bodies)).not.toContain('PRIVATE_FAILURE_CANARY');
   });
+  it('keeps the linked PDF identity and uses only the exact reviewed direct endpoint', async () => {
+    const value = input();
+    const ref = value.contract!.completenessInventory!;
+    const endpoint = 'https://cdn.example.net/reviewed-annex.pdf';
+    const pdfBytes = Buffer.from('%PDF-1.7 synthetic byte receipt');
+    const attachment = ref.attachments![0];
+    attachment.mediaType = 'application/pdf';
+    attachment.bytesSha256 = sha(pdfBytes);
+    attachment.reviewedFetchUrl = endpoint;
+    attachment.coverage = seal({ ...attachment.coverage,
+      reference: { ...attachment.coverage.reference, url: endpoint, sha256: attachment.bytesSha256 } });
+    value.contract!.completenessInventory = parseCoverageInventory(seal(ref));
+    const fetch = vi.fn(async () => ({ bytes: pdfBytes, html: annexHtml, status: 200, finalUrl: endpoint,
+      mediaType: 'application/pdf', transportProof: proof }));
+    const result = await acquire(value, rootTransport, fetch);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(endpoint);
+    expect(result.coverage?.detail.matchedAttachments).toBe(1);
+    const body = stored.bodies[0] as Parameters<typeof assessCapture>[0];
+    expect(body.attachments![0]).toMatchObject({ url: attachmentUrl, finalUrl: endpoint });
+    expect(publicationCoverageSatisfied({ eligible: result.eligible, coverage: result.coverage })).toBe(false);
+
+    fetch.mockClear();
+    const withoutLink = vi.fn(async () => ({ ok: true, html: mainHtml.replace('<a href="/annex">Records annex</a>', 'Records annex'),
+      status: 200, finalUrl: mainUrl, error: '' }));
+    await acquire(value, withoutLink, fetch);
+    expect(fetch).not.toHaveBeenCalled();
+
+    attachment.reviewedFetchUrl = 'https://cdn.example.net/other-annex.pdf';
+    expect(() => parseCoverageInventory(seal(ref))).toThrow('invalid_reviewed_attachment_endpoint');
+  });
+  it('rejects two linked PDF identities sharing a single effective endpoint', () => {
+    const ref = inventory(true);
+    const endpoint = 'https://cdn.example.net/reviewed-annex.pdf';
+    ref.attachments = [attachmentUrl, attachmentUrl + '-other'].map((url, i) => {
+      const coverage = legacy(annexText, url);
+      const bytesSha256 = digest('reviewed PDF');
+      return { id: `annex-${i}`, url, mediaType: 'application/pdf', bytesSha256, linkOccurrences: 1,
+        reviewedFetchUrl: endpoint, coverage: seal({ ...coverage,
+          reference: { ...coverage.reference, url: endpoint, sha256: bytesSha256 } }) };
+    });
+    expect(() => parseCoverageInventory(seal(ref))).toThrow('duplicate_attachment_endpoint');
+  });
   it('holds cross-origin attachments without issuing an unleased request', async () => {
     const value = input(); const ref = value.contract!.completenessInventory!;
     ref.attachments![0].url = 'https://cdn.example.net/annex'; ref.attachments![0].coverage.scope.sourceUrl = 'https://cdn.example.net/annex';

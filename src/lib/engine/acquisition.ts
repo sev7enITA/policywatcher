@@ -120,11 +120,33 @@ function prepareEngineHtml(html: string, contract?: SourceContract | null) {
   });
   const documentTitles = new Set<unknown>();
   let retainedDocumentHeaders = 0;
+  const authoredVersion = /^v\d+(?:\.\d+){1,3}$/i;
+  const authoredDate = /^(?:published on|last updated|updated|effective(?: date)?)[:\s]+(?:\d{4}-\d{2}-\d{2}|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4})\.?$/i;
   $('header').each((_, header) => {
     const el = $(header);
     if (el.parents(scope).length && !el.find('h1,h2,h3,h4,h5,h6').length) {
-      const chars = el.text().replace(/\s+/g, ' ').trim().length;
+      const remainder = el.clone();
+      if (!el.closest(`${chrome}, [aria-hidden="true"]`).length) {
+        const markers = remainder.find('p, small').filter((_, node) => {
+          const field = $(node);
+          if ((field.is('small') && field.parents('p').length)
+              || field.closest('[aria-hidden="true"], a, button, [role="button"]').length
+              || field.find('[aria-hidden="true"], a, button, [role="button"]').length) return false;
+          const value = field.text().replace(/\s+/g, ' ').trim();
+          return authoredVersion.test(value) || authoredDate.test(value);
+        });
+        if (markers.length) {
+          // Preserve authored metadata verbatim in document order. Other
+          // header text keeps the same review hold as before.
+          el.empty();
+          markers.each((_, node) => { el.append($('<p></p>').text($(node).text().replace(/\s+/g, ' ').trim())); });
+          markers.remove();
+          header.name = 'div'; retainedDocumentHeaders++;
+        }
+      }
+      const chars = remainder.text().replace(/\s+/g, ' ').trim().length;
       if (chars) issues.push({ reason: 'removed_document_content_unreviewed', target: el.attr('id') || 'header', chars });
+      return;
     }
     if (el.is('[role="banner"]') || el.parents(chrome).length || !el.parents(`${scope}, section`).length
         || !el.find('h1, h2, h3, h4, h5, h6').length) return;
@@ -365,7 +387,8 @@ async function captureExpectedAttachments(body: CaptureBody, input: TaskInput, t
   const links = expectedAttachmentLinks(body.html, input.sourceUrl, input.contract);
   let totalBytes = 0, totalText = 0;
   for (const attachment of expected.attachments) {
-    if (new URL(attachment.url).origin !== new URL(input.sourceUrl).origin) {
+    const endpoint = attachment.reviewedFetchUrl ?? attachment.url;
+    if (!attachment.reviewedFetchUrl && new URL(endpoint).origin !== new URL(input.sourceUrl).origin) {
       body.attachmentErrors.push({ url: attachment.url, reason: 'attachment_cross_origin_requires_dedicated_acquisition' }); continue;
     }
     if (links[attachment.url] !== attachment.linkOccurrences) {
@@ -373,19 +396,23 @@ async function captureExpectedAttachments(body: CaptureBody, input: TaskInput, t
     }
     try {
       // Reusing an in-run promise prevents fallback retries from issuing more requests.
-      if (!requests.has(attachment.url)) requests.set(attachment.url, transport(attachment.url));
-      const result = await requests.get(attachment.url)!;
-      if (result.status !== 200 || result.finalUrl !== attachment.url || result.mediaType !== attachment.mediaType) throw new Error('attachment_identity_or_type_mismatch');
+      if (!requests.has(endpoint)) requests.set(endpoint, transport(endpoint));
+      const result = await requests.get(endpoint)!;
+      if (result.status !== 200 || result.finalUrl !== endpoint || result.mediaType !== attachment.mediaType) throw new Error('attachment_identity_or_type_mismatch');
       totalBytes += result.bytes.length;
       if (result.bytes.length > 1_000_000 || totalBytes > 2_000_000) throw new Error('attachment_capture_budget_exceeded');
-      const captured = extractEngineBody(result.html, attachment.url, result.language);
+      const reviewedLanguage = attachment.mediaType === 'application/pdf'
+        && createHash('sha256').update(result.bytes).digest('hex') === attachment.bytesSha256
+        ? attachment.coverage.scope.language : undefined;
+      const captured = extractEngineBody(result.html, attachment.url, result.language || reviewedLanguage);
       totalText += captured.document.text.length;
       if (totalText > 1_000_000) throw new Error('attachment_capture_budget_exceeded');
       body.attachments.push({ url: attachment.url, finalUrl: result.finalUrl, status: result.status,
         mediaType: result.mediaType, bytesBase64: result.bytes.toString('base64'), extractionIssues: (captured.extraction?.issues || []).map(issue => issue.reason), document: captured.document,
         language: captured.language, transportProof: result.transportProof });
     } catch (error) {
-      const token = error instanceof Error && ['attachment_capture_budget_exceeded', 'attachment_identity_or_type_mismatch'].includes(error.message)
+      const token = error instanceof Error && ['attachment_capture_budget_exceeded', 'attachment_identity_or_type_mismatch',
+        'attachment_redirect_unreviewed', 'attachment_response_not_complete'].includes(error.message)
         ? error.message : 'attachment_capture_failed';
       body.attachmentErrors.push({ url: attachment.url, reason: token });
     }

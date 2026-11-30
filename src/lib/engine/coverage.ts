@@ -30,6 +30,8 @@ export interface ExpectedElement extends CoverageUnit { id: string; elementKind:
 export interface ExpectedAttachment {
   id: string; url: string; mediaType: 'text/html' | 'text/plain' | 'application/pdf';
   bytesSha256: string; linkOccurrences: number; coverage: ReviewedCoverageInventory;
+  /** Exact direct endpoint separately reviewed for this linked PDF. */
+  reviewedFetchUrl?: string;
 }
 export interface AttachmentCapture {
   url: string; finalUrl: string; status: number; mediaType: string;
@@ -243,8 +245,11 @@ function parseInventoryDetail(raw: Record<string, unknown>, base: Omit<ReviewedC
     return { url: link.url as string, occurrences: link.occurrences as number, purpose: link.purpose as 'attachment' | 'reference' | 'navigation' };
   });
   const urls = new Set<string>();
+  const endpoints = new Set<string>();
   const attachments = raw.attachments.map(rawAttachment => {
-    if (!exact(rawAttachment, ['id', 'url', 'mediaType', 'bytesSha256', 'linkOccurrences', 'coverage'])
+    const fields = ['id', 'url', 'mediaType', 'bytesSha256', 'linkOccurrences', 'coverage'];
+    if (rawAttachment && typeof rawAttachment === 'object' && Object.hasOwn(rawAttachment, 'reviewedFetchUrl')) fields.push('reviewedFetchUrl');
+    if (!exact(rawAttachment, fields)
       || !identifier(rawAttachment.id) || ids.has(rawAttachment.id as string) || !url(rawAttachment.url)
       || (rawAttachment.url as string).length > 2048 || new URL(rawAttachment.url as string).hash
       || urls.has(rawAttachment.url as string) || rawAttachment.url === base.scope.sourceUrl
@@ -254,10 +259,24 @@ function parseInventoryDetail(raw: Record<string, unknown>, base: Omit<ReviewedC
       || !rawAttachment.coverage || typeof rawAttachment.coverage !== 'object' || (rawAttachment.coverage as Record<string, unknown>).schemaVersion !== 1) throw new Error('invalid_expected_attachment');
     const coverage = parseCoverageInventory(rawAttachment.coverage);
     if (coverage.scope.sourceUrl !== rawAttachment.url || coverage.scope.language !== base.scope.language) throw new Error('attachment_reference_scope_mismatch');
+    const reviewedFetchUrl = rawAttachment.reviewedFetchUrl;
+    if (fields.includes('reviewedFetchUrl')) {
+      if (!url(reviewedFetchUrl) || rawAttachment.mediaType !== 'application/pdf'
+        || coverage.reference.url !== reviewedFetchUrl || coverage.reference.sha256 !== rawAttachment.bytesSha256) {
+        throw new Error('invalid_reviewed_attachment_endpoint');
+      }
+      const endpoint = new URL(reviewedFetchUrl as string);
+      if (endpoint.protocol !== 'https:' || endpoint.port || endpoint.hash || endpoint.href !== reviewedFetchUrl
+        || endpoint.href === base.scope.sourceUrl) throw new Error('invalid_reviewed_attachment_endpoint');
+    }
+    const effectiveEndpoint = typeof reviewedFetchUrl === 'string' ? reviewedFetchUrl : rawAttachment.url as string;
+    if (endpoints.has(effectiveEndpoint)) throw new Error('duplicate_attachment_endpoint');
+    endpoints.add(effectiveEndpoint);
     ids.add(rawAttachment.id as string); urls.add(rawAttachment.url as string);
     return { id: rawAttachment.id as string, url: rawAttachment.url as string,
       mediaType: rawAttachment.mediaType as ExpectedAttachment['mediaType'], bytesSha256: rawAttachment.bytesSha256,
-      linkOccurrences: rawAttachment.linkOccurrences as number, coverage };
+      linkOccurrences: rawAttachment.linkOccurrences as number, coverage,
+      ...(typeof reviewedFetchUrl === 'string' ? { reviewedFetchUrl } : {}) };
   });
   if (attachments.some(attachment => !links.some(link => link.url === attachment.url && link.purpose === 'attachment' && link.occurrences === attachment.linkOccurrences))
     || links.some(link => link.purpose === 'attachment' && !attachments.some(attachment => attachment.url === link.url))) throw new Error('attachment_link_inventory_incomplete');
@@ -299,7 +318,7 @@ function assessDetail(document: StructuredDocument, reference: ReviewedCoverageI
     if (candidates.length !== 1) reasons.push(candidates.length ? 'attachment_capture_ambiguous' : 'attachment_capture_missing');
     const capture = candidates[0];
     if (capture) {
-      if (capture.status !== 200 || capture.finalUrl !== attachment.url) reasons.push('attachment_identity_mismatch');
+      if (capture.status !== 200 || capture.finalUrl !== (attachment.reviewedFetchUrl ?? attachment.url)) reasons.push('attachment_identity_mismatch');
       if (capture.mediaType !== attachment.mediaType) reasons.push('attachment_media_type_mismatch');
       if (!capture.transportProof || capture.transportProof.scope !== 'origin_response' || capture.transportProof.framing !== 'complete'
         || capture.transportProof.decoding !== 'completed') reasons.push('attachment_transport_unproven');
