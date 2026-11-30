@@ -331,7 +331,7 @@
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "219bb9f101c4787d7f824a0bd50b52dc97dcd5d199d2410c7d8bf5fa45581551"
+      "1207d8ecb851b7c6a4a2405a598470748eefb82408cd4d1ab568c0c5282f7485"
     ],
     [
       "src/lib/engine/channelReports.ts",
@@ -351,7 +351,7 @@
     ],
     [
       "src/lib/engine/coverage.ts",
-      "7da4ae911b5c219727eff8d0cdce20d98df46266c53302480ae4b641539484d3"
+      "aa7eca91a1995052395ebdcb5e4d3ea0a3fa313175a6ee66159ae970587f01aa"
     ],
     [
       "src/lib/engine/document.ts",
@@ -376,6 +376,10 @@
     [
       "src/lib/engine/outbox.ts",
       "48fa86d023b5ff4f3b9987e9973880d114406d78245a163c65beaabddc986135"
+    ],
+    [
+      "src/lib/engine/pdfLinks.ts",
+      "b8b12f8420fffbcfa659b5e8ffb56e71c809f095cb2cd28907f66b0bf8ad18c9"
     ],
     [
       "src/lib/engine/pipeline.ts",
@@ -403,7 +407,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "086b759b12995866daf6cd471e9f3572e3124d24402a3434a4cfb733e9726a23"
+      "f56eb3bd1536a77562be4d9fcfbd81508d89793fd8fa737b46320ec45380f605"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -550,5 +554,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "af229ce02561477213444cb43ca95cb6653c1e8d287a658469a14cfde235e358"
+  "hash": "6b6c17fad6213bfd9f85e827ce29390dbf47cd1c6aa1b059d9e0e029e5d5d24b"
 }

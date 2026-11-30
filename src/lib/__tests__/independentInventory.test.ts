@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { digest, structureDocument, type SourceContract } from '../engine/document';
 import { assessCoverage, coverageInventoryDigest, coverageScopeId, observedCoverageUnits, observedCoverageSequenceDigest,
   parseCoverageInventory, publicationCoverageSatisfied, type AttachmentCapture, type CoverageEvidence, type ReviewedCoverageInventory } from '../engine/coverage';
+import { pdfDocument } from './fixtures/pdfDocument';
+import { pdfLinksDigest, readPdfExternalLinks } from '../engine/pdfLinks';
 import { reviewedFixture } from './fixtures/independentCoverage';
 import type { TransportProof } from '../scraper';
 import { normalizedPdfTextSha256, parseReviewedPdfStructure, type ReviewedPdfStructure } from '../engine/reviewedPdfStructure';
@@ -30,6 +32,8 @@ function inventory(attachment = false) {
   if (attachment) v2.attachments = [{ id: 'annex-1', url: attachmentUrl, mediaType: 'text/html', bytesSha256: sha(bytes), linkOccurrences: 1, coverage: legacy(annexText, attachmentUrl) }];
   return seal(v2);
 }
+const noPdfLinks = (pdf: Buffer, pageCount: number) =>
+  ({ pdfSha256: sha(pdf), count: 0, linksSha256: pdfLinksDigest({ pageCount, links: [] }) });
 function seal(reference: ReviewedCoverageInventory) {
   if (reference.schemaVersion === 2) reference.links = (reference.attachments || []).map(a => ({ url: a.url, occurrences: a.linkOccurrences, purpose: 'attachment' as const }));
   const { inventorySha256: ignored, ...body } = reference; void ignored;
@@ -179,12 +183,12 @@ describe('bounded attachment acquisition and retained evidence', () => {
     const value = input();
     const ref = value.contract!.completenessInventory!;
     const endpoint = 'https://cdn.example.net/reviewed-annex.pdf';
-    const pdfBytes = Buffer.from('%PDF-1.7 synthetic byte receipt');
+    const pdfBytes = pdfDocument([annexText]);
     const attachment = ref.attachments![0];
     attachment.mediaType = 'application/pdf';
     attachment.bytesSha256 = sha(pdfBytes);
     attachment.reviewedFetchUrl = endpoint;
-    attachment.coverage = seal({ ...attachment.coverage,
+    attachment.coverage = seal({ ...attachment.coverage, reviewedPdfLinks: noPdfLinks(pdfBytes, 1),
       reference: { ...attachment.coverage.reference, url: endpoint, sha256: attachment.bytesSha256 } });
     value.contract!.completenessInventory = parseCoverageInventory(seal(ref));
     const fetch = vi.fn(async () => ({ bytes: pdfBytes, html: annexHtml, status: 200, finalUrl: endpoint,
@@ -205,6 +209,53 @@ describe('bounded attachment acquisition and retained evidence', () => {
     attachment.reviewedFetchUrl = 'https://cdn.example.net/other-annex.pdf';
     expect(() => parseCoverageInventory(seal(ref))).toThrow('invalid_reviewed_attachment_endpoint');
   });
+  it('holds a PDF annex with intact textual coverage until native link occurrences are independently pinned', async () => {
+    const value = input();
+    const ref = value.contract!.completenessInventory!;
+    const destination = 'https://example.org/legal/retention?market=eu';
+    const pdf = pdfDocument([annexText], [{ page: 1, destination }]);
+    const attachment = ref.attachments![0];
+    attachment.mediaType = 'application/pdf';
+    attachment.bytesSha256 = sha(pdf);
+    value.contract!.completenessInventory = seal(ref);
+    const fetch = vi.fn(async () => ({ bytes: pdf, html: annexHtml, status: 200, finalUrl: attachmentUrl,
+      mediaType: 'application/pdf', language: 'en', transportProof: proof }));
+    const held = await acquire(value, rootTransport, fetch);
+    expect(held.eligible).toBe(false);
+    expect(held.coverage?.detail.attachments[0].reasons).toContain('pdf_link_inventory_missing');
+
+    attachment.coverage = seal({ ...attachment.coverage, reviewedPdfLinks: { pdfSha256: sha(pdf), count: 1,
+      linksSha256: pdfLinksDigest({ pageCount: 1, links: [{ page: 1, destination, rect: [3000, 68000, 10000, 70500] }] }) } });
+    value.contract!.completenessInventory = parseCoverageInventory(seal(ref));
+    const accepted = await acquire(value, rootTransport, fetch);
+    expect(accepted.eligible).toBe(true);
+    const body = stored.bodies.at(-1) as Parameters<typeof assessCapture>[0];
+    expect(body.attachments![0].pdfLinks?.links).toHaveLength(1);
+    const changed = structuredClone(body);
+    changed.attachments![0].pdfLinks!.links = [];
+    expect(assessCapture(changed, value.contract, mainUrl).coverage.detail.attachments[0].reasons).toContain('pdf_link_inventory_mismatch');
+  });
+
+  it('holds a primary PDF that has matching clauses but lacks a matching native link inventory', async () => {
+    const sourceUrl = `${mainUrl}.pdf`;
+    const ref = legacy(mainText, sourceUrl);
+    const { inventorySha256: ignored, ...base } = ref; void ignored;
+    const expected = reviewedFixture(base);
+    const destination = 'https://example.org/legal/retention?market=eu';
+    const pdf = pdfDocument([mainText], [{ page: 1, destination }]);
+    const evidence = { captureId: 'native-link-candidate', attachmentLinks: {},
+      pdf: { bytesSha256: sha(pdf), capture: await readPdfExternalLinks(pdf) } };
+    const document = structureDocument(mainText);
+    expect(assessCoverage(document, expected, sourceUrl, 'en', evidence).reasons).toContain('pdf_link_inventory_missing');
+    expected.reviewedPdfLinks = { pdfSha256: sha(pdf), count: 1, linksSha256: pdfLinksDigest({ pageCount: 1,
+      links: [{ page: 1, destination, rect: [3000, 68000, 10000, 70500] }] }) };
+    const reviewed = seal(expected);
+    expect(assessCoverage(document, reviewed, sourceUrl, 'en', evidence).state).toBe('matched_reviewed_reference');
+    const changed = structuredClone(evidence);
+    changed.pdf.capture!.links[0].destination = destination.replace('market=eu', 'market=us');
+    expect(assessCoverage(document, reviewed, sourceUrl, 'en', changed).reasons).toContain('pdf_link_inventory_mismatch');
+  });
+
   it('rejects two linked PDF identities sharing a single effective endpoint', () => {
     const ref = inventory(true);
     const endpoint = 'https://cdn.example.net/reviewed-annex.pdf';
@@ -223,11 +274,12 @@ describe('bounded attachment acquisition and retained evidence', () => {
     const firstPage = 'Required retention notices must preserve all records for the reviewed contractual period.';
     const secondPage = 'Escalation contacts must receive the request through the approved and documented channel.';
     const attachment = ref.attachments![0];
-    const originalPdf = Buffer.from('%PDF-1.7 synthetic structure fixture');
+    const originalPdf = pdfDocument([firstPage, secondPage]);
     attachment.mediaType = 'application/pdf';
     attachment.bytesSha256 = sha(originalPdf);
     const reference = legacy(firstPage + '\n\n' + secondPage, attachmentUrl);
-    attachment.coverage = seal({ ...reference, reference: { ...reference.reference, sha256: attachment.bytesSha256 } });
+    attachment.coverage = seal({ ...reference, reviewedPdfLinks: noPdfLinks(originalPdf, 2),
+      reference: { ...reference.reference, sha256: attachment.bytesSha256 } });
     attachment.reviewedPdfStructure = parseReviewedPdfStructure({ schemaVersion: 1,
       pages: [firstPage, secondPage].map((page, index) => ({ page: index + 1, normalizedTextSha256: digest(page),
         units: [['paragraph', page.split(' ').length, attachment.coverage.units.findIndex(unit => unit.textSha256 === digest(page))]] })),
