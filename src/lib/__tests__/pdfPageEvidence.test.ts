@@ -37,6 +37,10 @@ describe('page-scoped PDF evidence', () => {
     expect(parts).toEqual(['DocuSign Envelope ID: fixture', body.trim(), 'Signed <value>', 'Policy footer', '1']);
     expect($('[data-pw-pdf-widget]').length).toBe(1);
     const artifact = extractEngineBody(html, 'https://example.org/terms.pdf');
+    expect(artifact.pdfPages).toMatchObject([
+      { page: 1, backend: 'pdfjs', widgetCount: 1, textSha256: expect.stringMatching(/^[0-9a-f]{64}$/) },
+      { page: 2, backend: 'pdfjs', widgetCount: 0, chars: 0 },
+    ]);
     expect(artifact.extraction?.issues).toEqual(expect.arrayContaining([
       expect.objectContaining({ reason: 'pdf_widget_reading_order_unreviewed', target: '1' }),
       expect.objectContaining({ reason: 'pdf_page_text_missing', target: '2' }),

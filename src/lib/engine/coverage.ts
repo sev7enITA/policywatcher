@@ -33,9 +33,18 @@ export interface ExpectedAttachment {
   /** Exact direct endpoint separately reviewed for this linked PDF. */
   reviewedFetchUrl?: string;
 }
+export interface PdfPageEvidence {
+  page: number;
+  backend: 'pdfjs' | 'pdfium';
+  textSha256: string;
+  chars: number;
+  widgetCount: number;
+}
+
 export interface AttachmentCapture {
   url: string; finalUrl: string; status: number; mediaType: string;
   bytesBase64: string; extractionIssues: string[]; document: StructuredDocument; language?: string; transportProof?: TransportProof;
+  pdfPages?: PdfPageEvidence[];
 }
 export interface CoverageEvidence {
   captureId?: string; attachmentLinks?: Record<string, number>; attachments?: AttachmentCapture[];

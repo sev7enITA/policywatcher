@@ -6,13 +6,14 @@ import { isPdfSource, PDF_FORMAT_MISMATCH } from '../pdfPolicy';
 import { db } from '../db';
 import { digest, normalized, structureDocument, assessDocument, type SourceContract, type StructuredDocument } from './document';
 import { DAILY_MS, putArtifact, readArtifact, type TaskInput, type Tx } from './store';
-import type { AttachmentCapture, CoverageReceipt } from './coverage';
+import type { AttachmentCapture, CoverageReceipt, PdfPageEvidence } from './coverage';
 import { matchReviewedDocumentScope } from './reviewedDocumentScope';
 
 export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
   captureId?: string; linkBaseUrl?: string; attachments?: AttachmentCapture[]; attachmentErrors?: Array<{ url: string; reason: string }>;
   transportProof?: TransportProof;
+  pdfPages?: PdfPageEvidence[];
   entity?: { artifactId: string; sha256: string };
   extraction?: { retainedDisclosureIds: string[]; retainedDocumentHeaders: number; restoredTitleFromDom: boolean; retainedUnstructuredRuns?: number; issues?: Array<{ reason: string; target: string | null; chars: number }>;
     reviewedDocumentScopeHash?: string; reviewedExclusionHash?: string; appliedExclusions?: Array<{ selector: string; htmlSha256: string; reviewNote: string }> };
@@ -244,12 +245,20 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
   }
   const prepared = prepareEngineHtml(extractionHtml, contract);
   const $source = load(html);
-  $source('article > section[data-pw-pdf-page][data-pw-pdf-issues]').each((_, section) => {
+  const pdfPages: PdfPageEvidence[] = [];
+  $source('article > section[data-pw-pdf-page][data-pw-pdf-backend]').slice(0, 250).each((_, section) => {
     const node = $source(section);
-    const target = node.attr('data-pw-pdf-page') || null;
+    const page = Number(node.attr('data-pw-pdf-page'));
+    const backend = node.attr('data-pw-pdf-backend');
+    if (page !== pdfPages.length + 1 || (backend !== 'pdfjs' && backend !== 'pdfium')) return false;
+    const text = node.children('p').map((_, part) => $source(part).text()).get().join('\n');
+    pdfPages.push({ page, backend, textSha256: digest(text), chars: text.length,
+      widgetCount: node.children('p[data-pw-pdf-widget="true"]').length });
     for (const reason of (node.attr('data-pw-pdf-issues') || '').split(' ')) {
       if (['pdf_unreadable_glyph', 'pdf_page_text_missing', 'pdf_widget_reading_order_unreviewed',
-        'pdf_alternate_reading_order_unreviewed', 'pdf_line_order_unreviewed'].includes(reason)) prepared.issues.push({ reason, target, chars: node.text().length });
+        'pdf_alternate_reading_order_unreviewed', 'pdf_line_order_unreviewed'].includes(reason)) {
+        prepared.issues.push({ reason, target: String(page), chars: text.length });
+      }
     }
   });
   if (boundaryIssue) prepared.issues.push({ reason: boundaryIssue, target: contract!.reviewedDocumentScope!.selector, chars: 0 });
@@ -261,7 +270,7 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
   if (text.length < 100) throw new Error(policyFragmentFailure(prepared.html, sourceUrl) ?? 'extraction_size_out_of_bounds');
   if (text.length > 500_000) throw new Error('extraction_size_out_of_bounds');
   const language = $source('html').attr('lang') || contentLanguage;
-  return { html, captureId: randomUUID(), document: structureDocument(text), ...(language ? { language } : {}),
+  return { html, captureId: randomUUID(), document: structureDocument(text), ...(language ? { language } : {}), ...(pdfPages.length ? { pdfPages } : {}),
     extraction: { retainedDisclosureIds: prepared.retainedDisclosureIds, retainedDocumentHeaders: prepared.retainedDocumentHeaders, retainedUnstructuredRuns: prepared.retainedUnstructuredRuns, restoredTitleFromDom, issues: prepared.issues, appliedExclusions: prepared.appliedExclusions,
       reviewedDocumentScopeHash, reviewedExclusionHash: digest(JSON.stringify(contract?.reviewedExclusions || [])) } };
 }
@@ -357,6 +366,9 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
     }
     if (result.transportProof) body.transportProof = result.transportProof;
     body.linkBaseUrl = finalUrl;
+    // Page claims in source HTML become retained PDF evidence only when the
+    // underlying HTTP entity actually starts with a PDF signature.
+    if (result.entityBytes?.subarray(0, 5).toString('ascii') !== '%PDF-') delete body.pdfPages;
     if (result.entityBytes?.length) {
       body.entity = { artifactId: await putArtifact(result.entityBytes.toString('base64')),
         sha256: createHash('sha256').update(result.entityBytes).digest('hex') };
@@ -443,7 +455,7 @@ async function captureExpectedAttachments(body: CaptureBody, input: TaskInput, t
       if (totalText > 1_000_000) throw new Error('attachment_capture_budget_exceeded');
       body.attachments.push({ url: attachment.url, finalUrl: result.finalUrl, status: result.status,
         mediaType: result.mediaType, bytesBase64: result.bytes.toString('base64'), extractionIssues: (captured.extraction?.issues || []).map(issue => issue.reason), document: captured.document,
-        language: captured.language, transportProof: result.transportProof });
+        language: captured.language, transportProof: result.transportProof, ...(captured.pdfPages && result.bytes.subarray(0, 5).toString('ascii') === '%PDF-' ? { pdfPages: captured.pdfPages } : {}) });
     } catch (error) {
       const token = error instanceof Error && ['attachment_capture_budget_exceeded', 'attachment_identity_or_type_mismatch',
         'attachment_redirect_unreviewed', 'attachment_response_not_complete'].includes(error.message)
