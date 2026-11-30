@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { structureDocument, type DocumentBlock, type StructuredDocument } from './document';
 import type { TransportProof } from '../scraper';
+import { parseReviewedPdfLinks, pdfLinkHold, type PdfLinkCapture, type ReviewedPdfLinks } from './pdfLinks';
 import { matchesReviewedPdfStructure, parseReviewedPdfStructure, type ReviewedPdfStructure } from './reviewedPdfStructure';
 
 /** NFC preserves compatibility characters and case; only whitespace runs are collapsed. */
@@ -21,6 +22,7 @@ export interface ReviewedCoverageInventory {
   units: CoverageUnit[];
   sequenceSha256: string;
   inventorySha256: string;
+  reviewedPdfLinks?: ReviewedPdfLinks;
   /** Version 2 requires these fields; version 1 remains a private observation reference. */
   independence?: { captureId: string; reviewId: string; procedure: string; independentOfCandidate: true };
   elements?: ExpectedElement[];
@@ -51,9 +53,11 @@ export interface AttachmentCapture {
   url: string; finalUrl: string; status: number; mediaType: string;
   bytesBase64: string; extractionIssues: string[]; document: StructuredDocument; language?: string; transportProof?: TransportProof;
   pdfPages?: PdfPageEvidence[];
+  pdfLinks?: PdfLinkCapture;
 }
 export interface CoverageEvidence {
   captureId?: string; attachmentLinks?: Record<string, number>; attachments?: AttachmentCapture[];
+  pdf?: { capture?: PdfLinkCapture; bytesSha256?: string };
 }
 export interface DetailedCoverageReceipt {
   state: 'not_configured' | 'mismatch' | 'matched_reviewed_inventory';
@@ -128,6 +132,7 @@ export function parseCoverageInventory(value: unknown): ReviewedCoverageInventor
   if (Buffer.byteLength(JSON.stringify(value), 'utf8') > 512 * 1024) throw new Error('completeness_inventory_budget_exceeded');
   const version2 = Boolean(value && typeof value === 'object' && (value as Record<string, unknown>).schemaVersion === 2);
   const fields = ['schemaVersion', 'scope', 'scopeId', 'reference', 'units', 'sequenceSha256', 'inventorySha256', ...(version2 ? ['independence', 'elements', 'attachments', 'links'] : [])];
+  if (value && typeof value === 'object' && Object.hasOwn(value, 'reviewedPdfLinks')) fields.push('reviewedPdfLinks');
   if (!exact(value, fields) || ![1, 2].includes(value.schemaVersion as number)
     || !exact(value.scope, ['sourceUrl', 'language', 'referenceVersion']) || !url(value.scope.sourceUrl)
     || !['en', 'it'].includes(value.scope.language as string) || !text(value.scope.referenceVersion, 200)
@@ -167,6 +172,7 @@ export function parseCoverageInventory(value: unknown): ReviewedCoverageInventor
       reviewedAt: value.reference.reviewedAt as string, reviewNote: value.reference.reviewNote as string,
     }, units, sequenceSha256: value.sequenceSha256,
   };
+  if (fields.includes('reviewedPdfLinks')) body.reviewedPdfLinks = parseReviewedPdfLinks(value.reviewedPdfLinks);
   if (version2) Object.assign(body, parseInventoryDetail(value, body));
   if (coverageScopeId(body.scope) !== body.scopeId || coverageInventoryDigest(body) !== value.inventorySha256) throw new Error('completeness_inventory_digest_mismatch');
   return { ...body, inventorySha256: value.inventorySha256 };
@@ -193,7 +199,10 @@ export function assessCoverage(document: StructuredDocument, inventory: unknown,
   const receipt: CoverageReceipt = { referenceOriginVerified: false, sourceCompletenessQualified: false,
     detail: emptyDetail(), state: 'not_configured', inventorySha256: null, scopeId: null, expectedUnits: 0, observedUnits: document.blocks.length,
     expectedGroups: 0, observedGroups: observed.length, missingUnits: 0, unexpectedUnits: 0, orderMatches: null, reasons: ['completeness_reference_not_configured'] };
-  if (inventory === undefined) return receipt;
+  if (inventory === undefined) {
+    const hold = evidence.pdf ? pdfLinkHold(undefined, evidence.pdf.capture, evidence.pdf.bytesSha256) : null;
+    return hold ? { ...receipt, state: 'mismatch', reasons: [hold] } : receipt;
+  }
   let reference: ReviewedCoverageInventory;
   try { reference = parseCoverageInventory(inventory); } catch { return { ...receipt, state: 'mismatch', reasons: ['completeness_inventory_invalid'] }; }
   receipt.state = 'mismatch'; receipt.reasons = structureMatches ? [] : ['retained_document_structure_mismatch']; receipt.inventorySha256 = reference.inventorySha256; receipt.scopeId = reference.scopeId;
@@ -209,6 +218,13 @@ export function assessCoverage(document: StructuredDocument, inventory: unknown,
   receipt.orderMatches = observedCoverageSequenceDigest(document) === reference.sequenceSha256;
   if (!receipt.orderMatches) receipt.reasons.push('completeness_order_mismatch');
   receipt.detail = assessDetail(document, reference, observed, evidence);
+  if (reference.reviewedPdfLinks || evidence.pdf) {
+    const hold = pdfLinkHold(reference.reviewedPdfLinks, evidence.pdf?.capture, evidence.pdf?.bytesSha256);
+    if (hold) {
+      receipt.reasons.push(hold);
+      if (receipt.detail.state === 'matched_reviewed_inventory') receipt.detail.state = 'mismatch';
+    }
+  }
   if (receipt.detail.state === 'mismatch') receipt.reasons.push('independent_content_inventory_mismatch');
   if (!receipt.reasons.length) receipt.state = 'matched_reviewed_reference';
   return receipt;
@@ -274,6 +290,8 @@ function parseInventoryDetail(raw: Record<string, unknown>, base: Omit<ReviewedC
       || !Number.isSafeInteger(rawAttachment.linkOccurrences) || (rawAttachment.linkOccurrences as number) < 1 || (rawAttachment.linkOccurrences as number) > 100
       || !rawAttachment.coverage || typeof rawAttachment.coverage !== 'object' || (rawAttachment.coverage as Record<string, unknown>).schemaVersion !== 1) throw new Error('invalid_expected_attachment');
     const coverage = parseCoverageInventory(rawAttachment.coverage);
+    if (coverage.reviewedPdfLinks && (rawAttachment.mediaType !== 'application/pdf'
+      || coverage.reviewedPdfLinks.pdfSha256 !== rawAttachment.bytesSha256)) throw new Error('reviewed_pdf_reference_bytes_mismatch');
     if (coverage.scope.sourceUrl !== rawAttachment.url || coverage.scope.language !== base.scope.language) throw new Error('attachment_reference_scope_mismatch');
     let reviewedPdfStructure: ReviewedPdfStructure | undefined;
     if (fields.includes('reviewedPdfStructure')) {
@@ -355,8 +373,12 @@ function assessDetail(document: StructuredDocument, reference: ReviewedCoverageI
         attachment.coverage.units, capture.pdfPages, capture.document.text)) {
         reasons.push('attachment_pdf_structure_mismatch');
       }
-      if (capture.document.hash !== hash(capture.document.text)
-        || assessCoverage(capture.document, attachment.coverage, attachment.url, capture.language).state !== 'matched_reviewed_reference') reasons.push('attachment_extraction_coverage_mismatch');
+      const pdf = attachment.mediaType === 'application/pdf' ? { capture: capture.pdfLinks, bytesSha256: hashBytes(bytes) } : undefined;
+      const coverage = assessCoverage(capture.document, attachment.coverage, attachment.url, capture.language, { pdf });
+      reasons.push(...coverage.reasons.filter(reason => reason.startsWith('pdf_link_')));
+      if (capture.document.hash !== hash(capture.document.text) || coverage.state !== 'matched_reviewed_reference') {
+        reasons.push('attachment_extraction_coverage_mismatch');
+      }
     }
     if (!reasons.length) receipt.matchedAttachments++; else receipt.state = 'mismatch';
     receipt.attachments.push({ id: attachment.id, state: !capture ? 'missing' : reasons.length ? 'mismatch' : 'matched', reasons });

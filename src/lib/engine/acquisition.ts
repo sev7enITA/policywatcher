@@ -10,12 +10,14 @@ import type { AttachmentCapture, CoverageReceipt, PdfPageEvidence } from './cove
 import { matchReviewedDocumentScope } from './reviewedDocumentScope';
 import { applyReviewedPdfPositions, normalizedPdfTextSha256, projectReviewedPdfStructure, type PdfPageInput } from './reviewedPdfStructure';
 import { readPositionedPdfPages } from '../pdfPolicy';
+import { readPdfExternalLinks, type PdfLinkCapture } from './pdfLinks';
 
 export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
   captureId?: string; linkBaseUrl?: string; attachments?: AttachmentCapture[]; attachmentErrors?: Array<{ url: string; reason: string }>;
   transportProof?: TransportProof;
   pdfPages?: PdfPageEvidence[];
+  pdfLinks?: PdfLinkCapture;
   entity?: { artifactId: string; sha256: string };
   extraction?: { retainedDisclosureIds: string[]; retainedDocumentHeaders: number; restoredTitleFromDom: boolean; retainedUnstructuredRuns?: number; issues?: Array<{ reason: string; target: string | null; chars: number }>;
     reviewedDocumentScopeHash?: string; reviewedHeaderMetadataHash?: string; reviewedExclusionHash?: string;
@@ -375,7 +377,9 @@ export function extractEngineBody(html: string, sourceUrl: string, contentLangua
 }
 /** Extraction uncertainty is a hard evidence gate, including cached/replayed bodies. */
 export function assessCapture(body: CaptureBody, contract: SourceContract | null, sourceUrl: string) {
-  const assessment = assessDocument(body.document, contract, sourceUrl, body.language, { captureId: body.captureId,
+  const pdf = isPdfSource(sourceUrl) || body.pdfPages || body.pdfLinks
+    ? { capture: body.pdfLinks, bytesSha256: body.entity?.sha256 } : undefined;
+  const assessment = assessDocument(body.document, contract, sourceUrl, body.language, { captureId: body.captureId, pdf,
     attachmentLinks: expectedAttachmentLinks(body.html, sourceUrl, contract, body.linkBaseUrl), attachments: body.attachments });
   const exclusionsChanged = contract?.reviewedExclusions?.length && body.extraction?.reviewedExclusionHash !== digest(JSON.stringify(contract.reviewedExclusions));
   const scopeHash = contract?.reviewedDocumentScope ? digest(JSON.stringify(contract.reviewedDocumentScope)) : undefined;
@@ -408,7 +412,8 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
   if (!input.contract.completenessInventory?.attachments?.length && cached && cached.profileHash === input.profileHash && cached.expiresAt > new Date()) {
     try {
       cachedBody = await readArtifact<CaptureBody>(cached.artifactId);
-      if (cachedBody.document.hash !== input.baselineHash) cachedBody = null;
+      if (cachedBody.document.hash !== input.baselineHash
+        || ((requirePdf || cachedBody.pdfPages) && !cachedBody.pdfLinks)) cachedBody = null;
     } catch { /* Corrupt cache forces a full retrieval. */ }
   }
   const diagnostics: Observation['diagnostics'] = [];
@@ -470,7 +475,10 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
     body.linkBaseUrl = finalUrl;
     // Page claims in source HTML become retained PDF evidence only when the
     // underlying HTTP entity actually starts with a PDF signature.
-    if (result.entityBytes?.subarray(0, 5).toString('ascii') !== '%PDF-') delete body.pdfPages;
+    if (result.entityBytes?.subarray(0, 5).toString('ascii') === '%PDF-') {
+      body.pdfLinks = await readPdfExternalLinks(result.entityBytes).catch(() => undefined);
+      if (!body.pdfLinks) body.extraction?.issues?.push({ reason: 'pdf_link_evidence_unavailable', target: null, chars: 0 });
+    } else delete body.pdfPages;
     if (result.entityBytes?.length) {
       body.entity = { artifactId: await putArtifact(result.entityBytes.toString('base64')),
         sha256: createHash('sha256').update(result.entityBytes).digest('hex') };
@@ -586,9 +594,11 @@ async function captureExpectedAttachments(body: CaptureBody, input: TaskInput, t
           ({ page, backend, chars: text.length, textSha256, normalizedTextSha256, widgetCount,
             ...(geometrySha256 && originalTextSha256 ? { geometrySha256, originalTextSha256 } : {}) }))
         : captured.pdfPages;
+      const pdfLinks = attachment.mediaType === 'application/pdf'
+        ? await readPdfExternalLinks(result.bytes).catch(() => undefined) : undefined;
       body.attachments.push({ url: attachment.url, finalUrl: result.finalUrl, status: result.status,
         mediaType: result.mediaType, bytesBase64: result.bytes.toString('base64'), extractionIssues: issues, document,
-        language: captured.language, transportProof: result.transportProof, ...(pdfPages && result.bytes.subarray(0, 5).toString('ascii') === '%PDF-' ? { pdfPages } : {}) });
+        language: captured.language, transportProof: result.transportProof, ...(pdfLinks ? { pdfLinks } : {}), ...(pdfPages && result.bytes.subarray(0, 5).toString('ascii') === '%PDF-' ? { pdfPages } : {}) });
     } catch (error) {
       const token = error instanceof Error && ['attachment_capture_budget_exceeded', 'attachment_identity_or_type_mismatch',
         'attachment_redirect_unreviewed', 'attachment_response_not_complete'].includes(error.message)

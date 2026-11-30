@@ -1,0 +1,24 @@
+[
+  {
+    "fixture": "synthetic-local-only.pdf",
+    "internalGoToCount": 1,
+    "externalLinkCount": 0,
+    "unresolved": 0,
+    "reviewedPin": {
+      "count": 0,
+      "pdfSha256": "e36ba24deabde0956d634f8f633fc9a16161098ec22a4dad7b43dc1ea1f3c1f5",
+      "linksSha256": "75005c310a3e6e9dad08c84f6dd1b633ed533d2afb0118cbaf43306dc39bc372"
+    }
+  },
+  {
+    "fixture": "synthetic-local-and-uri.pdf",
+    "internalGoToCount": 1,
+    "externalLinkCount": 1,
+    "unresolved": 0,
+    "reviewedPin": {
+      "count": 1,
+      "pdfSha256": "c8868cee0511469b422de6ee0ff6188e5b0f4629d23442143148698243e3a10e",
+      "linksSha256": "1ad80049c93cdaa8fe84d584663130a305d5e880729d96142729f23b02804494"
+    }
+  }
+]

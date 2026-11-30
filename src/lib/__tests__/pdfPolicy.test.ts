@@ -8,24 +8,10 @@ import { acquireEngineTransport, decodeBoundedDocumentBody, scrapePolicyText, va
 import { createShadowSession, type ShadowReceipt } from '../adaptiveAcquisition/shadow';
 import { digest, type RawCapture } from '../adaptiveAcquisition/evidence';
 
-// Tiny valid PDF, with a computed xref, exercises the actual parser offline.
-function document(text: string): Buffer {
-  const lines = text.match(/.{1,75}(?:\s|$)/g) || [text];
-  const stream = `BT /F1 10 Tf 12 TL 30 700 Td ${lines.map(line => `(${line.replace(/[\\()]/g, '\\$&')}) Tj T*`).join(' ')} ET`;
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
-  ];
-  let pdf = '%PDF-1.4\n';
-  const offsets = [0];
-  objects.forEach((object, i) => { offsets.push(Buffer.byteLength(pdf)); pdf += `${i + 1} 0 obj\n${object}\nendobj\n`; });
-  const xref = Buffer.byteLength(pdf);
-  pdf += `xref\n0 6\n0000000000 65535 f \n${offsets.slice(1).map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  return Buffer.from(pdf);
-}
+import { pdfDocument } from './fixtures/pdfDocument';
+import { pdfLinkHold, pdfLinksDigest, readPdfExternalLinks } from '../engine/pdfLinks';
+
+const document = (text: string) => pdfDocument([text]);
 
 describe('official PDF policy ingestion', () => {
   it('extracts text without interpreting document markup', async () => {
@@ -45,6 +31,35 @@ describe('official PDF policy ingestion', () => {
     expect(result.ok).toBe(true);
     const short = await validateContent(await extractPdfPolicyHtml(document('Welcome')));
     expect(short.ok).toBe(false);
+  });
+  it('binds native URI occurrences to page geometry and never turns them into active HTML', async () => {
+    const url = 'https://example.org/privacy?version=1&region=eu';
+    const texts = ['Published content scoped to the first page.', 'The terminal statement remains in the same position.'];
+    const positions = [{ page: 1, destination: url }, { page: 1, destination: url }, { page: 2, destination: url, rect: [15, 100, 15, 100] as [number, number, number, number] }];
+    const pdf = pdfDocument(texts, positions);
+    const capture = (await readPdfExternalLinks(pdf))!;
+    expect(capture).toMatchObject({ pageCount: 2, unresolved: 0, links: [
+      { page: 1, destination: url, rect: [3000, 68000, 10000, 70500] },
+      { page: 1, destination: url, rect: [3000, 68000, 10000, 70500] },
+      { page: 2, destination: url, rect: [1500, 10000, 1500, 10000] },
+    ] });
+    const reviewed = { pdfSha256: capture.pdfSha256, count: 3, linksSha256: pdfLinksDigest(capture) };
+    expect(pdfLinkHold(reviewed, capture, capture.pdfSha256)).toBeNull();
+    expect(pdfLinkHold(undefined, capture, capture.pdfSha256)).toBe('pdf_link_inventory_missing');
+    expect(pdfLinkHold(reviewed, undefined, capture.pdfSha256)).toBe('pdf_link_evidence_unavailable');
+    expect(pdfLinkHold(reviewed, capture, '0'.repeat(64))).toBe('pdf_link_evidence_unavailable');
+    const [first, second, last] = capture.links;
+    for (const links of [
+      [first, last], [first, second, last, last], [first, second, { ...last, page: 1 }],
+      [first, second, { ...last, destination: url.replace('version=1', 'version=2') }],
+      [first, second, { ...last, rect: [3001, 68000, 10000, 70500] as typeof last.rect }],
+    ]) {
+      expect(pdfLinkHold(reviewed, { ...capture, links }, capture.pdfSha256)).toBe('pdf_link_inventory_mismatch');
+    }
+    expect(await extractPdfPolicyHtml(pdf)).toBe(await extractPdfPolicyHtml(pdfDocument(texts)));
+    const unsupported = (await readPdfExternalLinks(pdfDocument(texts, [{ page: 1, destination: 'javascript:void(0)' }])))!;
+    expect(unsupported.unresolved).toBe(1);
+    expect(pdfLinkHold(undefined, unsupported, unsupported.pdfSha256)).toBe('pdf_link_annotation_unresolved');
   });
   it('rejects malformed, oversized and non-PDF binary payloads', async () => {
     await expect(extractPdfPolicyHtml(Buffer.from('not a pdf'))).rejects.toThrow('invalid_pdf_signature');

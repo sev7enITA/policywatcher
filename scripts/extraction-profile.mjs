@@ -29,7 +29,7 @@ const files = {
   'engine:document': hash(declarations('src/lib/engine/document.ts', ['structureDocument', 'assessDocument'])),
   'engine:transform': hash(declarations('src/lib/engine/acquisition.ts', ['extractEngineBody', 'assessCapture'])),
   'sourceReliability:identity': hash(declarations('src/lib/sourceReliability.ts', ['buildAcquisitionKey'])),
-  ...Object.fromEntries(['src/lib/engine/coverage.ts', 'src/lib/engine/reviewedDocumentScope.ts', 'src/lib/engine/reviewedPdfStructure.ts', 'src/lib/pdfPolicy.ts',
+  ...Object.fromEntries(['src/lib/engine/coverage.ts', 'src/lib/engine/reviewedDocumentScope.ts', 'src/lib/engine/reviewedPdfStructure.ts', 'src/lib/engine/pdfLinks.ts', 'src/lib/pdfPolicy.ts',
     'src/lib/acquisitionScope.ts'].map(file => [file, hash(readFileSync(file))])),
 };
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));

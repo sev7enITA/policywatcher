@@ -1,0 +1,1116 @@
+{
+  "firstRunId": "6ec7d32b-dad6-41bf-a317-3cc34572b22e",
+  "secondRunId": "76939a74-69a9-4a4b-bf43-c976387bc7c7",
+  "status": "completed",
+  "priorImplementation": "a02d1bc41472f3410816afe11653f7dbf519f26e628983573cc9472f91fd4042",
+  "confirmed": 46,
+  "selected": 46,
+  "outcomes": {
+    "observed_baseline_ready": 46
+  },
+  "minGapSec": 3675.801,
+  "maxGapSec": 3898.586,
+  "effects": {
+    "EngineOutbox": 0,
+    "PolicyChange": 0,
+    "PolicySnapshot": 0,
+    "AiModelInvocation": 0
+  },
+  "addedQualificationDays": 0,
+  "policies": [
+    {
+      "policyId": "0ec3d4b4-79d4-4e2e-8a66-60dde69a5c10",
+      "sourceUrl": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:06:32.008Z",
+      "secondObservedAt": "2026-11-30T10:11:30.594Z",
+      "first": {
+        "bytesSha256": "4330034508622324f91237e2a97a3bb0213ffd661d816872c19b3076247b72f5",
+        "textSha256": "515ac1a187255909b621ab163edb5a63ca7d4eccbe84a87574b1fe03b0d93f42",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "010ab5782e912e3d0d2feda9cddb974b75c269556378d1cfe539922949a9d739",
+        "textSha256": "515ac1a187255909b621ab163edb5a63ca7d4eccbe84a87574b1fe03b0d93f42",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3898.586
+    },
+    {
+      "policyId": "0fed73f4-ac93-4699-9d66-dd65ab6780cc",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/privacy",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:06:35.415Z",
+      "secondObservedAt": "2026-11-30T10:11:32.052Z",
+      "first": {
+        "bytesSha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+        "textSha256": "07f1c7111cf3026d44bc8e4655c9e26c904b72e1384ce4c36ccc0f0105c8ec7d",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+        "textSha256": "07f1c7111cf3026d44bc8e4655c9e26c904b72e1384ce4c36ccc0f0105c8ec7d",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3896.637
+    },
+    {
+      "policyId": "11539eab-9c04-4d21-8496-ac21de3bc7e2",
+      "sourceUrl": "https://policies.google.com/privacy?hl=en",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:06:40.568Z",
+      "secondObservedAt": "2026-11-30T10:11:33.372Z",
+      "first": {
+        "bytesSha256": "3cabd822e61b109fecb67ea07029e1a150859213b077298432b8e6da96b30da5",
+        "textSha256": "12d3bc569024ba35798b9f5476563b6c9dc8b006238ae1c22417b9e53cc1081e",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "57af3dae83afc2ed064b1f15d2254623a442607dc311a818737d06fd92d7ba00",
+        "textSha256": "12d3bc569024ba35798b9f5476563b6c9dc8b006238ae1c22417b9e53cc1081e",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3892.804
+    },
+    {
+      "policyId": "11971ce4-bec9-4aef-ba32-8f79de72e4b7",
+      "sourceUrl": "https://openai.com/policies/service-terms/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:06:46.214Z",
+      "secondObservedAt": "2026-11-30T10:11:35.640Z",
+      "first": {
+        "bytesSha256": "a80249c672ffd617c5bd871d7497d7a7ef9081cfaee268dfecf4f6f8a33e258f",
+        "textSha256": "8a31e6973e346d17bd66c00cdaa154c402043519cb12ffc5ba41c07b9b2882c7",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "013fa03985088e80228a0ca0ee8dec1b456dda214b5680fc42539e2ae22ca97d",
+        "textSha256": "8a31e6973e346d17bd66c00cdaa154c402043519cb12ffc5ba41c07b9b2882c7",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3889.426
+    },
+    {
+      "policyId": "135999e7-3cbb-4ddf-ab39-ca1a8ed5b233",
+      "sourceUrl": "https://www.anthropic.com/legal/k12-terms",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:06:50.462Z",
+      "secondObservedAt": "2026-11-30T10:11:37.064Z",
+      "first": {
+        "bytesSha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+        "textSha256": "ca8c36aef0cdf91cc82aafde05513a7442bb216471291e07e7e933413fc1adf8",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "bfc6621fc0712e2cb6eeb635cc585c9fd8f6eb58ebd6246e976b750a03d61668",
+        "textSha256": "ca8c36aef0cdf91cc82aafde05513a7442bb216471291e07e7e933413fc1adf8",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3886.602
+    },
+    {
+      "policyId": "1cc677eb-3207-4569-880a-aaba223b4803",
+      "sourceUrl": "https://www.anthropic.com/legal/privacy",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:01.979Z",
+      "secondObservedAt": "2026-11-30T10:11:40.678Z",
+      "first": {
+        "bytesSha256": "5abc28b1f0a3c6aeb1cb046b274c2231f9b448af81230f6bf28ed20e6245bea4",
+        "textSha256": "312490d7c74094a397f51a76f40026540e4982e863837a1254d0031c101434c5",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "5abc28b1f0a3c6aeb1cb046b274c2231f9b448af81230f6bf28ed20e6245bea4",
+        "textSha256": "312490d7c74094a397f51a76f40026540e4982e863837a1254d0031c101434c5",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3878.699
+    },
+    {
+      "policyId": "25b5cc7b-48a5-468f-89da-8faa44ae13f3",
+      "sourceUrl": "https://www.zoom.com/en/trust/zoom-events-privacy/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:13.460Z",
+      "secondObservedAt": "2026-11-30T10:11:38.331Z",
+      "first": {
+        "bytesSha256": "39bdc5e92fe13af7b4ce462005a4c774180582e111bee8a8da40e9b20ee3fee4",
+        "textSha256": "520de2b69d74615d6d638079aeccebbcbcbaf0e997ec880ee30b72a53468c94b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "b2c0ebbccd47a8d87f66e170064281035e5d4a82ccb9711275edd7f11cfd8a6e",
+        "textSha256": "520de2b69d74615d6d638079aeccebbcbcbaf0e997ec880ee30b72a53468c94b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3864.871
+    },
+    {
+      "policyId": "295e4c7f-fa6e-4e4d-908e-383cb91a59ae",
+      "sourceUrl": "https://www.anthropic.com/legal/consumer-health-data-privacy-policy",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:20.577Z",
+      "secondObservedAt": "2026-11-30T10:11:44.471Z",
+      "first": {
+        "bytesSha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+        "textSha256": "6a5b847bb7d6a43b9bdd6d71bf5374dbc16d63e1ba9ce147225acda24905e07b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+        "textSha256": "6a5b847bb7d6a43b9bdd6d71bf5374dbc16d63e1ba9ce147225acda24905e07b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3863.894
+    },
+    {
+      "policyId": "37469295-57a6-408e-bfdf-864534018810",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/klarna-membership-plan-v2",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:36.524Z",
+      "secondObservedAt": "2026-11-30T10:11:39.386Z",
+      "first": {
+        "bytesSha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+        "textSha256": "2f3b843b9858e7044a093685c60257926de1f26de042d0da5109ae8e21843652",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+        "textSha256": "2f3b843b9858e7044a093685c60257926de1f26de042d0da5109ae8e21843652",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3842.862
+    },
+    {
+      "policyId": "410cbce9-6b57-411e-8da9-44993c172044",
+      "sourceUrl": "https://www.anthropic.com/legal/commercial-terms",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:47.595Z",
+      "secondObservedAt": "2026-11-30T10:11:48.131Z",
+      "first": {
+        "bytesSha256": "e23a2eb71e7d25bb11e5b69e4a09de077a8b15835ec7f1ee9176e42a12ed30ea",
+        "textSha256": "687f4be85925678bbb7e28855c7cd79a105780893b9190eeb8f0b2e4a8a7bf7a",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "0cde043fa7fa6023a0ea723019bd6084a2d1c70b23453fb5994f0c5fe61cc085",
+        "textSha256": "687f4be85925678bbb7e28855c7cd79a105780893b9190eeb8f0b2e4a8a7bf7a",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3840.536
+    },
+    {
+      "policyId": "411d6736-596e-41f3-9218-27380f5de07d",
+      "sourceUrl": "https://www.anthropic.com/legal/promotion-credit-terms",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:50.274Z",
+      "secondObservedAt": "2026-11-30T10:11:51.248Z",
+      "first": {
+        "bytesSha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+        "textSha256": "54363bc3911ac5d92ab38779031c274b696123e9dbf21ca91243c3145bfb0934",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+        "textSha256": "54363bc3911ac5d92ab38779031c274b696123e9dbf21ca91243c3145bfb0934",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3840.974
+    },
+    {
+      "policyId": "4137ed6f-9192-4fd3-851b-5f1aa6eb5586",
+      "sourceUrl": "https://www.zoom.com/en/trust/contact-center-acceptable-use-policy/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:49.108Z",
+      "secondObservedAt": "2026-11-30T10:11:42.811Z",
+      "first": {
+        "bytesSha256": "013823d71560ea2605acbe5eb2dd59e6e66eb1c6d8fafe06a8ac148c0dfd67f8",
+        "textSha256": "d5e4f7ca169076516b7eadd0ba4cd3470fe110f2fba8e859a0831d6fa66a3928",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "489e9ecebe3901a3a3319d86b70814be7df179cccc8d642b8f5bc757ceb848e9",
+        "textSha256": "d5e4f7ca169076516b7eadd0ba4cd3470fe110f2fba8e859a0831d6fa66a3928",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3833.703
+    },
+    {
+      "policyId": "421b3f0c-5924-4e3d-b84e-2ff68a441041",
+      "sourceUrl": "https://www.apple.com/legal/privacy/data/en/intelligence-engine/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:54.016Z",
+      "secondObservedAt": "2026-11-30T10:11:43.871Z",
+      "first": {
+        "bytesSha256": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+        "textSha256": "865860e73ae5501017bac86edec986dce93dd2b492a7c2edd5e02c0d20412668",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+        "textSha256": "865860e73ae5501017bac86edec986dce93dd2b492a7c2edd5e02c0d20412668",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3829.855
+    },
+    {
+      "policyId": "48689e5c-7596-463e-a5e5-b62cb376cb1a",
+      "sourceUrl": "https://support.google.com/waze/answer/12075406?hl=en",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:07:58.674Z",
+      "secondObservedAt": "2026-11-30T10:11:45.216Z",
+      "first": {
+        "bytesSha256": "9df663205180f90a22612429e6a79c43d0263aa92a3ed856e08116e12d74b2bb",
+        "textSha256": "7d83b37c69993c654db7c14d2f5850314adb3408ce183b3eee242db52e9e5994",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "5c1a7a4eb6f7715eaba55fdb13bc3e584e87347bee698b3197f23f9eb2ef2049",
+        "textSha256": "7d83b37c69993c654db7c14d2f5850314adb3408ce183b3eee242db52e9e5994",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3826.542
+    },
+    {
+      "policyId": "489ce448-2147-45ed-aecf-6468f2ca3d22",
+      "sourceUrl": "https://openai.com/policies/data-processing-addendum/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:02.235Z",
+      "secondObservedAt": "2026-11-30T10:11:49.072Z",
+      "first": {
+        "bytesSha256": "aabd892d38a21af8baccd03b0dcf28b7da7a0bb841402f5ad5b9596f6bbf2aac",
+        "textSha256": "7fee56973736cd2496f2d1b3efe218bc8778b007c8d84afa28d76dcd60ed66fd",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "80a7d87d51f15436f9f5045432337b7ff2d3e4d72f0ee7904e8c942737451954",
+        "textSha256": "7fee56973736cd2496f2d1b3efe218bc8778b007c8d84afa28d76dcd60ed66fd",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3826.837
+    },
+    {
+      "policyId": "48c57d06-ab8e-4758-b9c4-f5a7e1e8a681",
+      "sourceUrl": "https://stripe.com/it/privacy",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:04.800Z",
+      "secondObservedAt": "2026-11-30T10:11:49.895Z",
+      "first": {
+        "bytesSha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+        "textSha256": "4780a61c79431372f3c55037193cd7a0a021052997530b0eb426719b6eddb54b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+        "textSha256": "4780a61c79431372f3c55037193cd7a0a021052997530b0eb426719b6eddb54b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3825.095
+    },
+    {
+      "policyId": "4b255c8b-197c-4046-b848-bce7e1485583",
+      "sourceUrl": "https://policies.google.com/privacy?hl=it",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:09.382Z",
+      "secondObservedAt": "2026-11-30T10:11:51.822Z",
+      "first": {
+        "bytesSha256": "a1e2b36e675f9f9e683fa09e15d317775df5595ce39f0384e5309f276e884cb0",
+        "textSha256": "10796cb22d0dc8d58fa706e571f994210045fd974aa738043326d5f06493646b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "70fb2e89e4d245626c0a180adca17efd03a25cbd480e06cc90a00339de351b0e",
+        "textSha256": "10796cb22d0dc8d58fa706e571f994210045fd974aa738043326d5f06493646b",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3822.44
+    },
+    {
+      "policyId": "4b62f7a4-dd92-40c5-b852-371572a636aa",
+      "sourceUrl": "https://aws.amazon.com/terms/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:12.752Z",
+      "secondObservedAt": "2026-11-30T10:11:53.467Z",
+      "first": {
+        "bytesSha256": "e2937efef082f8b1f30a9980b9e3da75344bf0a5de889a518c6d774d4c7a0100",
+        "textSha256": "e2c8c94eaff4b74f6b41b12f15912d026f4a58872056686431917fb1bdf7d4d6",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "7369349471c74071fc149ea2f3d802857d13739c2e7ab47d6993a455bd2c3ca4",
+        "textSha256": "e2c8c94eaff4b74f6b41b12f15912d026f4a58872056686431917fb1bdf7d4d6",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3820.715
+    },
+    {
+      "policyId": "54ee97fb-bc87-41ff-837d-2a06184e99a5",
+      "sourceUrl": "https://www.anthropic.com/legal/aup",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:22.724Z",
+      "secondObservedAt": "2026-11-30T10:11:54.849Z",
+      "first": {
+        "bytesSha256": "cff71d1fea32bb301d0f4ada360d30e160b468a7acf0fda39ef5eb3561cf16d3",
+        "textSha256": "c861ec5af5354fcb7ad41ff68766c04cc50955d7e22f675214ae03da02968271",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "294dd997acae1b0e46612862c539b3f5d03a5fc85184c79bc6d44bc93089f180",
+        "textSha256": "c861ec5af5354fcb7ad41ff68766c04cc50955d7e22f675214ae03da02968271",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3812.125
+    },
+    {
+      "policyId": "5afd72ff-64d7-411d-823e-3573e2901762",
+      "sourceUrl": "https://www.anthropic.com/legal/non-user-privacy-policy",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:29.653Z",
+      "secondObservedAt": "2026-11-30T10:11:58.668Z",
+      "first": {
+        "bytesSha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+        "textSha256": "3176f4aa4f9c118bc317e0d93ec22a9cb9f959aaae78e794fb4ef22756c6f338",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+        "textSha256": "3176f4aa4f9c118bc317e0d93ec22a9cb9f959aaae78e794fb4ef22756c6f338",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3809.015
+    },
+    {
+      "policyId": "61d62a8b-1bce-4c49-8cd5-0b525c8174ca",
+      "sourceUrl": "https://www.zoom.com/en/trust/terms/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:34.795Z",
+      "secondObservedAt": "2026-11-30T10:11:56.730Z",
+      "first": {
+        "bytesSha256": "9a29f7ea42a7e2155beeb1e86a498e0e299eace8a77f02ced03b3fd0fe21d812",
+        "textSha256": "f57c65740a4637b7d098959e289a6a549af472cf52c15e2699d56edb3f899765",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "d32644a95275a89c8ff6e12b22c992d5499754ea7646fafabaed7893c38f30b5",
+        "textSha256": "f57c65740a4637b7d098959e289a6a549af472cf52c15e2699d56edb3f899765",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3801.935
+    },
+    {
+      "policyId": "632b2a6d-253e-4721-b4e4-432d4d3f5795",
+      "sourceUrl": "https://aws.amazon.com/aup/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:37.273Z",
+      "secondObservedAt": "2026-11-30T10:11:57.695Z",
+      "first": {
+        "bytesSha256": "1d68b75be13b7cd8202f6f1752ca9dd92c571ad859aa04789b51385ce40bf0da",
+        "textSha256": "143a1cf6b9fd04ae3aabe1967026587fb9a3248b46ad817bad7086b3e6a36877",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "836f40f0e016915141ddc90a8e15f4fdd15daeaacc83ec0460018b4edaa22879",
+        "textSha256": "143a1cf6b9fd04ae3aabe1967026587fb9a3248b46ad817bad7086b3e6a36877",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3800.422
+    },
+    {
+      "policyId": "6b03f215-97db-4a24-b92a-22ef3e11fea5",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/privacy",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:42.263Z",
+      "secondObservedAt": "2026-11-30T10:11:59.843Z",
+      "first": {
+        "bytesSha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+        "textSha256": "8c2b26829f1b82f08ff08c1c584e1c9d70f1281aadbbe4d94bcc3292806805de",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+        "textSha256": "8c2b26829f1b82f08ff08c1c584e1c9d70f1281aadbbe4d94bcc3292806805de",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3797.58
+    },
+    {
+      "policyId": "6c74b17f-dccf-4395-a310-04a7476dad31",
+      "sourceUrl": "https://www.anthropic.com/legal/terms",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:46.454Z",
+      "secondObservedAt": "2026-11-30T10:12:02.943Z",
+      "first": {
+        "bytesSha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+        "textSha256": "e990d83906d75308e8ba2203deffe18906d8049b7abee7471f0054b049ce0a0d",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+        "textSha256": "e990d83906d75308e8ba2203deffe18906d8049b7abee7471f0054b049ce0a0d",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3796.489
+    },
+    {
+      "policyId": "6e4db68c-6998-43dd-83ba-08eeab76e7f9",
+      "sourceUrl": "https://wise.com/gb/legal/privacy-notice-personal-en",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:49.181Z",
+      "secondObservedAt": "2026-11-30T10:12:00.684Z",
+      "first": {
+        "bytesSha256": "f4aa1af20722fa51e8a4939e9c224767f05a003438dc5ec11a386a99efde2d46",
+        "textSha256": "92ef63dd2c69b3a4b7de4f1cdd94df6d37410415ad3484be0832da1196142657",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "11b5a18f29a0fd9cf4f71d23080a8b8819844974a28dac28683adf51404d6ba3",
+        "textSha256": "92ef63dd2c69b3a4b7de4f1cdd94df6d37410415ad3484be0832da1196142657",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3791.503
+    },
+    {
+      "policyId": "76eb9c5b-4972-4363-a9c4-d4e07ffb6ce2",
+      "sourceUrl": "https://wise.com/gb/legal/terms-of-use-business",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:08:58.508Z",
+      "secondObservedAt": "2026-11-30T10:12:04.368Z",
+      "first": {
+        "bytesSha256": "b72dbed097f6b053be0c813f3b68d6704f13f98cd62a4708b63f27bd5904c590",
+        "textSha256": "94fce81b44ffd1bb632e966f8abed643f7c1bdac7505d544d4270b07cad1fa87",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "b8e8f8babacd60e42a4237a0cac7b522e36e07eb0939f14fd96ae30b47e8163b",
+        "textSha256": "94fce81b44ffd1bb632e966f8abed643f7c1bdac7505d544d4270b07cad1fa87",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3785.86
+    },
+    {
+      "policyId": "77eeaf0f-90a2-43c8-bc82-be7e2473c825",
+      "sourceUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:02.900Z",
+      "secondObservedAt": "2026-11-30T10:12:06.963Z",
+      "first": {
+        "bytesSha256": "736f469a89c38c581d8c40afd1f3a39f5592d3aaecba928c8ff72d1575f200e2",
+        "textSha256": "a70a7da3da63ab0c614f7c0fd89c638de4d8a84ca24075b581eec75c849acf0a",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "8a57d41f341e9765191ea5d617d14716620438791dbc87f753bbea3a5a0c7485",
+        "textSha256": "a70a7da3da63ab0c614f7c0fd89c638de4d8a84ca24075b581eec75c849acf0a",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3784.063
+    },
+    {
+      "policyId": "7db8b207-643d-455c-ade7-dec4c0b3d1ee",
+      "sourceUrl": "https://support.google.com/waze/answer/14600409?hl=en",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:14.811Z",
+      "secondObservedAt": "2026-11-30T10:12:07.801Z",
+      "first": {
+        "bytesSha256": "ed0ce6b4a570b577651e6f916de5b316ba8b3959489f83d9c66e20607759fdb9",
+        "textSha256": "46b3daebf9836390ce4be54e2bf8ebd845ee854513b8a4787916db392a7307a2",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "48dfa7852891b5772d1151829115a9a1a8b27ad1838b1535fed079fc5767db43",
+        "textSha256": "46b3daebf9836390ce4be54e2bf8ebd845ee854513b8a4787916db392a7307a2",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3772.99
+    },
+    {
+      "policyId": "7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc",
+      "sourceUrl": "https://openai.com/policies/services-agreement/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:11.155Z",
+      "secondObservedAt": "2026-11-30T10:12:10.086Z",
+      "first": {
+        "bytesSha256": "8fc59bfb0d3b24e68a8f9ba678f13e2d844cb63387cdfe95435fffd31be430ee",
+        "textSha256": "298b813584d71c948c0dbb1e30dce9f4bdc69d12e6d939550ae1324262585472",
+        "verifiedHttp200": true,
+        "annexHashes": [
+          [
+            "https://cdn.openai.com/osa/security-measures.pdf",
+            "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe",
+            "adc1a6a74d33abf81abd94a1aa1c750a9d93fb1cdebda94cec0f86117cdae7df"
+          ]
+        ]
+      },
+      "second": {
+        "bytesSha256": "01abf1166f281a5f25cf42a0dcf1ccb70b2f949493bb458481ed3ab146a8ab8d",
+        "textSha256": "298b813584d71c948c0dbb1e30dce9f4bdc69d12e6d939550ae1324262585472",
+        "verifiedHttp200": true,
+        "annexHashes": [
+          [
+            "https://cdn.openai.com/osa/security-measures.pdf",
+            "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe",
+            "adc1a6a74d33abf81abd94a1aa1c750a9d93fb1cdebda94cec0f86117cdae7df"
+          ]
+        ]
+      },
+      "separationSec": 3778.931
+    },
+    {
+      "policyId": "86088457-fcad-4537-a6b7-809019ce586c",
+      "sourceUrl": "https://www.apple.com/legal/privacy/data/en/improve-intelligence/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:21.497Z",
+      "secondObservedAt": "2026-11-30T10:12:13.645Z",
+      "first": {
+        "bytesSha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+        "textSha256": "07240bd0ca3c34db29dbaf42eaa11b80154ed4930f6b878f992153d6e3c66225",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "2def1dc0ff75f051454f5d904aac8f2361f296b0a6e5a6178c7bf982641d4940",
+        "textSha256": "07240bd0ca3c34db29dbaf42eaa11b80154ed4930f6b878f992153d6e3c66225",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3772.148
+    },
+    {
+      "policyId": "9191b215-1443-448b-b0c3-cb0739367fc2",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:30.920Z",
+      "secondObservedAt": "2026-11-30T10:12:14.130Z",
+      "first": {
+        "bytesSha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "textSha256": "9870777d482958969d8a2f59bb89c358eecff32d8afeb02e9ea61763ca791b04",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "textSha256": "9870777d482958969d8a2f59bb89c358eecff32d8afeb02e9ea61763ca791b04",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3763.21
+    },
+    {
+      "policyId": "9e7ca672-d487-4edc-92b9-8567f4c1adcf",
+      "sourceUrl": "https://openai.com/policies/eu-privacy-policy",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:44.001Z",
+      "secondObservedAt": "2026-11-30T10:12:14.878Z",
+      "first": {
+        "bytesSha256": "d9298631fa4a8f64fffe6229efbc42993102bf2697cdf4967018e0dee8145402",
+        "textSha256": "be5b905016458187ab455578ac907110cc992308489b2cc73702d5a9537d77ef",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "6ddba19246f30f7db0e9d34b2fbf9dcbe9b3fc90098baa1d52faf20e991b95ef",
+        "textSha256": "be5b905016458187ab455578ac907110cc992308489b2cc73702d5a9537d77ef",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3750.877
+    },
+    {
+      "policyId": "a07a13f2-ae2b-4eef-907b-8b9ca5217872",
+      "sourceUrl": "https://openai.com/policies/terms-of-use",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:47.316Z",
+      "secondObservedAt": "2026-11-30T10:12:19.126Z",
+      "first": {
+        "bytesSha256": "0642d4074bff6bc07b2847638c99084268025dee12ea2b6dff2736ea2b8187d3",
+        "textSha256": "e1b6c7256017665913760b6f42591f7b2c3ac632c46ff6f001a7bb0d462e61b8",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "940577cdf8a8cb8073c8721b7980f42e97a72a0bf282cdc9d18a637f36a3922c",
+        "textSha256": "e1b6c7256017665913760b6f42591f7b2c3ac632c46ff6f001a7bb0d462e61b8",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3751.81
+    },
+    {
+      "policyId": "a4da706f-7904-4ed6-8259-e08c6ae1469d",
+      "sourceUrl": "https://support.google.com/waze/answer/14013702?hl=en",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:09:53.639Z",
+      "secondObservedAt": "2026-11-30T10:12:16.499Z",
+      "first": {
+        "bytesSha256": "b4e15c7e6759f870296e24b287edc5b5646e29f801a20ddf00b7666523bf067f",
+        "textSha256": "13c9f879deb8f177a0257580f0e3306bbcd23607e98c4cd52c898db439e6117e",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "5e2bc17fe654d76d5f6da9c88d1c37ec39cb9019903b0747cf7678bb4bbb5aea",
+        "textSha256": "13c9f879deb8f177a0257580f0e3306bbcd23607e98c4cd52c898db439e6117e",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3742.86
+    },
+    {
+      "policyId": "b4651c03-839a-4379-a4dd-08337ffac02a",
+      "sourceUrl": "https://openai.com/policies/usage-policies/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:10:09.158Z",
+      "secondObservedAt": "2026-11-30T10:12:23.518Z",
+      "first": {
+        "bytesSha256": "1b0a8856cfd067bced38a46eec2b2776baa588aa4d6f7500c3079972d1bbb922",
+        "textSha256": "c259e1969057f3bdcb246710a3d422679307d840ea5c40e33d91aa46619ef80c",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "7bd0f7e7950082dd7defeb522d8cba4bb61c44205f57c0908f3cf300cd3aa118",
+        "textSha256": "c259e1969057f3bdcb246710a3d422679307d840ea5c40e33d91aa46619ef80c",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3734.36
+    },
+    {
+      "policyId": "b6766fe2-2ad3-4d24-ba01-b54f49609571",
+      "sourceUrl": "https://support.google.com/waze/answer/12373727?hl=en",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:10:12.696Z",
+      "secondObservedAt": "2026-11-30T10:12:21.417Z",
+      "first": {
+        "bytesSha256": "7345bae45f767395263863ba0122f51195595acfcabb2932678f8ef3aa6286bd",
+        "textSha256": "984c8813604bfce8b89abb9fe7cb772d4ab4a13572c98e5a54939af2dc98ddcd",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "692238d54957a9065bffeaad7ec5a8de719f553df78543b3c7996abd14b2cc56",
+        "textSha256": "984c8813604bfce8b89abb9fe7cb772d4ab4a13572c98e5a54939af2dc98ddcd",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3728.721
+    },
+    {
+      "policyId": "bcc8bc60-641b-45b6-b8ce-560447166ee2",
+      "sourceUrl": "https://aws.amazon.com/privacy/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:10:19.652Z",
+      "secondObservedAt": "2026-11-30T10:12:20.082Z",
+      "first": {
+        "bytesSha256": "93ee027dfe7f8935b5ea7139f0b4ca50eb9d49bebdbba2e7a9cc9fa6aff862f7",
+        "textSha256": "3ff799e6ece71476a94718b8867e751b0fe43ae58a2232447fc9afd738be9ac8",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "6803149b55fb21f56ec55af3d8f942cd1722ec8081d8ba05c95e3a66bdabfaad",
+        "textSha256": "3ff799e6ece71476a94718b8867e751b0fe43ae58a2232447fc9afd738be9ac8",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3720.43
+    },
+    {
+      "policyId": "c51f6ead-7964-41b8-92cb-c4434ad524d5",
+      "sourceUrl": "https://aws.amazon.com/serviceterms/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:10:30.736Z",
+      "secondObservedAt": "2026-11-30T10:12:24.687Z",
+      "first": {
+        "bytesSha256": "1da2b41259e27f53b68128e0b60decb117a207c47f1df653b309a34dd14a321a",
+        "textSha256": "aab6d88398fb060c3d5f62238f1b322e7e5da843e66c29bf8095b141c5838d89",
+        "verifiedHttp200": true,
+        "annexHashes": [
+          [
+            "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+            "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+            "6d2785abb80844d15c8acdb47fb5dd4b851fb8cc6a7dace8dad231fe36d2c78e"
+          ]
+        ]
+      },
+      "second": {
+        "bytesSha256": "2353ae874e184651f3589e83edafae72ab0565ef19cd85a423f98a5f46a7d1ea",
+        "textSha256": "aab6d88398fb060c3d5f62238f1b322e7e5da843e66c29bf8095b141c5838d89",
+        "verifiedHttp200": true,
+        "annexHashes": [
+          [
+            "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+            "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+            "6d2785abb80844d15c8acdb47fb5dd4b851fb8cc6a7dace8dad231fe36d2c78e"
+          ]
+        ]
+      },
+      "separationSec": 3713.951
+    },
+    {
+      "policyId": "c5b2f6c4-80a2-4181-a67e-359c588b29f1",
+      "sourceUrl": "https://wise.com/en/legal/wise-assistant-terms-of-use",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:10:35.955Z",
+      "secondObservedAt": "2026-11-30T10:12:28.983Z",
+      "first": {
+        "bytesSha256": "f95eb4da98e518ac9c78239c2127ecb636b7d32a5a7f6f6432b135d8d2dba745",
+        "textSha256": "2ec76b1d3d48e5b60304ecfeb29442e3e86e9388f83545b25277bc526efc673e",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "f3a2fff38e45e37ef90a0517102a345d769efe013043d39bbbaa4c9a6a55b472",
+        "textSha256": "2ec76b1d3d48e5b60304ecfeb29442e3e86e9388f83545b25277bc526efc673e",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3713.028
+    },
+    {
+      "policyId": "cc0c6f48-46d4-444e-912b-5ae25e9c83ca",
+      "sourceUrl": "https://aws.amazon.com/agreement/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:10:40.592Z",
+      "secondObservedAt": "2026-11-30T10:12:30.966Z",
+      "first": {
+        "bytesSha256": "d32e2969656a0f067ac89b13435d20b458188be51741751c12dc481215c7a7ca",
+        "textSha256": "47669763adcbc80b3bb44c5e0129c9cd4b1fb70a4613db1c730fc53c7bceec1f",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "7023d5062c5d445e7414cbede51e7c37e72d142831bcee0e32e1ffcbc4dc77cd",
+        "textSha256": "47669763adcbc80b3bb44c5e0129c9cd4b1fb70a4613db1c730fc53c7bceec1f",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3710.374
+    },
+    {
+      "policyId": "d0fab3be-2af3-4120-9d6d-098f4f655be2",
+      "sourceUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:10:45.746Z",
+      "secondObservedAt": "2026-11-30T10:12:29.550Z",
+      "first": {
+        "bytesSha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "textSha256": "916480f4ff25ec5379ecd797367ab03c204b36f52dc4471496bfacafe9c35a80",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "textSha256": "916480f4ff25ec5379ecd797367ab03c204b36f52dc4471496bfacafe9c35a80",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3703.804
+    },
+    {
+      "policyId": "e8a31a93-a3d9-4011-8837-0557da875b40",
+      "sourceUrl": "https://openai.com/policies/health-privacy-policy/",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:11:02.263Z",
+      "secondObservedAt": "2026-11-30T10:12:32.312Z",
+      "first": {
+        "bytesSha256": "92a0e2c2de4f46d83aa81f7605ec993f40e02b2fb4bb6c5de30d30ed26d50320",
+        "textSha256": "aad154a774ee22fc79df80f07fcc8214b8798438660000314ae8982058f4ade1",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "19648cfaba6d6774c6b6869cdeafaaee9316ef445f7c2dd03155e5a944d41ab6",
+        "textSha256": "aad154a774ee22fc79df80f07fcc8214b8798438660000314ae8982058f4ade1",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3690.049
+    },
+    {
+      "policyId": "f0281764-cc55-4db9-b9ed-d6f6ab9811fb",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/user",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:11:07.375Z",
+      "secondObservedAt": "2026-11-30T10:12:33.041Z",
+      "first": {
+        "bytesSha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+        "textSha256": "7d807085cb963c7a7413c688cf678b6a5d7c3c55375de4dcd64feb91872c4e7f",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+        "textSha256": "7d807085cb963c7a7413c688cf678b6a5d7c3c55375de4dcd64feb91872c4e7f",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3685.666
+    },
+    {
+      "policyId": "f4168900-e4f5-4f91-b69d-9127a145335c",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/user",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:11:09.608Z",
+      "secondObservedAt": "2026-11-30T10:12:35.337Z",
+      "first": {
+        "bytesSha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+        "textSha256": "f5b3cecee90595046e50a52978eb9f315cc5067d8a86518adf250ad0378ccac3",
+        "verifiedHttp200": true,
+        "annexHashes": [
+          [
+            "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf",
+            "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764",
+            "5e67902e5902a76c0f129cc8eebbec12e975bd09d5aba9ed1927757c5f61d7f7"
+          ]
+        ]
+      },
+      "second": {
+        "bytesSha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+        "textSha256": "f5b3cecee90595046e50a52978eb9f315cc5067d8a86518adf250ad0378ccac3",
+        "verifiedHttp200": true,
+        "annexHashes": [
+          [
+            "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf",
+            "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764",
+            "5e67902e5902a76c0f129cc8eebbec12e975bd09d5aba9ed1927757c5f61d7f7"
+          ]
+        ]
+      },
+      "separationSec": 3685.729
+    },
+    {
+      "policyId": "f8790fb1-f068-4209-af8a-c4b4eb1c6a0b",
+      "sourceUrl": "https://policies.google.com/terms?hl=en",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:11:13.865Z",
+      "secondObservedAt": "2026-11-30T10:12:33.911Z",
+      "first": {
+        "bytesSha256": "11207ec5d9bb9ff0567a55e404254b4f6fe764fd76906bb1defa6df4d110e1b4",
+        "textSha256": "87853e2fd340f471615be33bf2279b0ccc350d8c8b8b72ee9fefbbd20020e526",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "efd8cd9ad4a43278495dba8a3ed43a4ee38fc4ba1c7c66afcc2c16c2982d7dc8",
+        "textSha256": "87853e2fd340f471615be33bf2279b0ccc350d8c8b8b72ee9fefbbd20020e526",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3680.046
+    },
+    {
+      "policyId": "fef3c1a1-5802-4aac-aaf4-8ca5db60c85a",
+      "sourceUrl": "https://policies.google.com/terms/generative-ai",
+      "status": "completed",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "error": null,
+      "firstObservedAt": "2026-11-30T09:11:21.635Z",
+      "secondObservedAt": "2026-11-30T10:12:37.436Z",
+      "first": {
+        "bytesSha256": "6dcbd2f2a72ec802b9aa44d18bb5f231e2cf4340d379caa58ccfce2354919cc8",
+        "textSha256": "247799bef36e34345f6d3019b108b864aa7539b583f8dfb063fbe4bf4f7a17ae",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "second": {
+        "bytesSha256": "dd9c488285d4074700268f117f1f6c7edd6d8dc42ca74832bfc3580ef6bbc3a4",
+        "textSha256": "247799bef36e34345f6d3019b108b864aa7539b583f8dfb063fbe4bf4f7a17ae",
+        "verifiedHttp200": true,
+        "annexHashes": []
+      },
+      "separationSec": 3675.801
+    }
+  ]
+}

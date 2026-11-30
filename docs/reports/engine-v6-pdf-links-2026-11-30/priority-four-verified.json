@@ -1,0 +1,57 @@
+{
+  "runId": "4f070d2b-1fa6-4b22-bf14-c6172f409396",
+  "elapsedMs": 5053,
+  "implementation": "6b6c17fad6213bfd9f85e827ce29390dbf47cd1c6aa1b059d9e0e029e5d5d24b",
+  "contractSha256": "9aeed85edcbfcd1531007f397327e46b91efe4f8cd6602f11034e69a776925d4",
+  "selected": 4,
+  "matchedPrimaryInventories": 4,
+  "addedQualificationDays": 0,
+  "effects": {
+    "outbox": 0,
+    "changes": 0,
+    "snapshots": 0,
+    "invocations": 0
+  },
+  "rows": [
+    {
+      "policyId": "53e618b3fb7f83ca4a0e95ed",
+      "sourceUrl": "https://bandcamp.com/privacy",
+      "outcome": "confirmation_pending",
+      "httpStatus": 200,
+      "entitySha256": "9295f6dfd776a23bbe82877ce349c372242058b4477d4f8473cf8b84d0aca1ff",
+      "documentSha256": "6fd45bd07e7404be8e07e9e000b8644e2991f5a44286b7ce842dcb601d1b1fb0",
+      "observedAt": "2026-11-30T09:57:40.953Z",
+      "coverage": "matched_reviewed_reference"
+    },
+    {
+      "policyId": "92649c844b28e96aaecfa510",
+      "sourceUrl": "https://www.google.com/about/company/user-consent-policy/",
+      "outcome": "confirmation_pending",
+      "httpStatus": 200,
+      "entitySha256": "e38480b62df794e9113b0e963c0efffd1b39d4a9fdb5c2a2c84c727e4c37b0fd",
+      "documentSha256": "ad105ee12b34facebf875da12f87b6c123137ceee52bdcbd08113231a3033e49",
+      "observedAt": "2026-11-30T09:57:41.746Z",
+      "coverage": "matched_reviewed_reference"
+    },
+    {
+      "policyId": "9eae22fd851f09831cd9ea19",
+      "sourceUrl": "https://bandcamp.com/copyright",
+      "outcome": "confirmation_pending",
+      "httpStatus": 200,
+      "entitySha256": "30431a36ba7fc130e6882f53a8958536cf53f03d966e554818856b6f5ca7d2cb",
+      "documentSha256": "790795c7ea22c33e2969465df7b761d830296a5a11c7a3c1b8872501bbc6c96c",
+      "observedAt": "2026-11-30T09:57:44.932Z",
+      "coverage": "matched_reviewed_reference"
+    },
+    {
+      "policyId": "e85abf12-e25c-4e95-8294-5d6d3955f6aa",
+      "sourceUrl": "https://wise.com/us/legal/privacy-notice",
+      "outcome": "confirmation_pending",
+      "httpStatus": 200,
+      "entitySha256": "3748bbbfe566bbca41f983ea74c5b7e0999ead0ead4649024ce230a7f116e8b9",
+      "documentSha256": "32a6c20f7cc70475ccd67b471fac2361a9dd12b300aa7596db40fd4a959f664a",
+      "observedAt": "2026-11-30T09:57:43.744Z",
+      "coverage": "matched_reviewed_reference"
+    }
+  ]
+}

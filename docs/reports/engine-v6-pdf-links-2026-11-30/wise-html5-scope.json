@@ -1,0 +1,29 @@
+[
+  {
+    "id": "9801aa3b-73a6-4aa2-9d97-f24c7f2df4ef",
+    "mainCount": 1,
+    "title": "customer agreement",
+    "mainLinkCount": 43,
+    "footerLinkCount": 43,
+    "footerInsideMain": false,
+    "footerFound": true
+  },
+  {
+    "id": "4f9049fc-627c-4f18-8b1d-c781b287d13d",
+    "mainCount": 1,
+    "title": "business customer agreement",
+    "mainLinkCount": 88,
+    "footerLinkCount": 43,
+    "footerInsideMain": false,
+    "footerFound": true
+  },
+  {
+    "id": "4cb8eff5-72ef-440c-b9a6-b614a2e47ae0",
+    "mainCount": 1,
+    "title": "Business Customer Privacy Notice",
+    "mainLinkCount": 55,
+    "footerLinkCount": 43,
+    "footerInsideMain": false,
+    "footerFound": true
+  }
+]

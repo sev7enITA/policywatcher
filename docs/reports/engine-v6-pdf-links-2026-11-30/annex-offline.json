@@ -1,0 +1,91 @@
+[
+  {
+    "policyId": "5ee82ff93af632a20861dd4",
+    "parentUrl": "https://www.atlassian.com/legal/data-processing-addendum",
+    "annexUrl": "https://wac-cdn.atlassian.com/dam/jcr:2e292e18-e0a9-493d-84b6-162bc8c4eec8/Atlassian_EU%20SCCs_SIGNED_April%202024.pdf?cdnVersion=3703",
+    "count": 14,
+    "pdfSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+    "linksSha256": "39fe8cf9fa09a506f629ad67c07b4ab5234f57a451e5af18274b6d13b0111f91",
+    "pages": 20,
+    "parentDocumentSha256": "7c16c24586d7b5c353870c8bb474b2d2e1766e0c951e7f24ec0064ee73b60341",
+    "annexDocumentSha256": "7fb30aecb47bd9aa967bf2cb56fca0bd49096b6774a1e9855eea101a5ceb14ba",
+    "legacyContractOutcome": "pdf_link_inventory_missing",
+    "draftReplayOutcome": "matched_reviewed_reference",
+    "falsifiersHeld": [
+      "lost_capture",
+      "changed_target",
+      "removed_occurrence",
+      "duplicate_occurrence"
+    ]
+  },
+  {
+    "policyId": "7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc",
+    "parentUrl": "https://openai.com/policies/services-agreement/",
+    "annexUrl": "https://cdn.openai.com/osa/security-measures.pdf",
+    "count": 0,
+    "pdfSha256": "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe",
+    "linksSha256": "138917f5e2ac2a5629c21418e32e8ad7def233698696253238d4387abbea5e9d",
+    "pages": 3,
+    "parentDocumentSha256": "298b813584d71c948c0dbb1e30dce9f4bdc69d12e6d939550ae1324262585472",
+    "annexDocumentSha256": "adc1a6a74d33abf81abd94a1aa1c750a9d93fb1cdebda94cec0f86117cdae7df",
+    "legacyContractOutcome": "pdf_link_inventory_missing",
+    "draftReplayOutcome": "matched_reviewed_reference",
+    "falsifiersHeld": [
+      "lost_capture"
+    ]
+  },
+  {
+    "policyId": "a8ab06701346a8d60eff923",
+    "parentUrl": "https://www.salesforce.com/company/privacy/",
+    "annexUrl": "https://www.salesforce.com/content/dam/web/en_us/www/documents/legal/Agreements/data-processing-addendum.pdf",
+    "count": 14,
+    "pdfSha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+    "linksSha256": "25e7b2cd0ac61fb651d2d01b4a0cd66713ff4b41f7640b3813d582aec5051473",
+    "pages": 17,
+    "parentDocumentSha256": "8e29902f42d743963a3eeb4845142f5cd6fd0ac5ad247c92db2b1c8e4ec6d4da",
+    "annexDocumentSha256": "e13cd786eec5786f98fd094b36c7da6e391ff29daf99c2d7a44213eb36e20721",
+    "legacyContractOutcome": "pdf_link_inventory_missing",
+    "draftReplayOutcome": "matched_reviewed_reference",
+    "falsifiersHeld": [
+      "lost_capture",
+      "changed_target",
+      "removed_occurrence",
+      "duplicate_occurrence"
+    ]
+  },
+  {
+    "policyId": "c51f6ead-7964-41b8-92cb-c4434ad524d5",
+    "parentUrl": "https://aws.amazon.com/serviceterms/",
+    "annexUrl": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+    "count": 5,
+    "pdfSha256": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+    "linksSha256": "90066810a38bacb68cd210f9c2733e6080a57214b8172a3cfdefd05bbfdf91ca",
+    "pages": 10,
+    "parentDocumentSha256": "aab6d88398fb060c3d5f62238f1b322e7e5da843e66c29bf8095b141c5838d89",
+    "annexDocumentSha256": "6d2785abb80844d15c8acdb47fb5dd4b851fb8cc6a7dace8dad231fe36d2c78e",
+    "legacyContractOutcome": "pdf_link_inventory_missing",
+    "draftReplayOutcome": "matched_reviewed_reference",
+    "falsifiersHeld": [
+      "lost_capture",
+      "changed_target",
+      "removed_occurrence",
+      "duplicate_occurrence"
+    ]
+  },
+  {
+    "policyId": "f4168900-e4f5-4f91-b69d-9127a145335c",
+    "parentUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/user",
+    "annexUrl": "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf",
+    "count": 0,
+    "pdfSha256": "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764",
+    "linksSha256": "ce13688a66d83b9a99745f6d5851a1f68f79b2d30884138bd356de03d75218fc",
+    "pages": 1,
+    "parentDocumentSha256": "f5b3cecee90595046e50a52978eb9f315cc5067d8a86518adf250ad0378ccac3",
+    "annexDocumentSha256": "5e67902e5902a76c0f129cc8eebbec12e975bd09d5aba9ed1927757c5f61d7f7",
+    "legacyContractOutcome": "pdf_link_inventory_missing",
+    "draftReplayOutcome": "matched_reviewed_reference",
+    "falsifiersHeld": [
+      "lost_capture"
+    ]
+  }
+]
