@@ -46,7 +46,7 @@ checks=[]
 for row in rows:
     first_capture = capture(first,row['policyId'])
     second_capture = capture(second,row['policyId'])
-    elapsed = (datetime.fromisoformat(second_capture['at']) - datetime.fromisoformat(first_capture['at'])).total_seconds()
+    elapsed = (datetime.fromisoformat(second_capture['at'].replace('Z', '+00:00')) - datetime.fromisoformat(first_capture['at'].replace('Z', '+00:00'))).total_seconds()
     matching_context = all(first_capture[k]==second_capture[k] for k in ('profileHash','contractHash','documentSha256','source','finalUrl'))
     eligible = matching_context and 3600 <= elapsed <= 7*86400 and first_capture['httpStatus']==second_capture['httpStatus']==200
     if row['outcome']=='observed_baseline_ready':

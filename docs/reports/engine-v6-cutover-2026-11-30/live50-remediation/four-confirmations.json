@@ -1,0 +1,135 @@
+{
+  "implementation": "eb7c75603360c02dc3f977137b97836f9e3238b9fe8fbdff6805248faa6802c6",
+  "firstRun": "797d534d-8efa-4a2a-a527-9592eb0441a4",
+  "secondRun": "03af856d-4d6d-4172-97d5-8a000f34184f",
+  "verifiedConfirmations": 4,
+  "policies": [
+    {
+      "sourceUrl": "https://aws.amazon.com/terms/",
+      "policyId": "4b62f7a4-dd92-40c5-b852-371572a636aa",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3649.425,
+      "matchingContext": true,
+      "first": {
+        "at": "2026-11-30T05:16:57.226Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/terms/",
+        "artifactId": "5308fc3937c7ea0ee05d092f1ddbdd05677e43968664f4141f78ce82931f2efe",
+        "documentSha256": "e2c8c94eaff4b74f6b41b12f15912d026f4a58872056686431917fb1bdf7d4d6",
+        "entitySha256": "4130a25986883a73f8581fe4ef74e9bc7eb009782c59522ff3e2d1155be88b4a",
+        "profileHash": "f60e86c00110ef59b8da21086ca534a20e4d2042f764e8bc37b459ec3f547edc",
+        "contractHash": "59c103549d6b9f4789c25b74ba601c666df6ca0cc573a695e8f0a82e09cd8e0f"
+      },
+      "second": {
+        "at": "2026-11-30T06:17:46.651Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/terms/",
+        "artifactId": "b0d0e19a365f2295375e00d918a9ccd382ab124d063c902f5ca3be881a9bf2d8",
+        "documentSha256": "e2c8c94eaff4b74f6b41b12f15912d026f4a58872056686431917fb1bdf7d4d6",
+        "entitySha256": "fd1f05b72f2a62a1e46ffa8f132ccabc37808d5082639ab3d3224c2444f233db",
+        "profileHash": "f60e86c00110ef59b8da21086ca534a20e4d2042f764e8bc37b459ec3f547edc",
+        "contractHash": "59c103549d6b9f4789c25b74ba601c666df6ca0cc573a695e8f0a82e09cd8e0f"
+      }
+    },
+    {
+      "sourceUrl": "https://aws.amazon.com/aup/",
+      "policyId": "632b2a6d-253e-4721-b4e4-432d4d3f5795",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3646.412,
+      "matchingContext": true,
+      "first": {
+        "at": "2026-11-30T05:17:02.967Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/aup/",
+        "artifactId": "794ce90029aee7cd03aa530d301f840c4e51ab6ce32699e247cd25f06d6945ec",
+        "documentSha256": "143a1cf6b9fd04ae3aabe1967026587fb9a3248b46ad817bad7086b3e6a36877",
+        "entitySha256": "54e51de2c9b459a3bdc41656876df407b75fe2edc036dbfc944efc3d8dd6b94a",
+        "profileHash": "2d36af6452f68fe0034267818f26d86b66ae64500d6d75461b344d631df282ca",
+        "contractHash": "5ceac77c5cfc733163cd8dad44fedd2055c17f106d1f54d1cb80698623cc2d32"
+      },
+      "second": {
+        "at": "2026-11-30T06:17:49.379Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/aup/",
+        "artifactId": "d64c2b4ee8166775182992fcd8143eab55e9b29bc964d59420fde820d95170b0",
+        "documentSha256": "143a1cf6b9fd04ae3aabe1967026587fb9a3248b46ad817bad7086b3e6a36877",
+        "entitySha256": "2ebfbfa5d605ccd5936107e0e4b2cc8c339bb2731adcabb7b7b71ad49acfe756",
+        "profileHash": "2d36af6452f68fe0034267818f26d86b66ae64500d6d75461b344d631df282ca",
+        "contractHash": "5ceac77c5cfc733163cd8dad44fedd2055c17f106d1f54d1cb80698623cc2d32"
+      }
+    },
+    {
+      "sourceUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+      "policyId": "77eeaf0f-90a2-43c8-bc82-be7e2473c825",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3639.552,
+      "matchingContext": true,
+      "first": {
+        "at": "2026-11-30T05:17:08.233Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+        "artifactId": "a56d58538e694fc5dce99f0907c9fe991e87738068fcd88a1fbef8b3aef8811f",
+        "documentSha256": "a70a7da3da63ab0c614f7c0fd89c638de4d8a84ca24075b581eec75c849acf0a",
+        "entitySha256": "c2892ab2979441fc5f3aca5e533d76518f72f190e15ffc35319a09ae4b32d144",
+        "profileHash": "744f53f107a956ec407f1b6e97e0a4bc90855ca4075ea24b1046944bd2545107",
+        "contractHash": "050881324b7020fcd00d97f79c48efb9e37f13f79ff00598154b1efda9b10adb"
+      },
+      "second": {
+        "at": "2026-11-30T06:17:47.785Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+        "artifactId": "996c162a693f2e40275908ff22350c008847d6a651b20811577422b6889f0db4",
+        "documentSha256": "a70a7da3da63ab0c614f7c0fd89c638de4d8a84ca24075b581eec75c849acf0a",
+        "entitySha256": "8a57d41f341e9765191ea5d617d14716620438791dbc87f753bbea3a5a0c7485",
+        "profileHash": "744f53f107a956ec407f1b6e97e0a4bc90855ca4075ea24b1046944bd2545107",
+        "contractHash": "050881324b7020fcd00d97f79c48efb9e37f13f79ff00598154b1efda9b10adb"
+      }
+    },
+    {
+      "sourceUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+      "policyId": "d0fab3be-2af3-4120-9d6d-098f4f655be2",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3604.231,
+      "matchingContext": true,
+      "first": {
+        "at": "2026-11-30T05:17:44.061Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+        "artifactId": "19331f8dce6c9b559526048a125f41bd7795fdfbe3668afb2744ea04c4a5ff83",
+        "documentSha256": "916480f4ff25ec5379ecd797367ab03c204b36f52dc4471496bfacafe9c35a80",
+        "entitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "profileHash": "7742bd1a18d3f1f59cd56811cc485fccfc8c17fca81852df3f2f5ff9db82f056",
+        "contractHash": "870615d18b960da3836c4aa71879a4b2dbb99d5e45c8b8f3f9490a8ed090ad37"
+      },
+      "second": {
+        "at": "2026-11-30T06:17:48.292Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+        "artifactId": "1d74319e7c621405590d7df7546613a39188a2c727393cba5044fb62a5e66922",
+        "documentSha256": "916480f4ff25ec5379ecd797367ab03c204b36f52dc4471496bfacafe9c35a80",
+        "entitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "profileHash": "7742bd1a18d3f1f59cd56811cc485fccfc8c17fca81852df3f2f5ff9db82f056",
+        "contractHash": "870615d18b960da3836c4aa71879a4b2dbb99d5e45c8b8f3f9490a8ed090ad37"
+      }
+    }
+  ],
+  "effects": {
+    "changes": 0,
+    "outbox": 0,
+    "invocations": 0,
+    "snapshots": 0,
+    "artifacts": 169
+  }
+}

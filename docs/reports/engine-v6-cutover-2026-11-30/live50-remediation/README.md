@@ -32,3 +32,7 @@ Run `991c677c-b267-41be-af23-5a5abd29141f` used commit `98cd7a8e85c5f9b2e6fe67b9
 | Side effects | Zero public changes, snapshots, AI invocations and outbox entries. SQLite quick and foreign-key checks passed. |
 
 The final local regression suite passed 1,884 tests with 14 skipped. Extraction and implementation profile checks passed with the exact source copied to staging. Production promotion and the conditional public video remain on **HOLD**. [Verified per-policy receipt](staging-receipt.json)
+
+## Four confirmations on the original candidate
+
+Staging left the four first observations on their original code, contracts and database. At 06:17:45 UTC, after the latest saved eligibility time, the worker selected those four policy IDs on a separate observe/silent run `03af856d-4d6d-4172-97d5-8a000f34184f`. AWS Site Terms, AWS Acceptable Use Policy, Apple Website Terms of Use and Coca-Cola US Terms of Service each reached `observed_baseline_ready`. The fresh HTTP 200 captures arrived 3,604–3,650 seconds after the matching first observations. An independent database read rehashed each before and after entity, matched the structured document and transport context, and verified distinct capture artifacts. The read-only verifier's first invocation failed on Python 3.9's parsing of the UTC `Z` suffix. The verifier was corrected and rerun on the same stored observations. Zero public changes, model calls, snapshots and notification entries. [Four-confirmation receipt](four-confirmations.json)
