@@ -1,7 +1,7 @@
-import { classifyLedgerClaim, reportOntology, scanEvidenceOntology } from './ontologyReport';
+import { classifyLedgerClaim, reportOntology, scanEvidenceOntology, type MissingCapture } from './ontologyReport';
 import { db } from '../db';
 import { readArtifact, type TaskInput } from './store';
-import type { Observation } from './acquisition';
+import type { CaptureBody, Observation } from './acquisition';
 import type { ChannelMetadata } from '../scanChannels';
 import type { compareCapturedExtraction } from './comparison';
 
@@ -9,6 +9,19 @@ export async function recentChannelRuns() {
   const runs = await db.engineRun.findMany({ where: { channelMetadataJson: { not: null } }, orderBy: { createdAt: 'desc' }, take: 10 });
   return runs.map(run => ({ id: run.id, channel: (JSON.parse(run.channelMetadataJson!) as ChannelMetadata).channel,
     status: run.status, selected: run.selected, createdAt: run.createdAt, completedAt: run.completedAt }));
+}
+
+async function reportArtifact<T>(id?: string | null): Promise<{ body: T } | { status: MissingCapture }> {
+  if (!id) return { status: 'not_captured' } as const;
+  try {
+    return { body: await readArtifact<T>(id) };
+  } catch (error) {
+    if (error instanceof Error && error.message === 'artifact_missing') return { status: 'artifact_missing' } as const;
+    if (error instanceof SyntaxError || (error instanceof Error && error.message === 'artifact_integrity_failure')) {
+      return { status: 'artifact_integrity_failure' } as const;
+    }
+    throw error;
+  }
 }
 
 /** Private, bounded report. No live re-extraction: comparisons were frozen by the worker. */
@@ -30,6 +43,7 @@ export async function channelRunReport(id: string) {
   const { run, claimGroups } = snapshot;
   const metadata = JSON.parse(snapshot.channelMetadataJson) as ChannelMetadata;
   const fetches = new Map(run.tasks.filter(task => task.kind === 'fetch').map(task => [task.id, task]));
+  const captureChecks = new Map<string, ReturnType<typeof scanEvidenceOntology>>();
   const rows = [];
   for (const task of run.tasks.filter(task => task.kind === 'policy')) {
     const input = JSON.parse(task.inputJson) as TaskInput;
@@ -42,6 +56,15 @@ export async function channelRunReport(id: string) {
     const comparisonState = metadata.channel !== 'compare' ? 'not_requested'
       : comparison ? (comparison.identicalText ? 'identical_unqualified' : 'different')
         : fetch && ['queued', 'blocked', 'running'].includes(fetch.status) ? 'pending' : 'unavailable';
+    const checkKey = JSON.stringify([task.status, input.sourceUrl, input.contractHash, input.contract, observation?.artifactId]);
+    let ontology = captureChecks.get(checkKey);
+    if (!ontology) {
+      const capture = await reportArtifact<CaptureBody>(observation?.artifactId);
+      const entity = 'body' in capture && capture.body.entity ? await reportArtifact<string>(capture.body.entity.artifactId) : null;
+      ontology = scanEvidenceOntology(task.status, input, 'body' in capture
+        ? { body: capture.body, bytesBase64: entity && 'body' in entity ? entity.body : undefined } : capture);
+      captureChecks.set(checkKey, ontology);
+    }
     rows.push({ taskId: task.id, policyId: task.policyId, sourceUrl: input.sourceUrl, baselineHash: task.expectedBaselineHash,
       scopeHash: input.scopeHash, contractHash: input.contractHash, profileHash: input.profileHash,
       status: task.status, stage: task.stage, outcome: result?.outcome || null,
@@ -49,7 +72,7 @@ export async function channelRunReport(id: string) {
       acquisition: observation ? { observedAt: observation.observedAt, httpStatus: observation.httpStatus,
         finalUrl: observation.finalUrl, source: observation.source, eligible: observation.eligible,
         artifactId: observation.artifactId } : null,
-      ontology: scanEvidenceOntology(task.status, input.contractHash, observation),
+      ontology,
       comparisonState, comparisonArtifactId: observation?.comparisonArtifactId || null, comparison,
       analysisReceipt: checkpoint?.analysis?.receipt || null, verifierReceipt: checkpoint?.verification?.receipt || null });
   }

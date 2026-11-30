@@ -261,7 +261,8 @@ export async function putArtifact(body: unknown): Promise<string> {
   return id;
 }
 export async function readArtifact<T>(id: string, reader: Pick<Tx, 'engineArtifact'> = db): Promise<T> {
-  const row = await reader.engineArtifact.findUniqueOrThrow({ where: { id } });
+  const row = await reader.engineArtifact.findUnique({ where: { id } });
+  if (!row) throw new Error('artifact_missing');
   if (digest(row.bodyJson) !== id || Buffer.byteLength(row.bodyJson) !== row.byteCount) throw new Error('artifact_integrity_failure');
   return JSON.parse(row.bodyJson) as T;
 }

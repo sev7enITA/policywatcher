@@ -36,8 +36,9 @@ describe('OntoGraph report consumer', () => {
     expect(classify('legacy').category).toBeNull();
   });
 
-  it('requires a content-addressed reference even for a completed task', () => {
-    const result = scanEvidenceOntology('completed', 'invalid', { artifactId: 'invalid', eligible: true });
+  it('requires verified bytes even for a completed task', () => {
+    const result = scanEvidenceOntology('completed', { sourceUrl: 'https://example.org/', contractHash: 'a'.repeat(64), contract: null }, { status: 'artifact_missing' });
+    expect(result.integrity.status).toBe('artifact_missing');
     expect(result.checks.map(check => check.decision)).toEqual(['hold', 'hold']);
     expect(result.facts['inventory-matched']).toBeUndefined();
   });

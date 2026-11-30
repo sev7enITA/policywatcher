@@ -1,5 +1,5 @@
 import { load } from 'cheerio';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { AnyNode } from 'domhandler';
 import { acquireEngineAttachment, acquireEngineTransport, hasLiveHostDrift, hasLivePathDrift, extractPolicyText, policyFragmentFailure, detectBlockPage, detectSoft404, TransportIntegrityError, type TransportResult, type TransportProof } from '../scraper';
 import { isPdfSource, PDF_FORMAT_MISMATCH } from '../pdfPolicy';
@@ -12,6 +12,7 @@ export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
   captureId?: string; attachments?: AttachmentCapture[]; attachmentErrors?: Array<{ url: string; reason: string }>;
   transportProof?: TransportProof;
+  entity?: { artifactId: string; sha256: string };
   extraction?: { retainedDisclosureIds: string[]; retainedDocumentHeaders: number; restoredTitleFromDom: boolean; retainedUnstructuredRuns?: number; issues?: Array<{ reason: string; target: string | null; chars: number }>;
     reviewedExclusionHash?: string; appliedExclusions?: Array<{ selector: string; htmlSha256: string; reviewNote: string }> };
 }
@@ -307,6 +308,10 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
       continue;
     }
     if (result.transportProof) body.transportProof = result.transportProof;
+    if (result.entityBytes?.length) {
+      body.entity = { artifactId: await putArtifact(result.entityBytes.toString('base64')),
+        sha256: createHash('sha256').update(result.entityBytes).digest('hex') };
+    }
     await captureExpectedAttachments(body, input, attachmentTransport, attachmentRequests);
     const artifactId = await putArtifact(body);
     const assessment = assessCapture(body, input.contract, input.sourceUrl);

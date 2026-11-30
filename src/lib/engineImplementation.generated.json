@@ -331,11 +331,11 @@
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "8148d18cc3e13fac29f8c05218e9a5762eea040781eb89c8ba0ce8d3fb47b590"
+      "230eef125c1119139b1aa7d12c951c8df51d9f4769ac0d55fb02516077729415"
     ],
     [
       "src/lib/engine/channelReports.ts",
-      "c2f0391af2cce7f055c1cae4af3001490821a3fe4c48e9cb01ad4caecf58755a"
+      "acda368d48674e724b084f477d290e7cbcea45b3d4fd7cc76a8c93de4781b98f"
     ],
     [
       "src/lib/engine/claimLedger.ts",
@@ -367,11 +367,11 @@
     ],
     [
       "src/lib/engine/ontologyReport.ts",
-      "e348f7c6936243052b61b3a15c88539d33c2d7b13128f95af7306068af73f125"
+      "49197b4b636a8caad486d88b22d36177b2f70233a2dd3cd394ca54ff28bdda4c"
     ],
     [
       "src/lib/engine/ontologyRules.generated.json",
-      "2d73d08ab8135c5a7bc4e2677fd9c286d3b8051c3ad818c748753f088687a70d"
+      "a08e83e343a619764e1bafe6ff5ea26d20f5364b9f5ac6a4860637befe22cf2b"
     ],
     [
       "src/lib/engine/outbox.ts",
@@ -387,7 +387,7 @@
     ],
     [
       "src/lib/engine/store.ts",
-      "bcb50941c554700371021add799ceb6e24e229efa5199b84019a5376c404c9e2"
+      "956bf92e9da48419f8d3eeab2f63c10ef1510458d72ee397c74278b1ebe34a74"
     ],
     [
       "src/lib/extractionGuard.ts",
@@ -503,7 +503,7 @@
     ],
     [
       "src/lib/scraper.ts",
-      "265e13d263d708e0a6744de9a1412741827ec6906919e500dc49e606d11f86dc"
+      "9f69d4951b9bd0e6b63e7643ec630b2fded04412d8925d7881675caccb8ca6ef"
     ],
     [
       "src/lib/seo.ts",
@@ -542,5 +542,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "2c074adc2cd193e5ef7ce64bc6d249dd0393d0f357c9076040c35519bb06215f"
+  "hash": "eb7c75603360c02dc3f977137b97836f9e3238b9fe8fbdff6805248faa6802c6"
 }

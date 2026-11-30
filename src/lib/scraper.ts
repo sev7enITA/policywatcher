@@ -540,6 +540,8 @@ export async function validateOutboundUrl(rawUrl: string): Promise<{ ok: true; u
    --------------------------------------------------------------- */
 
 export interface TransportResult {
+  /** Decoded HTTP entity bytes, before character decoding or PDF parsing. Private Engine 6 only. */
+  entityBytes?: Buffer;
   /** Bounded transport facts; never proof of semantic/source completeness. */
   transportProof?: TransportProof;
   ok: boolean;
@@ -561,7 +563,7 @@ export interface TransportResult {
 export async function acquireEngineTransport(url: string, kind: 'direct' | 'http2' | 'rendered',
   validators?: { etag?: string; lastModified?: string }): Promise<TransportResult> {
   const requirePdf = isPdfSource(url);
-  if (kind === 'http2') return fetchWithHttp2(url, requirePdf);
+  if (kind === 'http2') return fetchWithHttp2(url, requirePdf, true);
   if (kind === 'rendered' && requirePdf) return { ok: false, html: '', status: 0, finalUrl: url, error: 'pdf_requires_http_capture' };
   if (kind === 'rendered') return rendererConfigured() ? fetchWithRenderer(url)
     : { ok: false, html: '', status: 0, finalUrl: url, error: 'renderer_not_configured' };
@@ -576,7 +578,7 @@ export async function acquireEngineTransport(url: string, kind: 'direct' | 'http
       // Conditional validators are never forwarded across a redirect.
       if (!redirects && validators?.etag) headers['If-None-Match'] = validators.etag;
       else if (!redirects && validators?.lastModified) headers['If-Modified-Since'] = validators.lastModified;
-      const res = await requestPinnedHttp(new URL(destination.url), destination.pinnedIp, headers, controller.signal, { requirePdf });
+      const res = await requestPinnedHttp(new URL(destination.url), destination.pinnedIp, headers, controller.signal, { requirePdf, retainEntityBytes: MAX_DECOMPRESSED_HTML_BYTES });
       if (res.status >= 300 && res.status < 400 && res.status !== 304 && res.headers.location) {
         current = new URL(res.headers.location, current).toString();
         if (!isCoherentHost(new URL(url).hostname, new URL(current).hostname)) throw new Error('host_drift');
@@ -584,7 +586,7 @@ export async function acquireEngineTransport(url: string, kind: 'direct' | 'http
       }
       const retry = res.headers['retry-after'];
       const retryAfterMs = retry ? Math.min(86_400_000, Math.max(0, /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now())) : undefined;
-      return { ok: !res.formatMismatch && res.status >= 200 && res.status < 300 && res.status !== 202, html: res.body, status: res.status,
+      return { ok: !res.formatMismatch && res.status >= 200 && res.status < 300 && res.status !== 202, html: res.body, status: res.status, entityBytes: res.entityBytes,
         finalUrl: destination.url, transportProof: res.transportProof, error: res.formatMismatch ? PDF_FORMAT_MISMATCH : res.status === 200 ? '' : `http_${res.status}`,
         retryAfterMs: Number.isFinite(retryAfterMs) ? retryAfterMs : undefined,
         validators: { etag: res.headers.etag, lastModified: res.headers['last-modified'], vary: res.headers.vary,
@@ -607,7 +609,7 @@ export async function acquireEngineAttachment(url: string): Promise<EngineAttach
   try {
     const destination = await validateOutboundUrl(url);
     if (!destination.ok) throw new Error(destination.reason);
-    const res = await requestPinnedHttp(new URL(destination.url), destination.pinnedIp, buildHeaders(BROWSER_PROFILES[0]), controller.signal, { retainEntityBytes: true });
+    const res = await requestPinnedHttp(new URL(destination.url), destination.pinnedIp, buildHeaders(BROWSER_PROFILES[0]), controller.signal, { retainEntityBytes: 1_000_000 });
     // A redirect changes the exact reviewed resource; do not contact its target.
     if (res.status >= 300 && res.status < 400) throw new Error('attachment_redirect_unreviewed');
     if (res.status !== 200 || !res.entityBytes?.length) throw new Error('attachment_response_not_complete');
@@ -749,7 +751,7 @@ function requestPinnedHttp(
   pinnedIp: string,
   headers: Record<string, string>,
   signal: AbortSignal,
-  options: { requirePdf?: boolean; retainEntityBytes?: boolean } = {},
+  options: { requirePdf?: boolean; retainEntityBytes?: number } = {},
 ): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: string; transportProof: TransportProof; entityBytes?: Buffer; formatMismatch?: boolean }> {
   const { requirePdf, retainEntityBytes } = options;
   return new Promise((resolve, reject) => {
@@ -822,7 +824,7 @@ function requestPinnedHttp(
         const encoding = (res.headers['content-encoding'] || '').toLowerCase();
         const status = res.statusCode || 0;
         try {
-          const entityBytes = retainEntityBytes ? await decodeBoundedResponseBytes(buffer, encoding, 1_000_000) : undefined;
+          const entityBytes = retainEntityBytes ? await decodeBoundedResponseBytes(buffer, encoding, retainEntityBytes) : undefined;
           const body = await decodeBoundedDocumentBody(entityBytes || buffer, entityBytes ? '' : encoding, res.headers['content-type'] || '',
             requirePdf && status >= 200 && status < 300 && status !== 202);
           if (settled) return;
@@ -1006,13 +1008,13 @@ async function fetchWithRetry(url: string): Promise<TransportResult> {
    H2 directly over TLS (ALPN), like a real browser.
    --------------------------------------------------------------- */
 
-async function fetchWithHttp2(url: string, requirePdf = false): Promise<TransportResult> {
+async function fetchWithHttp2(url: string, requirePdf = false, retainEntityBytes = false): Promise<TransportResult> {
   const deadline = Date.now() + FETCH_TIMEOUT_MS;
   let current = url;
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) return { ok: false, html: '', status: 0, finalUrl: current, error: 'h2_timeout' };
-    const result = await requestWithHttp2(current, remaining, requirePdf);
+    const result = await requestWithHttp2(current, remaining, requirePdf, retainEntityBytes);
     if (!result.redirectLocation) return result;
     let next: URL;
     try { next = new URL(result.redirectLocation, current); }
@@ -1026,7 +1028,7 @@ async function fetchWithHttp2(url: string, requirePdf = false): Promise<Transpor
 }
 
 /** Every redirect hop is resolved and pinned independently within one deadline. */
-async function requestWithHttp2(url: string, timeoutMs: number, requirePdf: boolean): Promise<TransportResult & { redirectLocation?: string }> {
+async function requestWithHttp2(url: string, timeoutMs: number, requirePdf: boolean, retainEntityBytes: boolean): Promise<TransportResult & { redirectLocation?: string }> {
   const began = Date.now();
   let dnsTimer: ReturnType<typeof setTimeout> | undefined;
   const destination = await Promise.race([
@@ -1154,8 +1156,11 @@ async function requestWithHttp2(url: string, timeoutMs: number, requirePdf: bool
           // Concat buffers BEFORE decoding: chunk boundaries can split
           // multi-byte UTF-8 sequences and corrupt the text otherwise.
           let data: string;
+          let entityBytes: Buffer | undefined;
           try {
-            data = await decodeBoundedDocumentBody(Buffer.concat(chunks), contentEncoding, contentType,
+            const received = Buffer.concat(chunks);
+            if (retainEntityBytes) entityBytes = await decodeBoundedResponseBytes(received, contentEncoding);
+            data = await decodeBoundedDocumentBody(entityBytes ?? received, entityBytes ? '' : contentEncoding, contentType,
               requirePdf && statusCode >= 200 && statusCode < 300 && statusCode !== 202);
           } catch (error) {
             if (error instanceof Error && error.message === PDF_FORMAT_MISMATCH) {
@@ -1169,7 +1174,7 @@ async function requestWithHttp2(url: string, timeoutMs: number, requirePdf: bool
           if (statusCode === 202) {
             finish({ ok: false, html: data, status: statusCode, finalUrl: url, error: 'h2_202_pending', transportProof: proof('complete', 'completed') });
           } else if (statusCode >= 200 && statusCode < 300 && data.length > 0) {
-            finish({ ok: true, html: data, status: statusCode, finalUrl: url, error: '', transportProof: proof('complete', 'completed') });
+            finish({ ok: true, html: data, status: statusCode, finalUrl: url, error: '', entityBytes, transportProof: proof('complete', 'completed') });
           } else {
             finish({ ok: false, html: data, status: statusCode, finalUrl: url, error: `h2_status_${statusCode}`, transportProof: proof('complete', 'completed') });
           }

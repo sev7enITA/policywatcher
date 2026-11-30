@@ -9,8 +9,8 @@
     {
       "id": "report-definition",
       "uri": "urn:policywatcher:engine6:report-definition:v1",
-      "excerpt": "For a completed policy task, report a source contract only when its frozen contract reference exists. Report capture coverage only when the acquisition records that contract, an artifact reference and a satisfied parent-document inventory gate.",
-      "sha256": "9bf1f0325fb14052bbc90a2d9e39eba0b0d2a621ce2f519b31e72f4b042108fe",
+      "excerpt": "For a completed policy task, verify the digest of its frozen source contract. Report inventory coverage after verifying the stored artifact and original entity bytes and reassessing the reviewed parent inventory.",
+      "sha256": "d68718edf76b55357ead5ec1013eba643ecbc3e8fd43833e857b628341f3e658",
       "observed_at": "2026-11-30T00:00:00Z",
       "status": "confirmed",
       "applicability": "Definition of the local reporting convention only."
@@ -41,15 +41,15 @@
     {
       "id": "contract-recorded",
       "kind": "field",
-      "label": "Contract reference recorded",
-      "definition": "Frozen task input contains a SHA-256 source contract reference.",
+      "label": "Source contract digest verified",
+      "definition": "Frozen source contract matches the SHA-256 reference and task URL.",
       "owner": "PolicyWatcher"
     },
     {
       "id": "artifact-recorded",
       "kind": "field",
-      "label": "Capture reference recorded",
-      "definition": "Acquisition observation references a content-addressed artifact.",
+      "label": "Capture bytes verified",
+      "definition": "Stored artifact and retained decoded HTTP entity bytes passed SHA-256 verification.",
       "owner": "PolicyWatcher"
     },
     {

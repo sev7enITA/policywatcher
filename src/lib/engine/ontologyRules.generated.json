@@ -1,8 +1,8 @@
 {
   "labels": {
     "task-status": "Policy task status",
-    "contract-recorded": "Contract reference recorded",
-    "artifact-recorded": "Capture reference recorded",
+    "contract-recorded": "Source contract digest verified",
+    "artifact-recorded": "Capture bytes verified",
     "inventory-matched": "Parent inventory gate satisfied",
     "contract-check": "Identify source contract",
     "inventory-check": "Identify inventory evidence"
@@ -41,7 +41,7 @@
       "label": "Approved interpretation"
     }
   },
-  "modelSha256": "5df707e00f3bf4c78338fa6798491be365da2afca873eea47fdb41942de9c8ac",
+  "modelSha256": "a2d90d5428dd2a10c0b87018b6acbcbf35c74703c29a4bcbe23ec2f8ddcbb1e9",
   "deliverySha256": "9ed652f571ae7194b22020054003a9356a5e46079c61847182bb04d540a109dc",
   "delivery": {
     "application": "engine-report",

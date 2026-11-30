@@ -1,6 +1,11 @@
+import { createHash } from 'node:crypto';
 import bundle from './ontologyRules.generated.json';
 import { publicationCoverageSatisfied } from './coverage';
-import type { Observation } from './acquisition';
+import { assessCapture, type CaptureBody } from './acquisition';
+import { digest } from './document';
+import type { TaskInput } from './store';
+
+export type MissingCapture = 'not_captured' | 'artifact_missing' | 'artifact_integrity_failure';
 
 type Facts = Readonly<Record<string, boolean | string | undefined>>;
 
@@ -33,15 +38,35 @@ function isDigest(value: unknown) {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 }
 
-export function scanEvidenceOntology(status: string, contractHash: string | null, observation: Pick<Observation, 'artifactId' | 'eligible' | 'coverage'> | null) {
+function verifyCaptureEntity(body: CaptureBody, bytesBase64: unknown) {
+  const entity = body.entity;
+  if (!entity) return { status: 'entity_not_retained' } as const;
+  if (bytesBase64 === undefined) return { status: 'entity_artifact_unavailable' } as const;
+  if (typeof bytesBase64 !== 'string' || bytesBase64.length > Math.ceil(5_000_000 / 3) * 4) {
+    return { status: 'entity_hash_mismatch' } as const;
+  }
+  const bytes = Buffer.from(bytesBase64, 'base64');
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  if (!bytes.length || bytes.length > 5_000_000 || bytes.toString('base64') !== bytesBase64 || sha256 !== entity.sha256) {
+    return { status: 'entity_hash_mismatch' } as const;
+  }
+  return { status: 'verified', sha256, byteCount: bytes.length } as const;
+}
+
+export function scanEvidenceOntology(status: string, input: Pick<TaskInput, 'contractHash' | 'contract' | 'sourceUrl'>,
+  capture: { body: CaptureBody; bytesBase64?: unknown } | { status: MissingCapture }) {
+  const body = 'body' in capture ? capture.body : null;
+  const integrity = 'body' in capture ? verifyCaptureEntity(capture.body, capture.bytesBase64) : capture;
+  const contract = input.contract?.sourceUrl === input.sourceUrl && isDigest(input.contractHash)
+    && digest(JSON.stringify(input.contract)) === input.contractHash;
+  const coverage = body && contract && integrity.status === 'verified' ? assessCapture(body, input.contract, input.sourceUrl) : null;
   const facts = {
     'task-status': status,
-    'contract-recorded': isDigest(contractHash),
-    'artifact-recorded': isDigest(observation?.artifactId),
-    'inventory-matched': observation?.coverage === undefined ? undefined
-      : observation.eligible === true && publicationCoverageSatisfied(observation),
+    'contract-recorded': contract,
+    'artifact-recorded': integrity.status === 'verified',
+    'inventory-matched': coverage ? publicationCoverageSatisfied(coverage) : undefined,
   };
-  return { facts, checks: evaluateReportRules(facts) };
+  return { facts, checks: evaluateReportRules(facts), integrity, coverage: coverage?.coverage ?? null };
 }
 
 type ClaimClassification = { category: string; operation: string; interpretationStatus: string };

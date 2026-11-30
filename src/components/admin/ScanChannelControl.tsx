@@ -72,7 +72,7 @@ export default function ScanChannelControl({ channel, onChange, capabilities, ru
         <tbody>{report.rows.map(row => <tr key={row.taskId}>
           <td style={{ maxWidth: 350, overflowWrap: 'anywhere', padding: 8 }}>{row.sourceUrl}</td>
           <td>{row.outcome || row.status}<br />{row.error || row.reasons.join(', ')}</td>
-          <td>{row.ontology.checks.map(check => <div key={check.rule}>
+          <td><div>Document bytes · {row.ontology.integrity.status.replaceAll('_', ' ')}</div>{row.ontology.checks.map(check => <div key={check.rule}>
             {report.ontology.labels[check.control]} · {check.decision === 'allow' ? 'recorded' : check.decision === 'hold' ? 'requires review' : 'outside scope'}
             {check.unmet.length > 0 && <small> ({check.unmet.map(key => report.ontology.labels[key]).join(', ')})</small>}
           </div>)}</td>
@@ -90,7 +90,7 @@ export default function ScanChannelControl({ channel, onChange, capabilities, ru
         </tr>)}</tbody>
       </table>
       <details><summary>OntoGraph reporting model</summary>
-        <p>These checks interpret the saved task when you open the report. A matching inventory covers the reviewed parent document. Publication requires a separate decision.</p>
+        <p>The report recalculates SHA-256 from retained document bytes. A matching inventory covers the reviewed parent document. Publication requires a separate decision.</p>
         {report.ontology.claimGroups.length ? <ul>{report.ontology.claimGroups.map(group =>
           <li key={JSON.stringify([group.category, group.operation, group.interpretationStatus, group.verifierVerdict])}>
             {group.count} · {group.concepts.category?.label ?? group.category} · {group.concepts.operation?.label ?? group.operation} · {group.concepts.interpretation?.label ?? group.interpretationStatus} · Verifier: {group.verifierVerdict ?? 'unrecorded'}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { beforeAll, beforeEach, afterAll, describe, it, expect, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -157,7 +158,7 @@ describe('manual stable and experimental channel boundary', () => {
     expect(report.ontology).toMatchObject({ authority: 'advisory', evaluation: 'report_time' });
     expect(report.rows[0].ontology.checks).toMatchObject([
       { rule: 'source-contract', decision: 'allow' },
-      { rule: 'parent-inventory', decision: 'hold', unmet: ['inventory-matched'] },
+      { rule: 'parent-inventory', decision: 'hold', unmet: ['artifact-recorded', 'inventory-matched'] },
     ]);
     expect(report.rows[0].comparison.preview.chars).toBeGreaterThan(report.rows[0].comparison.stable.chars);
     expect(report.rows[0].comparison.differences.some((part: { text: string }) => part.text.includes('never sell medical'))).toBe(true);
@@ -175,6 +176,31 @@ describe('manual stable and experimental channel boundary', () => {
     ]);
     expect(report.rows[0].comparison).toBeNull(); expect(report.rows[0].reasons).toContain('source_contract_missing');
     expect(await database.policyChange.count()).toBe(0);
+  });
+  it('verifies retained entity bytes through the private report and rejects modified and missing payloads', async () => {
+    const { body } = await seed();
+    const entity = Buffer.from([0xef, 0xbb, 0xbf, 0x61, 0xff]);
+    body.entity = { artifactId: await store.putArtifact(entity.toString('base64')), sha256: digest('different bytes') };
+    const run = await (await api.POST(request({ channel: 'preview', limit: 1 }))).json();
+    await drain(body);
+    const getReport = async () => (await api.GET(get(`?channelRunId=${run.runId}`))).json();
+    expect((await getReport()).rows[0].ontology.integrity.status).toBe('entity_hash_mismatch');
+
+    const fetch = await database.engineTask.findFirstOrThrow({ where: { runId: run.runId, kind: 'fetch' } });
+    body.entity.sha256 = createHash('sha256').update(entity).digest('hex');
+    const artifactId = await store.putArtifact(body);
+    await database.engineTask.update({ where: { id: fetch.id }, data: { resultJson: JSON.stringify({
+      ...JSON.parse(fetch.resultJson!), artifactId,
+    }) } });
+    const verified = (await getReport()).rows[0].ontology;
+    expect(verified.integrity).toMatchObject({ status: 'verified', byteCount: entity.length, sha256: body.entity.sha256 });
+    expect(JSON.stringify(verified)).not.toContain(entity.toString('base64'));
+    await database.engineArtifact.delete({ where: { id: body.entity.artifactId } });
+    expect((await getReport()).rows[0].ontology).toMatchObject({
+      integrity: { status: 'entity_artifact_unavailable' }, checks: [{ decision: 'allow' }, { decision: 'hold' }],
+    });
+    await database.engineArtifact.update({ where: { id: artifactId }, data: { byteCount: 1 } });
+    expect((await getReport()).rows[0].ontology.integrity.status).toBe('artifact_integrity_failure');
   });
   it('groups retained claims only for the requested run and retains the verifier verdict', async () => {
     const { policy, body } = await seed();
