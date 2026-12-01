@@ -7,6 +7,7 @@ import PublicHeader from '@/components/PublicHeader';
 import Footer from '@/components/Footer';
 import { languageAlternates, publicLanguage, withSocialMetadata } from '@/lib/seo';
 import styles from './preview.module.css';
+import PreviewWalkthrough from './PreviewWalkthrough';
 import { enginePreviewNotebookUpdatedAt, latestResearchUpdate } from '@/lib/pressKit';
 import { PUBLIC_AUTHOR, PUBLIC_PUBLISHER, serializeJsonLd } from '@/lib/structuredData';
 import { localizedPublicUrl } from '@/lib/seo';
@@ -295,6 +296,7 @@ export default async function EnginePreviewPage({ searchParams }: Props) {
         <div><p className={styles.eyebrow}>{t.kicker}</p><h1>Engine <span>6</span><small>Preview</small></h1></div>
         <div className={styles.heroCopy}><h2>{t.title}</h2><p>{t.intro}</p><a href="#validation" className={styles.explore}>{lang === 'it' ? 'Leggi le ultime verifiche' : 'Read the latest verification'} <ArrowDown size={18} aria-hidden="true" /></a></div>
       </header>
+      <PreviewWalkthrough lang={lang} />
       <aside className={styles.boundary}><FlaskConical size={22} aria-hidden="true" /><div><strong>{t.boundary}</strong><p>{t.boundaryText}</p><p>{t.hostingStatus}</p><a className={styles.explore} href="https://staging.policywatcher.online/admin/engine">{t.access}<ArrowUpRight size={18} aria-hidden="true" /></a><p>{t.isolation}</p></div></aside>
       <section className={styles.section} id="latest-research" aria-labelledby="latest-research-title">
         <div className={styles.sectionHeading}><p className={styles.eyebrow}>{lang === 'it' ? 'Ultimo aggiornamento di ricerca' : 'Latest research update'} / {latestResearchUpdate.datePublished}</p><h2 id="latest-research-title">{latestResearchUpdate.title[lang]}</h2><p>{latestResearchUpdate.summary[lang]}</p></div>
