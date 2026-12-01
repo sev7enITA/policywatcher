@@ -29,7 +29,8 @@ const files = {
   'engine:document': hash(declarations('src/lib/engine/document.ts', ['structureDocument', 'assessDocument'])),
   'engine:transform': hash(declarations('src/lib/engine/acquisition.ts', ['extractEngineBody', 'assessCapture'])),
   'sourceReliability:identity': hash(declarations('src/lib/sourceReliability.ts', ['buildAcquisitionKey'])),
-  ...Object.fromEntries(['src/lib/pdfPolicy.ts', 'src/lib/acquisitionScope.ts'].map(file => [file, hash(readFileSync(file))])),
+  ...Object.fromEntries(['src/lib/engine/coverage.ts', 'src/lib/engine/reviewedDocumentScope.ts', 'src/lib/engine/reviewedPdfStructure.ts', 'src/lib/pdfPolicy.ts',
+    'src/lib/acquisitionScope.ts'].map(file => [file, hash(readFileSync(file))])),
 };
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const dependencies = {};
@@ -43,7 +44,7 @@ function dependency(name, parent = '') {
   dependencies[path] = { version: pkg.version, integrity: pkg.integrity };
   for (const child of Object.keys(pkg.dependencies || {}).sort()) dependency(child, path);
 }
-['cheerio', 'unpdf'].forEach(name => dependency(name));
+['@embedpdf/pdfium', 'cheerio', 'unpdf'].forEach(name => dependency(name));
 const orderedDependencies = Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b)));
 const profile = { version: 2, files, dependencies: orderedDependencies, hash: hash(JSON.stringify([files, orderedDependencies])) };
 const target = 'src/lib/extractionProfile.generated.json';

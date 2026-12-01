@@ -1,0 +1,59 @@
+[
+  {
+    "name": "independent_retained_html",
+    "id": "9191b215-1443-448b-b0c3-cb0739367fc2",
+    "eligible": true,
+    "reasons": [],
+    "orderMatches": true,
+    "missing": 0,
+    "unexpected": 0,
+    "links": "matched",
+    "issues": [],
+    "htmlSha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+    "inventorySha256": "ccf706780371514c9da1e97fe783a05dd5c686aeb85f02fc91d3672ca8fd9632"
+  },
+  {
+    "name": "missing_authored_publication_date",
+    "id": "9191b215-1443-448b-b0c3-cb0739367fc2",
+    "eligible": false,
+    "reasons": [
+      "completeness_reference_units_missing",
+      "completeness_order_mismatch",
+      "independent_content_inventory_mismatch"
+    ],
+    "orderMatches": false,
+    "missing": 1,
+    "unexpected": 0,
+    "links": "matched",
+    "issues": [],
+    "htmlSha256": "19ad37d5bcfa50cfbc86f531908817aadf3ac0d6ac3880b194f3cb89adcfc4bd",
+    "inventorySha256": "ccf706780371514c9da1e97fe783a05dd5c686aeb85f02fc91d3672ca8fd9632"
+  },
+  {
+    "name": "changed_pdf_control_content",
+    "id": "9191b215-1443-448b-b0c3-cb0739367fc2",
+    "eligible": false,
+    "reasons": [
+      "reviewed_exclusion_content_changed",
+      "removed_document_content_unreviewed"
+    ],
+    "orderMatches": true,
+    "missing": 0,
+    "unexpected": 0,
+    "links": "matched",
+    "issues": [
+      {
+        "reason": "reviewed_exclusion_content_changed",
+        "target": "main.terms--article-main > article > header a.terms--header-download-text",
+        "chars": 24
+      },
+      {
+        "reason": "removed_document_content_unreviewed",
+        "target": "header",
+        "chars": 22
+      }
+    ],
+    "htmlSha256": "6d94dea2c511b50b326f33cec1a2a7c6ef9262a5fa3b1031ddc659ba53067ac7",
+    "inventorySha256": "ccf706780371514c9da1e97fe783a05dd5c686aeb85f02fc91d3672ca8fd9632"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "pdfSha256": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+  "pages": 10,
+  "nativeExternalAnnotations": 5,
+  "popplerMatchesMuPdf": true,
+  "linksByPage": {
+    "1": 1,
+    "6": 2,
+    "7": 1,
+    "9": 1
+  },
+  "derivedAnchors": 0,
+  "derivedPages": 10,
+  "extractedTextSha256": "1bccaa83697a8dad456e214ead1009c2c5c652ec251213c4cb491a8eea48642d",
+  "extractedCharacters": 29403,
+  "extractionIssueCodes": [],
+  "scopeId": "c26029b3-e270-443d-b93c-18ef3688295a",
+  "sourceUrl": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+  "implementation": "af229ce02561477213444cb43ca95cb6653c1e8d287a658469a14cfde235e358",
+  "sameEntityAsPreviouslyReviewedRequiredAnnex": true,
+  "engineReplayNetworkDenied": true,
+  "sourceCoverageDisposition": "native_pdf_link_inventory_missing"
+}

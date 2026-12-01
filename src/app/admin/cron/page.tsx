@@ -381,7 +381,7 @@ export default function CronManagerPage() {
       if (!res.ok) return;
       const data: CronStatus = await res.json();
       setStatus(data);
-      setScanChannel(previous => previous === 'stable' && data.channels?.stable === false && data.channels?.preview ? 'preview' : previous);
+      setScanChannel(previous => data.channels && !data.channels[previous] ? data.channels.defaultChannel : previous);
 
       // Stop polling once the scan is no longer running
       if (!data.isRunning && !data.channelRuns?.some(run => ['queued', 'running'].includes(run.status)) && pollingRef.current) {
@@ -473,12 +473,15 @@ export default function CronManagerPage() {
       const result = await res.json();
       if (!res.ok) {
         const messages: Record<string, string> = {
+          engine_worker_unavailable: 'Engine 6 has no active worker. Restore the worker before starting a run.',
+          engine6_channel_unavailable: 'Check the Engine 6 deployment configuration and implementation identity.',
+          channel_context_changed: 'Engine 6 execution settings changed. Refresh the status and verify the deployment.',
           experimental_channel_unavailable: 'Preview is unavailable in this environment. The selected scan was not replaced with a Stable scan.',
           stable_channel_unavailable: 'Stable is unavailable in this environment. No other engine was started.',
           stable_scan_recovery_required: 'The stable lease expired. Confirm that its worker has stopped and recover the interrupted Stable run before starting Preview.',
           stable_scan_active: 'The stable scan is still active. Wait for it to finish before starting Preview.',
           preview_scan_active: 'A private preview run is still active. Complete or cancel it in Engine 6 before starting Stable.',
-          invalid_batch_limit: 'Choose a whole number between 1 and 50.',
+          invalid_batch_limit: `Choose a whole number between 1 and ${scanChannel === 'engine6' ? 500 : 50}.`,
           policy_scans_paused: 'Scans are paused.',
           request_key_conflict: 'This request identifier already belongs to different scan options. Refresh before starting a new run.',
         };
@@ -487,7 +490,7 @@ export default function CronManagerPage() {
         return;
       }
       requestRef.current = null;
-      setAlertMsg(scanChannel === 'stable' ? 'Stable scan accepted. Manual notifications are off.' : `Private ${scanChannel === 'compare' ? 'comparison' : 'preview'} run accepted. A separate worker must process it; acceptance is not completion.`);
+      setAlertMsg(scanChannel === 'stable' ? 'Stable scan accepted. Manual notifications are off.' : scanChannel === 'engine6' ? 'Engine 6 run accepted. Follow the saved report for progress.' : `Private ${scanChannel === 'compare' ? 'comparison' : 'preview'} run accepted. A separate worker must process it; acceptance is not completion.`);
       // Refresh status and begin polling
       await fetchStatus();
       startPolling();
@@ -507,8 +510,9 @@ export default function CronManagerPage() {
   const selectedTargetCompany = companySlug.trim()
     ? companyBaseline.find((company) => company.slug === companySlug.trim().toLowerCase()) || null
     : null;
-  const parsedBatchLimit = Math.max(1, Math.min(50, Number.parseInt(batchLimit, 10) || 1));
-  const batchSummary = getBatchLimitSummary({
+  const maxBatchLimit = scanChannel === 'engine6' ? 500 : 50;
+  const parsedBatchLimit = Math.max(1, Math.min(maxBatchLimit, Number.parseInt(batchLimit, 10) || 1));
+  const batchSummary = scanChannel === 'engine6' ? `Selects up to ${parsedBatchLimit} due policies ${selectedTargetCompany ? 'for ' + selectedTargetCompany.name : 'across the inventory'}. Policies already queued are skipped.` : getBatchLimitSummary({
     limit: parsedBatchLimit,
     targetName: selectedTargetCompany?.name,
     availablePolicyCount: selectedTargetCompany?.policies.length,
@@ -547,7 +551,7 @@ export default function CronManagerPage() {
   return (
     <div>
       {/* Page Header */}
-      <p><a href="/admin/engine">Open Engine 6 Preview: durable runs, source contracts and evidence reviews →</a></p>
+      <p><a href="/admin/engine">Open Engine 6 runs, source contracts and evidence reviews →</a></p>
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Cron Manager</h1>
         <p className={styles.pageSubtitle}>
@@ -660,7 +664,7 @@ export default function CronManagerPage() {
               className={styles.input}
               type="number"
               min="1"
-              max="50"
+              max={maxBatchLimit}
               value={batchLimit}
               onChange={(event) => setBatchLimit(event.target.value)}
               placeholder="5"
@@ -785,7 +789,7 @@ export default function CronManagerPage() {
             policyCount={selectedTargetCompany.policies.length}
             isAdmin
             onPoliciesChanged={fetchCompanyBaseline}
-            onRunFirstScan={scanChannel === 'stable' ? handleRunScan : undefined}
+            onRunFirstScan={(scanChannel === 'stable' || scanChannel === 'engine6') && status?.channels?.[scanChannel] ? handleRunScan : undefined}
             onWorkflowStateChange={setSelectedOnboardingActive}
             hasEstablishedBaseline={hasEstablishedCompanyBaseline(selectedTargetCompany.policies)}
             scanRunning={triggering || isRunning}
@@ -796,14 +800,14 @@ export default function CronManagerPage() {
           <button
             className={`${styles.btn} ${styles.btnPrimary}`}
             onClick={handleRunScan}
-            disabled={triggering || isRunning || status?.channels?.[scanChannel] === false}
+            disabled={triggering || isRunning || !status?.channels?.[scanChannel]}
           >
             {isRunning ? (
               <><Square size={16} /> Scan in progress...</>
             ) : triggering ? (
               <><RefreshCw size={16} className={styles.spinIcon} /> Starting scan...</>
             ) : (
-              <><Play size={16} /> {scanChannel === 'stable' ? 'Run stable scan' : scanChannel === 'compare' ? 'Run private extraction comparison' : 'Run private preview scan'}</>
+              <><Play size={16} /> {scanChannel === 'stable' ? 'Run stable scan' : scanChannel === 'engine6' ? 'Run Engine 6' : scanChannel === 'compare' ? 'Run private extraction comparison' : 'Run private preview scan'}</>
             )}
           </button>
         )}

@@ -7,6 +7,9 @@ import { execFileSync } from 'node:child_process';
 async function main() {
   const [cataloguePath, directory] = process.argv.slice(2);
   const out = resolve(directory || '');
+  const retainEntities = process.env.POLICYWATCHER_QA_RETAIN_ENTITIES === '1';
+  const storageBudget = 768 * 1024 * 1024;
+  let storedBytes = 0;
   if (!cataloguePath || !out.startsWith(resolve('output') + '/') || process.env.DATABASE_URL !== `file:${join(out, 'isolated.db')}`
     || process.env.POLICYWATCHER_ENGINE_PUBLICATION !== '0' || process.env.POLICYWATCHER_ENGINE_NOTIFICATIONS !== '0') throw new Error('isolated_probe_required');
   const catalogueText = await readFile(cataloguePath, 'utf8');
@@ -24,15 +27,21 @@ async function main() {
     const scopes = endpoints.get(endpoint) || new Set<string>(); scopes.add(source); endpoints.set(endpoint, scopes);
   }
   await mkdir(out, { recursive: false });
-  const { acquireEngineTransport, hasLiveHostDrift, hasLivePathDrift } = await import('../src/lib/scraper');
+  const { acquireEngineTransport, hasLiveHostDrift, hasLivePathDrift, TransportIntegrityError } = await import('../src/lib/scraper');
   const { extractEngineBody } = await import('../src/lib/engine/acquisition');
   const { db } = await import('../src/lib/db');
-  const hash = (body: string) => createHash('sha256').update(body).digest('hex');
+  const hash = (body: string | Buffer) => createHash('sha256').update(body).digest('hex');
   const startedAt = new Date(), deadline = Date.now() + 30 * 60_000;
   const groups = new Map<string, Array<[string, Set<string>]>>();
   for (const item of endpoints) { const origin = new URL(item[0]).origin; const group = groups.get(origin) || []; group.push(item); groups.set(origin, group); }
   const queue = [...groups], rows: Array<Record<string, unknown>> = [];
   const durations: number[] = []; let attemptsTotal = 0, successfulEndpoints = 0, extractedScopes = 0;
+  async function savePrivate(file: string, value: string | Buffer) {
+    const length = Buffer.byteLength(value);
+    if (storedBytes + length > storageBudget) throw new Error('probe_storage_budget_exhausted');
+    storedBytes += length;
+    await writeFile(join(out, file), value, { flag: 'wx', mode: 0o600 });
+  }
   try {
     const worker = async () => {
       let group: typeof queue[number] | undefined;
@@ -42,29 +51,39 @@ async function main() {
           const id = hash(url).slice(0, 24), start = Date.now(), attempts: Array<Record<string, unknown>> = [];
           const scopeResults: Array<Record<string, unknown>> = [];
           let body: string | null = null, contentLanguage: string | undefined;
-          if (!originHeld && Date.now() < deadline) {
+          if (!originHeld && Date.now() < deadline && storedBytes < storageBudget) {
             for (const kind of ['direct', 'http2'] as const) {
+              if (Date.now() >= deadline || storedBytes >= storageBudget) break;
               const began = Date.now(); attemptsTotal++;
               try {
                 const result = await acquireEngineTransport(url, kind);
                 const file = `${id}-${kind}.body.txt`;
-                if (result.html) await writeFile(join(out, file), result.html, { flag: 'wx' });
+                const evidence = result.entityBytes;
+                const entityFile = retainEntities && evidence?.length ? `${id}-${kind}.entity.bin` : null;
+                if (entityFile && evidence) await savePrivate(entityFile, evidence);
+                if (result.html) await savePrivate(file, result.html);
                 const drift = hasLiveHostDrift(url, result.finalUrl, kind) || hasLivePathDrift(url, result.finalUrl, kind);
                 attempts.push({ kind, observedAt: new Date().toISOString(), status: result.status, ok: result.ok, finalUrl: result.finalUrl,
                   drift, durationMs: Date.now() - began, validators: result.validators, retryAfterMs: result.retryAfterMs,
+                  transportProof: result.transportProof, entityFile, entityBytes: evidence?.length ?? 0, entitySha256: evidence?.length ? hash(evidence) : null,
                   bodyBytes: Buffer.byteLength(result.html), bodyHash: hash(result.html), bodyFile: result.html ? file : null, error: result.error });
                 if (result.status === 429 || result.status === 503) { originHeld = true; break; }
                 if (result.ok && result.status === 200 && !drift) { body = result.html; contentLanguage = result.validators?.contentLanguage; successfulEndpoints++; break; }
-              } catch (error) { attempts.push({ kind, observedAt: new Date().toISOString(), durationMs: Date.now() - began, error: error instanceof Error ? error.message : 'transport_failed' }); }
+              } catch (error) {
+                attempts.push({ kind, observedAt: new Date().toISOString(), durationMs: Date.now() - began,
+                  ...error instanceof TransportIntegrityError && { status: error.httpStatus, transportProof: error.transportProof },
+                  error: error instanceof Error ? error.message : 'transport_failed' });
+                if (error instanceof Error && error.message === 'probe_storage_budget_exhausted') break;
+              }
               await new Promise(done => setTimeout(done, 1500));
             }
           }
           for (const source of scopes) {
-            if (body === null) { scopeResults.push({ source, state: 'unavailable', reason: originHeld ? 'origin_backoff' : Date.now() >= deadline ? 'deadline' : 'transport_rejected' }); continue; }
+            if (body === null) { scopeResults.push({ source, state: 'unavailable', reason: originHeld ? 'origin_backoff' : Date.now() >= deadline ? 'deadline' : storedBytes >= storageBudget ? 'probe_storage_budget_exhausted' : 'transport_rejected' }); continue; }
             try {
               const extraction = extractEngineBody(body, source, contentLanguage);
               const file = `${hash(source).slice(0, 24)}.extraction.json`;
-              await writeFile(join(out, file), JSON.stringify(extraction, null, 2), { flag: 'wx' });
+              await savePrivate(file, JSON.stringify(extraction, null, 2));
               scopeResults.push({ source, state: 'held', extraction: 'completed', file, textHash: extraction.document.hash,
                 textLength: extraction.document.text.length, blocks: extraction.document.blocks.length, language: extraction.language,
                 reason: 'independent_completeness_and_source_contract_unreviewed' }); extractedScopes++;
@@ -80,7 +99,7 @@ async function main() {
     };
     await Promise.all(Array.from({ length: 3 }, worker));
     durations.sort((a, b) => a - b);
-    const report = { startedAt, completedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),
+    const report = { storedBytes, storageBudget, retainEntities, startedAt, completedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),
       sourceCommit: sourceRevision, catalogueHash: hash(catalogueText),
       boundary: 'Configured catalogue acquisition/extraction; 3 workers, one request per origin at a time, 1.5s pacing, origin held after 429/503. No models, renderer, contracts, production DB or delivery. Does not establish 500 qualified daily completions or full-pipeline host capacity.',
       runtime: { node: process.version, platform: process.platform, architecture: process.arch },

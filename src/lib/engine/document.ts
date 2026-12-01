@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { diffArrays } from 'diff';
+import { assessCoverage, parseCoverageInventory, type CoverageReceipt, type CoverageEvidence, type ReviewedCoverageInventory } from './coverage';
 
 export const ENGINE_SCHEMA = 'pw-engine-6.0.0-alpha.1';
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -75,6 +76,25 @@ export interface ReviewedExclusion {
   dialogHeadings?: string[];
   reviewNote: string;
 }
+export interface ReviewedDocumentScope {
+  /** One full document region. URL fragments retain their own boundary rules. */
+  selector: string;
+  reviewNote: string;
+  outsideUi: Array<{ selector: string; htmlSha256: string }>;
+}
+export interface ReviewedHeaderMetadata {
+  /** A retained publisher metadata node. The whole header is reviewed only after separate UI exclusions. */
+  kind?: 'authored_header';
+  selector: string;
+  htmlSha256: string;
+  reviewNote: string;
+}
+export interface ReviewedSelfLinkAlias {
+  /** Two exact destinations with independent publisher evidence of equivalence. */
+  sourceHref: string;
+  inventoryHref: string;
+  evidenceSha256: string;
+}
 export interface SourceContract {
   schemaVersion: 1;
   /** Exact approved retrieval URL, including the document fragment. */
@@ -87,6 +107,10 @@ export interface SourceContract {
   maximumChars: number;
   preferredTransport: 'direct' | 'rendered';
   reviewedExclusions?: ReviewedExclusion[];
+  reviewedDocumentScope?: ReviewedDocumentScope;
+  reviewedHeaderMetadata?: ReviewedHeaderMetadata | ReviewedHeaderMetadata[];
+  reviewedSelfLinkAliases?: ReviewedSelfLinkAlias[];
+  completenessInventory?: ReviewedCoverageInventory;
   reviewedAt: string;
   reviewNote: string;
 }
@@ -116,16 +140,78 @@ export function parseSourceContract(value: unknown): SourceContract {
         || e.purpose !== 'non_document_ui' || typeof e.reviewNote !== 'string' || e.reviewNote.trim().length < 20 || e.reviewNote.length > 1000))) {
     throw new Error('invalid_reviewed_exclusion');
   }
-  return { schemaVersion: 1, sourceUrl: c.sourceUrl, titleAliases: [...c.titleAliases],
+  const completenessInventory = c.completenessInventory === undefined ? undefined : parseCoverageInventory(c.completenessInventory);
+  if (completenessInventory && (completenessInventory.scope.sourceUrl !== c.sourceUrl || completenessInventory.scope.language !== c.language)) throw new Error('completeness_contract_scope_mismatch');
+  const aliases = c.reviewedSelfLinkAliases;
+  if (aliases !== undefined) {
+    if (completenessInventory?.schemaVersion !== 2 || !Array.isArray(aliases) || !aliases.length || aliases.length > 30) {
+      throw new Error('invalid_reviewed_self_link_alias');
+    }
+    const referenceLinks = new Set(completenessInventory.links?.filter(link => link.purpose === 'reference').map(link => link.url));
+    const publisherReference = completenessInventory.reference.method === 'manual_reference'
+      ? URL.parse(completenessInventory.reference.url) : null;
+    const sourceHrefs = new Set<string>();
+    for (const alias of aliases) {
+      if (!alias || typeof alias.sourceHref !== 'string' || alias.sourceHref.length > 2048
+        || typeof alias.inventoryHref !== 'string' || alias.inventoryHref.length > 2048
+        || typeof alias.evidenceSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(alias.evidenceSha256)
+        || sourceHrefs.has(alias.sourceHref) || referenceLinks.has(alias.sourceHref) || !referenceLinks.has(alias.inventoryHref)) {
+        throw new Error('invalid_reviewed_self_link_alias');
+      }
+      const from = URL.parse(alias.sourceHref);
+      const to = URL.parse(alias.inventoryHref);
+      if (!from || !to || from.href !== alias.sourceHref || to.href !== alias.inventoryHref
+        || from.origin !== url.origin || to.origin !== url.origin || from.pathname !== to.pathname
+        || (to.pathname !== url.pathname && !(publisherReference?.origin === url.origin
+          && !publisherReference.username && !publisherReference.password
+          && publisherReference.pathname === to.pathname && publisherReference.search === to.search))
+        || from.hash !== to.hash || from.username || from.password || to.username || to.password
+        || from.search || to.searchParams.size !== 1 || ![...to.searchParams.values()][0]) {
+        throw new Error('invalid_reviewed_self_link_alias');
+      }
+      sourceHrefs.add(alias.sourceHref);
+    }
+  }
+  const scoped = c.reviewedDocumentScope;
+  const header = c.reviewedHeaderMetadata;
+  const validHeader = (item: ReviewedHeaderMetadata) => !!item && typeof item === 'object'
+    && (item.kind === undefined || item.kind === 'authored_header')
+    && typeof item.selector === 'string' && !!item.selector.trim() && item.selector.length <= 300 && !/[,():]/.test(item.selector)
+    && typeof item.htmlSha256 === 'string' && /^[a-f0-9]{64}$/.test(item.htmlSha256)
+    && typeof item.reviewNote === 'string' && item.reviewNote.trim().length >= 20 && item.reviewNote.length <= 1000;
+  if (header !== undefined && (completenessInventory?.schemaVersion !== 2 || (Array.isArray(header)
+    ? !header.length || header.length > 24 || [...header].some(item => !validHeader(item) || item.kind !== 'authored_header')
+      || new Set(header.map(item => item.selector)).size !== header.length
+    : !validHeader(header)))) throw new Error('invalid_reviewed_header_metadata');
+  const cloneHeader = ({ selector, htmlSha256, reviewNote, kind }: ReviewedHeaderMetadata) =>
+    ({ selector, htmlSha256, reviewNote, ...(kind ? { kind } : {}) });
+  if (scoped !== undefined) {
+    const isSelector = (input: unknown) => typeof input === 'string' && input.trim() === input
+      && input.length > 0 && input.length <= 300 && !/[,():]/.test(input);
+    if (!scoped || typeof scoped !== 'object' || url.hash || completenessInventory?.schemaVersion !== 2
+      || !isSelector(scoped.selector) || typeof scoped.reviewNote !== 'string' || scoped.reviewNote.trim().length < 20 || scoped.reviewNote.length > 1000
+      || !Array.isArray(scoped.outsideUi) || scoped.outsideUi.length > 20
+      || scoped.outsideUi.some(node => !node || !isSelector(node.selector) || !/^[a-f0-9]{64}$/.test(node.htmlSha256))
+      || new Set(scoped.outsideUi.map(node => node.selector)).size !== scoped.outsideUi.length) throw new Error('invalid_reviewed_document_scope');
+  }
+
+  return { schemaVersion: 1, sourceUrl: c.sourceUrl,
+    ...(completenessInventory ? { completenessInventory } : {}), titleAliases: [...c.titleAliases],
     requiredHeadings: [...c.requiredHeadings], terminalText: c.terminalText, language: c.language,
     minimumChars: c.minimumChars, maximumChars: c.maximumChars,
     ...(c.reviewedExclusions?.length ? { reviewedExclusions: c.reviewedExclusions.map(e => ({ selector: e.selector, htmlSha256: e.htmlSha256, purpose: e.purpose, reviewNote: e.reviewNote, ...(e.dialogHeadings ? { dialogHeadings: [...e.dialogHeadings] } : {}) })) } : {}),
+    ...(scoped ? { reviewedDocumentScope: { selector: scoped.selector, reviewNote: scoped.reviewNote,
+      outsideUi: scoped.outsideUi.map(node => ({ selector: node.selector, htmlSha256: node.htmlSha256 })) } } : {}),
+    ...(header ? { reviewedHeaderMetadata: Array.isArray(header) ? header.map(cloneHeader) : cloneHeader(header) } : {}),
+    ...(aliases ? { reviewedSelfLinkAliases: aliases.map(({ sourceHref, inventoryHref, evidenceSha256 }) =>
+      ({ sourceHref, inventoryHref, evidenceSha256 })) } : {}),
     preferredTransport: c.preferredTransport, reviewedAt: c.reviewedAt, reviewNote: c.reviewNote };
 }
 
 export function assessDocument(document: StructuredDocument, contract: SourceContract | null, sourceUrl: string,
-  languageHint?: string): { eligible: boolean; reasons: string[]; identity: string; completeness: string } {
-  if (!contract) return { eligible: false, reasons: ['source_contract_missing'], identity: 'unknown', completeness: 'unknown' };
+  languageHint?: string, evidence?: CoverageEvidence): { eligible: boolean; reasons: string[]; identity: string; completeness: string; coverage: CoverageReceipt } {
+  const coverage = assessCoverage(document, contract?.completenessInventory, sourceUrl, languageHint, evidence);
+  if (!contract) return { eligible: false, reasons: ['source_contract_missing'], identity: 'unknown', completeness: 'unknown', coverage };
   const reasons: string[] = [];
   if (contract.sourceUrl !== sourceUrl) reasons.push('source_contract_mismatch');
   const headings = document.blocks.filter(b => b.kind === 'heading').map(b => normalized(b.text.replace(/^#+\s*/, '')));
@@ -138,8 +224,9 @@ export function assessDocument(document: StructuredDocument, contract: SourceCon
   }
   if (document.text.length < contract.minimumChars || document.text.length > contract.maximumChars) reasons.push('document_length_outside_contract');
   if (!languageHint || languageHint.toLowerCase().split(/[-_]/)[0] !== contract.language) reasons.push('document_language_unverified');
-  return { eligible: reasons.length === 0, reasons, identity: titleMatches ? 'matched' : 'unknown',
-    completeness: reasons.some(r => /missing|length/.test(r)) ? 'partial' : reasons.length ? 'unknown' : 'contract_satisfied' };
+  if (coverage.state === 'mismatch') reasons.push(...coverage.reasons);
+  return { eligible: reasons.length === 0, reasons, identity: titleMatches ? 'matched' : 'unknown', coverage,
+    completeness: reasons.some(r => /missing|length/.test(r)) ? 'partial' : reasons.length ? 'unknown' : coverage.state === 'matched_reviewed_reference' ? 'matched_reviewed_reference' : 'unknown' };
 }
 
 export interface ClauseDelta { id: string; side: 'old' | 'new'; block: DocumentBlock }

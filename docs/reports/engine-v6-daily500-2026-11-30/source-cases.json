@@ -1,0 +1,188 @@
+{
+  "caseReports": [
+    {
+      "id": "576b7655-9b52-49e1-9e65-00b29e36a50d",
+      "company": "Coca Cola",
+      "name": "Supplemental US Privacy Notice",
+      "retrievalUrl": "https://datatrust.coca-cola.com/us/en/notices/supplemental-us-privacy-notice",
+      "stagingObservedAt": "2026-11-30T08:52:58.846Z",
+      "stagingStatus": 200,
+      "stagingSha256": "58312712e01b403c2bbe7ebc0d38b958bd9467eac05b575287ae2df015b3ac01",
+      "stagingAge": null,
+      "extractionSha256": "d5ff1290a404dcbd3022dfcc9bffeaef466bba6ac9de55cc04f8794729337b63",
+      "extractedChars": 242,
+      "structuralIssues": [
+        "document_scope_unverified"
+      ],
+      "conclusion": "publisher_page_shell_without_legal_document",
+      "declaredPayload": "https://privacyportal-cdn.onetrust.com/storage-container/e3ab7adf-beb9-4769-844e-c1ec4e6d17bb/privacy-notices/833291d6-b580-4239-9a04-35efacdf4ab1/published/privacynotice.json",
+      "declaredPayloadDirectStatuses": [
+        404
+      ],
+      "renderProbe": {
+        "id": "576b7655-9b52-49e1-9e65-00b29e36a50d",
+        "status": 200,
+        "error": "TimeoutError",
+        "payloadResponses": [],
+        "rendered": [
+          {
+            "textLength": 0,
+            "headings": 0,
+            "tables": 0
+          }
+        ]
+      },
+      "followUp": "Verify an authoritative current notice or obtain a rendered document with separately retained publisher content before drafting a contract."
+    },
+    {
+      "id": "47b982e5-4cd4-43db-828f-6fbd2995802e",
+      "company": "Coca Cola",
+      "name": "US Consumer Health Privacy Notice",
+      "retrievalUrl": "https://datatrust.coca-cola.com/us/en/notices/us-consumer-health-privacy-policy",
+      "stagingObservedAt": "2026-11-30T08:53:00.821Z",
+      "stagingStatus": 200,
+      "stagingSha256": "a1ed6a7d4111be7a5bcb45997c86bb4947dff68b167c3085b2fe33c8da431c05",
+      "stagingAge": null,
+      "extractionSha256": "d5ff1290a404dcbd3022dfcc9bffeaef466bba6ac9de55cc04f8794729337b63",
+      "extractedChars": 242,
+      "structuralIssues": [
+        "document_scope_unverified"
+      ],
+      "conclusion": "publisher_page_shell_without_legal_document",
+      "declaredPayload": "https://privacyportal-cdn.onetrust.com/storage-container/e3ab7adf-beb9-4769-844e-c1ec4e6d17bb/privacy-notices/415548d7-cfaa-47a2-ace9-5b3abcd07cfa/published/privacynotice.json",
+      "declaredPayloadDirectStatuses": [
+        404
+      ],
+      "renderProbe": {
+        "id": "47b982e5-4cd4-43db-828f-6fbd2995802e",
+        "status": 200,
+        "error": "TimeoutError",
+        "payloadResponses": [],
+        "rendered": [
+          {
+            "textLength": 0,
+            "headings": 0,
+            "tables": 0
+          }
+        ]
+      },
+      "followUp": "Verify an authoritative current notice or obtain a rendered document with separately retained publisher content before drafting a contract."
+    },
+    {
+      "id": "528f0dda-97b3-4b86-a62b-b44dcb2aface",
+      "company": "Coca Cola",
+      "name": "Cookie Notice",
+      "retrievalUrl": "https://datatrust.coca-cola.com/us/en/notices/cookie-notice",
+      "stagingObservedAt": "2026-11-30T08:53:02.587Z",
+      "stagingStatus": 200,
+      "stagingSha256": "ece1e1c1258463edaa6638d5d89fbe074ba3866554815583c290febd3bb240e5",
+      "stagingAge": null,
+      "extractionSha256": "d5ff1290a404dcbd3022dfcc9bffeaef466bba6ac9de55cc04f8794729337b63",
+      "extractedChars": 242,
+      "structuralIssues": [
+        "document_scope_unverified"
+      ],
+      "conclusion": "publisher_page_shell_without_legal_document",
+      "declaredPayload": "https://privacyportal-cdn.onetrust.com/storage-container/e3ab7adf-beb9-4769-844e-c1ec4e6d17bb/privacy-notices/0fa09e20-2c3d-40a2-8e13-fa0864ae23cd/published/privacynotice.json",
+      "declaredPayloadDirectStatuses": [
+        404
+      ],
+      "renderProbe": {
+        "id": "528f0dda-97b3-4b86-a62b-b44dcb2aface",
+        "status": 200,
+        "error": "TimeoutError",
+        "payloadResponses": [],
+        "rendered": [
+          {
+            "textLength": 0,
+            "headings": 0,
+            "tables": 0
+          }
+        ]
+      },
+      "followUp": "Verify an authoritative current notice or obtain a rendered document with separately retained publisher content before drafting a contract."
+    },
+    {
+      "id": "baafe256-b2ee-4e61-8150-a21123e4108e",
+      "company": "Klarna",
+      "name": "Referral Terms",
+      "retrievalUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/referral-general",
+      "stagingObservedAt": "2026-11-30T08:53:19.257Z",
+      "stagingStatus": 200,
+      "stagingSha256": "fdb97f0946f259b40eee84e694fe417242c4bd589658d347a9916e24e8d78b22",
+      "stagingAge": "69058",
+      "extractionSha256": "f8c0ea9f3ba20daaaaf7288713cc40708d8669b7e8077319f6aaecbbd518e425",
+      "extractedChars": 13264,
+      "structuralIssues": [
+        "document_header_metadata_unreviewed"
+      ],
+      "conclusion": "http_client_cache_variance",
+      "localCurlStatuses": [
+        404
+      ],
+      "stagingCurlStatuses": [
+        404
+      ],
+      "followUp": "Independently establish the active publisher version and URL identity before accepting the staging 200 representation."
+    },
+    {
+      "id": "e687d4ad-423e-4073-a236-362ca0e2c121",
+      "company": "Klarna",
+      "name": "Klarna Balance Agreement",
+      "retrievalUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/klarna-balance",
+      "stagingObservedAt": "2026-11-30T08:53:20.911Z",
+      "stagingStatus": 200,
+      "stagingSha256": "e6f05a8d4e460c24e569e8eb3f082b9e70230221482187c59d2473d5b606504b",
+      "stagingAge": "76281",
+      "extractionSha256": "44619acfc521bc1aaabb42ccbbdc4a50eb443dc40896694f31b0c559031bc19c",
+      "extractedChars": 21901,
+      "structuralIssues": [
+        "document_header_metadata_unreviewed"
+      ],
+      "conclusion": "registered_name_and_publisher_title_require_scope_review",
+      "observedPublisherTitle": "Klarna Personal Cashback Terms & Conditions",
+      "followUp": "Confirm whether the scope was renamed or now denotes a different agreement before accepting a contract change."
+    }
+  ],
+  "bluesky": [
+    {
+      "id": "4db9862f42b929e25d1c60ad",
+      "source": "https://bsky.social/about/support/privacy-policy",
+      "sourceSha256": "8c2d0e81832fe97f817f000af2b240e3125e28f5326ec61a063bee705c9ebc74",
+      "referenceSha256": "7777c9ffa2b5ef70382a5aa82a51c89c7ff0520de60ca1ef4a0c0d208762b301",
+      "publisherCopiesEqual": true,
+      "expectedDocumentSections": 18,
+      "expectedLinkOccurrences": 34,
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 199,
+      "observedUnits": 199,
+      "orderMatches": true,
+      "controls": {
+        "removedClauseHeld": true,
+        "lostLinkHeld": true,
+        "breadcrumbDriftHeld": true
+      }
+    },
+    {
+      "id": "bc56510937d65d6a807161c2",
+      "source": "https://bsky.social/about/support/tos",
+      "sourceSha256": "4d2be83dae78bb76247149c3357679557738379fb8ef3595bc01d6422acd855a",
+      "referenceSha256": "a2998339aa43a08c83b8f39752af02ba97c58097ab9d7b5cc562be4be6d3ad74",
+      "publisherCopiesEqual": true,
+      "expectedDocumentSections": 18,
+      "expectedLinkOccurrences": 46,
+      "eligible": true,
+      "reasons": [],
+      "expectedUnits": 165,
+      "observedUnits": 165,
+      "orderMatches": true,
+      "controls": {
+        "removedClauseHeld": true,
+        "lostLinkHeld": true,
+        "breadcrumbDriftHeld": true
+      }
+    }
+  ],
+  "draftArchiveSha256": "1bb335011b976875f7d925992a8f92ef78a8b704a6876a850b40f825af7f8dc4"
+}

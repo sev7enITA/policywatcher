@@ -1,0 +1,32 @@
+{
+  "runId": "d83bd56f-1a9e-4e2f-9bf1-081d3b983c85",
+  "elapsedMs": 4157,
+  "implementation": "af229ce02561477213444cb43ca95cb6653c1e8d287a658469a14cfde235e358",
+  "contractSha256": "1bb335011b976875f7d925992a8f92ef78a8b704a6876a850b40f825af7f8dc4",
+  "observations": [
+    {
+      "policyId": "4db9862f42b929e25d1c60ad",
+      "outcome": "confirmation_pending",
+      "reasons": [],
+      "status": 200,
+      "observedAt": "2026-11-30T09:12:43.846Z",
+      "verifiedEntitySha256": "8c2d0e81832fe97f817f000af2b240e3125e28f5326ec61a063bee705c9ebc74",
+      "coverage": "matched_reviewed_reference"
+    },
+    {
+      "policyId": "bc56510937d65d6a807161c2",
+      "outcome": "confirmation_pending",
+      "reasons": [],
+      "status": 200,
+      "observedAt": "2026-11-30T09:12:46.804Z",
+      "verifiedEntitySha256": "4d2be83dae78bb76247149c3357679557738379fb8ef3595bc01d6422acd855a",
+      "coverage": "matched_reviewed_reference"
+    }
+  ],
+  "effects": {
+    "changes": 0,
+    "snapshots": 0,
+    "outbox": 0,
+    "invocations": 0
+  }
+}

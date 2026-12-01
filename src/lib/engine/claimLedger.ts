@@ -1,3 +1,4 @@
+import { classifyLedgerClaim, reportOntology } from './ontologyReport';
 import { db } from '../db';
 import { digest } from './document';
 import { validateVerification, type ClaimSet, type ModelOutput, type Verification } from './claims';
@@ -90,5 +91,9 @@ export async function listClaimLedger(query: ClaimLedgerQuery = {}) {
     take: take + 1,
   });
   const items = rows.slice(0, take);
-  return { items, nextCursor: rows.length > take ? items[items.length - 1].id : null };
+  return {
+    items: items.map(item => ({ ...item, concepts: classifyLedgerClaim(item) })),
+    ontologyModelSha256: reportOntology.modelSha256,
+    nextCursor: rows.length > take ? items[items.length - 1].id : null,
+  };
 }

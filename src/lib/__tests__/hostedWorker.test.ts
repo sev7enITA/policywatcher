@@ -256,3 +256,20 @@ describe('hosted preview worker bootstrap and durable ownership', () => {
     expect(status.leader).toBeNull(); expect(JSON.stringify(status)).not.toContain('credential-sensitive-detail');
   });
 });
+
+it.each([null, JSON.stringify({ schema: 'pw-scan-channel-1', channel: 'engine6',
+  implementationHash: 'b'.repeat(64), executionMode: 'observe', notificationMode: 'silent' })])(
+  'preserves an unfinished run from another implementation before acquiring leadership', async metadata => {
+    const production = await import('../productionEngine');
+    const distribution = vi.spyOn(production, 'productionEngineDistribution').mockReturnValue(true);
+    const row = await database.engineRun.create({ data: { requestKey: crypto.randomUUID(), requestedBy: 'retained',
+      mode: 'observe', notificationMode: 'silent', selected: 1, status: 'queued', channelMetadataJson: metadata } });
+    try {
+      const { step } = await launch();
+      await until(async () => (await getHostedWorkerStatus()).local?.phase === 'failed');
+      expect((await getHostedWorkerStatus()).local?.lastError).toBe('hosted_worker_foreign_active_runs');
+      expect(step).not.toHaveBeenCalled();
+      expect(await database.engineOrigin.count()).toBe(0);
+      expect(await database.engineRun.findUniqueOrThrow({ where: { id: row.id } })).toEqual(row);
+    } finally { distribution.mockRestore(); await database.engineRun.delete({ where: { id: row.id } }); }
+  });

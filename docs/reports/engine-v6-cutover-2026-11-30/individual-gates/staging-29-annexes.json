@@ -1,0 +1,549 @@
+{
+  "runId": "ad18213a-5e81-4ec7-9fc5-680e733e2d6a",
+  "annexes": [
+    {
+      "policyId": "c51f6ead-7964-41b8-92cb-c4434ad524d5",
+      "company": "Amazon",
+      "linkedUrl": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+      "expectedSha256": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+      "sha256": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+      "bytesMatch": true,
+      "pages": [
+        {
+          "page": 1,
+          "backend": "pdfjs",
+          "textSha256": "3c1ebf58d12f42cff32a868cdaa8cb3ceee7d8b4aeb5cb6b60585c51ed3553fd",
+          "normalizedTextSha256": "0affdd233a113d528d20f611999870f78e9f45076a5382fb75099b3399079ddc",
+          "chars": 3072,
+          "widgetCount": 0
+        },
+        {
+          "page": 2,
+          "backend": "pdfjs",
+          "textSha256": "c08a9cbc2497d31c97a9747c22a3a6e3e3bf2f713abd07cb3ea2c2630fd13ba2",
+          "normalizedTextSha256": "4ec07b1972b91dcbecf0c6b02c7e3fd4712fa6766ab0c55e00d396c40dbdcf7b",
+          "chars": 3459,
+          "widgetCount": 0
+        },
+        {
+          "page": 3,
+          "backend": "pdfjs",
+          "textSha256": "10a05cac5e735b85d8f23093b1fd5565dff6930e2eec07f2333cbc3ddfb1d55b",
+          "normalizedTextSha256": "f2fed8b483f0f8e68e96bf8f4bc5a4ef87eb2f5e89bfde5f0b7046115ae7f461",
+          "chars": 3447,
+          "widgetCount": 0
+        },
+        {
+          "page": 4,
+          "backend": "pdfjs",
+          "textSha256": "e1f615fcfdf7240d052c7a93a080f7dd750ea9c361f5e57fd5c0bc4aa45d8a79",
+          "normalizedTextSha256": "fee34d2e8b5f6637e3d9cbeb95c0bce1d60fc0d36705ac3e2e7cf615df8e3f6e",
+          "chars": 3545,
+          "widgetCount": 0
+        },
+        {
+          "page": 5,
+          "backend": "pdfjs",
+          "textSha256": "1a393b70efcf160ac93c23c7737ae8f0e2a0bed373f77e2ddb2d36791864cc89",
+          "normalizedTextSha256": "190574e98ec1e8e6ffda789dfb4074a6aac412256cbf69fa74004cd7dccaf9d9",
+          "chars": 3794,
+          "widgetCount": 0
+        },
+        {
+          "page": 6,
+          "backend": "pdfjs",
+          "textSha256": "3e290e0cc61e428d24660571968d7a74f2b87f44fb75fc9a2ee6f3023edc0d0d",
+          "normalizedTextSha256": "19a60262b84d73113089c96891d031534da1993599287b47ef001af822a65ea6",
+          "chars": 3382,
+          "widgetCount": 0
+        },
+        {
+          "page": 7,
+          "backend": "pdfjs",
+          "textSha256": "eb5f7bffc2849b5552cc46ba4938b982ed2d9e7e00eda2458fcd9bb005a716c4",
+          "normalizedTextSha256": "3fd68275ee4356c8ea8d674cc56668bf9561fe22eb4628eaf5397acb05575b11",
+          "chars": 1127,
+          "widgetCount": 0
+        },
+        {
+          "page": 8,
+          "backend": "pdfjs",
+          "textSha256": "ef56ad68a3cbfeaced97af88016c8886cab99259bbc73e7b226dfe38a2b5523e",
+          "normalizedTextSha256": "e83dd8e98112ff78f44e6f0b16af8da1a204f40987ebac1e49adbdc6223be70a",
+          "chars": 3423,
+          "widgetCount": 0
+        },
+        {
+          "page": 9,
+          "backend": "pdfjs",
+          "textSha256": "42bbbc16f2f6c6bdfba0795cc96775670e44cb6aeab5947090e8d9402abd9904",
+          "normalizedTextSha256": "16d01e943c9106b6630f5a3bd3c011d4a1778e77f81c9a388f37bf8bbe53486b",
+          "chars": 3413,
+          "widgetCount": 0
+        },
+        {
+          "page": 10,
+          "backend": "pdfjs",
+          "textSha256": "9f0578b6d0e784b4414548c901cedd323b573ec3b99caa3184dcade959677a8a",
+          "normalizedTextSha256": "ae56154548a5414c0f42156de32e3e8ce82d6a54fe21704b79fb524af79db270",
+          "chars": 365,
+          "widgetCount": 0
+        }
+      ],
+      "widgetCount": 0,
+      "extractionIssues": [],
+      "coverageReceipts": [
+        {
+          "id": "annex-1",
+          "state": "matched",
+          "reasons": []
+        }
+      ],
+      "policyOutcome": "confirmation_pending"
+    },
+    {
+      "policyId": "f4168900-e4f5-4f91-b69d-9127a145335c",
+      "company": "Klarna",
+      "linkedUrl": "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf",
+      "expectedSha256": "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764",
+      "sha256": "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764",
+      "bytesMatch": true,
+      "pages": [
+        {
+          "page": 1,
+          "backend": "pdfium",
+          "textSha256": "a95ecaae240c76becc9fa0b1c0447f3565756b99e468456eb097bc891da8a4af",
+          "normalizedTextSha256": "bed198a340d46774480352cfc1b9df032078be721d623066252c9418540be117",
+          "chars": 1456,
+          "widgetCount": 0
+        }
+      ],
+      "widgetCount": 0,
+      "extractionIssues": [],
+      "coverageReceipts": [
+        {
+          "id": "annex-1",
+          "state": "matched",
+          "reasons": []
+        }
+      ],
+      "policyOutcome": "confirmation_pending"
+    },
+    {
+      "policyId": "7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc",
+      "company": "OpenAI",
+      "linkedUrl": "https://cdn.openai.com/osa/security-measures.pdf",
+      "expectedSha256": "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe",
+      "sha256": "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe",
+      "bytesMatch": true,
+      "pages": [
+        {
+          "page": 1,
+          "backend": "pdfjs",
+          "textSha256": "a8b1e3d788fe441a312a2b60f27208fb0e0c30ba1d1d2a48197f8ef936b75155",
+          "normalizedTextSha256": "18ba6cb8f991146b8e7b0bfba5b07831ef2849cf6eb9ebc2002aa714c861a4da",
+          "chars": 3525,
+          "widgetCount": 0
+        },
+        {
+          "page": 2,
+          "backend": "pdfjs",
+          "textSha256": "387b53ddf72d1a422ede75db537d65b3b0d43c67fb0ab3b0c4b24545bf9454ff",
+          "normalizedTextSha256": "7ffe7a96715cc33bc3d87631df06f64b6b360b54186b44ccc3b2e40c53d91713",
+          "chars": 3341,
+          "widgetCount": 0
+        },
+        {
+          "page": 3,
+          "backend": "pdfjs",
+          "textSha256": "632c0c1b24efbc4689508eef5c8a7f56b598cdf6c81f6edd0bca2ddb05f91737",
+          "normalizedTextSha256": "d282f8aca5eea0e0580bb1f2426faf797c923329f611e88b20874fa93372b774",
+          "chars": 1614,
+          "widgetCount": 0
+        }
+      ],
+      "widgetCount": 0,
+      "extractionIssues": [],
+      "coverageReceipts": [
+        {
+          "id": "annex-1",
+          "state": "matched",
+          "reasons": []
+        }
+      ],
+      "policyOutcome": "confirmation_pending"
+    },
+    {
+      "policyId": "5ee82ff93af632a20861dd4",
+      "company": "Atlassian",
+      "linkedUrl": "https://wac-cdn.atlassian.com/dam/jcr:2e292e18-e0a9-493d-84b6-162bc8c4eec8/Atlassian_EU%20SCCs_SIGNED_April%202024.pdf?cdnVersion=3703",
+      "expectedSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+      "sha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+      "bytesMatch": true,
+      "pages": [
+        {
+          "page": 1,
+          "backend": "pdfjs",
+          "textSha256": "6720135e4468b82dbdf0d1bfb65231370619c1f9da7e603dc0c012209c5fb9e5",
+          "normalizedTextSha256": "432b7846146ce7ccf0ad84668470f70be64aa9c91c630e8e7284cee0459a5489",
+          "chars": 4616,
+          "widgetCount": 1
+        },
+        {
+          "page": 2,
+          "backend": "pdfjs",
+          "textSha256": "41eaba5d6bfef84452e16a4fc121f2933fd0619d73ff80db09e334e10857dcc0",
+          "normalizedTextSha256": "a9c8f3257a4ab23540126ae404a4b61b095be3a43c9c20982af5b1b17c594a1f",
+          "chars": 2573,
+          "widgetCount": 1
+        },
+        {
+          "page": 3,
+          "backend": "pdfjs",
+          "textSha256": "ac8361e1cf09923583467734740e1729ad0cdc96157cd5e8dece9a9cd21ffdda",
+          "normalizedTextSha256": "527bfd6ad9cb0d9248c68bb6a3761476186a3484ba38c6b22d84551fa60996f8",
+          "chars": 4696,
+          "widgetCount": 1
+        },
+        {
+          "page": 4,
+          "backend": "pdfjs",
+          "textSha256": "480ae9fd2f0d1315c662797f0a2927348d86db127ca899361f71f7b2a4b10393",
+          "normalizedTextSha256": "bf4d21d9a04b00af9f8676c7d97518b32e868fb34e838df0b1779e8f1e6792b4",
+          "chars": 5404,
+          "widgetCount": 1
+        },
+        {
+          "page": 5,
+          "backend": "pdfjs",
+          "textSha256": "603d89cb4961aa365c55071d215c550a9c59a1a54453499edf2ff8ccc912dfd9",
+          "normalizedTextSha256": "26d777ab1c5da55b0bd434f20cb52758608f51753eee8f8bf618a91847d602c7",
+          "chars": 5479,
+          "widgetCount": 1
+        },
+        {
+          "page": 6,
+          "backend": "pdfjs",
+          "textSha256": "73b737fd8581a4b2d456d702864e4d72b89a9ae28a0aba535eaf2efe45ab7eec",
+          "normalizedTextSha256": "fe7e799b3774164bca022ba02c54d6e1e9757406e1e9c7ce45a3a96471c3b19b",
+          "chars": 5171,
+          "widgetCount": 1
+        },
+        {
+          "page": 7,
+          "backend": "pdfjs",
+          "textSha256": "f4879b52786407e1c78a6c51576eb23648c2df2e54813e39dedd11b15b142211",
+          "normalizedTextSha256": "630cb1e51cce2e90002d7e3f3b05e540a297259c9b9419e507ed837c9509256e",
+          "chars": 5897,
+          "widgetCount": 1
+        },
+        {
+          "page": 8,
+          "backend": "pdfjs",
+          "textSha256": "f13a5fd7d8b59d9dad028d391d631ed1e8f4e42b3a390901311d0748c7104e14",
+          "normalizedTextSha256": "219376847f1dc271ab308d59ba81b83cebcbad67145069270c04dd11f6130578",
+          "chars": 4683,
+          "widgetCount": 1
+        },
+        {
+          "page": 9,
+          "backend": "pdfjs",
+          "textSha256": "2c6782c8cbecd0fbebb1b5d8b9ab3218f166d498610898cacf9574b0487aa010",
+          "normalizedTextSha256": "36a33a4acfc33a50c4970cad388f26a4ff28b339fb10518403c04b6d72e01792",
+          "chars": 6442,
+          "widgetCount": 1
+        },
+        {
+          "page": 10,
+          "backend": "pdfjs",
+          "textSha256": "254209d6609ed33c0966fe0f99c2cf130c09ddb60f8efdab8ba967a597a1f2eb",
+          "normalizedTextSha256": "62991f804f32469bb1629b6d7d2ba0011abb83e8322bde74e8c39a0434283c17",
+          "chars": 5325,
+          "widgetCount": 1
+        },
+        {
+          "page": 11,
+          "backend": "pdfjs",
+          "textSha256": "ef7776e49f6f85e02c18af2eb20fb6d2987d1e26bf12a7f9e78b9bcc5135084f",
+          "normalizedTextSha256": "290101bf5ef622850c8f6eafc2c83bf016d12c247388a40e9619487661b35ea9",
+          "chars": 4114,
+          "widgetCount": 1
+        },
+        {
+          "page": 12,
+          "backend": "pdfjs",
+          "textSha256": "0f4b6053ea189791d5036cc09360dc43adc89c986f1972ed9060ad4a18d70dd8",
+          "normalizedTextSha256": "adc8f0f89485020b99b6742423204bdf43dd28158b4b5dfafd231a47eddadefe",
+          "chars": 4781,
+          "widgetCount": 1
+        },
+        {
+          "page": 13,
+          "backend": "pdfjs",
+          "textSha256": "37a105c886f98e271c81b8525bbaaed6e2871d30707e48af1c78296b2b11c19c",
+          "normalizedTextSha256": "42dcd8a064a87f0b47ec135b53647db6db976bbf230224520658fa094825930d",
+          "chars": 6263,
+          "widgetCount": 1
+        },
+        {
+          "page": 14,
+          "backend": "pdfjs",
+          "textSha256": "9c63ec43725acfac5a8e9951c51feb4b61207ad12934c907df71939753fa45c0",
+          "normalizedTextSha256": "7fa6d3f8f6ef3aa1499edca455c483ef9cdfbef58bd3a4363bba2e70cb5d944f",
+          "chars": 5497,
+          "widgetCount": 1
+        },
+        {
+          "page": 15,
+          "backend": "pdfjs",
+          "textSha256": "b67060233acf4c46f1dc97ffdc90ec78c3b74f9ff83bdb3ff10fb8cb5af48bf7",
+          "normalizedTextSha256": "9533a060f53105112403e68225053e0bb4207209604bdf4e4f860422ec3b7864",
+          "chars": 1486,
+          "widgetCount": 1
+        },
+        {
+          "page": 16,
+          "backend": "pdfjs",
+          "textSha256": "4e3f9fc7a3890faa2bec45dc479448232e58967d9d95a7494762bdd8a8f34070",
+          "normalizedTextSha256": "9927386bf948d76e105d889f473d483c23e2853014c3ba74782b08cf60a103a6",
+          "chars": 1183,
+          "widgetCount": 1
+        },
+        {
+          "page": 17,
+          "backend": "pdfjs",
+          "textSha256": "028a6525dc047376cdb57fdd6547d242c9e5e321b48748dbc5aeec863b0de8e3",
+          "normalizedTextSha256": "18dd13ca773d61c02aa94bc69819d15b18675ee095d67f256a722733b3be60b5",
+          "chars": 1914,
+          "widgetCount": 7
+        },
+        {
+          "page": 18,
+          "backend": "pdfjs",
+          "textSha256": "07248acc52a3d7147d4cad13ca0626f2ca2d25fd41cf786ce1f102f8b174c0b4",
+          "normalizedTextSha256": "a6520f7d5c73667ba2465638e2a83ba47305de1c9a522d0a62a15ce2ade8a2f5",
+          "chars": 651,
+          "widgetCount": 1
+        },
+        {
+          "page": 19,
+          "backend": "pdfjs",
+          "textSha256": "d5aff661c2bcb43ba7700041abbc807247bab311770856230c130604c2bd75b1",
+          "normalizedTextSha256": "c236f7cd129134082de53afdff209255702850c9853985f88377c44d06794dee",
+          "chars": 438,
+          "widgetCount": 1
+        },
+        {
+          "page": 20,
+          "backend": "pdfjs",
+          "textSha256": "8be5d893dcae0f6b5c5756f4d6885f26f2c1000966b8bd45629c4cc3b1fba2a6",
+          "normalizedTextSha256": "8367cc2cdf5909cc58ee44124f64ae4028dd52292f16d914ebbd132628683da6",
+          "chars": 333,
+          "widgetCount": 1
+        }
+      ],
+      "widgetCount": 26,
+      "extractionIssues": [
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_line_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed",
+        "pdf_widget_reading_order_unreviewed"
+      ],
+      "coverageReceipts": [
+        {
+          "id": "annex-1",
+          "state": "mismatch",
+          "reasons": [
+            "attachment_extraction_unverified",
+            "attachment_extraction_coverage_mismatch"
+          ]
+        }
+      ],
+      "policyOutcome": "review"
+    },
+    {
+      "policyId": "a8ab06701346a8d60eff923",
+      "company": "Salesforce",
+      "linkedUrl": "https://www.salesforce.com/content/dam/web/en_us/www/documents/legal/Agreements/data-processing-addendum.pdf",
+      "expectedSha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+      "sha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+      "bytesMatch": true,
+      "pages": [
+        {
+          "page": 1,
+          "backend": "pdfjs",
+          "textSha256": "4d37e13990a18d3fc12a9754cc12d2333932e1e938a8ba0f03bde291459ce52f",
+          "normalizedTextSha256": "15ef7327470265d313839293236a4555044650fa15c95cb08e7364b6b14ce125",
+          "chars": 3758,
+          "widgetCount": 0
+        },
+        {
+          "page": 2,
+          "backend": "pdfjs",
+          "textSha256": "f069ab50feb0b69a6ce1e1c8a60be68d9431d05fa12455c3aa3ff0cb50449aa7",
+          "normalizedTextSha256": "58ef6eab9a597827c1cab1f41637606083ea7604157fbb155bd56376ec9c09de",
+          "chars": 4529,
+          "widgetCount": 0
+        },
+        {
+          "page": 3,
+          "backend": "pdfjs",
+          "textSha256": "4f356f9ac49b3d7901c991f21bfcb5531be18f01d85581dec9e481a1bbf0fc13",
+          "normalizedTextSha256": "2dcca539478d87e7a987dcd1392693b250c600e903507ee94eebf99746260996",
+          "chars": 5744,
+          "widgetCount": 0
+        },
+        {
+          "page": 4,
+          "backend": "pdfjs",
+          "textSha256": "45a4298ec2c72ba0b206a88b09b3fd625a9c454de4b24dd919ee98e95d4b2054",
+          "normalizedTextSha256": "4b76f64db9080fd51bea38256eca84445e5769e6d20d05de2b09261d82e172fc",
+          "chars": 5172,
+          "widgetCount": 0
+        },
+        {
+          "page": 5,
+          "backend": "pdfjs",
+          "textSha256": "108d7a492dc0165a144b985fd6ab4a33fa679f9d2c4a108cda7b5355d9029c5c",
+          "normalizedTextSha256": "d17cad6a1d5f79e3705f54e50ade6105ccdba731176086dba451d7f1d1ad8be0",
+          "chars": 5086,
+          "widgetCount": 0
+        },
+        {
+          "page": 6,
+          "backend": "pdfjs",
+          "textSha256": "cc0c0d10924fe785cc87bd4c9544808379c1173d8ade3f9d2a8d2d6c2e4d8eb4",
+          "normalizedTextSha256": "8f8f790bcac22404046057a37eb6f7e2bc5afb20ddbe6a23b4f413b380e35f9e",
+          "chars": 4221,
+          "widgetCount": 0
+        },
+        {
+          "page": 7,
+          "backend": "pdfjs",
+          "textSha256": "f8babb6ff2825a95705e161b7a6cb4f9ded66b475e32c1990f627db04d734d52",
+          "normalizedTextSha256": "9b033e7aacaaa967eeac6e3ae10bd4ea657036a0cebe61dc6f302b5f7f77bc1d",
+          "chars": 2396,
+          "widgetCount": 0
+        },
+        {
+          "page": 8,
+          "backend": "pdfjs",
+          "textSha256": "6a81fe4372399e0de684a6fabb59cdeff6f901a5460837ef51f4251cfbfb05c5",
+          "normalizedTextSha256": "4e8c4d2cbdd20c33e8f50bb18738abf542b76cbcb6a34fb4938f54162e4f14d1",
+          "chars": 2250,
+          "widgetCount": 0
+        },
+        {
+          "page": 9,
+          "backend": "pdfjs",
+          "textSha256": "7b82e4ea3e6e201a3580cbe600f2ebf14f4efa9934a86b94ee543099236ece06",
+          "normalizedTextSha256": "5534f154504300cfd212ab1a806c6f7599014b309dca0881d82e35d254a86afe",
+          "chars": 2340,
+          "widgetCount": 0
+        },
+        {
+          "page": 10,
+          "backend": "pdfjs",
+          "textSha256": "3b489c42cd07bcb7e022cd1064cfe067ea106969f4b46edadf3929ed4d0f62b2",
+          "normalizedTextSha256": "6c3bcac811fe54636e239de712add2f00edb4c6e868d2fee80edff296e2fa1bf",
+          "chars": 2347,
+          "widgetCount": 0
+        },
+        {
+          "page": 11,
+          "backend": "pdfjs",
+          "textSha256": "7a0450a73441b7793a260b0cd44cc9d7767a37f7782d8c1008933be30d442528",
+          "normalizedTextSha256": "dc33484509150bd5323e4736f07157a94ed1a1e59d0559f5c7e6c18c9ff30849",
+          "chars": 522,
+          "widgetCount": 0
+        },
+        {
+          "page": 12,
+          "backend": "pdfjs",
+          "textSha256": "44951c9a43e13c594cbf0d3adfe4dafc4ac95c79989676916e0e366f65e1afa4",
+          "normalizedTextSha256": "282afb450021577595f55b5f751af81134a6eaa2cc6ab6a76da53ae6b0bbec57",
+          "chars": 5299,
+          "widgetCount": 0
+        },
+        {
+          "page": 13,
+          "backend": "pdfjs",
+          "textSha256": "b3f109d14e87dba45bf6be8f591068a3bdd127466ef11aabf498276feafafbf3",
+          "normalizedTextSha256": "b3e2201f87dc98455c15d14e2fa40b6f66f44277be0f7f6bdd0f2d332ab498ec",
+          "chars": 5234,
+          "widgetCount": 0
+        },
+        {
+          "page": 14,
+          "backend": "pdfjs",
+          "textSha256": "6e6177fc673e17581e7ad49ebc27ddd019eee63b05e745da339f52f9ba820c98",
+          "normalizedTextSha256": "161e16ebed0e32ccad33ee53d08f2053362f4f43283f70d0168df168ccbab9a8",
+          "chars": 1443,
+          "widgetCount": 0
+        },
+        {
+          "page": 15,
+          "backend": "pdfjs",
+          "textSha256": "177b186301214041b54bf9a63973d6ab94e2a93579a026ff526e3825e57a8b08",
+          "normalizedTextSha256": "326ddaca943eb42f49f518028fdc3e7756ed1ea14846ea5e602e1c7ae71b7f48",
+          "chars": 2406,
+          "widgetCount": 0
+        },
+        {
+          "page": 16,
+          "backend": "pdfjs",
+          "textSha256": "5690a027c9a97e459c3d2f82a1e49f871056be87acb597ef7e6a78abe27e386c",
+          "normalizedTextSha256": "4cf3f5353de6eb20898a3d759f0345fb7f8499f3469e264a04c49c35e9fe94d9",
+          "chars": 3185,
+          "widgetCount": 0
+        },
+        {
+          "page": 17,
+          "backend": "pdfjs",
+          "textSha256": "6668af96a1856c98d7a45e5e0cc0db79cd57ef3a963e7cddf26c76a260733586",
+          "normalizedTextSha256": "ae0f5da0402f069a630bcbfd635aa7a031eaac33614c9ced7a7c6ac03ef53991",
+          "chars": 509,
+          "widgetCount": 0
+        }
+      ],
+      "widgetCount": 0,
+      "extractionIssues": [
+        "pdf_line_order_unreviewed",
+        "pdf_line_order_unreviewed",
+        "pdf_line_order_unreviewed",
+        "pdf_line_order_unreviewed",
+        "pdf_line_order_unreviewed",
+        "pdf_line_order_unreviewed",
+        "pdf_line_order_unreviewed"
+      ],
+      "coverageReceipts": [
+        {
+          "id": "annex-1",
+          "state": "mismatch",
+          "reasons": [
+            "attachment_extraction_unverified",
+            "attachment_extraction_coverage_mismatch"
+          ]
+        }
+      ],
+      "policyOutcome": "review"
+    }
+  ]
+}

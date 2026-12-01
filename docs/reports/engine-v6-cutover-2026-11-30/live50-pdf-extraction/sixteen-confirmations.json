@@ -1,0 +1,511 @@
+{
+  "implementation": "2734fa325d35288a9422343291082e949d7b69c7fd979ff14d2fa12e96b71d3d",
+  "firstRun": "991c677c-b267-41be-af23-5a5abd29141f",
+  "secondRun": "47aee992-4adb-47ab-87f6-7293508953af",
+  "verifiedConfirmations": 16,
+  "policies": [
+    {
+      "sourceUrl": "https://openai.com/policies/service-terms/",
+      "policyId": "11971ce4-bec9-4aef-ba32-8f79de72e4b7",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3709.762,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:46:36.113Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/service-terms/",
+        "artifactId": "5e160258188a8ac5e62bc7f91864455532c5e0bf45a653cdebbcc192baeb871d",
+        "documentSha256": "8a31e6973e346d17bd66c00cdaa154c402043519cb12ffc5ba41c07b9b2882c7",
+        "entitySha256": "219069d1da1a0c4e7b3b86ebcf8cae02dd96ea41aebc092bf5faf38ca59ba389",
+        "profileHash": "04ec78fa1c881a2e3090e33bee01546e2f9dced7a1529f654106bfadbe55ec16",
+        "contractHash": "5ea4dfcf8ac7b0a7438aa8754d0c59202cf0746268074038bad1fa7fe89c4014"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:25.875Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/service-terms/",
+        "artifactId": "31c8143ed175c4a74f9dc9f6f12d0ec118ea4180bce9e98d072071ff389286a8",
+        "documentSha256": "8a31e6973e346d17bd66c00cdaa154c402043519cb12ffc5ba41c07b9b2882c7",
+        "entitySha256": "16e52705c3364eb417aa5d39e6b155fb29e7db62f3f62df251689c90c6c0aab1",
+        "profileHash": "04ec78fa1c881a2e3090e33bee01546e2f9dced7a1529f654106bfadbe55ec16",
+        "contractHash": "5ea4dfcf8ac7b0a7438aa8754d0c59202cf0746268074038bad1fa7fe89c4014"
+      }
+    },
+    {
+      "sourceUrl": "https://support.google.com/waze/answer/12075406?hl=en",
+      "policyId": "48689e5c-7596-463e-a5e5-b62cb376cb1a",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3685.772,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:01.516Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://support.google.com/waze/answer/12075406?hl=en",
+        "artifactId": "827473e336949850524baccb34c5c9db6893ec33a0356d282e462cf1760cac45",
+        "documentSha256": "7d83b37c69993c654db7c14d2f5850314adb3408ce183b3eee242db52e9e5994",
+        "entitySha256": "65052c2e58ca3f25a13c91dc720ed921486f40edbc73d3cfe7d31481dd490dfb",
+        "profileHash": "06af22571a79a9b7b68a17bd0dd2b45859d6d3a0c4fa24a6cc6c5ac738ba22ab",
+        "contractHash": "8096ced014cf503455beef572fc6bd89870bcac265e9b3ff3cf0c5925de48ff9"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:27.288Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://support.google.com/waze/answer/12075406?hl=en",
+        "artifactId": "8c95c9854231093f7f4ca0be79a0e5a0b1a74bbe237e676d7e795cee8c7f22f4",
+        "documentSha256": "7d83b37c69993c654db7c14d2f5850314adb3408ce183b3eee242db52e9e5994",
+        "entitySha256": "ce1d83e50366d2f8412370f49ef4fc8ec4535244043781c678bf989a51126d87",
+        "profileHash": "06af22571a79a9b7b68a17bd0dd2b45859d6d3a0c4fa24a6cc6c5ac738ba22ab",
+        "contractHash": "8096ced014cf503455beef572fc6bd89870bcac265e9b3ff3cf0c5925de48ff9"
+      }
+    },
+    {
+      "sourceUrl": "https://openai.com/policies/data-processing-addendum/",
+      "policyId": "489ce448-2147-45ed-aecf-6468f2ca3d22",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3684.599,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:05.475Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/data-processing-addendum/",
+        "artifactId": "a4182174a9e2ba306a507c56fcbeb532011080d129677a8545860eb1b9cbf678",
+        "documentSha256": "7fee56973736cd2496f2d1b3efe218bc8778b007c8d84afa28d76dcd60ed66fd",
+        "entitySha256": "b3ed732c9818d412fe4330de93826ba76fcd6db8069421f0bde5d53d701d85f9",
+        "profileHash": "2c9787239eb8995476cea216c783ece495f7d5b324c2f1c0c4b3619defebe53e",
+        "contractHash": "5622952502bb7326563379195bfd0c7697333ddd4700d046bb61aa3feb77424d"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:30.074Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/data-processing-addendum/",
+        "artifactId": "e1b026e48265a671d52d17a14114e7d97519c545653d98b6a2d67b54820a91bf",
+        "documentSha256": "7fee56973736cd2496f2d1b3efe218bc8778b007c8d84afa28d76dcd60ed66fd",
+        "entitySha256": "b8a7e39d657ebc5f9d2efdd39947610fd45c831d00535b40a636ed8114f4e5ee",
+        "profileHash": "2c9787239eb8995476cea216c783ece495f7d5b324c2f1c0c4b3619defebe53e",
+        "contractHash": "5622952502bb7326563379195bfd0c7697333ddd4700d046bb61aa3feb77424d"
+      }
+    },
+    {
+      "sourceUrl": "https://aws.amazon.com/terms/",
+      "policyId": "4b62f7a4-dd92-40c5-b852-371572a636aa",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3678.545,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:12.326Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/terms/",
+        "artifactId": "ccdaa411c472f1833a70ef447dc66cd5c3b86e061868ee92a7a1f1436dc16083",
+        "documentSha256": "e2c8c94eaff4b74f6b41b12f15912d026f4a58872056686431917fb1bdf7d4d6",
+        "entitySha256": "deaddf4c533c629fe742e4940fa90bd52c74d8a1de36c9ad6094f830c36d1e26",
+        "profileHash": "62da37d20280fe531d817da828ba1ef75635285d1255c5916d65bc4826f6b9f1",
+        "contractHash": "59c103549d6b9f4789c25b74ba601c666df6ca0cc573a695e8f0a82e09cd8e0f"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:30.871Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/terms/",
+        "artifactId": "11f62b63aa443810b1965fbc50446bc6540578045525dbafdd6d411f6c4726fc",
+        "documentSha256": "e2c8c94eaff4b74f6b41b12f15912d026f4a58872056686431917fb1bdf7d4d6",
+        "entitySha256": "d17151df35b20b82709a459bad59439f5dabcbf5c85cff6d7cd65d219494d584",
+        "profileHash": "62da37d20280fe531d817da828ba1ef75635285d1255c5916d65bc4826f6b9f1",
+        "contractHash": "59c103549d6b9f4789c25b74ba601c666df6ca0cc573a695e8f0a82e09cd8e0f"
+      }
+    },
+    {
+      "sourceUrl": "https://aws.amazon.com/aup/",
+      "policyId": "632b2a6d-253e-4721-b4e4-432d4d3f5795",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3662.514,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:31.494Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/aup/",
+        "artifactId": "d944d74b19dc18cdf96d210effc98f01c34d630178a088e599a324126c736a46",
+        "documentSha256": "143a1cf6b9fd04ae3aabe1967026587fb9a3248b46ad817bad7086b3e6a36877",
+        "entitySha256": "c2152a3c1c11b594f024e69dd7a072622dc18af3fb9b3c6882b39bbd29490d8d",
+        "profileHash": "4a57b988f24281f51d8cdb6ca4e75aedd5ee1c06203f6278b9884641f7daa525",
+        "contractHash": "5ceac77c5cfc733163cd8dad44fedd2055c17f106d1f54d1cb80698623cc2d32"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:34.008Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/aup/",
+        "artifactId": "4b266d43a3eec0a91ba2febc4a8d1ca431fe47a9b16d3e271460c2ce2c1d3ebd",
+        "documentSha256": "143a1cf6b9fd04ae3aabe1967026587fb9a3248b46ad817bad7086b3e6a36877",
+        "entitySha256": "9d0e2fac0accb919764305ae473f924f6807e55f5cd7c1ae7256cf8d5f95aa76",
+        "profileHash": "4a57b988f24281f51d8cdb6ca4e75aedd5ee1c06203f6278b9884641f7daa525",
+        "contractHash": "5ceac77c5cfc733163cd8dad44fedd2055c17f106d1f54d1cb80698623cc2d32"
+      }
+    },
+    {
+      "sourceUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+      "policyId": "77eeaf0f-90a2-43c8-bc82-be7e2473c825",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3651.464,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:40.031Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+        "artifactId": "8b70539bc33dac7862ffb0e03c6a3c29f14f2d2a83b7afaa53053c325c36f081",
+        "documentSha256": "a70a7da3da63ab0c614f7c0fd89c638de4d8a84ca24075b581eec75c849acf0a",
+        "entitySha256": "736f469a89c38c581d8c40afd1f3a39f5592d3aaecba928c8ff72d1575f200e2",
+        "profileHash": "377570783db4ea177b2a827b2a494c00d5719b634b605f00b33ef8637d803855",
+        "contractHash": "050881324b7020fcd00d97f79c48efb9e37f13f79ff00598154b1efda9b10adb"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:31.495Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+        "artifactId": "3cc4ae0d8683104d7c43546abaa80f9cc1a91b8faa03d3f39bc6fa7068d21542",
+        "documentSha256": "a70a7da3da63ab0c614f7c0fd89c638de4d8a84ca24075b581eec75c849acf0a",
+        "entitySha256": "c2892ab2979441fc5f3aca5e533d76518f72f190e15ffc35319a09ae4b32d144",
+        "profileHash": "377570783db4ea177b2a827b2a494c00d5719b634b605f00b33ef8637d803855",
+        "contractHash": "050881324b7020fcd00d97f79c48efb9e37f13f79ff00598154b1efda9b10adb"
+      }
+    },
+    {
+      "sourceUrl": "https://wise.com/gb/legal/terms-of-use-business",
+      "policyId": "76eb9c5b-4972-4363-a9c4-d4e07ffb6ce2",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3651.287,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:40.721Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://wise.com/gb/legal/terms-of-use-business",
+        "artifactId": "9773bfc414059237f9739ffa1fc093f1c358d4b8a203a0168dd3d7022851b1a0",
+        "documentSha256": "94fce81b44ffd1bb632e966f8abed643f7c1bdac7505d544d4270b07cad1fa87",
+        "entitySha256": "ddfcbd14ce2950f65e2254f1b48879012dd0e15a36034b7f3a783582af69b7fa",
+        "profileHash": "bded3d22e5dfb1b2ed254124be47f497ff337cadb8688f54705fdc022923f5d3",
+        "contractHash": "e845299e085f6e1730861c5b81b9ef21dc363ec5f4e3597707d2faddd8929744"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:32.008Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://wise.com/gb/legal/terms-of-use-business",
+        "artifactId": "16e50a0f9d17ab0f95f5351c4b1ff35c4acf54f23152c7c642dec8f6ca4cdea6",
+        "documentSha256": "94fce81b44ffd1bb632e966f8abed643f7c1bdac7505d544d4270b07cad1fa87",
+        "entitySha256": "2e222aa480342c8b50eb229fdf267681a444afa0475609518864c113fda880c2",
+        "profileHash": "bded3d22e5dfb1b2ed254124be47f497ff337cadb8688f54705fdc022923f5d3",
+        "contractHash": "e845299e085f6e1730861c5b81b9ef21dc363ec5f4e3597707d2faddd8929744"
+      }
+    },
+    {
+      "sourceUrl": "https://www.cloudflare.com/cloudflare-customer-dpa/",
+      "policyId": "8663956e47a09928e36c228",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3644.066,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:50.677Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.cloudflare.com/cloudflare-customer-dpa/",
+        "artifactId": "f14eb3ada1e89e7dfb1fb0509a85abf29c0ec3656ea1212d0aa5e39b8010f8f4",
+        "documentSha256": "893b807b5f4c67e1c19dae534baddce263dc2c23ab96ebd68b102e17c832ca9d",
+        "entitySha256": "2b52471eb2185f54224874187f7454d27e93aefb9d0fa2b125d264aea031d7a8",
+        "profileHash": "d422d43f381a11f10cca9ceffa023036dc2aeb17b9f4902cbb3f05b2a53ac0c2",
+        "contractHash": "6e383251ce84a2d78755d5a55d878b943eb1753ef293c48748f59afa4c03d549"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:34.743Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.cloudflare.com/cloudflare-customer-dpa/",
+        "artifactId": "c3bd3af36737171a73a419c1e0e896802f8cbea50a067178028d2728dea3499d",
+        "documentSha256": "893b807b5f4c67e1c19dae534baddce263dc2c23ab96ebd68b102e17c832ca9d",
+        "entitySha256": "d42d27ed2ca1f6963265c5685f134b61233347ec31b69fa8cb78e52a90f082a7",
+        "profileHash": "d422d43f381a11f10cca9ceffa023036dc2aeb17b9f4902cbb3f05b2a53ac0c2",
+        "contractHash": "6e383251ce84a2d78755d5a55d878b943eb1753ef293c48748f59afa4c03d549"
+      }
+    },
+    {
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms",
+      "policyId": "9191b215-1443-448b-b0c3-cb0739367fc2",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3645.047,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:51.650Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms",
+        "artifactId": "bf8bd71e193c7a2210ace7c30cf98495822e8c442f09b0ab01b171d6d502f83f",
+        "documentSha256": "9870777d482958969d8a2f59bb89c358eecff32d8afeb02e9ea61763ca791b04",
+        "entitySha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "profileHash": "7019a780a2f4e7199e0f2d142e55fe1460745399690a4caa56115ebdd56a05cb",
+        "contractHash": "38143ad8b26593f484543f109f703711d071e59a757f6bc44e8c45b342b0942d"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:36.697Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms",
+        "artifactId": "9ead38a2c26facd32a4b8a6f376c527fce35c34ec34ec1cc5d696c2b158aa7c2",
+        "documentSha256": "9870777d482958969d8a2f59bb89c358eecff32d8afeb02e9ea61763ca791b04",
+        "entitySha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "profileHash": "7019a780a2f4e7199e0f2d142e55fe1460745399690a4caa56115ebdd56a05cb",
+        "contractHash": "38143ad8b26593f484543f109f703711d071e59a757f6bc44e8c45b342b0942d"
+      }
+    },
+    {
+      "sourceUrl": "https://openai.com/policies/terms-of-use",
+      "policyId": "a07a13f2-ae2b-4eef-907b-8b9ca5217872",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3641.295,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:55.965Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/terms-of-use/",
+        "artifactId": "600f3309ba6e9df89e9acb61a105b91b1d3d24795d3ca8bce5d98932b3262d53",
+        "documentSha256": "e1b6c7256017665913760b6f42591f7b2c3ac632c46ff6f001a7bb0d462e61b8",
+        "entitySha256": "f584889f61d2fec5c4d99f417110d7a7705c8e2c77ba65ee1c5d77169a481502",
+        "profileHash": "31a6eaab1f3e1f19c0715b1cdb7f9d6672551af6d4cd30e7233878838401e32a",
+        "contractHash": "ca96a3c46a3bbc6bcea2b45579f880c38573f40d16c423068252dfe7d71e3c11"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:37.260Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/terms-of-use/",
+        "artifactId": "bebec5ab6bbc54ff02b0e5a2bfdbfeafc65dc33ddb9479ca469a4d87564b738b",
+        "documentSha256": "e1b6c7256017665913760b6f42591f7b2c3ac632c46ff6f001a7bb0d462e61b8",
+        "entitySha256": "46d1602466eb742cb9658f2f6091eaeccfe15d171f2b99fe95b158447490f272",
+        "profileHash": "31a6eaab1f3e1f19c0715b1cdb7f9d6672551af6d4cd30e7233878838401e32a",
+        "contractHash": "ca96a3c46a3bbc6bcea2b45579f880c38573f40d16c423068252dfe7d71e3c11"
+      }
+    },
+    {
+      "sourceUrl": "https://support.google.com/waze/answer/14013702?hl=en",
+      "policyId": "a4da706f-7904-4ed6-8259-e08c6ae1469d",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3644.572,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:47:53.817Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://support.google.com/waze/answer/14013702?hl=en",
+        "artifactId": "2a1214fa7399c90b7a84751b4b7e7ba85ed032689d477924b8fa93cd5531d7f3",
+        "documentSha256": "13c9f879deb8f177a0257580f0e3306bbcd23607e98c4cd52c898db439e6117e",
+        "entitySha256": "d8febcf6344e85d7f69e3a986920ad2ac5300adb25f32e771be293c7a66e8773",
+        "profileHash": "6ec87965d8cb8c510cc07a38e2e543e7b6d2edde005c383e1619c10121b62251",
+        "contractHash": "8d593e828551703f99afd11811cbf4857d295dc124d48c2aca22e7527a262c1c"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:38.389Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://support.google.com/waze/answer/14013702?hl=en",
+        "artifactId": "4f37f2f182f74eea7515327f35397bee9b27edcd0ad77fbb874b2e187f4c8152",
+        "documentSha256": "13c9f879deb8f177a0257580f0e3306bbcd23607e98c4cd52c898db439e6117e",
+        "entitySha256": "672e18f9372effc6436fc54e0dd8749f04a78f86380549ea5a0c129aecd26a89",
+        "profileHash": "6ec87965d8cb8c510cc07a38e2e543e7b6d2edde005c383e1619c10121b62251",
+        "contractHash": "8d593e828551703f99afd11811cbf4857d295dc124d48c2aca22e7527a262c1c"
+      }
+    },
+    {
+      "sourceUrl": "https://support.google.com/waze/answer/12373727?hl=en",
+      "policyId": "b6766fe2-2ad3-4d24-ba01-b54f49609571",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3638.038,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:48:04.979Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://support.google.com/waze/answer/12373727?hl=en",
+        "artifactId": "49f7fc973eb8b6bfe4cb38fc88bb6d22f459422c176026acfcd0e901716b4875",
+        "documentSha256": "984c8813604bfce8b89abb9fe7cb772d4ab4a13572c98e5a54939af2dc98ddcd",
+        "entitySha256": "c05c353f827d04fb2e0c8591a7b705d133d86c2dade2dfcc0db1ef41b2b0385f",
+        "profileHash": "b4e0dd656043758beb69f8d23d9f841169df0fac615e35f2166cd6e4c3056080",
+        "contractHash": "507f649b0ec689dd6abfa892214c5d3a2767a3b48b45dc0a2e06c3eb8d73b06c"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:43.017Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://support.google.com/waze/answer/12373727?hl=en",
+        "artifactId": "53575b713a046f6f682188843b306fa6d7c83d465a9c16b0f8ead934ba21bcff",
+        "documentSha256": "984c8813604bfce8b89abb9fe7cb772d4ab4a13572c98e5a54939af2dc98ddcd",
+        "entitySha256": "1955790d80bf47e3971f2d397e37d2bd8eef75a42929eacd3d7bc68af1394052",
+        "profileHash": "b4e0dd656043758beb69f8d23d9f841169df0fac615e35f2166cd6e4c3056080",
+        "contractHash": "507f649b0ec689dd6abfa892214c5d3a2767a3b48b45dc0a2e06c3eb8d73b06c"
+      }
+    },
+    {
+      "sourceUrl": "https://wise.com/en/legal/wise-assistant-terms-of-use",
+      "policyId": "c5b2f6c4-80a2-4181-a67e-359c588b29f1",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3629.328,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:48:10.974Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://wise.com/en/legal/wise-assistant-terms-of-use",
+        "artifactId": "66697b37f0437960a620459ad7660133773f8d5c9008948a9c0e6fc877458a94",
+        "documentSha256": "2ec76b1d3d48e5b60304ecfeb29442e3e86e9388f83545b25277bc526efc673e",
+        "entitySha256": "4c00e36f38591f8ab1649e7a1bc91c72a3b953494a542b719149d16bee70f24f",
+        "profileHash": "755e9e334146ac902b08da11e98415b8b5cb43fd3f2044f0d127034521440306",
+        "contractHash": "553ac2336d48ce7c4e1dc6d1c27eb1e77f5c0ccfbeeab677fb58a03747373e5e"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:40.302Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://wise.com/en/legal/wise-assistant-terms-of-use",
+        "artifactId": "cec6ae3c692002f199887ec757954efe2275e50552793e581efb3fd866d4edd6",
+        "documentSha256": "2ec76b1d3d48e5b60304ecfeb29442e3e86e9388f83545b25277bc526efc673e",
+        "entitySha256": "c41c728f1b3a9eca84ac0cde681a2bb47adbf00b97f9ba99e84d511ced513639",
+        "profileHash": "755e9e334146ac902b08da11e98415b8b5cb43fd3f2044f0d127034521440306",
+        "contractHash": "553ac2336d48ce7c4e1dc6d1c27eb1e77f5c0ccfbeeab677fb58a03747373e5e"
+      }
+    },
+    {
+      "sourceUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+      "policyId": "d0fab3be-2af3-4120-9d6d-098f4f655be2",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3620.436,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:48:20.267Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+        "artifactId": "52c30b5bccbd2de0ecd77293f9460e48c30a7d1f750c952c46ebf810d23edc73",
+        "documentSha256": "916480f4ff25ec5379ecd797367ab03c204b36f52dc4471496bfacafe9c35a80",
+        "entitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "profileHash": "5101d30f56acba82159c3ed9f64f070331431f2d1b4c66cfa3ef33dae25b29e4",
+        "contractHash": "870615d18b960da3836c4aa71879a4b2dbb99d5e45c8b8f3f9490a8ed090ad37"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:40.703Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+        "artifactId": "6eae859ac2ecb3f724404f214bf7257f9d91c64a524d4a1df05d7542f6b5d617",
+        "documentSha256": "916480f4ff25ec5379ecd797367ab03c204b36f52dc4471496bfacafe9c35a80",
+        "entitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "profileHash": "5101d30f56acba82159c3ed9f64f070331431f2d1b4c66cfa3ef33dae25b29e4",
+        "contractHash": "870615d18b960da3836c4aa71879a4b2dbb99d5e45c8b8f3f9490a8ed090ad37"
+      }
+    },
+    {
+      "sourceUrl": "https://aws.amazon.com/agreement/",
+      "policyId": "cc0c6f48-46d4-444e-912b-5ae25e9c83ca",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3620.104,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:48:21.533Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/agreement/",
+        "artifactId": "7924a70e0cefe840b2306e6a93a53fd56e5cc3f4eca96bd4a50b2269db27adc6",
+        "documentSha256": "47669763adcbc80b3bb44c5e0129c9cd4b1fb70a4613db1c730fc53c7bceec1f",
+        "entitySha256": "bcb462e670b9d1a8c5fe6760b908ccb30beb3090130fb371515e7347da02860c",
+        "profileHash": "f105504a7dd0ea8f2eb5bbd4984058c2af6a81ad5432c473b95ddbbfe4a31f61",
+        "contractHash": "ed636c96a819f3b17d26f8c7bf959df23f11e738cc9ea2f202943b80807eaf36"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:41.637Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://aws.amazon.com/agreement/",
+        "artifactId": "6c46da1d116e6af9fc7a5af4ff5221ff1f2f56c2d832e017e22327230a6d69c4",
+        "documentSha256": "47669763adcbc80b3bb44c5e0129c9cd4b1fb70a4613db1c730fc53c7bceec1f",
+        "entitySha256": "cec0449b24c4a01651eea72b076cf53866afeafe91ed4e41b8e6bba45c66c10d",
+        "profileHash": "f105504a7dd0ea8f2eb5bbd4984058c2af6a81ad5432c473b95ddbbfe4a31f61",
+        "contractHash": "ed636c96a819f3b17d26f8c7bf959df23f11e738cc9ea2f202943b80807eaf36"
+      }
+    },
+    {
+      "sourceUrl": "https://openai.com/policies/health-privacy-policy/",
+      "policyId": "e8a31a93-a3d9-4011-8837-0557da875b40",
+      "outcome": "observed_baseline_ready",
+      "reasons": [],
+      "elapsedSeconds": 3622.591,
+      "matchingContext": true,
+      "eligible": true,
+      "first": {
+        "at": "2026-11-30T05:48:23.179Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/health-privacy-policy/",
+        "artifactId": "abecba7cafb517e52bc2e1f737cbb7b1e3f4a88f612b12ce32e41cbfed300ec2",
+        "documentSha256": "aad154a774ee22fc79df80f07fcc8214b8798438660000314ae8982058f4ade1",
+        "entitySha256": "392068ff04c47d6ff3d0fa1cf2a1be6cbf2177ca0356ffda03639a9f8b361f1e",
+        "profileHash": "deba4bdcb3bfc3e1db863b22fe7bb5559c6928376c058fd60e6c0cd44fa88f92",
+        "contractHash": "cdee62e0436e644acb3176d2bb0cc598b2b293bb327ba4013419143529e31063"
+      },
+      "second": {
+        "at": "2026-11-30T06:48:45.770Z",
+        "httpStatus": 200,
+        "source": "direct",
+        "finalUrl": "https://openai.com/policies/health-privacy-policy/",
+        "artifactId": "907207b79a36754be237b67080aa3e27116a194e3e03bad6da885ff1c002942c",
+        "documentSha256": "aad154a774ee22fc79df80f07fcc8214b8798438660000314ae8982058f4ade1",
+        "entitySha256": "ca19371a9550daffa41d291cd0e6e190ebb5364ad2bedc944576216916cde96a",
+        "profileHash": "deba4bdcb3bfc3e1db863b22fe7bb5559c6928376c058fd60e6c0cd44fa88f92",
+        "contractHash": "cdee62e0436e644acb3176d2bb0cc598b2b293bb327ba4013419143529e31063"
+      }
+    }
+  ],
+  "effects": {
+    "changes": 0,
+    "outbox": 0,
+    "invocations": 0,
+    "snapshots": 0,
+    "artifacts": 177
+  }
+}

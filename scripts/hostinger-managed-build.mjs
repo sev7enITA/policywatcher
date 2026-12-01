@@ -8,7 +8,18 @@ const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const deploymentTarget = process.env.POLICYWATCHER_DEPLOYMENT_TARGET?.trim().toLowerCase();
 const isManagedHostingerBuild = deploymentTarget === 'staging' || deploymentTarget === 'production';
 
-function run(command, args, environment = process.env) {
+// Native compilers and Node subprocesses share the managed account's thread allowance.
+const buildEnvironment = isManagedHostingerBuild ? {
+  ...process.env,
+  UV_THREADPOOL_SIZE: process.env.UV_THREADPOOL_SIZE || '2',
+  RAYON_NUM_THREADS: process.env.RAYON_NUM_THREADS || '2',
+  GOMAXPROCS: process.env.GOMAXPROCS || '2',
+  TOKIO_WORKER_THREADS: process.env.TOKIO_WORKER_THREADS || '2',
+  NODE_OPTIONS: /--v8-pool-size(?:=|\s)/.test(process.env.NODE_OPTIONS || '')
+    ? process.env.NODE_OPTIONS : [process.env.NODE_OPTIONS, '--v8-pool-size=1'].filter(Boolean).join(' '),
+} : process.env;
+
+function run(command, args, environment = buildEnvironment) {
   const completed = spawnSync(command, args, {
     cwd: APP_DIR,
     env: environment,
@@ -29,7 +40,7 @@ if (isManagedHostingerBuild) {
   // runtime context in a child before migrations; reject an explicit other mode.
   run(path.join(APP_DIR, 'node_modules', '.bin', 'tsx'), [
     path.join(APP_DIR, 'scripts', 'hosted-preview-preflight.mjs'),
-  ], { ...process.env, NODE_ENV: process.env.NODE_ENV || 'production' });
+  ], { ...buildEnvironment, NODE_ENV: process.env.NODE_ENV || 'production' });
   // hPanel's managed Next.js preset exposes only `npm run build` and bypasses
   // server.js. Validate the immutable promotion boundary before any database
   // write, then run the same idempotent, backup-first schema preparation used
@@ -49,4 +60,4 @@ if (isManagedHostingerBuild) {
 
 run(process.execPath, [path.join(APP_DIR, 'scripts', 'prisma-active-schema.mjs'), 'generate']);
 run(process.execPath, [path.join(APP_DIR, 'scripts', 'engine-implementation-manifest.mjs'), '--check']);
-run(path.join(APP_DIR, 'node_modules', '.bin', 'next'), ['build'], { ...process.env, POLICYWATCHER_ENGINE_BUILD_PHASE: '1' });
+run(path.join(APP_DIR, 'node_modules', '.bin', 'next'), ['build'], { ...buildEnvironment, POLICYWATCHER_ENGINE_BUILD_PHASE: '1' });

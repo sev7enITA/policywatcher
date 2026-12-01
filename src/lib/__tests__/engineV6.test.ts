@@ -1,3 +1,4 @@
+import { reviewedFixture } from './fixtures/independentCoverage';
 import { beforeAll, beforeEach, afterAll, describe, it, expect, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,6 +10,7 @@ import { digest, structureDocument, compareDocuments, assessDocument, parseSourc
 import { validateClaims, validateVerification, validateModelPair, engineModelPair, modelEvidence, CLAIM_SCHEMA, type AnalysisInput, type ClaimSet, type AnalysisProvider } from '../engine/claims';
 import type { CaptureBody, Observation } from '../engine/acquisition';
 import type { TaskInput } from '../engine/store';
+import { coverageInventoryDigest, coverageScopeId, observedCoverageUnits, observedCoverageSequenceDigest, type ReviewedCoverageInventory } from '../engine/coverage';
 
 const dir = mkdtempSync(join(tmpdir(), 'pw-engine-v6-'));
 const url = `file:${join(dir, 'engine.db')}`;
@@ -38,16 +40,37 @@ const analysis: AnalysisProvider = {
   verify: vi.fn(async (_input: AnalysisInput, claims: ClaimSet) => ({ value: { verdicts: claims.claims.map(c => ({ claimId: c.id, verdict: 'supported' as const, reason: 'Synthetic fixture verification.' })) }, receipt: { ...receipt, model: 'independent-test-provider' } })),
 };
 async function capture(text = newText, notModified = false): Promise<Observation> {
-  const body: CaptureBody = { html: `<html lang="en"><main>${text}</main></html>`, document: structureDocument(text), language: 'en' };
+  const body: CaptureBody = { captureId: 'candidate-fixture-capture', html: `<html lang="en"><main>${text}</main></html>`, document: structureDocument(text), language: 'en' };
   return { artifactId: await store.putArtifact(body), observedAt: new Date().toISOString(), source: 'direct', httpStatus: notModified ? 304 : 200,
     finalUrl: fixtureUrl, notModified, eligible: true, reasons: [], diagnostics: [] };
 }
-async function seed(suffix = '', sourceUrl = fixtureUrl) {
+/** Synthetic reviewed reference authored before acquisition; not a live completeness claim.
+ * Parser-specific inventory oracles are independently hand-authored in sourceCoverage.test.ts.
+ */
+function fixtureInventory(sourceUrl: string, referenceText: string): ReviewedCoverageInventory {
+  const scope = { sourceUrl, language: 'en' as const, referenceVersion: 'synthetic-authored-reference-v1' };
+  const body: Omit<ReviewedCoverageInventory, 'inventorySha256'> = {
+    schemaVersion: 1, scope, scopeId: coverageScopeId(scope),
+    reference: { method: 'manual_reference', url: 'https://example.test/authored-engine-fixture', sha256: digest(referenceText),
+      capturedAt: '2026-10-31T00:00:00.000Z', reviewedAt: '2026-10-31T00:05:00.000Z',
+      reviewNote: 'Synthetic authored reference for offline control-flow tests, not independent real-source qualification.' },
+    units: observedCoverageUnits(structureDocument(referenceText)),
+    sequenceSha256: observedCoverageSequenceDigest(structureDocument(referenceText)),
+  };
+  return reviewedFixture(body);
+}
+async function installFixtureReference(policyId: string, referenceText: string) {
+  const row = await database.engineSourceContract.findUniqueOrThrow({ where: { policyId } });
+  const current = JSON.parse(row.contractJson) as SourceContract;
+  const contractJson = JSON.stringify({ ...current, completenessInventory: fixtureInventory(current.sourceUrl, referenceText) });
+  await database.engineSourceContract.update({ where: { policyId }, data: { contractJson, contractHash: digest(contractJson) } });
+}
+async function seed(suffix = '', sourceUrl = fixtureUrl, referenceText = newText) {
   const company = await database.company.create({ data: { name: `Fixture${suffix}`, slug: `fixture${suffix}`, website: 'https://example.com', industry: 'Technology' } });
   const policy = await database.policy.create({ data: { companyId: company.id, name: 'Privacy Policy', type: 'privacy', url: sourceUrl,
     currentHash: digest(oldText), currentText: oldText, lastCheckDate: new Date(0), lastSuccessfulCheckDate: new Date(0), ingestionMethod: 'Direct Scrape',
     snapshots: { create: { version: 1, text: oldText, hash: digest(oldText), publicEvidence: true } } } });
-  const contractJson = JSON.stringify({ ...contract, sourceUrl });
+  const contractJson = JSON.stringify({ ...contract, sourceUrl, completenessInventory: fixtureInventory(sourceUrl, referenceText) });
   await database.engineSourceContract.create({ data: { policyId: policy.id, contractJson, contractHash: digest(contractJson), reviewedBy: 'fixture-admin' } });
   await database.extractionBaseline.create({ data: { policyId: policy.id, baselineHash: policy.currentHash, profileHash: store.engineExtractionProfileHash(sourceUrl),
     inputHash: digest(oldText), input: oldText, sourceUrl, capturedAt: new Date() } });
@@ -305,6 +328,21 @@ describe('V6 evidence contracts', () => {
     expect(brand.document.text).not.toContain('ACME');
     expect(brand.extraction?.restoredTitleFromDom).toBe(false);
   });
+  it('retains a headingless article header version and date without clearing unrelated text', () => {
+    const metadata = '<div><div><p>v1.0.0</p></div><small>Published on <strong>November 13, 2025</strong></small></div>';
+    const content = `<h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p>`;
+    const read = (extra = '') => acquisition.extractEngineBody(
+      `<html lang="en"><main><article><header>${metadata}${extra}</header>${content}</article></main></html>`, fixtureUrl);
+    const article = read();
+    expect(article.document.blocks.slice(0, 3).map(block => block.text)).toEqual([
+      'v1.0.0', 'Published on November 13, 2025', '# Privacy Policy',
+    ]);
+    expect(acquisition.assessCapture(article, contract, fixtureUrl).eligible).toBe(true);
+    const ambiguous = read('<p>Except where consent is withdrawn.</p><a href="/versions"><small>Updated: January 1, 2025</small></a>');
+    expect(ambiguous.document.text).toContain('Published on November 13, 2025');
+    expect(ambiguous.document.text).not.toContain('Updated: January 1, 2025');
+    expect(acquisition.assessCapture(ambiguous, contract, fixtureUrl).reasons).toContain('removed_document_content_unreviewed');
+  });
   it.each(['We sell data.', 'Non vendiamo dati.', 'No.'])('holds short unresolved legal text inside the document: %s', clause => {
     const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><div aria-hidden="true"><p>${clause}</p></div><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
     const body = acquisition.extractEngineBody(html, fixtureUrl);
@@ -351,17 +389,98 @@ describe('V6 evidence contracts', () => {
     expect(acquisition.assessCapture(missing, reviewed, fixtureUrl).reasons).toContain('reviewed_exclusion_target_changed');
     expect(acquisition.assessCapture(acquisition.extractEngineBody(html, fixtureUrl), reviewed, fixtureUrl).reasons).toContain('reviewed_exclusion_context_mismatch');
   });
+  it('uses one reviewed DOM scope for extraction and links, and holds changed or uncovered boundaries', () => {
+    const text = '# Privacy Policy\n\n## Data use\n\nWe respond to support questions within 30 days.\n\n## Contact\n\nContact the privacy team for information about this policy.';
+    const nav = '<header><div id="legacy-menu" aria-hidden="true"><main><a href="/menu">Unrelated catalogue</a></main></div></header>';
+    const help = '<aside id="assistance"><h2>Need help?</h2><a href="/help">Contact support</a></aside>';
+    const legal = '<section id="document"><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p><a href="/contact">Contact the privacy team for information about this policy.</a></p></section>';
+    const html = `<html lang="en"><body>${nav}<article id="policy">${legal}${help}</article></body></html>`;
+    const $ = load(html);
+    const inventory = fixtureInventory(fixtureUrl, text);
+    const { inventorySha256: ignoredScopeHash, ...content } = inventory; void ignoredScopeHash;
+    const scoped = { ...content, links: [{ url: new URL('/contact', fixtureUrl).href, occurrences: 1, purpose: 'reference' as const }] };
+    const contractWithScope = parseSourceContract({ ...contract,
+      completenessInventory: { ...scoped, inventorySha256: coverageInventoryDigest(scoped) },
+      reviewedDocumentScope: { selector: '#policy > #document', reviewNote: 'Verified original policy body and pinned external support widgets.',
+        outsideUi: ['#legacy-menu', '#assistance'].map(selector => ({ selector, htmlSha256: digest($.html($(selector))) })) },
+    });
+    function evaluate(candidateHtml: string) {
+      const candidate = acquisition.extractEngineBody(candidateHtml, fixtureUrl, undefined, contractWithScope);
+      return { candidate, result: acquisition.assessCapture(candidate, contractWithScope, fixtureUrl) };
+    }
+    const { candidate, result } = evaluate(html);
+    expect(candidate.html).toBe(html);
+    expect(candidate.document.text).toBe(text);
+    expect(result.eligible).toBe(true);
+    expect(evaluate(html.replace(help, help.replace('Need help?', 'Changed site widget'))).result.reasons)
+      .toContain('reviewed_document_boundary_changed');
+    expect(evaluate(html.replace(legal, legal + legal)).result.reasons).toContain('reviewed_document_root_changed');
+    expect(evaluate(html.replace(legal, legal.replace('id="document"', 'id="different"'))).result.reasons)
+      .toContain('reviewed_document_root_changed');
+    expect(evaluate(html.replace(help, '<p>New substantive terms outside the reviewed body.</p>' + help)).result.reasons)
+      .toContain('reviewed_document_boundary_unaccounted');
+    expect(acquisition.assessCapture(candidate, { ...contractWithScope, reviewedDocumentScope: undefined }, fixtureUrl).reasons)
+      .toContain('reviewed_document_scope_context_mismatch');
+    expect(() => parseSourceContract({ ...contractWithScope, sourceUrl: fixtureUrl + '#document',
+      completenessInventory: fixtureInventory(fixtureUrl + '#document', text) })).toThrow('invalid_reviewed_document_scope');
+  });
+  it('recognizes an explicit ARIA article while holding competing document evidence', () => {
+    const content = 'We retain support messages for the period stated in the agreement. Contact the privacy team for more details.';
+    const ui = '<nav id="controls"><h2>Document menu</h2><a href="/menu">Site menu</a></nav>';
+    const legal = `<div id="document" role="article"><h1>Privacy Policy</h1><h2>Data use</h2><p>${content}</p></div>`;
+    const html = `<html lang="en"><body><main>${ui}${legal}</main></body></html>`;
+    const $ = load(html);
+    const reviewed = parseSourceContract({ ...contract, requiredHeadings: ['Data use'], terminalText: content,
+      completenessInventory: fixtureInventory(fixtureUrl, `# Privacy Policy\n\n## Data use\n\n${content}`),
+      reviewedDocumentScope: { selector: '#document[role="article"]', reviewNote: 'Reviewed the publisher article and site menu.',
+        outsideUi: [{ selector: '#controls', htmlSha256: digest($.html($('#controls'))) }] } });
+    const assess = (value: string) => acquisition.assessCapture(acquisition.extractEngineBody(value, fixtureUrl, 'en', reviewed), reviewed, fixtureUrl);
+    expect(assess(html).eligible).toBe(true);
+    expect(assess(html.replace(legal, legal + legal)).reasons).toContain('reviewed_document_root_changed');
+    expect(assess(html.replace('role="article"', 'role="group"')).reasons).toContain('reviewed_document_root_changed');
+    expect(assess(html.replace(ui, ui + '<div role="article"><h2>Regional terms</h2></div>')).reasons)
+      .toContain('reviewed_document_boundary_unaccounted');
+    expect(assess(html.replace('Site menu', 'Changed menu')).reasons).toContain('reviewed_document_boundary_changed');
+  });
   it('refuses blanket exclusions, document containers and duplicated selector targets', () => {
-    const html = `<html lang="en"><main><h1>Privacy Policy</h1><p>${'This is substantive document text which must not be waived. '.repeat(4)}</p><div class="ui">One</div><div class="ui">Two</div></main></html>`;
+    const html = `<html lang="en"><main><h1>Privacy Policy</h1><div role="article"><p>${'This is substantive document text which must not be waived. '.repeat(4)}</p></div><div class="ui">One</div><div class="ui">Two</div></main></html>`;
     const $ = load(html);
     expect(() => parseSourceContract({ ...contract, reviewedExclusions: [{ selector: '#ui', purpose: 'non_document_ui', reviewNote: 'Reviewed user interface metadata.' }] })).toThrow('invalid_reviewed_exclusion');
-    for (const selector of ['main', '.ui']) {
+    for (const selector of ['main', '[role="article"]', '.ui']) {
       const reviewed = parseSourceContract({ ...contract, reviewedExclusions: [{ selector, htmlSha256: digest($.html($(selector).first())), purpose: 'non_document_ui', reviewNote: 'Synthetic attempted exclusion for the boundary test.' }] });
       const body = acquisition.extractEngineBody(html, fixtureUrl, undefined, reviewed);
       expect(body.extraction?.appliedExclusions).toEqual([]);
       expect(body.extraction?.issues?.some(i => i.reason.startsWith('reviewed_exclusion_'))).toBe(true);
       expect(body.document.text).toContain('substantive document text');
     }
+  });
+  it('retains reviewed publisher metadata and holds removed, changed, duplicated and interactive fields', () => {
+    const fields = '<dl id="publisher-fields"><dt>Effective</dt><dd><time datetime="2025-10-08">Oct 8, 2025</time></dd><dt>Audience</dt><dd>Individual</dd></dl>';
+    const html = `<html lang="en"><main><header><h1>Privacy Policy</h1>${fields}</header><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
+    const expected = oldText.replace('# Privacy Policy\n\n', '# Privacy Policy\n\nEffective\n\nOct 8, 2025\n\nAudience\n\nIndividual\n\n');
+    const selector = '#publisher-fields';
+    const reviewNote = 'Verified and retained the authored effective date and applicable audience.';
+    const metadataHash = (content: string) => {
+      const $ = load(content);
+      return digest($.html($(selector)));
+    };
+    const pin = { selector, htmlSha256: metadataHash(html), reviewNote };
+    const reviewed = parseSourceContract({ ...contract, completenessInventory: fixtureInventory(fixtureUrl, expected), reviewedHeaderMetadata: pin });
+    const body = acquisition.extractEngineBody(html, fixtureUrl, undefined, reviewed);
+    expect(body.document.text).toBe(expected);
+    expect(acquisition.assessCapture(body, reviewed, fixtureUrl).eligible).toBe(true);
+    for (const mutated of [html.replace(fields, ''), html.replace('Individual', 'Business'), html.replace(fields, fields + fields)]) {
+      const capture = acquisition.extractEngineBody(mutated, fixtureUrl, undefined, reviewed);
+      expect(acquisition.assessCapture(capture, reviewed, fixtureUrl).reasons).toContain('reviewed_header_metadata_changed');
+    }
+    const interactive = html.replace('Individual', '<button>Individual</button>');
+    const rePinned = { ...reviewed, reviewedHeaderMetadata: { ...pin, htmlSha256: metadataHash(interactive) } };
+    const interactiveBody = acquisition.extractEngineBody(interactive, fixtureUrl, undefined, rePinned);
+    expect(acquisition.assessCapture(interactiveBody, rePinned, fixtureUrl).reasons)
+      .toEqual(expect.arrayContaining(['reviewed_header_metadata_invalid', 'interactive_document_content_unreviewed']));
+    expect(acquisition.assessCapture(body, { ...reviewed, reviewedHeaderMetadata: undefined }, fixtureUrl).reasons)
+      .toContain('reviewed_header_metadata_context_mismatch');
+    expect(() => parseSourceContract({ ...contract, reviewedHeaderMetadata: pin })).toThrow('invalid_reviewed_header_metadata');
   });
   it('requires explicit dialog-heading acknowledgement before excluding a complete reviewed UI dialog', () => {
     const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p><div id="consent" role="dialog"><h2>Cookie settings</h2><p>${'Interface controls for unrelated cookie preferences. '.repeat(4)}</p></div></main></html>`;
@@ -621,6 +740,37 @@ describe('V6 representation cache and source fallback', () => {
   const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
   const makeInput = (): TaskInput => ({ mode: 'publish', sourceUrl: fixtureUrl, scopeHash: 'fixture', baselineHash: digest(oldText), profileHash: store.engineExtractionProfileHash(fixtureUrl),
     contractHash: digest(JSON.stringify(contract)), contract, forceFresh: false, origin: 'https://example.com' });
+  it('keeps a missing fragment held even when the parent page contains extractable policy text', async () => {
+    const sourceUrl = `${fixtureUrl}#missing`;
+    const scopedContract = { ...contract, sourceUrl };
+    const transport = vi.fn(async () => ({ ok: true, html, status: 200, finalUrl: sourceUrl, error: '' }));
+    expect(acquisition.extractEngineBody(html, fixtureUrl).document.text.length).toBeGreaterThan(100);
+    const observation = await acquisition.acquire({ ...makeInput(), sourceUrl, contract: scopedContract }, transport);
+    expect(observation).toMatchObject({ eligible: false, artifactId: null, reasons: ['scope_missing'] });
+    expect(observation.diagnostics.map(attempt => attempt.reason)).toEqual(['scope_missing', 'scope_missing', 'scope_missing']);
+    expect(() => acquisition.extractEngineBody(html.replace('<h2>Contact</h2>', '<div id="missing"></div><h2>Contact</h2>'), sourceUrl))
+      .toThrow('scope_incomplete');
+  });
+  it('holds an invalid PDF representation without rendering it or reusing a legacy cache entry', async () => {
+    const sourceUrl = `${fixtureUrl}.PDF?version=1`;
+    const pdfContract = { ...contract, sourceUrl, preferredTransport: 'rendered' as const };
+    const input = { ...makeInput(), sourceUrl, contract: pdfContract, contractHash: digest(JSON.stringify(pdfContract)) };
+    const oldBody = acquisition.extractEngineBody(html, sourceUrl);
+    input.baselineHash = oldBody.document.hash;
+    await acquisition.saveRepresentation(database, {
+      artifactId: await store.putArtifact(oldBody), observedAt: new Date().toISOString(), source: 'direct', httpStatus: 200,
+      finalUrl: sourceUrl, notModified: false, eligible: true, reasons: [], diagnostics: [],
+      cache: { key: digest(JSON.stringify([sourceUrl, input.profileHash, input.contractHash, 'engine-http-client-1'])),
+        etag: '"legacy"', lastModified: null, profileHash: input.profileHash },
+    });
+    const transport = vi.fn<import('../engine/acquisition').Transport>(async () =>
+      ({ ok: false, html: '', status: 200, finalUrl: sourceUrl, error: 'expected_pdf_received_non_pdf' }));
+    const result = await acquisition.acquire(input, transport);
+    expect(transport.mock.calls).toEqual([[sourceUrl, 'direct', undefined], [sourceUrl, 'http2', undefined]]);
+    expect(result).toMatchObject({ eligible: false, artifactId: null, httpStatus: 200,
+      reasons: ['expected_pdf_received_non_pdf'] });
+    expect(result.diagnostics.map(attempt => attempt.reason)).toEqual(['expected_pdf_received_non_pdf', 'expected_pdf_received_non_pdf']);
+  });
   it('timestamps each successful response after transport completion, including fallback', async () => {
     let receivedAt = 0;
     const transport = vi.fn<import('../engine/acquisition').Transport>(async (_url, source) => {
@@ -750,7 +900,9 @@ describe('adjudicated Gemini and GLM review regressions', () => {
   });
   it('requires explicit approval of an extractor replay and publishes no provider-change event', async () => {
     const p = await seed();
-    const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
+    // The authored historical HTML contains 60 days; a legacy extractor stored the wrong 30-day baseline.
+    // Both the current capture and corrected replay must match the new reviewed 60-day inventory.
+    const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 60 days.</p><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
     await database.extractionBaseline.update({ where: { policyId: p.id }, data: { profileHash: 'legacy-profile', input: html, inputHash: digest(html) } });
     await run('replay-review'); await drain();
     const review = await database.engineReview.findFirstOrThrow();
@@ -761,11 +913,23 @@ describe('adjudicated Gemini and GLM review regressions', () => {
     expect((await database.extractionBaseline.findUniqueOrThrow({ where: { policyId: p.id } })).profileHash).toBe(store.engineExtractionProfileHash(fixtureUrl));
     expect((await database.engineReview.findUniqueOrThrow({ where: { id: review.id } })).status).toBe('approved');
   });
+  it('requires a rebaseline when the reviewed current inventory does not cover the historical parser replay', async () => {
+    // A new reference for current 60-day text must not retroactively qualify historical 30-day evidence.
+    const p = await seed();
+    const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 30 days.</p><h2>Contact</h2><p>${contract.terminalText}</p></main></html>`;
+    await database.extractionBaseline.update({ where: { policyId: p.id }, data: { profileHash: 'legacy-profile', input: html, inputHash: digest(html) } });
+    await run('replay-reference-mismatch'); await drain();
+    const review = await database.engineReview.findFirstOrThrow();
+    expect(review.reasonsJson).toContain('parser_upgrade_rebaseline_required');
+    await expect(pipeline.approveReview(review.id, 'Approval cannot supply a missing historical reviewed reference.', 'fixture-admin')).rejects.toThrow('review_hard_gate_unresolved');
+    expect(await database.policyChange.count()).toBe(0); expect(await database.engineOutbox.count()).toBe(0);
+    expect((await database.extractionBaseline.findUniqueOrThrow({ where: { policyId: p.id } })).profileHash).toBe('legacy-profile');
+  });
   it('requests two new baseline captures when reviewed UI cannot replay historical HTML', async () => {
     const p = await seed();
     const html = `<html lang="en"><main><h1>Privacy Policy</h1><h2>Data use</h2><p>We respond to support questions within 60 days.</p><h2>Contact</h2><p>${contract.terminalText}</p><div id="ui" aria-hidden="true"><p>${'Current interface metadata, outside the policy. '.repeat(4)}</p></div></main></html>`;
     const $ = load(html);
-    const reviewed = parseSourceContract({ ...contract, reviewedExclusions: [{ selector: '#ui', htmlSha256: digest($.html($('#ui'))), purpose: 'non_document_ui', reviewNote: 'Reviewed the exact unrelated interface metadata.' }] });
+    const reviewed = parseSourceContract({ ...contract, completenessInventory: fixtureInventory(fixtureUrl, newText), reviewedExclusions: [{ selector: '#ui', htmlSha256: digest($.html($('#ui'))), purpose: 'non_document_ui', reviewNote: 'Reviewed the exact unrelated interface metadata.' }] });
     const contractJson = JSON.stringify(reviewed);
     await database.engineSourceContract.update({ where: { policyId: p.id }, data: { contractJson, contractHash: digest(contractJson) } });
     const oldHtml = html.replaceAll('Current interface', 'Historical interface').replace('60 days', '30 days');
@@ -835,7 +999,7 @@ describe('adjudicated Gemini and GLM review regressions', () => {
     expect((await database.engineOutbox.findFirstOrThrow()).status).toBe('failed');
   });
   it('requires two fresh observations for an explicit source migration even when the text hash is identical', async () => {
-    const p = await seed(); await database.policy.update({ where: { id: p.id }, data: { sourceMigrationPending: true } });
+    const p = await seed('', fixtureUrl, oldText); await database.policy.update({ where: { id: p.id }, data: { sourceMigrationPending: true } });
     await run('migration-same-first'); await drain({ acquire: async () => capture(oldText) });
     expect((await database.policy.findUniqueOrThrow({ where: { id: p.id } })).sourceMigrationPending).toBe(true);
     await readySecond(p.id); await run('migration-same-second'); await drain({ acquire: async () => capture(oldText) });
@@ -886,6 +1050,7 @@ describe('final review isolation and history regressions', () => {
     const p = await seed(); await database.extractionBaseline.delete({ where: { policyId: p.id } });
     await run('obsolete-first'); await drain();
     await database.enginePolicyState.update({ where: store.stateKey(p.id, 'publish'), data: { nextDueAt: new Date(0) } });
+    await installFixtureReference(p.id, oldText);
     await database.engineOrigin.updateMany({ data: { nextAllowedAt: new Date(0) } }); await run('obsolete-second'); await drain({ acquire: async () => capture(oldText) });
     expect(await database.engineReview.count({ where: { status: 'pending' } })).toBe(0);
     expect((await database.policy.findUniqueOrThrow({ where: { id: p.id } })).dataStatus).toBe('Available');
@@ -913,7 +1078,7 @@ describe('operational release regressions', () => {
     expect((await database.engineRun.findUniqueOrThrow({ where: { id: runToCancel.id } })).status).toBe('cancelled');
   });
   it('approves a confirmed formatting baseline without announcing a provider change', async () => {
-    const p = await seed(); const formatting = oldText.replace('## Data use', '### Data use');
+    const formatting = oldText.replace('## Data use', '### Data use'); const p = await seed('', fixtureUrl, formatting);
     await run('formatting-first'); await drain({ acquire: async () => capture(formatting) });
     await readySecond(p.id); await run('formatting-second'); await drain({ acquire: async () => capture(formatting) });
     const review = await database.engineReview.findFirstOrThrow({ where: { status: 'pending' } });
@@ -992,7 +1157,9 @@ describe('claim ledger', () => {
     const { listClaimLedger } = await import('../engine/claimLedger');
     const { items: rows, nextCursor } = await listClaimLedger({ verdict: 'unsupported' });
     expect(rows).toHaveLength(1); expect(nextCursor).toBeNull();
-    expect(rows[0]).toMatchObject({ reviewId: review.id, changeId: null, interpretationStatus: 'inferred' });
+    expect(rows[0]).toMatchObject({ reviewId: review.id, changeId: null, interpretationStatus: 'inferred',
+      concepts: { category: { id: 'urn:ontograph:policywatcher-engine6:node:claim-category-content' },
+        interpretation: { label: 'Inferred interpretation' } } });
     expect(rows[0].evidence.map(e => e.quote)).toEqual(expect.arrayContaining(['We respond to support questions within 30 days.', 'We respond to support questions within 60 days.']));
     expect((await listClaimLedger({ verdict: 'supported' })).items).toHaveLength(0);
     await expect(pipeline.approveReview(review.id, 'Approval cannot waive an unsupported interpretation.', 'fixture-admin')).rejects.toThrow('review_hard_gate_unresolved');
@@ -1163,6 +1330,7 @@ describe('r4 memo invalidation and terminal isolation', () => {
     await readySecond(p.id, 'observe'); await run('invalidate-second', 'observe'); await drain();
     const firstState = await database.enginePolicyState.findUniqueOrThrow({ where: store.stateKey(p.id, 'observe') });
     const updated = newText.replace('60 days', '90 days');
+    await installFixtureReference(p.id, updated);
     await readySecond(p.id, 'observe'); await run('invalidate-third', 'observe'); await drain({ acquire: async () => capture(updated) });
     expect(analysis.analyze).toHaveBeenCalledTimes(1);
     await readySecond(p.id, 'observe'); await run('invalidate-fourth', 'observe'); await drain({ acquire: async () => capture(updated) });
@@ -1264,4 +1432,57 @@ it('reassesses a stale-evidence hold on new captures', async () => {
   expect((await database.enginePolicyState.findUniqueOrThrow({ where: store.stateKey(p.id, 'observe') })).assessedKey).toBeNull();
   for (const key of ['stale-decision-third', 'stale-decision-fourth']) { await readySecond(p.id, 'observe'); await run(key, 'observe'); await drain(); }
   expect((await database.enginePolicyState.findUniqueOrThrow({ where: store.stateKey(p.id, 'observe') })).assessedKey).not.toBeNull();
+});
+
+describe('public changeover editorial approval', () => {
+  it('reconstructs both exact texts and holds a comparison over the operation budget', () => {
+    const before = 'One\r\nTwo\nThree\n';
+    const after = 'One\r\nTwo changed\nThree\n';
+    const { diff, receipt: proof } = pipeline.verifiedPublicationDiff(before, after);
+    expect(proof).toEqual({ schema: 'pw-diff-1', complete: true, oldSha256: digest(before),
+      newSha256: digest(after), diffSha256: digest(JSON.stringify(diff)) });
+    const large = Array.from({ length: 2100 }, (_, i) => `line ${i}\n`).join('');
+    expect(() => pipeline.verifiedPublicationDiff(large, large.replaceAll('line', 'different'))).toThrow('comparison_incomplete');
+  });
+
+  it('requires human approval even for supported low-impact changes and preserves silence on approval', async () => {
+    const runtime = await import('../productionEngine');
+    const supervisor = await import('../engine/hostedWorker');
+    // Only deployment/lease identity is substituted: this test runs against its own migrated SQLite DB.
+    const mocks = [
+      vi.spyOn(runtime, 'productionEngineDistribution').mockReturnValue(true),
+      vi.spyOn(runtime, 'productionEngineEnabled').mockReturnValue(true),
+      vi.spyOn(runtime, 'productionEngineAvailable').mockReturnValue(true),
+      vi.spyOn(runtime, 'managedWorkerRequired').mockReturnValue(true),
+      vi.spyOn(runtime, 'assertManagedWorkerContext').mockImplementation(() => {}),
+      vi.spyOn(supervisor, 'assertHostedWorkerLease').mockResolvedValue(undefined),
+      vi.spyOn(supervisor, 'getHostedWorkerStatus').mockResolvedValue({ enabled: true, active: true, local: null, leader: null, oldestQueuedAt: null }),
+    ];
+    try {
+      const p = await seed();
+      const enqueue = (key: string) => store.enqueueRun({ requestKey: key, mode: 'publish', requestedBy: 'test',
+        notificationMode: 'silent', channel: 'engine6', limit: 1 });
+      const acquire = async (): Promise<Observation> => {
+        const obs = await capture();
+        const frozen = await store.readArtifact<CaptureBody>(obs.artifactId!);
+        const bytes = Buffer.byteLength(frozen.html);
+        frozen.transportProof = { schemaVersion: 1, scope: 'origin_response', protocol: 'http1', byteRepresentation: 'encoded',
+          declaredContentLength: bytes, receivedBytes: bytes, streamEnd: 'observed', framing: 'complete',
+          lengthCheck: 'matched', decoding: 'completed', entityCompleteness: 'not_proven' };
+        return { ...obs, artifactId: await store.putArtifact(frozen), transportProof: frozen.transportProof };
+      };
+      await enqueue('public-review-one');
+      await drain({ acquire });
+      await readySecond(p.id);
+      await enqueue('public-review-two');
+      await drain({ acquire });
+      const review = await database.engineReview.findFirstOrThrow({ where: { policyId: p.id, status: 'pending' } });
+      expect(JSON.parse(review.reasonsJson)).toEqual(['editorial_review_required']);
+      expect(await database.policyChange.count()).toBe(0);
+      await pipeline.approveReview(review.id, 'Reviewed both frozen passages and independent receipts.', 'editor');
+      const change = await database.policyChange.findFirstOrThrow();
+      expect(JSON.parse(change.analysisEvidenceJson!)).toMatchObject({ diffReceipt: { complete: true, oldSha256: digest(oldText), newSha256: digest(newText) } });
+      expect(await database.engineOutbox.count()).toBe(0);
+    } finally { for (const mock of mocks) mock.mockRestore(); }
+  });
 });

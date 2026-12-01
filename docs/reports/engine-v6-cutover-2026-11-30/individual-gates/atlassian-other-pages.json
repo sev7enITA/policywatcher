@@ -1,0 +1,167 @@
+{
+  "sourcePdfSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+  "ordinaryPagesChecked": 19,
+  "ordinaryPagesMatch": 19,
+  "page17SeparateProof": "atlassian-page17-cell-receipt.json",
+  "pagesThatNeedSuperscriptBoundaryAwareExtraction": [
+    4,
+    7,
+    10,
+    11
+  ],
+  "status": "offline geometric prototype only. Current renderer and production gates still hold.",
+  "pages": [
+    {
+      "page": 1,
+      "visibleOrderedTextSha256": "d10b7ad59c3cf4a8b607a62678b9ceae582007e128e92ff8afcde378e4f83663",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 44,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 2,
+      "visibleOrderedTextSha256": "49fdae441590eb4df0ed25627689a1cfd13e14facb0810c7cb491cce54284894",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 37,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 3,
+      "visibleOrderedTextSha256": "a30fe0b48c30b14a247160258c31d8216e223cba2a97415f4c7541e888d1a8b4",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 45,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 4,
+      "visibleOrderedTextSha256": "9a2355cb73db69daee4c9b995515efe58d24c5c49bf06cd344d8283418e5c4db",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": true,
+      "originalCandidateWidgetIndex": 48,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 5,
+      "visibleOrderedTextSha256": "a66916ddb73d090aa395f4e36ff19d1ddcac9cbbadfe24c7e76a3680741bce0a",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 47,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 6,
+      "visibleOrderedTextSha256": "e24ddaee2a3ee3df44a66a2e549dea14e4a05bd23f9bccaca3003e217fa01e4e",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 48,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 7,
+      "visibleOrderedTextSha256": "13ea400f58b319c1049d16a3a5da6fd85ca0408b2b881a4c302880f88cb91b90",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": true,
+      "originalCandidateWidgetIndex": 48,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 8,
+      "visibleOrderedTextSha256": "906a4bb9b28ce1ef04930575e713f1e513ff91a59aa2d8695cef4a6670c074ac",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 44,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 9,
+      "visibleOrderedTextSha256": "6f9d6162eb66e747b271e44c3c3c6652482238fa2147bb3f21534c18897b67e2",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 54,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 10,
+      "visibleOrderedTextSha256": "0890439315bff0b33eb010ce4b289fed6b13b68ad7f5f8e36d696b7796176048",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": true,
+      "originalCandidateWidgetIndex": 46,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 11,
+      "visibleOrderedTextSha256": "fd3946ddccd1d351119d7af6576832838408db01855043c8444f2ed269d2a1d5",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": true,
+      "originalCandidateWidgetIndex": 43,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 12,
+      "visibleOrderedTextSha256": "d1de159511d0793b2a06780f57fb6512a09432665f8c2b74ed6f1197f8fa7b30",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 47,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 13,
+      "visibleOrderedTextSha256": "c5bea67ae2aa11f3273c4c634cd9f8cb458d869ce9af73bf183b7bd3472c4a86",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 53,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 14,
+      "visibleOrderedTextSha256": "bba4acb00bb02334baa41e75958da2900adf4eb939dbd8f6a59d3c98a0ace1e8",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 50,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 15,
+      "visibleOrderedTextSha256": "e95b524f8641aad0f57c52b6adc6f400326f5c51854837589e8b9d7479ee5442",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 20,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 16,
+      "visibleOrderedTextSha256": "545fdf714e511bc11acb5877f74769bf7c9f4148fc11dcddec2dd7f390da45e5",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 20,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 18,
+      "visibleOrderedTextSha256": "89b615113a70aa06e66303f504cc1220676a2dcf7905dc91aa7679bba9419842",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 11,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 19,
+      "visibleOrderedTextSha256": "c5e26f996172024e7a82a11d47d95c9fd76bc2d1493587d263369ebe1cbd7758",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 6,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    },
+    {
+      "page": 20,
+      "visibleOrderedTextSha256": "bdfcff91023f15bb636d7d4d99758767f10469b77be28f9982bc8a97bcd051ee",
+      "envelopeMovedToVisibleTopBand": true,
+      "markerSpaceRestored": false,
+      "originalCandidateWidgetIndex": 5,
+      "witness": "Poppler -layout against same bound publisher bytes"
+    }
+  ]
+}

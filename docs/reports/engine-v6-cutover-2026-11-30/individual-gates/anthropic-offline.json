@@ -1,0 +1,292 @@
+[
+  {
+    "id": "6c74b17f-dccf-4395-a310-04a7476dad31",
+    "policy": "Terms of Service",
+    "sourceUrl": "https://www.anthropic.com/legal/terms",
+    "archivedEntitySha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+    "priorReferenceSha256": "4fe5c9f2e84e1edac167ce30f75e0a868b486bef1978120ff47aac954c67ff83",
+    "referenceSha256": "29a46de53e8d8aa04907ee7c5bd68ff7581e02d6c35897e436336f68292cca85",
+    "retainedMetadataSha256": "d432f47bbd5f3d9da6eb7043d245791d6f5b7f34adc89be4c17dccec8aaa3cc6",
+    "retainedMetadataLabels": [
+      "Effective",
+      "Type",
+      "Audience",
+      "Language"
+    ],
+    "excludedUiNodes": 5,
+    "removedHistory": true,
+    "correctedNestedLeads": 0,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  },
+  {
+    "id": "54ee97fb-bc87-41ff-837d-2a06184e99a5",
+    "policy": "Acceptable Use Policy",
+    "sourceUrl": "https://www.anthropic.com/legal/aup",
+    "archivedEntitySha256": "4f0db01d159714716fcdf1f1bf0b40a0b8b85eb5d30ff6281ff2aa081aea043e",
+    "priorReferenceSha256": "cd3d84466e0154cd0158888a5d199b5d1d0e0ead04315016b754be72aa0d0bd3",
+    "referenceSha256": "3aef216d410e871b9b9855f2682faa68162e9b6914953db3f816d3ae89ea06e3",
+    "retainedMetadataSha256": "837f6aeb97d88f1d2a32240db2747fbdade2d3d1eda12c70e63d3046e2021f12",
+    "retainedMetadataLabels": [
+      "Effective",
+      "Type",
+      "Audience",
+      "Language"
+    ],
+    "excludedUiNodes": 5,
+    "removedHistory": true,
+    "correctedNestedLeads": 0,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  },
+  {
+    "id": "1cc677eb-3207-4569-880a-aaba223b4803",
+    "policy": "Privacy Policy",
+    "sourceUrl": "https://www.anthropic.com/legal/privacy",
+    "archivedEntitySha256": "6886c2eb3bac17b0fa2211c9a4b7f0e7606e103acedd2f60795ea88096fb072c",
+    "priorReferenceSha256": "829c807aedd8a24f786fa4c5c24e0ce804d6a421775fee0462e575b1e195c5e0",
+    "referenceSha256": "a4f51cdc28fdf9b87e0782e264b0ae0e18590a791b52f424e6371c7a929d0b51",
+    "retainedMetadataSha256": "05c3f94dbd62afa37fd965977e6fb095a62a2dc8d2e23eecb1a37c53250cbe0f",
+    "retainedMetadataLabels": [
+      "Effective",
+      "Type",
+      "Audience",
+      "Language"
+    ],
+    "excludedUiNodes": 5,
+    "removedHistory": true,
+    "correctedNestedLeads": 1,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  },
+  {
+    "id": "410cbce9-6b57-411e-8da9-44993c172044",
+    "policy": "Commercial Terms",
+    "sourceUrl": "https://www.anthropic.com/legal/commercial-terms",
+    "archivedEntitySha256": "269bd7495f7f4407b417f158415c3616cb459dd1a588d9994f48450d0c6fdc11",
+    "priorReferenceSha256": "9308b3786514e8690bea9795b5584f7877475767f559a52a5ba00d639ac66a31",
+    "referenceSha256": "b0a77d537d0d7c09065c2e306a17dda704dd785619fde81a0293ae40e61c864a",
+    "retainedMetadataSha256": "89dedbae43c98c89e4c3856918688ef0a36dfb3203eea3246ee4de58b34330a1",
+    "retainedMetadataLabels": [
+      "Effective",
+      "Type",
+      "Audience"
+    ],
+    "excludedUiNodes": 5,
+    "removedHistory": true,
+    "correctedNestedLeads": 0,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  },
+  {
+    "id": "295e4c7f-fa6e-4e4d-908e-383cb91a59ae",
+    "policy": "Consumer Health Data Privacy Policy",
+    "sourceUrl": "https://www.anthropic.com/legal/consumer-health-data-privacy-policy",
+    "archivedEntitySha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+    "priorReferenceSha256": "106a6a1f6f2c3ff110a7e26eaed3fdeaf485330c112606dfd40b385b8555528b",
+    "referenceSha256": "9673026def79cf520abb4e8a07948c5b1c1cc7dcb55f6f7df24445ef405f21b6",
+    "retainedMetadataSha256": "12b1c913521d7e82e27e675a3f256f8f825ef9311b82b7431dfbcc8ce01dadb1",
+    "retainedMetadataLabels": [
+      "Effective",
+      "Type",
+      "Audience"
+    ],
+    "excludedUiNodes": 4,
+    "removedHistory": false,
+    "correctedNestedLeads": 0,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  },
+  {
+    "id": "135999e7-3cbb-4ddf-ab39-ca1a8ed5b233",
+    "policy": "K-12 Education Terms",
+    "sourceUrl": "https://www.anthropic.com/legal/k12-terms",
+    "archivedEntitySha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+    "priorReferenceSha256": "3cc1647a1d3715cd8275c29afc2111836625626e5fc813293a9e5554546def04",
+    "referenceSha256": "97538e1cde8e4a29bdbc84c9ac80aa64444de4616ef719e403e7c8bf641d387d",
+    "retainedMetadataSha256": "669e7f1c9975be27d25672269d90789a5188d91fa219c21caf99e92456dadaca",
+    "retainedMetadataLabels": [
+      "Effective",
+      "Type",
+      "Audience"
+    ],
+    "excludedUiNodes": 4,
+    "removedHistory": true,
+    "correctedNestedLeads": 7,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  },
+  {
+    "id": "5afd72ff-64d7-411d-823e-3573e2901762",
+    "policy": "Non-User Privacy Policy",
+    "sourceUrl": "https://www.anthropic.com/legal/non-user-privacy-policy",
+    "archivedEntitySha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+    "priorReferenceSha256": "4a9f90c126b802ee1044b214e3d9e4bd997928ea8becbf7fd70bc86a22ba5712",
+    "referenceSha256": "c899b400d8403ffd35457b78ff9bddaa7c41833931d57224d59ccf8db3376f65",
+    "retainedMetadataSha256": "9aa06f19e707e5f795097251607b6adbac5c74deb1395b70a8845c6c191afb12",
+    "retainedMetadataLabels": [
+      "Effective",
+      "Type",
+      "Audience",
+      "Language"
+    ],
+    "excludedUiNodes": 5,
+    "removedHistory": true,
+    "correctedNestedLeads": 0,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  },
+  {
+    "id": "411d6736-596e-41f3-9218-27380f5de07d",
+    "policy": "Promotion Credit Terms",
+    "sourceUrl": "https://www.anthropic.com/legal/promotion-credit-terms",
+    "archivedEntitySha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+    "priorReferenceSha256": "7b93d6be83c7cd84e849640b59e62c538b9ba154c27b929d14caeaa7fcad1789",
+    "referenceSha256": "316d592be9b77febc60f4ab6090cea4fa19ba184debda7365d583e72c9d383b0",
+    "retainedMetadataSha256": "f091147201c22ef170eb336ea5166b6433d91f5420cb5e6b4f95851ac82462b9",
+    "retainedMetadataLabels": [
+      "Effective"
+    ],
+    "excludedUiNodes": 4,
+    "removedHistory": false,
+    "correctedNestedLeads": 0,
+    "outcome": "eligible_offline",
+    "missing": 0,
+    "unexpected": 0,
+    "order": true,
+    "linkState": "matched",
+    "reasons": [],
+    "latestRetainedStageReplay": {
+      "eligible": true,
+      "reasons": [],
+      "missing": 0,
+      "unexpected": 0,
+      "order": true,
+      "linkState": "matched"
+    },
+    "negativeControls": [
+      "substantive_clause_removal",
+      "published_date_removal",
+      "pinned_ui_removal"
+    ]
+  }
+]

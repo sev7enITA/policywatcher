@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "executedAt": "2026-11-30T06:27:28.096111+00:00",
+  "denominator": 5,
+  "physicalPages": 51,
+  "methods": [
+    "Page-aware PDF.js unpdf body extraction and display annotation inventory",
+    "Local Poppler plain and layout extracts from identical retained PDF bytes",
+    "Local Apple PDFKit per-page extraction",
+    "Klarna corroboration with MuPDF, PDFium and embedded TrueType cmap/GSUB"
+  ],
+  "tools": {
+    "poppler": "pdftotext version 26.04.0"
+  },
+  "acceptanceRecommendations": [
+    "Rehash input PDF bytes before extracting, bind output per page to a checked range and keep the raw non-normalized page transcript or its independently retained checksum.",
+    "Compare ordered source and candidate unit digests with explicit types for page body, supported visible text widgets, and header/footer. Exact missing text or order disagreement requires review. Word or character multisets are diagnostics.",
+    "For glyph fallback require a second extraction to confirm the exact substitutions at a retained page and geometric item, or encode an explicit review attestation bound to source digest. Flag NUL/replacement glyphs when unresolved.",
+    "Only bounded visible text widget values supported by a rendered appearance or independent text evidence can enter the text inventory. Keep signatures and other graphical annotations separate and record ambiguous appearance.",
+    "Do not infer paragraph, column or table order from raw content-stream sequence or globally remove hyphens and page markers. Preserve column/cell boundaries and prove clause-label association.",
+    "Test fail-closed on a deleted signed timestamp, corrupt glyph evidence, dropped legal clause, moved footer, flipped row order, and unexpected extra text. Prove real positives without copying candidate output into the reference."
+  ],
+  "entries": [
+    {
+      "company": "Amazon",
+      "archivedPdfSha256": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+      "pages": 10,
+      "findings": {
+        "exactPopplerLayoutWordMultisetPages": 10,
+        "plainClauseMarkerOrderAffectedPages": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "plainWrapAffectedPages": [
+          7,
+          8
+        ],
+        "specificContentLossIdentified": false,
+        "completeOrderedPageAgreementAgainstPopplerLayoutPages": 10
+      },
+      "pageComparisonTotals": {
+        "popplerPlainWords": 4352,
+        "pdfJsWords": 4354,
+        "exactPlainSequencePages": 4,
+        "exactLayoutWordMultisetPages": 10,
+        "exactLayoutNonspaceCharacterMultisetPages": 10
+      }
+    },
+    {
+      "company": "Klarna",
+      "archivedPdfSha256": "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764",
+      "pages": 1,
+      "findings": {
+        "malformedToUnicode": "regular font object 12 maps CID 0x00CE to U+0000",
+        "identityCidToGid": true,
+        "embeddedFontGsubLigature": {
+          "inputGlyphIds": [
+            133,
+            138
+          ],
+          "outputGlyphId": 206,
+          "text": "fi"
+        },
+        "corruptedGlyphOccurrences": 6,
+        "independentParsersAgreeOnRepair": [
+          "Poppler",
+          "MuPDF",
+          "PDFium"
+        ],
+        "acceptedAffectedWordCount": 6,
+        "completeOrderedPageAgreementAfterExactGlyphRepair": [
+          "PDF.js with six proven repairs",
+          "Poppler",
+          "MuPDF",
+          "PDFium raw page API"
+        ]
+      },
+      "pageComparisonTotals": {
+        "popplerPlainWords": 178,
+        "pdfJsWords": 178,
+        "exactPlainSequencePages": 0,
+        "exactLayoutWordMultisetPages": 0,
+        "exactLayoutNonspaceCharacterMultisetPages": 0
+      }
+    },
+    {
+      "company": "OpenAI",
+      "archivedPdfSha256": "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe",
+      "pages": 3,
+      "findings": {
+        "pageFooterMovedFromEndToStartPages": [
+          1,
+          2,
+          3
+        ],
+        "repeatedFooterPdfY": 16.56,
+        "exactPopplerLayoutWordMultisetPages": 3,
+        "specificContentLossIdentified": false,
+        "completeOrderedPageAgreementWhenFooterRetainedInPhysicalOrder": [
+          1,
+          2,
+          3
+        ],
+        "observedPhysicalFooterBandMaximumY": 30
+      },
+      "pageComparisonTotals": {
+        "popplerPlainWords": 1181,
+        "pdfJsWords": 1181,
+        "exactPlainSequencePages": 0,
+        "exactLayoutWordMultisetPages": 3,
+        "exactLayoutNonspaceCharacterMultisetPages": 3
+      }
+    },
+    {
+      "company": "Atlassian",
+      "archivedPdfSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+      "pages": 20,
+      "findings": {
+        "visibleTextWidgetsOmitted": 26,
+        "envelopeWidgetsOmitted": 20,
+        "signedDateWidgetsOmitted": 6,
+        "signedDatePage": 17,
+        "additionalStampsOnPage17": 6,
+        "widgetCharactersExplainAllMissingNonspaceCharactersInPopplerLayout": true,
+        "fullBodySequenceMatchWhenWidgetFieldsAndFolioComparedSeparatelyPages": 15,
+        "remainingTypedOrderDifferences": {
+          "adjacentTextAndFootnoteJoins": [
+            4,
+            7,
+            10,
+            11
+          ],
+          "signatureFormLayout": [
+            17
+          ]
+        }
+      },
+      "pageComparisonTotals": {
+        "popplerPlainWords": 11869,
+        "pdfJsWords": 11762,
+        "exactPlainSequencePages": 0,
+        "exactLayoutWordMultisetPages": 0,
+        "exactLayoutNonspaceCharacterMultisetPages": 0
+      }
+    },
+    {
+      "company": "Salesforce",
+      "archivedPdfSha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+      "pages": 17,
+      "findings": {
+        "exactPopplerLayoutNonspaceCharacterMultisetPages": 17,
+        "contentStreamHeaderConcatenationPages": 17,
+        "visibleEnvelopeHeaderPdfPosition": [
+          17,
+          824.21
+        ],
+        "possibleFormRoleBoundaryPages": [
+          8,
+          9,
+          10
+        ],
+        "plainWrapAffectedPages": [
+          3,
+          4,
+          5
+        ],
+        "specificContentLossIdentified": false,
+        "geometricPrototypeExactOrderedPageCount": 12,
+        "geometricPrototypeOrderedDisagreementPages": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "pageComparisonTotals": {
+        "popplerPlainWords": 7723,
+        "pdfJsWords": 7706,
+        "exactPlainSequencePages": 0,
+        "exactLayoutWordMultisetPages": 0,
+        "exactLayoutNonspaceCharacterMultisetPages": 17
+      }
+    }
+  ]
+}

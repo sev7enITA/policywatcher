@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "count": 29,
+  "contractFileSha256": "6393ec648e6499a9e4f5f75c21e330e45743025f7c8ca9bb8ffa6e03b9985785",
+  "cases": [
+    {
+      "id": "c51f6ead-7964-41b8-92cb-c4434ad524d5",
+      "company": "Amazon",
+      "policy": "AWS Service Terms",
+      "sourceUrl": "https://aws.amazon.com/serviceterms/",
+      "methods": [
+        "independent_pdf_structure"
+      ],
+      "inventorySha256": "c17f338f34c2632f28108a06df7c0c41488f074f34ab00a05ea1f2a6fc32c5b5",
+      "attachmentMethods": [
+        {
+          "url": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+          "sha256": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19",
+          "independentPageStructure": true
+        }
+      ],
+      "contractBytes": 521102
+    },
+    {
+      "id": "bcc8bc60-641b-45b6-b8ce-560447166ee2",
+      "company": "Amazon",
+      "policy": "AWS Privacy Notice",
+      "sourceUrl": "https://aws.amazon.com/privacy/",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "e6998746f283101aaca40d3ab9c4f1a108bcc403ca57e6c7b1c499377d09616e",
+      "attachmentMethods": [],
+      "contractBytes": 124450
+    },
+    {
+      "id": "6c74b17f-dccf-4395-a310-04a7476dad31",
+      "company": "Anthropic",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://www.anthropic.com/legal/terms",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "3cd82c8233230a4016bb59d315f758b3a65dbd9f2b191b6520dc2f61aa3e2667",
+      "attachmentMethods": [],
+      "contractBytes": 70102
+    },
+    {
+      "id": "54ee97fb-bc87-41ff-837d-2a06184e99a5",
+      "company": "Anthropic",
+      "policy": "Acceptable Use Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/aup",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "bc7bb748e2dc43f849672a344afb3ea741a28cffa428852a2c8442a4928e39f3",
+      "attachmentMethods": [],
+      "contractBytes": 99138
+    },
+    {
+      "id": "1cc677eb-3207-4569-880a-aaba223b4803",
+      "company": "Anthropic",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/privacy",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "cd61d70cb6ca220634993fd53377f4d4b3d71aa95375a23cf99af2c44511e485",
+      "attachmentMethods": [],
+      "contractBytes": 99409
+    },
+    {
+      "id": "410cbce9-6b57-411e-8da9-44993c172044",
+      "company": "Anthropic",
+      "policy": "Commercial Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/commercial-terms",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "2f4e3542234bb3a614445f0bb8e118650bb0ab450f02b4749c2b27c5ee7eddb3",
+      "attachmentMethods": [],
+      "contractBytes": 39952
+    },
+    {
+      "id": "295e4c7f-fa6e-4e4d-908e-383cb91a59ae",
+      "company": "Anthropic",
+      "policy": "Consumer Health Data Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/consumer-health-data-privacy-policy",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "6392048893dc313999210b0f2f154eac76355f3c1cc262bb4c6aff9387c070b4",
+      "attachmentMethods": [],
+      "contractBytes": 18960
+    },
+    {
+      "id": "135999e7-3cbb-4ddf-ab39-ca1a8ed5b233",
+      "company": "Anthropic",
+      "policy": "K-12 Education Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/k12-terms",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "eb32f96fd65f0bed09c5cdeecff1c36df3458dcf522a7d92677a7ab303f82016",
+      "attachmentMethods": [],
+      "contractBytes": 130426
+    },
+    {
+      "id": "5afd72ff-64d7-411d-823e-3573e2901762",
+      "company": "Anthropic",
+      "policy": "Non-User Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/non-user-privacy-policy",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "079af82a777c7007360d297381723ef0270ddf6f3fc3bd104e0c15d970331c5f",
+      "attachmentMethods": [],
+      "contractBytes": 43449
+    },
+    {
+      "id": "411d6736-596e-41f3-9218-27380f5de07d",
+      "company": "Anthropic",
+      "policy": "Promotion Credit Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/promotion-credit-terms",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "2a0af7935f4aa0bc5836b4d96df4f13561b30820b243db5c7c4b08848e09433b",
+      "attachmentMethods": [],
+      "contractBytes": 10558
+    },
+    {
+      "id": "86088457-fcad-4537-a6b7-809019ce586c",
+      "company": "Apple",
+      "policy": "Improve Siri and Apple Intelligence Privacy Notice",
+      "sourceUrl": "https://www.apple.com/legal/privacy/data/en/improve-intelligence/",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "9efae552fa2c847b319585fcbf7d34543c4d4ff6b5e95df6f4771091e6f149f0",
+      "attachmentMethods": [],
+      "contractBytes": 11322
+    },
+    {
+      "id": "4b255c8b-197c-4046-b848-bce7e1485583",
+      "company": "Google",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://policies.google.com/privacy?hl=it",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "36be4dcb8c2d4657b746a4c7517639dfdff4a5503b9fa2042cdb0e2373dc1e61",
+      "attachmentMethods": [],
+      "contractBytes": 224702
+    },
+    {
+      "id": "11539eab-9c04-4d21-8496-ac21de3bc7e2",
+      "company": "Google",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://policies.google.com/privacy?hl=en",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "872d627d6e8be5302185ff9d8644e3f028030f38c17865a27da6f1c0f9287dda",
+      "attachmentMethods": [],
+      "contractBytes": 209448
+    },
+    {
+      "id": "fef3c1a1-5802-4aac-aaf4-8ca5db60c85a",
+      "company": "Google",
+      "policy": "AI Terms of Service",
+      "sourceUrl": "https://policies.google.com/terms/generative-ai",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "9e3d9edc838f6177378ba2f6f84579364e9e68be869d69ab7fa2f7af7e3e6e1c",
+      "attachmentMethods": [],
+      "contractBytes": 10639
+    },
+    {
+      "id": "f8790fb1-f068-4209-af8a-c4b4eb1c6a0b",
+      "company": "Google",
+      "policy": "Google Terms of Service",
+      "sourceUrl": "https://policies.google.com/terms?hl=en",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "f0150727da99dbb0a3464dae23c1b0bd7547089e91907321aac5f2ecd442e7c2",
+      "attachmentMethods": [],
+      "contractBytes": 152874
+    },
+    {
+      "id": "0fed73f4-ac93-4699-9d66-dd65ab6780cc",
+      "company": "Klarna",
+      "policy": "Privacy Notice",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/privacy",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "c3f7a40041a3256abeec38091b12ae41a520a4c3a608de177f5d486a357b0dad",
+      "attachmentMethods": [],
+      "contractBytes": 220322
+    },
+    {
+      "id": "6b03f215-97db-4a24-b92a-22ef3e11fea5",
+      "company": "Klarna",
+      "policy": "Privacy Notice",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/privacy",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "ad95710b87b921d9faecb3b28128671d0e76765c9d0a050df3eba59ff03d984c",
+      "attachmentMethods": [],
+      "contractBytes": 139893
+    },
+    {
+      "id": "f0281764-cc55-4db9-b9ed-d6f6ab9811fb",
+      "company": "Klarna",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/user",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "62122cfee8a05db9d0163b8d15291db624d0d116e024789a4e58989256100cf2",
+      "attachmentMethods": [],
+      "contractBytes": 129973
+    },
+    {
+      "id": "f4168900-e4f5-4f91-b69d-9127a145335c",
+      "company": "Klarna",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/user",
+      "methods": [
+        "independent_html_inventory",
+        "independent_pdf_structure"
+      ],
+      "inventorySha256": "3ff13765adb46fa22c91323ef53f7d03a14181ed7cc3db6991af6f13f6402d2b",
+      "attachmentMethods": [
+        {
+          "url": "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf",
+          "sha256": "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764",
+          "independentPageStructure": true
+        }
+      ],
+      "contractBytes": 168574
+    },
+    {
+      "id": "37469295-57a6-408e-bfdf-864534018810",
+      "company": "Klarna",
+      "policy": "Membership Agreement",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/klarna-membership-plan-v2",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "31ecdb36cdcebbe42e63e2daf40da3954444e61332ad9031b270f7a3a020b00c",
+      "attachmentMethods": [],
+      "contractBytes": 70208
+    },
+    {
+      "id": "9e7ca672-d487-4edc-92b9-8567f4c1adcf",
+      "company": "OpenAI",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://openai.com/policies/eu-privacy-policy",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "1653002b0cc60b428068d57347c158f76ec56ae1cfe1e8d7cba50ba95e6076ff",
+      "attachmentMethods": [],
+      "contractBytes": 58209
+    },
+    {
+      "id": "b4651c03-839a-4379-a4dd-08337ffac02a",
+      "company": "OpenAI",
+      "policy": "Usage Policies",
+      "sourceUrl": "https://openai.com/policies/usage-policies/",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "bb878e35800787e91ebf956a5a685c82a7e2c7e8e9a804a5d42e7104428902b2",
+      "attachmentMethods": [],
+      "contractBytes": 31487
+    },
+    {
+      "id": "7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc",
+      "company": "OpenAI",
+      "policy": "Services Agreement",
+      "sourceUrl": "https://openai.com/policies/services-agreement/",
+      "methods": [
+        "independent_pdf_structure"
+      ],
+      "inventorySha256": "82d4dd8b774a81669f0563ab2be58e9c385ab836c4c55ce99c66459edc04bb62",
+      "attachmentMethods": [
+        {
+          "url": "https://cdn.openai.com/osa/security-measures.pdf",
+          "sha256": "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe",
+          "independentPageStructure": true
+        }
+      ],
+      "contractBytes": 80248
+    },
+    {
+      "id": "48c57d06-ab8e-4758-b9c4-f5a7e1e8a681",
+      "company": "Stripe",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://stripe.com/it/privacy",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "750de40ec50e34eb15daa3a52a3bbf77507d0c02481007d895674959f38e618c",
+      "attachmentMethods": [],
+      "contractBytes": 157858
+    },
+    {
+      "id": "6e4db68c-6998-43dd-83ba-08eeab76e7f9",
+      "company": "Wise",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://wise.com/gb/legal/privacy-notice-personal-en",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "ec8704e51ed40fc8d98fefa44b1e244bd5d6a53f21dd1cda534e96bd7f3a114d",
+      "attachmentMethods": [],
+      "contractBytes": 114553
+    },
+    {
+      "id": "0ec3d4b4-79d4-4e2e-8a66-60dde69a5c10",
+      "company": "Zoom",
+      "policy": "Privacy Statement",
+      "sourceUrl": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "20f9c4d1dd6249eb0d5f239109e1b4b4dfd8da0b3995392017750d38a41d5e90",
+      "attachmentMethods": [],
+      "contractBytes": 78323
+    },
+    {
+      "id": "2109a76273ace44c95c1cda",
+      "company": "Google Cloud",
+      "policy": "Cloud Data Processing Addendum",
+      "sourceUrl": "https://cloud.google.com/terms/data-processing-addendum",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "e5a1ab716726e7f464f5148e620ed90bb89197abea1d86cccaf8ee6d3b6d14a4",
+      "attachmentMethods": [],
+      "contractBytes": 224120
+    },
+    {
+      "id": "5ee82ff93af632a20861dd4",
+      "company": "Atlassian",
+      "policy": "Data Processing Addendum",
+      "sourceUrl": "https://www.atlassian.com/legal/data-processing-addendum",
+      "methods": [
+        "independent_html_inventory"
+      ],
+      "inventorySha256": "3256eaba3ac1b2fd13d265ffedb185e284f5ce1a3de16679f4a6b11b03f26a3d",
+      "attachmentMethods": [
+        {
+          "url": "https://wac-cdn.atlassian.com/dam/jcr:2e292e18-e0a9-493d-84b6-162bc8c4eec8/Atlassian_EU%20SCCs_SIGNED_April%202024.pdf?cdnVersion=3703",
+          "sha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+          "independentPageStructure": false
+        }
+      ],
+      "contractBytes": 115611
+    },
+    {
+      "id": "a8ab06701346a8d60eff923",
+      "company": "Salesforce",
+      "policy": "Privacy Statement",
+      "sourceUrl": "https://www.salesforce.com/company/privacy/",
+      "methods": [],
+      "inventorySha256": "bcb3617c7b9ef6436d2899f40132a6ec5812d0d673d7e6492a7db970b819e354",
+      "attachmentMethods": [
+        {
+          "url": "https://www.salesforce.com/content/dam/web/en_us/www/documents/legal/Agreements/data-processing-addendum.pdf",
+          "sha256": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c",
+          "independentPageStructure": false
+        }
+      ],
+      "contractBytes": 197049
+    }
+  ]
+}

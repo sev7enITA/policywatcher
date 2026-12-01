@@ -74,6 +74,8 @@ The platform is designed as a **civic tech tool** that produces structured summa
 
 [PolicyWatcher](https://policywatcher.online/) supplies source evidence from the bottom up. [PALO Framework](https://paloframework.org/PALO_PlatformMap.html#three-frameworks) defines decision authority and governance gates from the top down. [OnToGraPh](https://www.fabriziodegni.com/OnToGraPh/#ecosystem) is a standalone spin-off of both. In the hub it provides the reusable ontology layer for dictionaries, taxonomies, typed relationships and versioned controls. A published evidence packet and authorized excerpt can enter the OnToGraPh offline reference for human review. The release and observations can support PolicyWatcher follow-up and PALO review. PolicyWatcher and PALO already exchange monitoring signals. Automated return of OnToGraPh observations to the live services remains pilot work.
 
+The Engine 6 candidate uses OnToGraPh in its private scan reports to interpret source-contract and inventory receipts and to give claim categories, operations and review states stable concept identifiers. The 30 November staging check reads the saved outcomes of 500 policies. [Candidate model and evidence](research/ontograph/README.md)
+
 ### Evidence assurance update · 7 October 2026
 
 Scheduled and manual scans share an opt-in native extraction guard: parser upgrades replay the preserved baseline input before provider-change comparison. The protected `/admin/evidence-quality` workbench adds human-reviewed false-positive share and AI citation support with explicit denominators, metadata-only EU references, and transient extraction diagnostics. Unknown samples remain unassessed; archive metadata cannot confirm a live change or authorize third-party text republication.

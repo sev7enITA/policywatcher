@@ -1,0 +1,182 @@
+{
+  "id": "0ec3d4b4-79d4-4e2e-8a66-60dde69a5c10",
+  "destination": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+  "publisherSnapshots": [
+    {
+      "variant": "plain",
+      "captureHashes": [
+        {
+          "status": 302,
+          "host": "www.zoom.com",
+          "path": "/en/trust/privacy/privacy-statement/",
+          "queryNames": [],
+          "sha256": "2315efa417b17bf8c75552260e72c1cfd3f85f50f51fb3619b9e27bbc3aa76e7"
+        },
+        {
+          "status": 301,
+          "host": "zoom.us",
+          "path": "/syncStatus",
+          "queryNames": [
+            "continue"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "status": 200,
+          "host": "www.zoom.com",
+          "path": "/en/trust/privacy/privacy-statement/",
+          "queryNames": [
+            "cms_guid"
+          ],
+          "sha256": "e185eff48d2ac4710878e0e24def6e1e03f046231216660ace37a2c52b3cb813"
+        }
+      ],
+      "canonical": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "authoredTextSha256": "d11e9a9c9595b3063d67c1d4e5e6cd3ab833caf0c778451a0cf1128c3555d45a",
+      "fragmentTargets": [
+        {
+          "idSha256": "cd5fabb4ad47c44d83b1946dfb030b50d15a687fa796fa36c461f8cf0bcb934c",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "81b24cc0f88f4b4cbeb58c40555d74d039673198eee0c5f6021bafa241fd7edb",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "4b49a98f5d8d31b55d582f5be1ded5657ffb46cf0943a5b09f360253bc817559",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "d56b1e3379b4ea3ea09c2a70fef741b88712fc6e490d844b43d1de06d81f335f",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "bbabb4dc20bf4305397f336d7f2dab61d90e09c86ab01d17f516dcb9f95216f0",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "bfe15af8ece058066f87a7a08d28b8aae2a7dafa3a4f644a229520cd2f443326",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "8b889708be270ebf13bb7aae0fa667085a8ebb27aa67405868061dd34e13abc4",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "c28cc01fef8be80f4db67d4d6611d8c8b6b428447aa6184675f92a8c5141f662",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "3bb2ddc4e0737edb2238d759193673f0ecf81c9229a9e3e1cc1fa723f880652a",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "e8b36d561d68a55c35008eec1d54b17e5c948637c609422cc8f39f6b787d66bb",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "24093c4f1e898a9511a3df152de11f01236ef07b3e6c454ed522a250a1585d6e",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "e4972c233e27f14a496dff4ab77151b85b78783fcf938181030766919ccad6e9",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        null
+      ]
+    },
+    {
+      "variant": "guid",
+      "captureHashes": [
+        {
+          "status": 200,
+          "host": "www.zoom.com",
+          "path": "/en/trust/privacy/privacy-statement/",
+          "queryNames": [
+            "cms_guid"
+          ],
+          "sha256": "5a04cc1b42c389beeb93b05fd68ea727f292aa2c0342711219ea920db2812509"
+        }
+      ],
+      "canonical": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "authoredTextSha256": "d11e9a9c9595b3063d67c1d4e5e6cd3ab833caf0c778451a0cf1128c3555d45a",
+      "fragmentTargets": [
+        {
+          "idSha256": "cd5fabb4ad47c44d83b1946dfb030b50d15a687fa796fa36c461f8cf0bcb934c",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "81b24cc0f88f4b4cbeb58c40555d74d039673198eee0c5f6021bafa241fd7edb",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "4b49a98f5d8d31b55d582f5be1ded5657ffb46cf0943a5b09f360253bc817559",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "d56b1e3379b4ea3ea09c2a70fef741b88712fc6e490d844b43d1de06d81f335f",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "bbabb4dc20bf4305397f336d7f2dab61d90e09c86ab01d17f516dcb9f95216f0",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "bfe15af8ece058066f87a7a08d28b8aae2a7dafa3a4f644a229520cd2f443326",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "8b889708be270ebf13bb7aae0fa667085a8ebb27aa67405868061dd34e13abc4",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "c28cc01fef8be80f4db67d4d6611d8c8b6b428447aa6184675f92a8c5141f662",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "3bb2ddc4e0737edb2238d759193673f0ecf81c9229a9e3e1cc1fa723f880652a",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "e8b36d561d68a55c35008eec1d54b17e5c948637c609422cc8f39f6b787d66bb",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "24093c4f1e898a9511a3df152de11f01236ef07b3e6c454ed522a250a1585d6e",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        {
+          "idSha256": "e4972c233e27f14a496dff4ab77151b85b78783fcf938181030766919ccad6e9",
+          "targetTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tag": "a"
+        },
+        null
+      ]
+    }
+  ],
+  "comparedExactAliases": 13,
+  "occurrences": 34
+}

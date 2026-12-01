@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import { EventEmitter } from 'node:events';
+import https from 'node:https';
+import type { ClientRequest, IncomingMessage } from 'node:http';
 import { gzipSync } from 'node:zlib';
 import { extractPdfPolicyHtml } from '../pdfPolicy';
-import { decodeBoundedDocumentBody, scrapePolicyText, validateContent } from '../scraper';
+import { acquireEngineTransport, decodeBoundedDocumentBody, scrapePolicyText, validateContent } from '../scraper';
 import { createShadowSession, type ShadowReceipt } from '../adaptiveAcquisition/shadow';
 import { digest, type RawCapture } from '../adaptiveAcquisition/evidence';
 
@@ -37,6 +40,7 @@ describe('official PDF policy ingestion', () => {
     const html = await decodeBoundedDocumentBody(gzipSync(pdf), 'gzip', 'application/pdf');
     const binaryHtml = await decodeBoundedDocumentBody(pdf, '', 'application/octet-stream');
     expect(binaryHtml).toBe(html);
+    expect(await decodeBoundedDocumentBody(gzipSync(pdf), 'gzip', 'application/octet-stream', true)).toBe(html);
     const result = await validateContent(html);
     expect(result.ok).toBe(true);
     const short = await validateContent(await extractPdfPolicyHtml(document('Welcome')));
@@ -52,6 +56,25 @@ describe('official PDF policy ingestion', () => {
   it('retains unchanged HTML decoding', async () => {
     const html = '<html><body>Privacy &amp; data</body></html>';
     expect(await decodeBoundedDocumentBody(gzipSync(html), 'gzip', 'text/html; charset=utf-8')).toBe(html);
+  });
+  it('rejects HTML from a declared PDF while preserving HTTP status and refusing rendered HTML', async () => {
+    const url = 'https://8.8.8.8/legal/privacy.pdf?version=1';
+    const request = vi.spyOn(https, 'request').mockImplementation(((_options, onResponse) => {
+      const response = Object.assign(new EventEmitter(), { headers: { 'content-type': 'text/html' }, statusCode: 200 });
+      const req = Object.assign(new EventEmitter(), { end: () => queueMicrotask(() => {
+        onResponse(response as unknown as IncomingMessage);
+        response.emit('data', Buffer.from('<html><main>HTML returned from a PDF URL.</main></html>'));
+        response.emit('end');
+      }) });
+      return req as unknown as ClientRequest;
+    }) as typeof https.request);
+    try {
+      expect(await acquireEngineTransport(url, 'direct')).toMatchObject({
+        ok: false, html: '', status: 200, error: 'expected_pdf_received_non_pdf', finalUrl: url,
+      });
+      expect(await acquireEngineTransport(url, 'rendered')).toMatchObject({ ok: false, error: 'pdf_requires_http_capture' });
+      expect(request).toHaveBeenCalledTimes(1);
+    } finally { request.mockRestore(); }
   });
   it('retains PDF extraction lineage and baseline output during private shadow replay', async () => {
     vi.stubEnv('POLICYWATCHER_EXTRACTION_GUARD', '1');

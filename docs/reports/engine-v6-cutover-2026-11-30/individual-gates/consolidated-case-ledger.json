@@ -1,0 +1,2837 @@
+{
+  "schemaVersion": 1,
+  "implementation": "af229ce02561477213444cb43ca95cb6653c1e8d287a658469a14cfde235e358",
+  "contractFileSha256": "5452bfb5ab7d8b58d6b74d7ac883e79776b55f8317f55ffcebcb2641f281a523",
+  "firstRun": "aa70bf1b-ad84-46a6-8e57-0a0241a6a920",
+  "secondRun": "067cd34a-ea69-42ae-9027-91cea48a99b8",
+  "policies": 50,
+  "counts": {
+    "confirmed_private": 50
+  },
+  "requiredAnnexes": 5,
+  "qualifiedRequiredAnnexes": 5,
+  "productionCapacityQualified": false,
+  "caseByCase": [
+    {
+      "id": "cc0c6f48-46d4-444e-912b-5ae25e9c83ca",
+      "company": "Amazon",
+      "policy": "AWS Customer Agreement",
+      "sourceUrl": "https://aws.amazon.com/agreement/",
+      "manifestContractSha256": "ed636c96a819f3b17d26f8c7bf959df23f11e738cc9ea2f202943b80807eaf36",
+      "observedContractSha256": "ed636c96a819f3b17d26f8c7bf959df23f11e738cc9ea2f202943b80807eaf36",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "f93ca4cae8f09bbc77700675fb9329380b7bee272f5bbbb4e88de2da1cd37c29",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3630.003,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:51:15.818Z",
+        "secondUtc": "2026-11-30T07:51:45.821Z",
+        "secondEntitySha256": "1283921d5fdee34590753aef6c1525bff54dd5d0e6a3c1b138c7aea6389c19b4",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "8bb76e1eba3b5aa094cf1eb2ab8b247baf5ba8a45cde4a6e18f13a2a7368abf2",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3991.82,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:49.912Z",
+        "secondUtc": "2026-11-30T08:37:21.732Z",
+        "secondEntitySha256": "46d64c2b47c2e06670872ab157767affa51cc9584259536be86a383f1b4484b9",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "c51f6ead-7964-41b8-92cb-c4434ad524d5",
+      "company": "Amazon",
+      "policy": "AWS Service Terms",
+      "sourceUrl": "https://aws.amazon.com/serviceterms/",
+      "manifestContractSha256": "a20628d63c8520279df87e24db3058e789eb8963b16fd310ca3fd135207f3498",
+      "observedContractSha256": "a20628d63c8520279df87e24db3058e789eb8963b16fd310ca3fd135207f3498",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "307cd677833c286593f761cd8038688bc2c9e9283112705a12ff41a73c9d580b",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "6f9c98c7e0ff154b2536c088a136e9f3caad8ca5d512a1d252ccc5c1f4e55897",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3643.703,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:20.751Z",
+        "secondUtc": "2026-11-30T08:18:04.454Z",
+        "secondEntitySha256": "0963106cac1dd2b1cfe8f8e3ee715eedc0c2aa66cb31fc17522c8ec2a2e703fe",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "b7bb9956284246bb9e59ef8d811e860bbcb17cda7013219117e712cb41a715c1",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3990.033,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:44.125Z",
+        "secondUtc": "2026-11-30T08:37:14.158Z",
+        "secondEntitySha256": "ac4caa55313b1d60afc4fe47dc5b93e69e17fb4e7c2f922fcad95d2d9ba6c25f",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": {
+        "link": "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf",
+        "bytesMatch": true,
+        "pages": 10,
+        "positionedPages": 0,
+        "receipts": [
+          {
+            "id": "annex-1",
+            "state": "matched",
+            "reasons": []
+          }
+        ]
+      },
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "632b2a6d-253e-4721-b4e4-432d4d3f5795",
+      "company": "Amazon",
+      "policy": "AWS Acceptable Use Policy",
+      "sourceUrl": "https://aws.amazon.com/aup/",
+      "manifestContractSha256": "5ceac77c5cfc733163cd8dad44fedd2055c17f106d1f54d1cb80698623cc2d32",
+      "observedContractSha256": "5ceac77c5cfc733163cd8dad44fedd2055c17f106d1f54d1cb80698623cc2d32",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "988ae84bcbb6f26fa0b4018845e8f975d98b8b54ada4370fa6a66cd142415f11",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3664.398,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:24.972Z",
+        "secondUtc": "2026-11-30T07:51:29.370Z",
+        "secondEntitySha256": "14d9215b15af690b657b5a98cbc851a45badf99ccb0ed06cc5905f0b9f461b88",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "72ceb9b9ec0f34b86d96e5500015f0bd1339c511137b0d38a1634427eea853cd",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3698.223,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:02.652Z",
+        "secondUtc": "2026-11-30T08:31:40.875Z",
+        "secondEntitySha256": "9cb7e1fa3bd90699418fcba627669c2c310ff082f456c677cfdba4d2b6d4fa8c",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "4b62f7a4-dd92-40c5-b852-371572a636aa",
+      "company": "Amazon",
+      "policy": "AWS Site Terms",
+      "sourceUrl": "https://aws.amazon.com/terms/",
+      "manifestContractSha256": "59c103549d6b9f4789c25b74ba601c666df6ca0cc573a695e8f0a82e09cd8e0f",
+      "observedContractSha256": "59c103549d6b9f4789c25b74ba601c666df6ca0cc573a695e8f0a82e09cd8e0f",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "d0969d35706270815480575e4d73b2dc0b6f3a756ae42e4688cc6009fdebd07f",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3685.738,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:00.816Z",
+        "secondUtc": "2026-11-30T07:51:26.554Z",
+        "secondEntitySha256": "5504e615c65f635fc418273595d8af73d6ef1971fe47a615a95a8cf2f595fadd",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "1edf9cd3a2ee8b2d4230e65820cf83f8f4969380d8b28ed7250388b079f34f09",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3701.825,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:47.109Z",
+        "secondUtc": "2026-11-30T08:31:28.934Z",
+        "secondEntitySha256": "cca38dc8469fa5d4016ecdb99f44cf2df31518b12378b13383c1f0a4d2fc7471",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "bcc8bc60-641b-45b6-b8ce-560447166ee2",
+      "company": "Amazon",
+      "policy": "AWS Privacy Notice",
+      "sourceUrl": "https://aws.amazon.com/privacy/",
+      "manifestContractSha256": "5e1f8f04787c493b81cb83b1ae9d2a64fa2b11b609ac4bceded1f7dd69444478",
+      "observedContractSha256": "5e1f8f04787c493b81cb83b1ae9d2a64fa2b11b609ac4bceded1f7dd69444478",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "3547fa8a59225d3fa06ec1fcb3d58d797deb32db05eab33f423b258c015f62a6",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "a1ed4be2d0479444cec7222ae63433edd85aa3be7c542a38b280d91ca58d4608",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3642.643,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:16.933Z",
+        "secondUtc": "2026-11-30T08:17:59.576Z",
+        "secondEntitySha256": "ff53db12dc629f532fa58c98de1337b112a8a9a9c8efde030aedd796959b9363",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "0adc01540c83219fdec7ec9c893ae6f520db6148af3dcb418477767795b1a4d3",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3687.625,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:40.914Z",
+        "secondUtc": "2026-11-30T08:32:08.539Z",
+        "secondEntitySha256": "865330968d4e1a7cdc4f9fab68e94cddb60271b7efe89ea07553e63c7a02b59e",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "6c74b17f-dccf-4395-a310-04a7476dad31",
+      "company": "Anthropic",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://www.anthropic.com/legal/terms",
+      "manifestContractSha256": "033b7ad17149bfdbedc99d558ae534304ed1c99eda2a729053f7854c69db2703",
+      "observedContractSha256": "033b7ad17149bfdbedc99d558ae534304ed1c99eda2a729053f7854c69db2703",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+        "coverage": "mismatch",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3664.925,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:04.854Z",
+        "secondUtc": "2026-11-30T08:18:09.779Z",
+        "secondEntitySha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3695.477,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:07.151Z",
+        "secondUtc": "2026-11-30T08:31:42.628Z",
+        "secondEntitySha256": "da658336067009e542a1c05c2c5424eb5893098cdd1d052c68cae3a7e17a0650",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "54ee97fb-bc87-41ff-837d-2a06184e99a5",
+      "company": "Anthropic",
+      "policy": "Acceptable Use Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/aup",
+      "manifestContractSha256": "61ad5caedde42dae3e68310135d6ec66c1551a19d2fc10397f4abe52eea7a384",
+      "observedContractSha256": "61ad5caedde42dae3e68310135d6ec66c1551a19d2fc10397f4abe52eea7a384",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "4f0db01d159714716fcdf1f1bf0b40a0b8b85eb5d30ff6281ff2aa081aea043e",
+        "coverage": "mismatch",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "cff71d1fea32bb301d0f4ada360d30e160b468a7acf0fda39ef5eb3561cf16d3",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3661.263,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:55.445Z",
+        "secondUtc": "2026-11-30T08:17:56.708Z",
+        "secondEntitySha256": "cff71d1fea32bb301d0f4ada360d30e160b468a7acf0fda39ef5eb3561cf16d3",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "4f0db01d159714716fcdf1f1bf0b40a0b8b85eb5d30ff6281ff2aa081aea043e",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3701.832,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:48.231Z",
+        "secondUtc": "2026-11-30T08:31:30.063Z",
+        "secondEntitySha256": "4f0db01d159714716fcdf1f1bf0b40a0b8b85eb5d30ff6281ff2aa081aea043e",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "1cc677eb-3207-4569-880a-aaba223b4803",
+      "company": "Anthropic",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/privacy",
+      "manifestContractSha256": "758cb40f0d35e8d77ef7f026d68fc978def8afa7f6f225e2a368426318c3f741",
+      "observedContractSha256": "758cb40f0d35e8d77ef7f026d68fc978def8afa7f6f225e2a368426318c3f741",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "5abc28b1f0a3c6aeb1cb046b274c2231f9b448af81230f6bf28ed20e6245bea4",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "5abc28b1f0a3c6aeb1cb046b274c2231f9b448af81230f6bf28ed20e6245bea4",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3664.993,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:35.694Z",
+        "secondUtc": "2026-11-30T08:17:40.687Z",
+        "secondEntitySha256": "5abc28b1f0a3c6aeb1cb046b274c2231f9b448af81230f6bf28ed20e6245bea4",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "5abc28b1f0a3c6aeb1cb046b274c2231f9b448af81230f6bf28ed20e6245bea4",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3705.727,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:26.425Z",
+        "secondUtc": "2026-11-30T08:31:12.152Z",
+        "secondEntitySha256": "08b086c59f3b16ef131665321262e81107fee1967b269c57498ff0b4f6247340",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "410cbce9-6b57-411e-8da9-44993c172044",
+      "company": "Anthropic",
+      "policy": "Commercial Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/commercial-terms",
+      "manifestContractSha256": "7dc5fb92af4dbd94dbd39923f8895dbbfd0c68104eca048169bb4ad10a80550b",
+      "observedContractSha256": "7dc5fb92af4dbd94dbd39923f8895dbbfd0c68104eca048169bb4ad10a80550b",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "269bd7495f7f4407b417f158415c3616cb459dd1a588d9994f48450d0c6fdc11",
+        "coverage": "mismatch",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "269bd7495f7f4407b417f158415c3616cb459dd1a588d9994f48450d0c6fdc11",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3666.938,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:41.719Z",
+        "secondUtc": "2026-11-30T08:17:48.657Z",
+        "secondEntitySha256": "269bd7495f7f4407b417f158415c3616cb459dd1a588d9994f48450d0c6fdc11",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "269bd7495f7f4407b417f158415c3616cb459dd1a588d9994f48450d0c6fdc11",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3703.305,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:37.062Z",
+        "secondUtc": "2026-11-30T08:31:20.367Z",
+        "secondEntitySha256": "269bd7495f7f4407b417f158415c3616cb459dd1a588d9994f48450d0c6fdc11",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "295e4c7f-fa6e-4e4d-908e-383cb91a59ae",
+      "company": "Anthropic",
+      "policy": "Consumer Health Data Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/consumer-health-data-privacy-policy",
+      "manifestContractSha256": "6e7c698c2ddf5a04f2e74a6e227825bcf91e9d16d6d7b3df19631f1c11850577",
+      "observedContractSha256": "6e7c698c2ddf5a04f2e74a6e227825bcf91e9d16d6d7b3df19631f1c11850577",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+        "coverage": "mismatch",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3666.154,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:39.555Z",
+        "secondUtc": "2026-11-30T08:17:45.709Z",
+        "secondEntitySha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3703.274,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:33.040Z",
+        "secondUtc": "2026-11-30T08:31:16.314Z",
+        "secondEntitySha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "135999e7-3cbb-4ddf-ab39-ca1a8ed5b233",
+      "company": "Anthropic",
+      "policy": "K-12 Education Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/k12-terms",
+      "manifestContractSha256": "b269bd5f869cf24256a3f4a2f9aea538fd7001c6885ca394d203ac76163b7bd9",
+      "observedContractSha256": "b269bd5f869cf24256a3f4a2f9aea538fd7001c6885ca394d203ac76163b7bd9",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3665.723,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:30.651Z",
+        "secondUtc": "2026-11-30T08:17:36.374Z",
+        "secondEntitySha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3705.848,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:21.888Z",
+        "secondUtc": "2026-11-30T08:31:07.736Z",
+        "secondEntitySha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "5afd72ff-64d7-411d-823e-3573e2901762",
+      "company": "Anthropic",
+      "policy": "Non-User Privacy Policy",
+      "sourceUrl": "https://www.anthropic.com/legal/non-user-privacy-policy",
+      "manifestContractSha256": "089d6e679411d1c196fbbc8ff55aef3852a0658321db466110d8584c0fab2520",
+      "observedContractSha256": "089d6e679411d1c196fbbc8ff55aef3852a0658321db466110d8584c0fab2520",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+        "coverage": "mismatch",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3661.434,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:00.059Z",
+        "secondUtc": "2026-11-30T08:18:01.493Z",
+        "secondEntitySha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3701.488,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:57.225Z",
+        "secondUtc": "2026-11-30T08:31:38.713Z",
+        "secondEntitySha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "411d6736-596e-41f3-9218-27380f5de07d",
+      "company": "Anthropic",
+      "policy": "Promotion Credit Terms",
+      "sourceUrl": "https://www.anthropic.com/legal/promotion-credit-terms",
+      "manifestContractSha256": "d689cc4baaecaa4b14504fb0dd170b47ee2bb70f1e5fbae67c0f9c71e8c9be14",
+      "observedContractSha256": "d689cc4baaecaa4b14504fb0dd170b47ee2bb70f1e5fbae67c0f9c71e8c9be14",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+        "coverage": "mismatch",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3668.603,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:44.406Z",
+        "secondUtc": "2026-11-30T08:17:53.009Z",
+        "secondEntitySha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3702.954,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:41.376Z",
+        "secondUtc": "2026-11-30T08:31:24.330Z",
+        "secondEntitySha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "421b3f0c-5924-4e3d-b84e-2ff68a441041",
+      "company": "Apple",
+      "policy": "Apple Intelligence & Privacy",
+      "sourceUrl": "https://www.apple.com/legal/privacy/data/en/intelligence-engine/",
+      "manifestContractSha256": "9ac1a519a204896a6a200979d4113e835a88130adee286d5424783eca50a7ef8",
+      "observedContractSha256": "9ac1a519a204896a6a200979d4113e835a88130adee286d5424783eca50a7ef8",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3694.732,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:49:47.174Z",
+        "secondUtc": "2026-11-30T07:51:21.906Z",
+        "secondEntitySha256": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3698.737,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:38.464Z",
+        "secondUtc": "2026-11-30T08:31:17.201Z",
+        "secondEntitySha256": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "77eeaf0f-90a2-43c8-bc82-be7e2473c825",
+      "company": "Apple",
+      "policy": "Website Terms of Use",
+      "sourceUrl": "https://www.apple.com/legal/internet-services/terms/site.html",
+      "manifestContractSha256": "050881324b7020fcd00d97f79c48efb9e37f13f79ff00598154b1efda9b10adb",
+      "observedContractSha256": "050881324b7020fcd00d97f79c48efb9e37f13f79ff00598154b1efda9b10adb",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "c2892ab2979441fc5f3aca5e533d76518f72f190e15ffc35319a09ae4b32d144",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3655.372,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:33.466Z",
+        "secondUtc": "2026-11-30T07:51:28.838Z",
+        "secondEntitySha256": "c2892ab2979441fc5f3aca5e533d76518f72f190e15ffc35319a09ae4b32d144",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "c2892ab2979441fc5f3aca5e533d76518f72f190e15ffc35319a09ae4b32d144",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3693.639,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:11.707Z",
+        "secondUtc": "2026-11-30T08:31:45.346Z",
+        "secondEntitySha256": "736f469a89c38c581d8c40afd1f3a39f5592d3aaecba928c8ff72d1575f200e2",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "86088457-fcad-4537-a6b7-809019ce586c",
+      "company": "Apple",
+      "policy": "Improve Siri and Apple Intelligence Privacy Notice",
+      "sourceUrl": "https://www.apple.com/legal/privacy/data/en/improve-intelligence/",
+      "manifestContractSha256": "2b3e83e38dda9367a5135dca7e36477963c9f7d2ee2127466d0dc1dc3a2afad9",
+      "observedContractSha256": "2b3e83e38dda9367a5135dca7e36477963c9f7d2ee2127466d0dc1dc3a2afad9",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3646.755,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:07.185Z",
+        "secondUtc": "2026-11-30T08:17:53.940Z",
+        "secondEntitySha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3691.361,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:21.426Z",
+        "secondUtc": "2026-11-30T08:31:52.787Z",
+        "secondEntitySha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "d0fab3be-2af3-4120-9d6d-098f4f655be2",
+      "company": "Coca Cola",
+      "policy": "US Terms of Service",
+      "sourceUrl": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+      "manifestContractSha256": "870615d18b960da3836c4aa71879a4b2dbb99d5e45c8b8f3f9490a8ed090ad37",
+      "observedContractSha256": "870615d18b960da3836c4aa71879a4b2dbb99d5e45c8b8f3f9490a8ed090ad37",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3636.631,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:51:04.589Z",
+        "secondUtc": "2026-11-30T07:51:41.220Z",
+        "secondEntitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3687.77,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:42.650Z",
+        "secondUtc": "2026-11-30T08:32:10.420Z",
+        "secondEntitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "4b255c8b-197c-4046-b848-bce7e1485583",
+      "company": "Google",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://policies.google.com/privacy?hl=it",
+      "manifestContractSha256": "ed60c833aec26698b2b959706c97a7cc8846b6bf2e2720782fab7f4e30b1d454",
+      "observedContractSha256": "ed60c833aec26698b2b959706c97a7cc8846b6bf2e2720782fab7f4e30b1d454",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "05ac3d29df630fce27e2cbf94b58bb9c00a38503bc608826ede8a332b60e79ef",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "dialog_document_scope_unverified",
+          "interactive_document_content_unreviewed",
+          "hidden_document_content_unresolved"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "d1ba8f92a66ae569e1bbdb7bcb7d3e0a6f57bcf9da3104f903670e1ae825f895",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3661.597,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:42.490Z",
+        "secondUtc": "2026-11-30T08:17:44.087Z",
+        "secondEntitySha256": "e6f37d5edf612584f2f7e2888895bbef1542bedd4cf37442545ffac64ae58d60",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "57da3f71c8bc8cbc2620275d6d3e98edb8c46d5018374d2a61271e000262cb9d",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3702.492,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:44.874Z",
+        "secondUtc": "2026-11-30T08:31:27.366Z",
+        "secondEntitySha256": "857e1929cf6b6ce16229a161ac0dc3bf24a5be248ab4a4c4b4f115c9ec794072",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "11539eab-9c04-4d21-8496-ac21de3bc7e2",
+      "company": "Google",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://policies.google.com/privacy?hl=en",
+      "manifestContractSha256": "4481b97fa33d3d0dc1595f558e237880dc1b6147eb2c31efd22e55eb73757633",
+      "observedContractSha256": "4481b97fa33d3d0dc1595f558e237880dc1b6147eb2c31efd22e55eb73757633",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "8c0b074d1bb2428feacff38df5940d83eda582fa93f645289be3ea36fa5953bd",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "dialog_document_scope_unverified",
+          "interactive_document_content_unreviewed",
+          "hidden_document_content_unresolved"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3e6dc175c8e16466b44823fb9d996cb485b6d6fb1066f6782b40502664a8b34e",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3666.284,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:27.865Z",
+        "secondUtc": "2026-11-30T08:17:34.149Z",
+        "secondEntitySha256": "f0b39c31a2a0dee1d69c039669901099f2f20cdd46c98b7e7734b3cce25ab771",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "781912ebab9781b2748bfdbb51b9aecb30ab5c102a0687c271ad642770417be0",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3705.06,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:17.933Z",
+        "secondUtc": "2026-11-30T08:31:02.993Z",
+        "secondEntitySha256": "9238e3186ed458c2218ff39c75bbbd80406d89b683a7ceba2e978c3bec81570a",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "fef3c1a1-5802-4aac-aaf4-8ca5db60c85a",
+      "company": "Google",
+      "policy": "AI Terms of Service",
+      "sourceUrl": "https://policies.google.com/terms/generative-ai",
+      "manifestContractSha256": "fc8afc6cbce3962863db1d9d64d1a6914c8957f19f6d8f805facc3629b52f4fa",
+      "observedContractSha256": "fc8afc6cbce3962863db1d9d64d1a6914c8957f19f6d8f805facc3629b52f4fa",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "8937a99572454b7dbd589cd485a3484f322c86efe7a63308a40cd39d3c577a8a",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "interactive_document_content_unreviewed",
+          "hidden_document_content_unresolved"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "59e672557eb23881bbe55adb22936e327e2c3ca8c402e790ee24b5d8ed659a65",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3648.742,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:26.390Z",
+        "secondUtc": "2026-11-30T08:18:15.132Z",
+        "secondEntitySha256": "5848fddd50d624495165fe4033e1cb4c79a16a8871ae2fb2955be9ffecc178a5",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "1629f2262cad7d4a15eac96ad4abdcd20611c85cfb4902f722af16012750e2ff",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3763.914,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:55.186Z",
+        "secondUtc": "2026-11-30T08:33:39.100Z",
+        "secondEntitySha256": "dbb36dc49715c8234bc912d99cf3e331a6346f5cea8687862c822659522c03d3",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "f8790fb1-f068-4209-af8a-c4b4eb1c6a0b",
+      "company": "Google",
+      "policy": "Google Terms of Service",
+      "sourceUrl": "https://policies.google.com/terms?hl=en",
+      "manifestContractSha256": "d322d3ecbf271bfa7a2cc8ddc077ece9e0d01303808251fbce1aee5d3e4b0f74",
+      "observedContractSha256": "d322d3ecbf271bfa7a2cc8ddc077ece9e0d01303808251fbce1aee5d3e4b0f74",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "6b81b2c595c9cecfe99d415a3369b61d88fbc9295338bf681b8c50231470bfc9",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "dialog_document_scope_unverified",
+          "interactive_document_content_unreviewed",
+          "hidden_document_content_unresolved"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "f04025f5c170fee935fcb11e8dc5953af9c2872c503a42dee7403905ed8a7dbd",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3653.052,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:19.033Z",
+        "secondUtc": "2026-11-30T08:18:12.085Z",
+        "secondEntitySha256": "ca9d8676745ad488cd06e18e52969e4662b9ea152517e4d6045760d2c2e5b605",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "455c85fb894e032a8b115c4f145767415f12f9d3ab1ecdb82d280a04571fce6d",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3763.892,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:52.089Z",
+        "secondUtc": "2026-11-30T08:33:35.981Z",
+        "secondEntitySha256": "c0009a18c09cac0f0cede35c51db70cf1566198e276ae42666dc24a01dab4394",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "0fed73f4-ac93-4699-9d66-dd65ab6780cc",
+      "company": "Klarna",
+      "policy": "Privacy Notice",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/privacy",
+      "manifestContractSha256": "992f32412dcd0dc20faadc3ec4f47b653609f35c5a41a53894b786ad8a31ca2a",
+      "observedContractSha256": "992f32412dcd0dc20faadc3ec4f47b653609f35c5a41a53894b786ad8a31ca2a",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3666.584,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:26.123Z",
+        "secondUtc": "2026-11-30T08:17:32.707Z",
+        "secondEntitySha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3705.005,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:16.178Z",
+        "secondUtc": "2026-11-30T08:31:01.183Z",
+        "secondEntitySha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "6b03f215-97db-4a24-b92a-22ef3e11fea5",
+      "company": "Klarna",
+      "policy": "Privacy Notice",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/privacy",
+      "manifestContractSha256": "1010ccc283902cdda46f610ff8041fea118fe8a486ab7d08355d13ea8a9ceb0b",
+      "observedContractSha256": "1010ccc283902cdda46f610ff8041fea118fe8a486ab7d08355d13ea8a9ceb0b",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "document_terminal_missing",
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3648.772,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:57.309Z",
+        "secondUtc": "2026-11-30T08:17:46.081Z",
+        "secondEntitySha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3697.554,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:03.914Z",
+        "secondUtc": "2026-11-30T08:31:41.468Z",
+        "secondEntitySha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "f0281764-cc55-4db9-b9ed-d6f6ab9811fb",
+      "company": "Klarna",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/user",
+      "manifestContractSha256": "992e36b2741f3454917534110432ca2bfd901b6f5fd5d3f5f7b4ddc6bd9383c7",
+      "observedContractSha256": "992e36b2741f3454917534110432ca2bfd901b6f5fd5d3f5f7b4ddc6bd9383c7",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3645.048,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:18.030Z",
+        "secondUtc": "2026-11-30T08:18:03.078Z",
+        "secondEntitySha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3763.649,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:51.334Z",
+        "secondUtc": "2026-11-30T08:33:34.983Z",
+        "secondEntitySha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "f4168900-e4f5-4f91-b69d-9127a145335c",
+      "company": "Klarna",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/user",
+      "manifestContractSha256": "b4014a5992315f14dd5566644390fbfbd14e23d37e4bbe4b83640c872710fd25",
+      "observedContractSha256": "b4014a5992315f14dd5566644390fbfbd14e23d37e4bbe4b83640c872710fd25",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3646.197,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:24.654Z",
+        "secondUtc": "2026-11-30T08:18:10.851Z",
+        "secondEntitySha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3764.037,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:53.386Z",
+        "secondUtc": "2026-11-30T08:33:37.423Z",
+        "secondEntitySha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": {
+        "link": "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf",
+        "bytesMatch": true,
+        "pages": 1,
+        "positionedPages": 0,
+        "receipts": [
+          {
+            "id": "annex-1",
+            "state": "matched",
+            "reasons": []
+          }
+        ]
+      },
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "9191b215-1443-448b-b0c3-cb0739367fc2",
+      "company": "Klarna",
+      "policy": "SMS Terms",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms",
+      "manifestContractSha256": "38143ad8b26593f484543f109f703711d071e59a757f6bc44e8c45b342b0942d",
+      "observedContractSha256": "38143ad8b26593f484543f109f703711d071e59a757f6bc44e8c45b342b0942d",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3652.453,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:43.857Z",
+        "secondUtc": "2026-11-30T07:51:36.310Z",
+        "secondEntitySha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3691.284,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:23.034Z",
+        "secondUtc": "2026-11-30T08:31:54.318Z",
+        "secondEntitySha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "37469295-57a6-408e-bfdf-864534018810",
+      "company": "Klarna",
+      "policy": "Membership Agreement",
+      "sourceUrl": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/klarna-membership-plan-v2",
+      "manifestContractSha256": "1e526130f16082dc677d977127c4eabfcc8a3b623a7320146cc4b296c2f55eeb",
+      "observedContractSha256": "1e526130f16082dc677d977127c4eabfcc8a3b623a7320146cc4b296c2f55eeb",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+        "coverage": "mismatch",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3663.76,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:38.802Z",
+        "secondUtc": "2026-11-30T08:17:42.562Z",
+        "secondEntitySha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3701.007,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:34.505Z",
+        "secondUtc": "2026-11-30T08:31:15.512Z",
+        "secondEntitySha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "a07a13f2-ae2b-4eef-907b-8b9ca5217872",
+      "company": "OpenAI",
+      "policy": "Terms of Use",
+      "sourceUrl": "https://openai.com/policies/terms-of-use",
+      "manifestContractSha256": "ca96a3c46a3bbc6bcea2b45579f880c38573f40d16c423068252dfe7d71e3c11",
+      "observedContractSha256": "ca96a3c46a3bbc6bcea2b45579f880c38573f40d16c423068252dfe7d71e3c11",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "cd3632027c6e84f7a57c98c56d23186e61b7e075e74cab541ff023edfb38c604",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3648.312,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:48.569Z",
+        "secondUtc": "2026-11-30T07:51:36.881Z",
+        "secondEntitySha256": "7eba9c76119e8777a147dbe2b3fbf3fd8a22c426022ae5598373208b52b09ae5",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "95794c14dafc3e6c8804f41ae72fe7fcfe071a29f2c7025290c51b2f25ea6d14",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3690.901,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:27.713Z",
+        "secondUtc": "2026-11-30T08:31:58.614Z",
+        "secondEntitySha256": "e3d2aa504cecc5d11327143c6be63590a914de685c7221ba8d5bbec79b187546",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "9e7ca672-d487-4edc-92b9-8567f4c1adcf",
+      "company": "OpenAI",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://openai.com/policies/eu-privacy-policy",
+      "manifestContractSha256": "aa61ec14bc74230c81a5b52563fe15c20807660da4e09cfb16e9f3a867b0bad7",
+      "observedContractSha256": "aa61ec14bc74230c81a5b52563fe15c20807660da4e09cfb16e9f3a867b0bad7",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "2c5fedc74872a6e2aa091c0c654d7b39da55057606fced88a8b3a3ab2e3c7b66",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "removed_document_content_unreviewed",
+          "interactive_document_content_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "daa7928bdf6d52dd40e0b2ca8e0073a3e4419760956661b0915e8cdd50093a00",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3646.978,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:07.928Z",
+        "secondUtc": "2026-11-30T08:17:54.906Z",
+        "secondEntitySha256": "45273af5fb127fe781001c9324e66b097df1a707dbb6b9a4641b81011380c188",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "1c4e83148d2dce0b1b257be0a388e9315a48382ae7c99c0ece1ff8426b37b709",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3691.29,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:23.613Z",
+        "secondUtc": "2026-11-30T08:31:54.903Z",
+        "secondEntitySha256": "7a2985e843d9be99c9b1228d76ac2391f0a96de6369ad25497c1aa957a89ee23",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "b4651c03-839a-4379-a4dd-08337ffac02a",
+      "company": "OpenAI",
+      "policy": "Usage Policies",
+      "sourceUrl": "https://openai.com/policies/usage-policies/",
+      "manifestContractSha256": "115e4b0a74b4f257ed69cf3302eca295cab684f6bf15689c37be1b66713cf211",
+      "observedContractSha256": "115e4b0a74b4f257ed69cf3302eca295cab684f6bf15689c37be1b66713cf211",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "1501103bd1a5c9754e3df21379aabb74486cc8a21734f06e9ba344979e0a2bdf",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "interactive_document_content_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "968d34a0b327cb3e1acaa611de89d55e04f058e708fea44751fbf1f3827d52bf",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3642.707,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:15.890Z",
+        "secondUtc": "2026-11-30T08:17:58.597Z",
+        "secondEntitySha256": "c3ae588636d7d6171000fead77f0ce47ba090bc38629b4799edfee63363593d0",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "2c33068810d3d86e7e92e02d77af7aaa438a230ce520e8dda55da6e85c7d022f",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3688.168,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:37.220Z",
+        "secondUtc": "2026-11-30T08:32:05.388Z",
+        "secondEntitySha256": "6389b41429e654d95e0f1b3b0112e2a5aaed3045ec6823b661ba11d256b9f2f9",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "11971ce4-bec9-4aef-ba32-8f79de72e4b7",
+      "company": "OpenAI",
+      "policy": "Service Terms",
+      "sourceUrl": "https://openai.com/policies/service-terms/",
+      "manifestContractSha256": "5ea4dfcf8ac7b0a7438aa8754d0c59202cf0746268074038bad1fa7fe89c4014",
+      "observedContractSha256": "5ea4dfcf8ac7b0a7438aa8754d0c59202cf0746268074038bad1fa7fe89c4014",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "a7d5b87f1ce0f6d501e87d45815869547b087d85223619889d028c4d181a9c45",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3712.535,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:49:26.494Z",
+        "secondUtc": "2026-11-30T07:51:19.029Z",
+        "secondEntitySha256": "27edeab9d8cfd3198affe76364615b480c8929a05a17f8ee9ca8b94e8c6c2e18",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "a29344f4ceeb8ed8df0a84c92a14063a4ca8d273e7c0a7edea58227ad3c988af",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3705.875,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:20.478Z",
+        "secondUtc": "2026-11-30T08:31:06.353Z",
+        "secondEntitySha256": "a77b7dbf44a17e8267f59762913173285ed113e1aecf8db0a1794e43c09e72d5",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc",
+      "company": "OpenAI",
+      "policy": "Services Agreement",
+      "sourceUrl": "https://openai.com/policies/services-agreement/",
+      "manifestContractSha256": "6f0e8de71fabf26e1145a363d2d3902dbfac145d3d69e879e76bd83b7841daec",
+      "observedContractSha256": "6f0e8de71fabf26e1145a363d2d3902dbfac145d3d69e879e76bd83b7841daec",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "feb08da8ae3893db2575bdcc7f9284011b75e66299fb67d23fea828af5dcf71c",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "7460cf49a39b68785e007ed3c77560cf468339a9a804f8cee4ecca3de43b6c6d",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3647.772,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:17:01.909Z",
+        "secondUtc": "2026-11-30T08:17:49.681Z",
+        "secondEntitySha256": "8352766d58abc7ecc2b5b8db16805b04d47ef96719aff170e158a65d743a20f6",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "86922c71c0f98101531affdc6b6da1f21b52ca4d6c9176a4c8244da81a262fc1",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3691.747,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:18.512Z",
+        "secondUtc": "2026-11-30T08:31:50.259Z",
+        "secondEntitySha256": "49262f45b2daeb75088e9da38271dbff4e432f5d7fe73f3c8e4e01e5e0fcad75",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": {
+        "link": "https://cdn.openai.com/osa/security-measures.pdf",
+        "bytesMatch": true,
+        "pages": 3,
+        "positionedPages": 0,
+        "receipts": [
+          {
+            "id": "annex-1",
+            "state": "matched",
+            "reasons": []
+          }
+        ]
+      },
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "489ce448-2147-45ed-aecf-6468f2ca3d22",
+      "company": "OpenAI",
+      "policy": "Data Processing Addendum",
+      "sourceUrl": "https://openai.com/policies/data-processing-addendum/",
+      "manifestContractSha256": "5622952502bb7326563379195bfd0c7697333ddd4700d046bb61aa3feb77424d",
+      "observedContractSha256": "5622952502bb7326563379195bfd0c7697333ddd4700d046bb61aa3feb77424d",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3f0573db2430ff09403ea8b6ec9d05164e46d379f3ed2c5735be74aae040878f",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3692.201,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:49:53.409Z",
+        "secondUtc": "2026-11-30T07:51:25.610Z",
+        "secondEntitySha256": "b0b809604626a77cbdfaabf0b986cc0553dacaa35c66b7c43734d499adaca449",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "463e27cb9c61ce848c732d15f8204a0e1d2ee40d82ce686050c6914159b76d03",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3702.426,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:42.629Z",
+        "secondUtc": "2026-11-30T08:31:25.055Z",
+        "secondEntitySha256": "279bdcb12484e762885703e40b955bd11e85c8af9fd58e976466f8bc47e60187",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "e8a31a93-a3d9-4011-8837-0557da875b40",
+      "company": "OpenAI",
+      "policy": "Health Privacy Policy",
+      "sourceUrl": "https://openai.com/policies/health-privacy-policy/",
+      "manifestContractSha256": "cdee62e0436e644acb3176d2bb0cc598b2b293bb327ba4013419143529e31063",
+      "observedContractSha256": "cdee62e0436e644acb3176d2bb0cc598b2b293bb327ba4013419143529e31063",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "9a90ccc767cbab7f2d8ee492ee8e780aec2cd30c7a9a0fabef1651363b30fa75",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3628.652,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:51:13.807Z",
+        "secondUtc": "2026-11-30T07:51:42.459Z",
+        "secondEntitySha256": "e8d5ad636622a4d612bc93ef551f4e12fd90a73c19b9b6af0ddd136250d32243",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "54d7c6c1c93792d81e408e412dc58a47ebc2826966ed1532b846d90da89b53dc",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3683.329,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:49.131Z",
+        "secondUtc": "2026-11-30T08:32:12.460Z",
+        "secondEntitySha256": "35794712f29930e41e048d3476d453292f21b17710a735b8c21350e9b7db1987",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "48c57d06-ab8e-4758-b9c4-f5a7e1e8a681",
+      "company": "Stripe",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://stripe.com/it/privacy",
+      "manifestContractSha256": "c79e9875a404def903e75c796273405ea828589dccde61d059d531f516790196",
+      "observedContractSha256": "c79e9875a404def903e75c796273405ea828589dccde61d059d531f516790196",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3662.81,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:40.332Z",
+        "secondUtc": "2026-11-30T08:17:43.142Z",
+        "secondEntitySha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3702.724,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:43.718Z",
+        "secondUtc": "2026-11-30T08:31:26.442Z",
+        "secondEntitySha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "48689e5c-7596-463e-a5e5-b62cb376cb1a",
+      "company": "WAZE",
+      "policy": "Waze Privacy Policy",
+      "sourceUrl": "https://support.google.com/waze/answer/12075406?hl=en",
+      "manifestContractSha256": "8096ced014cf503455beef572fc6bd89870bcac265e9b3ff3cf0c5925de48ff9",
+      "observedContractSha256": "8096ced014cf503455beef572fc6bd89870bcac265e9b3ff3cf0c5925de48ff9",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "d5e57288ef428d2dbf6e95c9f0dfdd9112d76e0aaf8362efb402dd95f6822a4a",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3694.409,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:49:48.033Z",
+        "secondUtc": "2026-11-30T07:51:22.442Z",
+        "secondEntitySha256": "697a34e8010b60804175287f3caf45900de99d05b26c91cc13f3ac1912c2a723",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "d3c6010684770135cb0f1aa8c194f23f4709b1de29ce12fb7c9dda03aeb3aec5",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3701.971,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:39.207Z",
+        "secondUtc": "2026-11-30T08:31:21.178Z",
+        "secondEntitySha256": "e6fd82e0eb45f661a79ecaefe1910023c2ed4a198e963ef23e5df630eb4438d3",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "b6766fe2-2ad3-4d24-ba01-b54f49609571",
+      "company": "WAZE",
+      "policy": "Waze Terms of Service",
+      "sourceUrl": "https://support.google.com/waze/answer/12373727?hl=en",
+      "manifestContractSha256": "507f649b0ec689dd6abfa892214c5d3a2767a3b48b45dc0a2e06c3eb8d73b06c",
+      "observedContractSha256": "507f649b0ec689dd6abfa892214c5d3a2767a3b48b45dc0a2e06c3eb8d73b06c",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "7afd8bc119c5fdea5240a3d3d9933752517d46da04b51327ededc77dc0549878",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3645.754,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:57.561Z",
+        "secondUtc": "2026-11-30T07:51:43.315Z",
+        "secondEntitySha256": "40f23d9bd6fa6e2e38e3724af341dd08a74782651bb3aef06d60ca50d3478e04",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "300c3b38d7b9065019425b8db6d00f643a23c8a3c424d89b8d781fb663221fca",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3687.967,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:38.373Z",
+        "secondUtc": "2026-11-30T08:32:06.340Z",
+        "secondEntitySha256": "b304a8eb1f940578f2327d11d65a6af05523d7189d9d1419a634ae930ca5d5a4",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "a4da706f-7904-4ed6-8259-e08c6ae1469d",
+      "company": "WAZE",
+      "policy": "Waze Community Terms",
+      "sourceUrl": "https://support.google.com/waze/answer/14013702?hl=en",
+      "manifestContractSha256": "8d593e828551703f99afd11811cbf4857d295dc124d48c2aca22e7527a262c1c",
+      "observedContractSha256": "8d593e828551703f99afd11811cbf4857d295dc124d48c2aca22e7527a262c1c",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "df7e31ecd0642e28c74ab21ead243035040011902803d2c5b4cb1401f6998995",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3652.132,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:46.230Z",
+        "secondUtc": "2026-11-30T07:51:38.362Z",
+        "secondEntitySha256": "de5e93069dbc6e112ce42e288e1b300b8794aac45c3964733b0c16d9eb5fca6c",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "82b245f5b9ad1779cf8c8b352c27a157c0e3940a31e5796cf9128f5e21e6837c",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3690.938,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:25.106Z",
+        "secondUtc": "2026-11-30T08:31:56.044Z",
+        "secondEntitySha256": "1e0b89150747213e64d5c5e84f4540cd46963b0cf2b3e45a7bc4464e642dbf0d",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "7db8b207-643d-455c-ade7-dec4c0b3d1ee",
+      "company": "WAZE",
+      "policy": "Waze Content Moderation Policy",
+      "sourceUrl": "https://support.google.com/waze/answer/14600409?hl=en",
+      "manifestContractSha256": "6cb9dbf68d2e57d5ace060167a366368f02e255901d3c901cf08f365fb4dfbd2",
+      "observedContractSha256": "6cb9dbf68d2e57d5ace060167a366368f02e255901d3c901cf08f365fb4dfbd2",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "06ebc907374e06a0dd01bc8cc139c6e3055b0f3e953b6a9b6aeec673a258bfd4",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3658.384,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:34.302Z",
+        "secondUtc": "2026-11-30T07:51:32.686Z",
+        "secondEntitySha256": "4700dbdfd77af6a148bdad303d7ec139449bcda206423d888579b15a559d0707",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "7cb88fbf10c9576ab606341ba5025ddb9a239061d7fe626bee39b81178915909",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3690.559,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:15.395Z",
+        "secondUtc": "2026-11-30T08:31:45.954Z",
+        "secondEntitySha256": "c1e66bd76270f7e5d35d0bf6059c8733a084e3f71764057056ca39d41aff1a07",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "6e4db68c-6998-43dd-83ba-08eeab76e7f9",
+      "company": "Wise",
+      "policy": "Privacy Policy",
+      "sourceUrl": "https://wise.com/gb/legal/privacy-notice-personal-en",
+      "manifestContractSha256": "96fe54186292fe5a21ce42f657e1588ddc35df793c7984bbd02eeb2fe9083ea6",
+      "observedContractSha256": "96fe54186292fe5a21ce42f657e1588ddc35df793c7984bbd02eeb2fe9083ea6",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "6e702442f4f92e510b306cfc195c10c40bc422057f89c08112d40c7266708981",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "db2d5ce6fb6771bf1510ff7099511a721b87a937ac973944ea414031b212728e",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3648.541,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:58.326Z",
+        "secondUtc": "2026-11-30T08:17:46.867Z",
+        "secondEntitySha256": "85fd9bd0a075c5b7b3950c66c19df8d0fbd3ac4610d3a7d1206f323d570c99ea",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "db77490fdbdb5aac4dfcc19a48a8b14e88b19fe9a9f4ac668d3c40d60661b201",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3694.748,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:09.035Z",
+        "secondUtc": "2026-11-30T08:31:43.783Z",
+        "secondEntitySha256": "3b2dadeafe46cee904dbc3c957e8d1e571da57fc1f29887d6b4a61d11198cb98",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "76eb9c5b-4972-4363-a9c4-d4e07ffb6ce2",
+      "company": "Wise",
+      "policy": "UK Business Customer Agreement",
+      "sourceUrl": "https://wise.com/gb/legal/terms-of-use-business",
+      "manifestContractSha256": "e845299e085f6e1730861c5b81b9ef21dc363ec5f4e3597707d2faddd8929744",
+      "observedContractSha256": "e845299e085f6e1730861c5b81b9ef21dc363ec5f4e3597707d2faddd8929744",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "9f7cdb5cf8e8a626f3bf281f26614da3f7062fb29be8c6d9e38719570351a2b9",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3653.732,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:36.361Z",
+        "secondUtc": "2026-11-30T07:51:30.093Z",
+        "secondEntitySha256": "0fd7c0087e1a760824b293482d9098ed47e7695f3af4e9b7f3b2d1204124c9ae",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "9c4d1c9d37781518c5819bd81c4a272c13b2737862fe782928e2a59b1f94f012",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3695.831,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:12.291Z",
+        "secondUtc": "2026-11-30T08:31:48.122Z",
+        "secondEntitySha256": "edc00ed7fb2fa77204a0e8d91010699aa7a20b2140afb48674b6d9c3cf783c4e",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "c5b2f6c4-80a2-4181-a67e-359c588b29f1",
+      "company": "Wise",
+      "policy": "Wise Assistant Terms of Use",
+      "sourceUrl": "https://wise.com/en/legal/wise-assistant-terms-of-use",
+      "manifestContractSha256": "553ac2336d48ce7c4e1dc6d1c27eb1e77f5c0ccfbeeab677fb58a03747373e5e",
+      "observedContractSha256": "553ac2336d48ce7c4e1dc6d1c27eb1e77f5c0ccfbeeab677fb58a03747373e5e",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "ce91e3ab377f45e25c441a283ddd78c090150138eb6a4e93ee79ca4b13bea059",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3636.783,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:51:04.018Z",
+        "secondUtc": "2026-11-30T07:51:40.801Z",
+        "secondEntitySha256": "408e06257e283e9f843aaaa1a9d93f1e3fab676f04a57d060922c89549136593",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "98db6937e8705b2993a69c63c0892236b6215d79ea0200f3570edf25926e31c6",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3687.787,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:42.180Z",
+        "secondUtc": "2026-11-30T08:32:09.967Z",
+        "secondEntitySha256": "79207e72f5922c1497d6390b3f87eaaf33a465ff49a5eae1b416a057de936ac7",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "0ec3d4b4-79d4-4e2e-8a66-60dde69a5c10",
+      "company": "Zoom",
+      "policy": "Privacy Statement",
+      "sourceUrl": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "manifestContractSha256": "d5a8c8bf9a7af2e34288bc74f013bf90b817664e615b8733b1bf829d717e50dc",
+      "observedContractSha256": "d5a8c8bf9a7af2e34288bc74f013bf90b817664e615b8733b1bf829d717e50dc",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "51158a9a2baa1c86b1b307e87eba962f67fa179800930abd29a6c20babcb1877",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "d4dac764297af83818f74e1a59128e99875f1c569e29f30efbaa0b100ada960f",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3666.971,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:24.051Z",
+        "secondUtc": "2026-11-30T08:17:31.022Z",
+        "secondEntitySha256": "adfe53df284bba889720eaff829819ca231c72c247a943f0b3948de1ab987dd3",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "5db707d2d8249aa5e68f1feffb257f1e286226b1b40fb01383a79f7cd07e0ff6",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3705.707,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:14.243Z",
+        "secondUtc": "2026-11-30T08:30:59.950Z",
+        "secondEntitySha256": "1bea5de7be7e664efb7ef1a9a3b28951bd78de19aa60672c7bbe122439fc79c7",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "61d62a8b-1bce-4c49-8cd5-0b525c8174ca",
+      "company": "Zoom",
+      "policy": "Terms of Service",
+      "sourceUrl": "https://www.zoom.com/en/trust/terms/",
+      "manifestContractSha256": "d9ffea1c2bbda9c64831052888fff696c790b4a14875bbf752daf87d38cd2920",
+      "observedContractSha256": "d9ffea1c2bbda9c64831052888fff696c790b4a14875bbf752daf87d38cd2920",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "1c8e69ed9c1c91abf0f92942cf055f9eec6467cdb0c13d5b90c78a1f0a231736",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3663.886,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:23.586Z",
+        "secondUtc": "2026-11-30T07:51:27.472Z",
+        "secondEntitySha256": "7d45dd7919ab60e4cde925b931a10b375fdae753dac050031c23705790d757eb",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "64c1dff109662255c16a874cc6892cbacd8a612a31708c2d9a35c137f5adc7b9",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3698.993,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:00.834Z",
+        "secondUtc": "2026-11-30T08:31:39.827Z",
+        "secondEntitySha256": "7ac4f0a54527a5bc3dc508c7e15dc5f74e5d1ea5d4cee2e6b39773794e22d0db",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "4137ed6f-9192-4fd3-851b-5f1aa6eb5586",
+      "company": "Zoom",
+      "policy": "Zoom Contact Center Acceptable Use Policy",
+      "sourceUrl": "https://www.zoom.com/en/trust/contact-center-acceptable-use-policy/",
+      "manifestContractSha256": "15981a98ea648055a234bb699039adb4c353e46b38ae813cb21d4c713732dc8b",
+      "observedContractSha256": "15981a98ea648055a234bb699039adb4c353e46b38ae813cb21d4c713732dc8b",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "6cf25d77beeff44d61e3561693cf1fdf291612037e219ab08f89ed18b0e04c23",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3700.423,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:49:44.421Z",
+        "secondUtc": "2026-11-30T07:51:24.844Z",
+        "secondEntitySha256": "e43dbfeeec1ac30406cb29ef885049d5f8df306d87fffb0e475129fe823f599b",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "92a8fbc67ad2fc26f5c537dffd7ddbaae662c4a980cffaf6e2885b23bea2a531",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3703.627,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:35.929Z",
+        "secondUtc": "2026-11-30T08:31:19.556Z",
+        "secondEntitySha256": "d8abb0d3dea50db2e39cf64cfc9d0bdb8ac5e1858e403d9377cdc0ac59dd79e6",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "25b5cc7b-48a5-468f-89da-8faa44ae13f3",
+      "company": "Zoom",
+      "policy": "OnZoom and Zoom Events Privacy Statement",
+      "sourceUrl": "https://www.zoom.com/en/trust/zoom-events-privacy/",
+      "manifestContractSha256": "684c4e81330ebdeaa5c26326ab8d5ad9e91217e93249308ed056fd9b2659f91f",
+      "observedContractSha256": "684c4e81330ebdeaa5c26326ab8d5ad9e91217e93249308ed056fd9b2659f91f",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "0a7774f2232b37320fd75b5053609968c5350039320f16f78a67935f6f244d69",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3699.774,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:49:40.904Z",
+        "secondUtc": "2026-11-30T07:51:20.678Z",
+        "secondEntitySha256": "56ee67e32c426761e680ca85cf9bb78ae2614ce75c9d9119e59998ca997c59a3",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "074ad92a124bde332289ddea5dd91f0a4cebe6e584e3f8a9d5a07e9dab5f0326",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3703.539,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:31.079Z",
+        "secondUtc": "2026-11-30T08:31:14.618Z",
+        "secondEntitySha256": "15ff256f2679f308d58381bc42c3dca2797c62ef81bdf93ae6ebc148d96f4dd3",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "2109a76273ace44c95c1cda",
+      "company": "Google Cloud",
+      "policy": "Cloud Data Processing Addendum",
+      "sourceUrl": "https://cloud.google.com/terms/data-processing-addendum",
+      "manifestContractSha256": "e65bf4fdae7b93a93652493018469fa2a1eaf3f8777477532fcfee2689888e69",
+      "observedContractSha256": "e65bf4fdae7b93a93652493018469fa2a1eaf3f8777477532fcfee2689888e69",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "04f11ae3bbb6f729dc223b4295b12280dd2635f1c2d7bf42b02d659823d24b69",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "removed_document_content_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "3e3a9616053c3d3ed7a2dff98e9dd032d85066b96a7a78904d59ecab1bee6396",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "interim29Confirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3665.605,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:16:32.606Z",
+        "secondUtc": "2026-11-30T08:17:38.211Z",
+        "secondEntitySha256": "c418af4c592ce2022dd77fd8509a685619c6e2796c20832000e238d4d4892d69",
+        "matchingDocumentAndProfile": true
+      },
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "cb50273935df7fc41f3565dff89c34e0ee85765bab6bf1241cf83f1b47129c31",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3705.642,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:24.006Z",
+        "secondUtc": "2026-11-30T08:31:09.648Z",
+        "secondEntitySha256": "532fcb183c8fa43724dc0c128055a4cde1989dae8e8a9f912c202549a64d9c79",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "5ee82ff93af632a20861dd4",
+      "company": "Atlassian",
+      "policy": "Data Processing Addendum",
+      "sourceUrl": "https://www.atlassian.com/legal/data-processing-addendum",
+      "manifestContractSha256": "266089080d6abeaffb64334c39f5edc7e125836873ae8395a860f3b979a474f9",
+      "observedContractSha256": "266089080d6abeaffb64334c39f5edc7e125836873ae8395a860f3b979a474f9",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "ab8fe7763a0e735112e81db52493e526112644feee2cda9886780ce908b978f5",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "removed_document_content_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "171e6ce2b64f742ea438e0ef56040e40a7ff383eec63b2c130a4361b24215772",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "independent_content_inventory_mismatch"
+        ]
+      },
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "75684b6bcec4e6e7d41a0fb7be4a293c1bd8d5606f32f7e633a08791792ccc4e",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3701.638,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:29:50.401Z",
+        "secondUtc": "2026-11-30T08:31:32.039Z",
+        "secondEntitySha256": "245fc6f9973eadaaea3209ce7e6d61c1eb1096f6a479c501605188de1f3f6e5e",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": {
+        "link": "https://wac-cdn.atlassian.com/dam/jcr:2e292e18-e0a9-493d-84b6-162bc8c4eec8/Atlassian_EU%20SCCs_SIGNED_April%202024.pdf?cdnVersion=3703",
+        "bytesMatch": true,
+        "pages": 20,
+        "positionedPages": 20,
+        "receipts": [
+          {
+            "id": "annex-1",
+            "state": "matched",
+            "reasons": []
+          }
+        ]
+      },
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "a8ab06701346a8d60eff923",
+      "company": "Salesforce",
+      "policy": "Privacy Statement",
+      "sourceUrl": "https://www.salesforce.com/company/privacy/",
+      "manifestContractSha256": "38e4b07535f8a6aa1d78b50e65d53f6343a95914b575e97973ca62af4775ca06",
+      "observedContractSha256": "38e4b07535f8a6aa1d78b50e65d53f6343a95914b575e97973ca62af4775ca06",
+      "previousCandidate": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "a8c9164068b7095410c8acc79b5fb6ffa682db79240fd638b3013644eef0314f",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "previousCandidateConfirmation": null,
+      "interim29": {
+        "taskOutcome": "review",
+        "httpStatus": 200,
+        "entitySha256": "6920d977617603f833eb8b693465d954279eb484f175592b58d046ea61246280",
+        "coverage": "mismatch",
+        "inventoryState": "mismatch",
+        "reasons": [
+          "completeness_reference_units_missing",
+          "completeness_unexpected_units",
+          "completeness_order_mismatch",
+          "independent_content_inventory_mismatch",
+          "document_header_metadata_unreviewed"
+        ]
+      },
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "28c5e4b5d4e660f636d5e7db32e28d06086aa6eda16274b11711ea71149bfa09",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3689.679,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:30.308Z",
+        "secondUtc": "2026-11-30T08:31:59.987Z",
+        "secondEntitySha256": "da8a742b33325ca56b0a01a4ffa0928cbad746fe5ab673205d78446ea82f294c",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": {
+        "link": "https://www.salesforce.com/content/dam/web/en_us/www/documents/legal/Agreements/data-processing-addendum.pdf",
+        "bytesMatch": true,
+        "pages": 17,
+        "positionedPages": 7,
+        "receipts": [
+          {
+            "id": "annex-1",
+            "state": "matched",
+            "reasons": []
+          }
+        ]
+      },
+      "verdict": "confirmed_private"
+    },
+    {
+      "id": "8663956e47a09928e36c228",
+      "company": "Cloudflare",
+      "policy": "Data Processing Addendum",
+      "sourceUrl": "https://www.cloudflare.com/cloudflare-customer-dpa/",
+      "manifestContractSha256": "6e383251ce84a2d78755d5a55d878b943eb1753ef293c48748f59afa4c03d549",
+      "observedContractSha256": "6e383251ce84a2d78755d5a55d878b943eb1753ef293c48748f59afa4c03d549",
+      "previousCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "be5d7c97fd939c52dff261a7033aaa60b0c40848a2a7c51628b9a646957c7655",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "previousCandidateConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3652.485,
+        "reasons": [],
+        "firstUtc": "2026-11-30T06:50:42.778Z",
+        "secondUtc": "2026-11-30T07:51:35.263Z",
+        "secondEntitySha256": "0899acb57184f0890f2b6998d6ff799f1e9935417e41d28ba7a732a045b45893",
+        "matchingDocumentAndProfile": true
+      },
+      "interim29": null,
+      "interim29Confirmation": null,
+      "consolidatedCandidate": {
+        "taskOutcome": "confirmation_pending",
+        "httpStatus": 200,
+        "entitySha256": "861897f09d9f9c7e015a83048c39cabf8d589106ae7de193062c963518a5d93d",
+        "coverage": "matched_reviewed_reference",
+        "inventoryState": "matched_reviewed_inventory",
+        "reasons": []
+      },
+      "consolidatedConfirmation": {
+        "outcome": "observed_baseline_ready",
+        "eligible": true,
+        "elapsedSeconds": 3691.317,
+        "reasons": [],
+        "firstUtc": "2026-11-30T07:30:22.058Z",
+        "secondUtc": "2026-11-30T08:31:53.375Z",
+        "secondEntitySha256": "d03aa46a90e5b735a902b5fc815955200ffeba02364695dcc8ab95a5785dbc1b",
+        "matchingDocumentAndProfile": true
+      },
+      "annex": null,
+      "verdict": "confirmed_private"
+    }
+  ]
+}

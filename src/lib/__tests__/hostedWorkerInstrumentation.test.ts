@@ -20,3 +20,15 @@ it('registers only a Node hosted runtime and never starts from build, Edge or st
   await register();
   expect(start).toHaveBeenCalledTimes(1);
 });
+
+it('starts the supervisor on the enabled public Node runtime and skips build and Edge', async () => {
+  vi.stubEnv('POLICYWATCHER_HOSTED_PREVIEW', '0'); vi.stubEnv('POLICYWATCHER_ENGINE_V6', '1');
+  vi.stubEnv('NEXT_RUNTIME', 'nodejs'); vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+  await register();
+  vi.stubEnv('NEXT_PHASE', 'phase-production-server'); vi.stubEnv('NEXT_RUNTIME', 'edge');
+  await register();
+  expect(start).not.toHaveBeenCalled();
+  vi.stubEnv('NEXT_RUNTIME', 'nodejs');
+  await register();
+  expect(start).toHaveBeenCalledOnce();
+});

@@ -1,0 +1,1265 @@
+{
+  "runId": "36181058-ac5b-4fa2-b24c-667429bdeb68",
+  "implementation": "05317366ab5f207d6212fb2636d128cf23bebe8528327f951fd4b2ee62c505b2",
+  "contractFileSha256": "6a02702c525657e66bf90e0b1025162c20431684773b52d1d44cc599252f40b7",
+  "status": "completed",
+  "runElapsedMs": 130611,
+  "fetchElapsedP95MsFromEnqueue": 124931,
+  "policyCount": 50,
+  "verifiedEntityBytes": 50,
+  "freshVerifiedCaptures": 50,
+  "annexPolicies": 5,
+  "annexPoliciesBytesMatch": 5,
+  "parentInventoryAllowed": 21,
+  "outcomes": {
+    "review": 29,
+    "confirmation_pending": 21
+  },
+  "sideEffects": {
+    "changes": 0,
+    "outbox": 0,
+    "invocations": 0,
+    "snapshots": 0,
+    "artifacts": 139
+  },
+  "policies": [
+    {
+      "policyId": "0ec3d4b4-79d4-4e2e-8a66-60dde69a5c10",
+      "source": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "independent_content_inventory_mismatch"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "51158a9a2baa1c86b1b307e87eba962f67fa179800930abd29a6c20babcb1877",
+      "referenceEntityMatch": false,
+      "byteCount": 358812,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "0fed73f4-ac93-4699-9d66-dd65ab6780cc",
+      "source": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/privacy",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "101caf69ce09201e86b84bb77fdc03e174953ffcee5c4eed1dfba62bc483685b",
+      "referenceEntityMatch": true,
+      "byteCount": 197019,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "11539eab-9c04-4d21-8496-ac21de3bc7e2",
+      "source": "https://policies.google.com/privacy?hl=en",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "8c0b074d1bb2428feacff38df5940d83eda582fa93f645289be3ea36fa5953bd",
+      "referenceEntityMatch": false,
+      "byteCount": 672898,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "11971ce4-bec9-4aef-ba32-8f79de72e4b7",
+      "source": "https://openai.com/policies/service-terms/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "a7d5b87f1ce0f6d501e87d45815869547b087d85223619889d028c4d181a9c45",
+      "referenceEntityMatch": false,
+      "byteCount": 410755,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "135999e7-3cbb-4ddf-ab39-ca1a8ed5b233",
+      "source": "https://www.anthropic.com/legal/k12-terms",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "fe52c7b57cc7a4515cb3883e753821c58f8e655547a62f45715feb6480e7dad6",
+      "referenceEntityMatch": true,
+      "byteCount": 304995,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "1cc677eb-3207-4569-880a-aaba223b4803",
+      "source": "https://www.anthropic.com/legal/privacy",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "5abc28b1f0a3c6aeb1cb046b274c2231f9b448af81230f6bf28ed20e6245bea4",
+      "referenceEntityMatch": false,
+      "byteCount": 1217183,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "2109a76273ace44c95c1cda",
+      "source": "https://cloud.google.com/terms/data-processing-addendum",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "04f11ae3bbb6f729dc223b4295b12280dd2635f1c2d7bf42b02d659823d24b69",
+      "referenceEntityMatch": false,
+      "byteCount": 914014,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "25b5cc7b-48a5-468f-89da-8faa44ae13f3",
+      "source": "https://www.zoom.com/en/trust/zoom-events-privacy/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "0a7774f2232b37320fd75b5053609968c5350039320f16f78a67935f6f244d69",
+      "referenceEntityMatch": false,
+      "byteCount": 343060,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "295e4c7f-fa6e-4e4d-908e-383cb91a59ae",
+      "source": "https://www.anthropic.com/legal/consumer-health-data-privacy-policy",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "9285528a49a20a8e6414771840bed5383e647975cd1c268e386e07a38d2303f7",
+      "referenceEntityMatch": true,
+      "byteCount": 141134,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "37469295-57a6-408e-bfdf-864534018810",
+      "source": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/klarna-membership-plan-v2",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "b29b8e14dd8dc195145622cb7d05de9a63c86cb9c85e3de72c787681e212a8f3",
+      "referenceEntityMatch": true,
+      "byteCount": 99930,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "410cbce9-6b57-411e-8da9-44993c172044",
+      "source": "https://www.anthropic.com/legal/commercial-terms",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "269bd7495f7f4407b417f158415c3616cb459dd1a588d9994f48450d0c6fdc11",
+      "referenceEntityMatch": true,
+      "byteCount": 212079,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "411d6736-596e-41f3-9218-27380f5de07d",
+      "source": "https://www.anthropic.com/legal/promotion-credit-terms",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "0fa40b39e60a62395d613ad2497d017efc371928aa96d34ea23312cc0c02c458",
+      "referenceEntityMatch": true,
+      "byteCount": 132401,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "4137ed6f-9192-4fd3-851b-5f1aa6eb5586",
+      "source": "https://www.zoom.com/en/trust/contact-center-acceptable-use-policy/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "6cf25d77beeff44d61e3561693cf1fdf291612037e219ab08f89ed18b0e04c23",
+      "referenceEntityMatch": false,
+      "byteCount": 302700,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "421b3f0c-5924-4e3d-b84e-2ff68a441041",
+      "source": "https://www.apple.com/legal/privacy/data/en/intelligence-engine/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+      "referenceEntityMatch": true,
+      "byteCount": 107212,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "48689e5c-7596-463e-a5e5-b62cb376cb1a",
+      "source": "https://support.google.com/waze/answer/12075406?hl=en",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "d5e57288ef428d2dbf6e95c9f0dfdd9112d76e0aaf8362efb402dd95f6822a4a",
+      "referenceEntityMatch": false,
+      "byteCount": 1659985,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "489ce448-2147-45ed-aecf-6468f2ca3d22",
+      "source": "https://openai.com/policies/data-processing-addendum/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "3f0573db2430ff09403ea8b6ec9d05164e46d379f3ed2c5735be74aae040878f",
+      "referenceEntityMatch": false,
+      "byteCount": 396477,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "48c57d06-ab8e-4758-b9c4-f5a7e1e8a681",
+      "source": "https://stripe.com/it/privacy",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "78503197794793094a58882a8836f30a328dd0d8c7c50ad237e391b4f3f8bfac",
+      "referenceEntityMatch": false,
+      "byteCount": 298962,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "4b255c8b-197c-4046-b848-bce7e1485583",
+      "source": "https://policies.google.com/privacy?hl=it",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "05ac3d29df630fce27e2cbf94b58bb9c00a38503bc608826ede8a332b60e79ef",
+      "referenceEntityMatch": false,
+      "byteCount": 688726,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "4b62f7a4-dd92-40c5-b852-371572a636aa",
+      "source": "https://aws.amazon.com/terms/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "d0969d35706270815480575e4d73b2dc0b6f3a756ae42e4688cc6009fdebd07f",
+      "referenceEntityMatch": false,
+      "byteCount": 399701,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "54ee97fb-bc87-41ff-837d-2a06184e99a5",
+      "source": "https://www.anthropic.com/legal/aup",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "4f0db01d159714716fcdf1f1bf0b40a0b8b85eb5d30ff6281ff2aa081aea043e",
+      "referenceEntityMatch": true,
+      "byteCount": 991139,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "5afd72ff-64d7-411d-823e-3573e2901762",
+      "source": "https://www.anthropic.com/legal/non-user-privacy-policy",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "3510083b16d9f4ec931ad61d19ffc05293e90e8b6b99a42dbbd179a516f0f1c0",
+      "referenceEntityMatch": true,
+      "byteCount": 602229,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "5ee82ff93af632a20861dd4",
+      "source": "https://www.atlassian.com/legal/data-processing-addendum",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "ab8fe7763a0e735112e81db52493e526112644feee2cda9886780ce908b978f5",
+      "referenceEntityMatch": false,
+      "byteCount": 1962473,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {
+        "https://wac-cdn.atlassian.com/dam/jcr:2e292e18-e0a9-493d-84b6-162bc8c4eec8/Atlassian_EU%20SCCs_SIGNED_April%202024.pdf?cdnVersion=3703": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53"
+      },
+      "actualAttachments": {
+        "https://wac-cdn.atlassian.com/dam/jcr:2e292e18-e0a9-493d-84b6-162bc8c4eec8/Atlassian_EU%20SCCs_SIGNED_April%202024.pdf?cdnVersion=3703": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53"
+      },
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "61d62a8b-1bce-4c49-8cd5-0b525c8174ca",
+      "source": "https://www.zoom.com/en/trust/terms/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "1c8e69ed9c1c91abf0f92942cf055f9eec6467cdb0c13d5b90c78a1f0a231736",
+      "referenceEntityMatch": false,
+      "byteCount": 396467,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "632b2a6d-253e-4721-b4e4-432d4d3f5795",
+      "source": "https://aws.amazon.com/aup/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "988ae84bcbb6f26fa0b4018845e8f975d98b8b54ada4370fa6a66cd142415f11",
+      "referenceEntityMatch": false,
+      "byteCount": 371147,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "6b03f215-97db-4a24-b92a-22ef3e11fea5",
+      "source": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/privacy",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "document_terminal_missing",
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "3c3ff4f00a7468bb40ab3a9d5464b1b0a5942ef5ac519830a2243b7f04e4b219",
+      "referenceEntityMatch": true,
+      "byteCount": 103998,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "6c74b17f-dccf-4395-a310-04a7476dad31",
+      "source": "https://www.anthropic.com/legal/terms",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "aa4bfa98c6d02c1096adb47b0103b1bd30bc47448e774e07bd9d25aeb98430d4",
+      "referenceEntityMatch": true,
+      "byteCount": 600208,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "6e4db68c-6998-43dd-83ba-08eeab76e7f9",
+      "source": "https://wise.com/gb/legal/privacy-notice-personal-en",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "6e702442f4f92e510b306cfc195c10c40bc422057f89c08112d40c7266708981",
+      "referenceEntityMatch": false,
+      "byteCount": 759246,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "76eb9c5b-4972-4363-a9c4-d4e07ffb6ce2",
+      "source": "https://wise.com/gb/legal/terms-of-use-business",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "9f7cdb5cf8e8a626f3bf281f26614da3f7062fb29be8c6d9e38719570351a2b9",
+      "referenceEntityMatch": false,
+      "byteCount": 946297,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "77eeaf0f-90a2-43c8-bc82-be7e2473c825",
+      "source": "https://www.apple.com/legal/internet-services/terms/site.html",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "c2892ab2979441fc5f3aca5e533d76518f72f190e15ffc35319a09ae4b32d144",
+      "referenceEntityMatch": false,
+      "byteCount": 124809,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "7db8b207-643d-455c-ade7-dec4c0b3d1ee",
+      "source": "https://support.google.com/waze/answer/14600409?hl=en",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "06ebc907374e06a0dd01bc8cc139c6e3055b0f3e953b6a9b6aeec673a258bfd4",
+      "referenceEntityMatch": false,
+      "byteCount": 1614501,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "7e045aa5-d1e4-4ca4-b8e3-886234c5dbfc",
+      "source": "https://openai.com/policies/services-agreement/",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "independent_content_inventory_mismatch"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "feb08da8ae3893db2575bdcc7f9284011b75e66299fb67d23fea828af5dcf71c",
+      "referenceEntityMatch": false,
+      "byteCount": 542534,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {
+        "https://cdn.openai.com/osa/security-measures.pdf": "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe"
+      },
+      "actualAttachments": {
+        "https://cdn.openai.com/osa/security-measures.pdf": "fa490c2d7b1e30c5d7e0c229f0c3fb738243d1ba410251f54a683b36625253fe"
+      },
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "86088457-fcad-4537-a6b7-809019ce586c",
+      "source": "https://www.apple.com/legal/privacy/data/en/improve-intelligence/",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+      "referenceEntityMatch": true,
+      "byteCount": 110014,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "8663956e47a09928e36c228",
+      "source": "https://www.cloudflare.com/cloudflare-customer-dpa/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "be5d7c97fd939c52dff261a7033aaa60b0c40848a2a7c51628b9a646957c7655",
+      "referenceEntityMatch": false,
+      "byteCount": 341166,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "9191b215-1443-448b-b0c3-cb0739367fc2",
+      "source": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-US/sms-terms",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "05f0a6d467fa366e7c2f53da9d4308dfb0c8a5a607c4f569d2c2460fbf9fda8b",
+      "referenceEntityMatch": true,
+      "byteCount": 12282,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "9e7ca672-d487-4edc-92b9-8567f4c1adcf",
+      "source": "https://openai.com/policies/eu-privacy-policy",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "removed_document_content_unreviewed",
+        "interactive_document_content_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "2c5fedc74872a6e2aa091c0c654d7b39da55057606fced88a8b3a3ab2e3c7b66",
+      "referenceEntityMatch": false,
+      "byteCount": 512426,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "a07a13f2-ae2b-4eef-907b-8b9ca5217872",
+      "source": "https://openai.com/policies/terms-of-use",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "cd3632027c6e84f7a57c98c56d23186e61b7e075e74cab541ff023edfb38c604",
+      "referenceEntityMatch": false,
+      "byteCount": 435959,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "a4da706f-7904-4ed6-8259-e08c6ae1469d",
+      "source": "https://support.google.com/waze/answer/14013702?hl=en",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "df7e31ecd0642e28c74ab21ead243035040011902803d2c5b4cb1401f6998995",
+      "referenceEntityMatch": false,
+      "byteCount": 1618038,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "a8ab06701346a8d60eff923",
+      "source": "https://www.salesforce.com/company/privacy/",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "a8c9164068b7095410c8acc79b5fb6ffa682db79240fd638b3013644eef0314f",
+      "referenceEntityMatch": false,
+      "byteCount": 644493,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {
+        "https://www.salesforce.com/content/dam/web/en_us/www/documents/legal/Agreements/data-processing-addendum.pdf": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c"
+      },
+      "actualAttachments": {
+        "https://www.salesforce.com/content/dam/web/en_us/www/documents/legal/Agreements/data-processing-addendum.pdf": "e425f0583d602e7f4a0010dc0456866ac33e6a508ae8f3f953abf64d7ee8119c"
+      },
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "b4651c03-839a-4379-a4dd-08337ffac02a",
+      "source": "https://openai.com/policies/usage-policies/",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "1501103bd1a5c9754e3df21379aabb74486cc8a21734f06e9ba344979e0a2bdf",
+      "referenceEntityMatch": false,
+      "byteCount": 388046,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "b6766fe2-2ad3-4d24-ba01-b54f49609571",
+      "source": "https://support.google.com/waze/answer/12373727?hl=en",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "7afd8bc119c5fdea5240a3d3d9933752517d46da04b51327ededc77dc0549878",
+      "referenceEntityMatch": false,
+      "byteCount": 1644414,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "bcc8bc60-641b-45b6-b8ce-560447166ee2",
+      "source": "https://aws.amazon.com/privacy/",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "3547fa8a59225d3fa06ec1fcb3d58d797deb32db05eab33f423b258c015f62a6",
+      "referenceEntityMatch": false,
+      "byteCount": 440169,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "c51f6ead-7964-41b8-92cb-c4434ad524d5",
+      "source": "https://aws.amazon.com/serviceterms/",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "independent_content_inventory_mismatch"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "307cd677833c286593f761cd8038688bc2c9e9283112705a12ff41a73c9d580b",
+      "referenceEntityMatch": false,
+      "byteCount": 1051698,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {
+        "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19"
+      },
+      "actualAttachments": {
+        "https://d1.awsstatic.com/legal/aws-dpa/aws-dpa.pdf": "15f95fd3f83f4880e538ec08867b58f4648bf48fb7a0f8af7d0f79c94f456c19"
+      },
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "c5b2f6c4-80a2-4181-a67e-359c588b29f1",
+      "source": "https://wise.com/en/legal/wise-assistant-terms-of-use",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "ce91e3ab377f45e25c441a283ddd78c090150138eb6a4e93ee79ca4b13bea059",
+      "referenceEntityMatch": false,
+      "byteCount": 124868,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "cc0c6f48-46d4-444e-912b-5ae25e9c83ca",
+      "source": "https://aws.amazon.com/agreement/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "f93ca4cae8f09bbc77700675fb9329380b7bee272f5bbbb4e88de2da1cd37c29",
+      "referenceEntityMatch": false,
+      "byteCount": 504655,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "d0fab3be-2af3-4120-9d6d-098f4f655be2",
+      "source": "https://www.coca-cola.com/us/en/legal/terms-of-service",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "997a2d8b308de6811fbca686eb7a348d279f2d3d621904295e0cc52e8cb14d4e",
+      "referenceEntityMatch": true,
+      "byteCount": 283403,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "e8a31a93-a3d9-4011-8837-0557da875b40",
+      "source": "https://openai.com/policies/health-privacy-policy/",
+      "status": "completed",
+      "taskOutcome": "confirmation_pending",
+      "reasons": [],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "9a90ccc767cbab7f2d8ee492ee8e780aec2cd30c7a9a0fabef1651363b30fa75",
+      "referenceEntityMatch": false,
+      "byteCount": 336780,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "allow"
+      },
+      "coverage": "matched_reviewed_reference",
+      "inventoryState": "matched_reviewed_inventory",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "f0281764-cc55-4db9-b9ed-d6f6ab9811fb",
+      "source": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-ie/user",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "840fd19240b016483fd7e375f5ddf0c68735a655c4c49d7edfcbdb34f5861ecb",
+      "referenceEntityMatch": true,
+      "byteCount": 102982,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "f4168900-e4f5-4f91-b69d-9127a145335c",
+      "source": "https://cdn.klarna.com/1.0/shared/content/legal/terms/en-us/user",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "document_header_metadata_unreviewed"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "7e45258df2e6c7fa0375827fbce8deb9545e843037fcdb4aa33d68dd62e0b673",
+      "referenceEntityMatch": true,
+      "byteCount": 172999,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {
+        "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf": "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764"
+      },
+      "actualAttachments": {
+        "https://cdn.klarna.com/1.0/shared/content/legal/en_us/arbitration/opt_out_notice.pdf": "dbac86306573d89ddfce2d282c2e8e60ac8c8ab98cb2a13069f5b5da61672764"
+      },
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "f8790fb1-f068-4209-af8a-c4b4eb1c6a0b",
+      "source": "https://policies.google.com/terms?hl=en",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "dialog_document_scope_unverified",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "6b81b2c595c9cecfe99d415a3369b61d88fbc9295338bf681b8c50231470bfc9",
+      "referenceEntityMatch": false,
+      "byteCount": 586312,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    },
+    {
+      "policyId": "fef3c1a1-5802-4aac-aaf4-8ca5db60c85a",
+      "source": "https://policies.google.com/terms/generative-ai",
+      "status": "completed",
+      "taskOutcome": "review",
+      "reasons": [
+        "completeness_reference_units_missing",
+        "completeness_unexpected_units",
+        "completeness_order_mismatch",
+        "independent_content_inventory_mismatch",
+        "interactive_document_content_unreviewed",
+        "hidden_document_content_unresolved"
+      ],
+      "error": null,
+      "httpStatus": 200,
+      "entitySha256": "8937a99572454b7dbd589cd485a3484f322c86efe7a63308a40cd39d3c577a8a",
+      "referenceEntityMatch": false,
+      "byteCount": 517138,
+      "checks": {
+        "source-contract": "allow",
+        "parent-inventory": "hold"
+      },
+      "coverage": "mismatch",
+      "inventoryState": "mismatch",
+      "expectedAttachments": {},
+      "actualAttachments": {},
+      "attachmentErrors": []
+    }
+  ]
+}

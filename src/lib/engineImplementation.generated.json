@@ -3,15 +3,15 @@
   "files": [
     [
       "next.config.ts",
-      "d1b810645346e2b8bf104107357fd3644e9ea7be861dcd41b0592f635e9caabf"
+      "1acd8946ed8c36e07243dbe004b7b03316c094461eb1478560c16ad612046b04"
     ],
     [
       "package-lock.json",
-      "7b87b67a522bdfac749b57e807b18ee33d097a752d3a16380e252850dda5a494"
+      "1e8e8f1f65718ba02f4981b26b7aae568492f3df7d00775381c9c1599612d553"
     ],
     [
       "package.json",
-      "ebc925064f0b4a68f53636aca6367390f766e8db1e2dae8786cfffd6692a7e77"
+      "699d3c0bafde80784f3146c96422d8e30970ad543dc8f18ce13ac88743d29210"
     ],
     [
       "prisma/migrations/20260706213500_init/migration.sql",
@@ -151,15 +151,19 @@
     ],
     [
       "scripts/engine-implementation-manifest.mjs",
-      "dcd493a64d97c640e8a3ab20a06fcb5964b6acd6002ce4cd722b03635618310c"
+      "692969cc90891c7939d2828c009139f3512ee5235471e42344b995dc33917756"
     ],
     [
       "scripts/engine-worker.ts",
-      "9b1e508223fc66166e7c0a0d90fc87f5faf955c29f5491927c4444caaad1ad10"
+      "95d5ea0d96177cef9990de36dd0b40e8225bf56d48a63f4c124b8a2d4ce844c4"
     ],
     [
       "scripts/hosted-preview-preflight.mjs",
-      "f0009e76971df64cfa1ec32f796fa12db76e103b39003ee1cf144cc77376c1e8"
+      "7d3265f7e60be58a6ab2931931041f8585c746cab0839fe49a0a57b249112fd2"
+    ],
+    [
+      "scripts/hostinger-detect-materialized-migrations.mjs",
+      "6386f2f6616685713a4e4616e5cae0baac240c9469525803ec94cdbab91b30ac"
     ],
     [
       "scripts/hostinger-environment-gate.mjs",
@@ -174,28 +178,52 @@
       "0f75e00c22ab50575d331cd100561cc85003eec44f496bab49a52c90cbb1912f"
     ],
     [
+      "scripts/hostinger-init-db.sh",
+      "e45f60ea943e4b3e5b63cf0a96d271651b4de5e1986ad6384bd14cef2745948f"
+    ],
+    [
       "scripts/hostinger-managed-build.mjs",
-      "dfac2cd566dafd7581cee23db91186e723d795ffb7dba9eb0f0d597062313f35"
+      "a6d8a8558a997b30459ca9c6256b0cf6e050fca6a4db6a3afb78bd6ec3b0ae3a"
     ],
     [
       "scripts/hostinger-normalize-next-config.mjs",
       "96e30d696d93718f39b4c76efcb752348e8e8007aefe9c8e2875d88f3db8a677"
     ],
     [
+      "scripts/hostinger-normalize-sqlite-datetimes.mjs",
+      "d74a061ebd5133bbc59aa1b537556813addc5001c25ae153a05e19aff70091c5"
+    ],
+    [
+      "scripts/hostinger-scheduled-scan.py",
+      "cd65875e09fc0a80a774d9c3068dae0c7a39841e583117ccd842343b1da74de2"
+    ],
+    [
+      "scripts/package-release.sh",
+      "3c1f09e8fed21c7092c643d643e62cc7f11dd7f52bbd8a32cefe630f505810ba"
+    ],
+    [
+      "scripts/prepare-database.sh",
+      "9f07c16f9228cbd7d6e14459e4044fab84caee3d9e9da6bed9257b94338ec7f8"
+    ],
+    [
+      "server.js",
+      "93a38870f0c0ee59c605b0c1811809f81f381fdfadc23bea7d686070a7886c96"
+    ],
+    [
       "src/app/api/admin/cron-status/route.ts",
-      "26497e15906d714ae73f1d0101df938440465a99826503a496da56249889f663"
+      "f685fa076f10a7963999fecf60362ee318c8aee7f486c1fbcd30572649f57860"
     ],
     [
       "src/app/api/admin/engine/route.ts",
-      "336a5064338c67a8ecd7a5b0c4a077e897884ed513f0b3a96f125e78073bcbb1"
+      "f016f1fe1351b6ee99cd933a8e6705384e8613bf405d5febfb17c18c4c272087"
     ],
     [
       "src/app/api/cron/check-all/route.ts",
-      "6e5677573378852d5a6fa9a4d9c4a71566fdb65871dabf609e66ae18d86c5d79"
+      "0ee54b02112926d1f1e568aca37824cde05ef30d963f71843b552c064f1649bd"
     ],
     [
       "src/instrumentation.ts",
-      "767ce72ca2e3dde6739d2ee65c1c42e74bf29ab019ee566ea85c3974ece35f32"
+      "cc6c2730d8cb283ac9fbe6f63867995fb78f6ca966c9382b420680e3a126317b"
     ],
     [
       "src/lib/acquisitionScope.ts",
@@ -286,8 +314,12 @@
       "ef67946a87995fe9ba0737fb9beb5f2a99823e1f8650a809dbd277b01ad0e179"
     ],
     [
+      "src/lib/distribution.json",
+      "fe89f77fb9c166bff9bd1802f8bfac3d143de0ebc38b461463b28936991a3f07"
+    ],
+    [
       "src/lib/distribution.ts",
-      "f055eb007be076d76bd7cc2e58afdd9c5fd03cb7ae14510837ee8d1b00ddbc6b"
+      "7e610cdf961631e6620af9ed982191983680a6133c981ee2aa757e2f3d6c02df"
     ],
     [
       "src/lib/documentEvidenceSync.ts",
@@ -299,15 +331,15 @@
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "3c9a10042a0e3fce802f651088c2bfaff495463e290b9276f8025aa2108149bd"
+      "219bb9f101c4787d7f824a0bd50b52dc97dcd5d199d2410c7d8bf5fa45581551"
     ],
     [
       "src/lib/engine/channelReports.ts",
-      "c7a00d4c9ef4a810aa3bed3e5f2c0365e59c74c15da7b379e4ab58ba4caabcee"
+      "acda368d48674e724b084f477d290e7cbcea45b3d4fd7cc76a8c93de4781b98f"
     ],
     [
       "src/lib/engine/claimLedger.ts",
-      "dc494775b86694030a47b1a3dbe6cec92b696dc22b41951273ba33535c96c106"
+      "d471407274be0095f259ee0253254d8829603a53ab9752830a0f667eb31c3e16"
     ],
     [
       "src/lib/engine/claims.ts",
@@ -318,16 +350,28 @@
       "92e450217f0c2de005f865334732d1bdbaf531c2e0d07eab5880253785d0d5cd"
     ],
     [
+      "src/lib/engine/coverage.ts",
+      "7da4ae911b5c219727eff8d0cdce20d98df46266c53302480ae4b641539484d3"
+    ],
+    [
       "src/lib/engine/document.ts",
-      "6543f9d0d2c768510a140b19e8d5191c7c90f7730062ef696f1e3471a4893540"
+      "e1ac02209ec0fa7765bccd1b10b620e0eac36daf2fc1003169c7fc43b6692520"
     ],
     [
       "src/lib/engine/failures.ts",
-      "1a7d7ba69e35061e462b84b12046f6484102a4b3733257ed8f95e32d17bf0a46"
+      "c6da8505701b376b35a6824327a8963d13e4731d39c4c6c14c3b2b4bf02c8ee2"
     ],
     [
       "src/lib/engine/hostedWorker.ts",
-      "11a07ef8c9f358ee491159e22ca371624aa9b4427f4d6c62602453eaeda05b63"
+      "2f80f9054b8a40bf6826b6d02fe877c6e983e070614b5f1f31351675542f91e0"
+    ],
+    [
+      "src/lib/engine/ontologyReport.ts",
+      "49197b4b636a8caad486d88b22d36177b2f70233a2dd3cd394ca54ff28bdda4c"
+    ],
+    [
+      "src/lib/engine/ontologyRules.generated.json",
+      "a08e83e343a619764e1bafe6ff5ea26d20f5364b9f5ac6a4860637befe22cf2b"
     ],
     [
       "src/lib/engine/outbox.ts",
@@ -335,15 +379,23 @@
     ],
     [
       "src/lib/engine/pipeline.ts",
-      "a79154289a2fb97137cb570ef898ec4c4d856ef68be6f49bf64dfa8e9793e075"
+      "95e14404475340adf8414b8b7b63cc666ef61dd3260b097d5b255c778778c1ff"
     ],
     [
       "src/lib/engine/qualification.ts",
       "fa10e207c9f03db1d9be12ccc88d7eeccba0490d169b3c80c90a680fa96718f9"
     ],
     [
+      "src/lib/engine/reviewedDocumentScope.ts",
+      "ddd33a05a175e6421fe2151041ee6a96113190db6d7fdc039d2ae4067b460a23"
+    ],
+    [
+      "src/lib/engine/reviewedPdfStructure.ts",
+      "53d007f728b4309d85573a4172f2801eb900c3ae1da309c59ef3866fe766f6ab"
+    ],
+    [
       "src/lib/engine/store.ts",
-      "4f45b75d5b922c072d5ab83dee860740ef32d3c2b5a045a52616f0cba0b0dfc6"
+      "956bf92e9da48419f8d3eeab2f63c10ef1510458d72ee397c74278b1ebe34a74"
     ],
     [
       "src/lib/extractionGuard.ts",
@@ -351,7 +403,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "ed817c4e29d7d67b08f7e7c0bfa082dc1d88c94cf45ab48dfdc1c0b7ee432538"
+      "086b759b12995866daf6cd471e9f3572e3124d24402a3434a4cfb733e9726a23"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -367,7 +419,7 @@
     ],
     [
       "src/lib/hostedPreview.ts",
-      "c5948c863b2d1881e0fc3c56b7df7dfad82c6d4b9a69f2bbff4f8147593ed069"
+      "7d6f73b5f653949b6f8f2f9e10f24d48de09a193a4145d7820ed8fe5fe8ca0c8"
     ],
     [
       "src/lib/investorAccess.ts",
@@ -395,7 +447,7 @@
     ],
     [
       "src/lib/pdfPolicy.ts",
-      "8e7547a94f0a447be6797dc8b37dd0a532de5cbb64050ceb48bc7b13552a791b"
+      "cef1da8c369b1d4ff334ce10a40d4959f6b366773861f2553eb6d556ad78d136"
     ],
     [
       "src/lib/policyAnalysisManifest.ts",
@@ -408,6 +460,10 @@
     [
       "src/lib/policyConfidence.ts",
       "98ae8c83ca2381036fb494dd2b6e792962991a6e109f0644181924b7f9871a3c"
+    ],
+    [
+      "src/lib/productionEngine.ts",
+      "e6179f6217ca6bb8cf6063d04b7ff12cbe7658bda936f77c143e74bd29a2ec0b"
     ],
     [
       "src/lib/provisionTaxonomy.ts",
@@ -447,7 +503,7 @@
     ],
     [
       "src/lib/scanChannels.ts",
-      "1c3211a4afbf0633fd5ea8d6a3434c91f55934f06424b96add6ced840940b44a"
+      "28c75667313d7f3de4d9e2213b66c5cc8bb37d5742a1d2fee1c5537fa35241ee"
     ],
     [
       "src/lib/scanNotifications.ts",
@@ -455,7 +511,7 @@
     ],
     [
       "src/lib/scraper.ts",
-      "74ea02d0e563307105110c2b595ecb4635855103e0bd69f3aca9d5fbf47f8a45"
+      "9f69d4951b9bd0e6b63e7643ec630b2fded04412d8925d7881675caccb8ca6ef"
     ],
     [
       "src/lib/seo.ts",
@@ -494,5 +550,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "19eaf6bb07bc2f0b4dcb1ada1d51efd2b8d987556d1412cf12f509a303192f6b"
+  "hash": "af229ce02561477213444cb43ca95cb6653c1e8d287a658469a14cfde235e358"
 }

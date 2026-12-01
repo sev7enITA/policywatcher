@@ -19,6 +19,12 @@ SOURCE_STATE="clean"
 SOURCE_STATE_DIGEST=""
 DATE_STAMP="$(date +%Y-%m-%d)"
 ARTIFACT_LABEL="${POLICYWATCHER_ARTIFACT_LABEL:-}"
+ENGINE_DISTRIBUTION="${POLICYWATCHER_PACKAGE_DISTRIBUTION:-private-preview}"
+case "${ENGINE_DISTRIBUTION}" in
+  private-preview) ;;
+  public-engine) ARTIFACT_LABEL="${ARTIFACT_LABEL:-engine6-public-candidate}" ;;
+  *) echo "Unknown package distribution." >&2; exit 1 ;;
+esac
 if [[ -n "${ARTIFACT_LABEL}" ]] && [[ ! "${ARTIFACT_LABEL}" =~ ^[a-z0-9][a-z0-9.-]*$ ]]; then
   echo "POLICYWATCHER_ARTIFACT_LABEL must contain lowercase letters, numbers, dots or hyphens." >&2
   exit 1
@@ -224,14 +230,38 @@ find "${STAGING_DIR}/evals" -type f \( -name '*vitest.config.ts' -o -name '*.reh
 # never package a workspace materialization that could be stale.
 find "${STAGING_DIR}/prisma/postgresql" -maxdepth 1 -type f -name 'schema.prisma' -delete 2>/dev/null || true
 
+if [[ "${ENGINE_DISTRIBUTION}" = "public-engine" ]]; then
+  if [[ "${SOURCE_STATE}" != "clean" ]]; then
+    echo "The public Engine 6 candidate must come from a clean commit." >&2
+    exit 1
+  fi
+  node "${APP_DIR}/scripts/engine-implementation-manifest.mjs" --check
+  # Every staged engine input must still match the source commit before the
+  # one intentional packaging change is made.
+  git -C "${APP_DIR}" show "${SOURCE_REVISION}:src/lib/engineImplementation.generated.json" | cmp - "${STAGING_DIR}/src/lib/engineImplementation.generated.json"
+  node "${APP_DIR}/scripts/engine-implementation-manifest.mjs" --root "${STAGING_DIR}" --check
+  node -e '
+    const fs = require("node:fs");
+    const path = process.argv[1];
+    if (JSON.parse(fs.readFileSync(path)).channel !== "private-preview") throw Error("unexpected_source_distribution");
+    fs.writeFileSync(path, JSON.stringify({ channel: "public-engine" }) + "\n");
+  ' "${STAGING_DIR}/src/lib/distribution.json"
+  node "${APP_DIR}/scripts/engine-implementation-manifest.mjs" --root "${STAGING_DIR}"
+fi
+
 node -e '
   const fs = require("fs");
   const [target, version, releaseName, revision, artifactLabel, sourceState, sourceStateDigest] = process.argv.slice(1);
+  const root = require("node:path").dirname(target);
+  const channel = JSON.parse(fs.readFileSync(root + "/src/lib/distribution.json")).channel;
+  const implementationHash = JSON.parse(fs.readFileSync(root + "/src/lib/engineImplementation.generated.json")).hash;
   fs.writeFileSync(target, JSON.stringify({
     product: "PolicyWatcher",
     version,
     releaseName,
     sourceRevision: revision,
+    distributionChannel: channel,
+    engineImplementationHash: implementationHash,
     sourceState,
     sourceStateDigest: sourceStateDigest || null,
     builtAt: new Date().toISOString(),

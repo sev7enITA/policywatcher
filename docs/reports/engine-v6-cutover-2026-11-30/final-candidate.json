@@ -1,0 +1,200 @@
+{
+  "stagingRun": {
+    "observedAt": "2026-11-30T04:36:34.933093+00:00",
+    "sourceRevision": "61a3b39a37d3ec76ba30e0feae63e551d61afc8e",
+    "archiveSha256": "045ae434f6701a8b6e82edbcef2e41891070e92ce296387f6a9dd5fe68f79895",
+    "implementation": "106c246f9c845e12d44140e1d4618eea09301dd6cba2cdb32fcd2254f0bc762a",
+    "database": "isolated SQLite on staging host",
+    "mode": "observe",
+    "notificationMode": "silent",
+    "runId": "9cfcf7af-66a2-4613-9a94-0e14bd18ded3",
+    "runStatus": "completed",
+    "selected": 500,
+    "runElapsedSeconds": 192.613,
+    "tasksByKind": {
+      "fetch": 500,
+      "policy": 500
+    },
+    "attemptsByStage": {
+      "acquire": 500,
+      "evaluate": 500
+    },
+    "counts": {
+      "EngineArtifact": 0,
+      "EngineClaim": 0,
+      "EngineClaimEvidence": 0,
+      "EngineReview": 500,
+      "EngineOutbox": 0,
+      "PolicyChange": 0,
+      "PolicySnapshot": 0,
+      "AiModelInvocation": 0,
+      "EngineSourceContract": 0
+    },
+    "outcomes": {
+      "review": 500
+    },
+    "reasons": {
+      "source_contract_missing": 500
+    },
+    "scopesMatched": 500,
+    "missingScopeIds": [],
+    "unexpectedScopeIds": [],
+    "policiesWithHttpResponse": 0,
+    "policiesWithArtifact": 0,
+    "integrity": "ok",
+    "foreignKeyErrors": 0
+  },
+  "comparedWithFirstCandidate": {
+    "scopesCompared": 500,
+    "identicalPerPolicyReceipts": 500
+  },
+  "migration": {
+    "oldTableCount": 37,
+    "newTableCount": 49,
+    "managedPreparation": true,
+    "originalMigrationLedgerPreserved": true,
+    "addedMigrationLedgerRows": 4,
+    "migrationDifferences": [],
+    "idempotent": true,
+    "rollbackDifferences": [],
+    "rollbackTablesChecked": 49,
+    "stableClientReadAndWrite": true,
+    "engineWriteSurvived": true,
+    "integrity": [
+      [
+        "ok"
+      ]
+    ],
+    "foreignKeyErrors": 0,
+    "candidateInitializer": "4097811b2b487667173b19537882fbdbf5263fd85b5a29282b7071ecaf38f0a6",
+    "stableInitializer": "6d270084908ba1d0fe1768cc22a2341dffa6c088705a30d900a5ecbe7dc6777f",
+    "passed": true
+  },
+  "interruptedQueue": {
+    "passed": true,
+    "fixtureRun": "419de0ce-df24-4fcb-a338-8cde2bdf5411",
+    "retained500Run": "9cfcf7af-66a2-4613-9a94-0e14bd18ded3",
+    "stableWhileBusy": 409,
+    "anonymousCancel": 403,
+    "adminCancel": 200,
+    "replayAuditRows": 1,
+    "checkpointRetained": true,
+    "stableAfterCancel": 200,
+    "stableScope": "empty"
+  },
+  "launcher": [
+    {
+      "status": "ready",
+      "policyCount": 500,
+      "nextRunWouldSkip": null,
+      "origin": "http://127.0.0.1:1",
+      "engine": "engine6",
+      "mailConfigured": false,
+      "notificationMode": "silent",
+      "digestInvoked": false,
+      "transport": "unix-http",
+      "checkedAt": "2026-11-30T04:33:12.882276+00:00"
+    },
+    {
+      "status": "completed",
+      "engine": "engine6",
+      "httpStatus": 202,
+      "scan": {
+        "id": "9cfcf7af-66a2-4613-9a94-0e14bd18ded3",
+        "status": "completed",
+        "selected": 500,
+        "createdAt": 1796013193241,
+        "completedAt": 1796013385854,
+        "mode": "observe",
+        "notificationMode": "silent"
+      },
+      "policyOutcomes": {
+        "review": 500
+      },
+      "reviewHeldPolicies": 500,
+      "reviewReasons": {
+        "source_contract_missing": 500
+      },
+      "transport": "unix-http",
+      "notificationMode": "silent",
+      "checkedAt": "2026-11-30T04:36:34.632194+00:00"
+    },
+    {
+      "status": "completed",
+      "engine": "engine6",
+      "httpStatus": null,
+      "scan": {
+        "id": "9cfcf7af-66a2-4613-9a94-0e14bd18ded3",
+        "status": "completed",
+        "selected": 500,
+        "createdAt": 1796013193241,
+        "completedAt": 1796013385854,
+        "mode": "observe",
+        "notificationMode": "silent"
+      },
+      "policyOutcomes": {
+        "review": 500
+      },
+      "reviewHeldPolicies": 500,
+      "reviewReasons": {
+        "source_contract_missing": 500
+      },
+      "reusedRun": true,
+      "transport": "unix-http",
+      "notificationMode": "silent",
+      "checkedAt": "2026-11-30T04:36:34.771228+00:00"
+    }
+  ],
+  "codeChecks": [
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/runs/141634010660",
+      "name": "CodeQL",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46353791652/job/141633057278",
+      "name": "Analyze JavaScript and TypeScript",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46353791627/job/141633057619",
+      "name": "Lint, build, and dataset assurance",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46353791774/job/141633058016",
+      "name": "Sonar quality gate",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46353791646/job/141633057535",
+      "name": "Vitest critical-control coverage",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/sev7enITA/policywatcher/actions/runs/46353791627/job/141633057289",
+      "name": "PostgreSQL schema and runtime portability",
+      "state": "SUCCESS"
+    }
+  ],
+  "localTests": {
+    "vitestPassed": 1865,
+    "vitestSkipped": 14,
+    "launcherPassed": 24,
+    "appTypes": "passed",
+    "criticalTypes": "passed"
+  },
+  "compiledAppSmoke": {
+    "anonymous": 307,
+    "cronPage": 200,
+    "enginePage": 200,
+    "adminAPI": 200,
+    "defaultChannel": "engine6",
+    "workerActive": true,
+    "productionEngine": true,
+    "managedBuild": "passed",
+    "pageWorkers": 2,
+    "cpuAffinity": 2,
+    "transport": "private Unix HTTP to compiled Next handler; no hPanel proxy deployment"
+  }
+}

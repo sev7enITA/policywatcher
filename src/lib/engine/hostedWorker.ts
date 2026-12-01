@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@prisma/client';
-import { assertHostedPreviewContext, isHostedPreview } from '../hostedPreview';
+import { assertManagedWorkerContext, managedWorkerRequired, productionEngineDistribution } from '../productionEngine';
 import { channelImplementationHash } from '../scanChannels';
 
 // These reserved rows cannot collide with a policy's HTTP(S) origin. They use
@@ -12,7 +12,7 @@ const RENEW_MS = 10_000;
 const RENEW_RETRY_DELAYS_MS = [250, 1_000] as const;
 const IDLE_MS = 2_000;
 const SINGLETON = Symbol.for('policywatcher.hosted-preview-worker.v1');
-const ERROR_CODES = new Set(['hosted_preview_context_invalid', 'hosted_worker_implementation_changed',
+const ERROR_CODES = new Set(['hosted_preview_context_invalid', 'production_engine_context_invalid', 'hosted_worker_foreign_active_runs', 'hosted_worker_implementation_changed',
   'hosted_worker_lease_lost', 'hosted_worker_renewal_failed', 'hosted_worker_step_failed',
   'hosted_worker_start_failed', 'hosted_worker_status_unavailable']);
 
@@ -49,7 +49,7 @@ interface Runtime {
 }
 const globals = globalThis as unknown as Record<symbol, Runtime | undefined>;
 const defaults: Dependencies = {
-  assertContext: assertHostedPreviewContext,
+  assertContext: assertManagedWorkerContext,
   implementationHash: channelImplementationHash,
   async load() {
     // The caller validates the deployment and real DB path before this import.
@@ -88,13 +88,32 @@ function idle(runtime: Runtime, milliseconds: number) {
   });
 }
 
+// Migration and rollback preserve unfinished work from other implementations.
+// A new leader must never claim, fail, unblock or reconcile those rows.
+async function assertWorkerQueueOwned(tx: Pick<Prisma.TransactionClient, 'engineRun'>, identity: string) {
+  if (!productionEngineDistribution()) return;
+  const unfinished = await tx.engineRun.findMany({ where: { status: { in: ['queued', 'running'] } },
+    select: { channelMetadataJson: true, mode: true, notificationMode: true } });
+  for (const row of unfinished) {
+    let metadata;
+    try { metadata = JSON.parse(row.channelMetadataJson || 'null'); } catch { /* handled below */ }
+    if (metadata?.schema !== 'pw-scan-channel-1' || metadata.channel !== 'engine6'
+        || metadata.implementationHash !== identity || metadata.executionMode !== row.mode
+        || (row.mode !== 'observe' && (row.mode !== 'publish' || process.env.POLICYWATCHER_ENGINE_PUBLICATION !== '1'))
+        || row.notificationMode !== 'silent' || metadata.notificationMode !== 'silent') {
+      throw new Error('hosted_worker_foreign_active_runs');
+    }
+  }
+}
+
 /** Called inside the same transaction as a hosted task claim or commit.
  * Its UPDATE takes the durable leader-row lock and fences an old process.
  */
-export async function assertHostedWorkerLease(tx: Pick<Prisma.TransactionClient, 'engineOrigin'>): Promise<void> {
+export async function assertHostedWorkerLease(tx: Pick<Prisma.TransactionClient, 'engineOrigin' | 'engineRun'>): Promise<void> {
   const runtime = globals[SINGLETON];
   if (!runtime || !runtime.leader || runtime.stopping) throw new Error('hosted_worker_lease_lost');
   validate(runtime);
+  await assertWorkerQueueOwned(tx, runtime.snapshot.implementationHash);
   const now = new Date();
   const updated = await tx.engineOrigin.updateMany({
     where: { origin: HOSTED_WORKER_ORIGIN, leaseToken: runtime.snapshot.instanceId, leaseExpiresAt: { gt: now } },
@@ -106,6 +125,7 @@ export async function assertHostedWorkerLease(tx: Pick<Prisma.TransactionClient,
 async function acquireLeadership(runtime: Runtime): Promise<boolean> {
   const database = runtime.database!;
   return database.$transaction(async tx => {
+    await assertWorkerQueueOwned(tx, runtime.snapshot.implementationHash);
     const now = new Date();
     await tx.engineOrigin.upsert({ where: { origin: HOSTED_WORKER_ORIGIN },
       create: { origin: HOSTED_WORKER_ORIGIN, nextAllowedAt: new Date(0) }, update: {} });
@@ -225,7 +245,7 @@ async function run(runtime: Runtime) {
  * waits for a scan. Overrides are for isolated lifecycle/lease tests only.
  */
 export async function startHostedPreviewWorker(overrides: Partial<Dependencies> = {}): Promise<void> {
-  if (!isHostedPreview() || process.env.NEXT_PHASE === 'phase-production-build'
+  if (!managedWorkerRequired() || process.env.NEXT_PHASE === 'phase-production-build'
       || process.env.POLICYWATCHER_ENGINE_BUILD_PHASE === '1' || globals[SINGLETON]) return;
   const dependencies = { ...defaults, ...overrides };
   const runtime: Runtime = {
@@ -276,9 +296,9 @@ function parseSnapshot(text: string): HostedWorkerSnapshot | null {
 export async function getHostedWorkerStatus() {
   const runtime = globals[SINGLETON];
   const local = runtime ? { ...runtime.snapshot } : null;
-  if (!isHostedPreview()) return { enabled: false, active: false, local, leader: null, oldestQueuedAt: null };
+  if (!managedWorkerRequired()) return { enabled: false, active: false, local, leader: null, oldestQueuedAt: null };
   try {
-    assertHostedPreviewContext();
+    assertManagedWorkerContext();
     const implementationHash = channelImplementationHash();
     if (!implementationHash) throw new Error('hosted_worker_implementation_changed');
     const database = runtime?.database || (await import('../db')).db;
@@ -290,7 +310,9 @@ export async function getHostedWorkerStatus() {
     let leader: HostedWorkerSnapshot | null = null;
     if (row?.leaseToken) leader = parseSnapshot(row.leaseToken);
     const active = Boolean(lease?.leaseToken && lease.leaseExpiresAt && lease.leaseExpiresAt > new Date()
-      && leader?.instanceId === lease.leaseToken && leader.phase === 'active' && leader.implementationHash === implementationHash
+      && leader?.lastHeartbeatAt && Date.now() - Date.parse(leader.lastHeartbeatAt) < HOSTED_WORKER_LEASE_MS
+      && Date.parse(leader.lastHeartbeatAt) <= Date.now() && !leader.lastError
+      && leader.instanceId === lease.leaseToken && leader.phase === 'active' && leader.implementationHash === implementationHash
       && (local?.instanceId !== lease.leaseToken || local.phase === 'active'));
     return { enabled: true, active, implementationHash, local, leader,
       leaseExpiresAt: lease?.leaseExpiresAt?.toISOString() || null, oldestQueuedAt: oldest?.createdAt.toISOString() || null };

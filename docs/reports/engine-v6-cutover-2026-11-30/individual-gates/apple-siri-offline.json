@@ -1,0 +1,34 @@
+{
+  "id": "86088457-fcad-4537-a6b7-809019ce586c",
+  "company": "Apple",
+  "policy": "Improve Siri and Apple Intelligence Privacy Notice",
+  "archivedSha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+  "liveSha256": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5",
+  "referenceTextSha256": "b55165a6289634b8f6ff4a1250e5a832ce7f0a7a684f750d7b1abc2a9343175a",
+  "removedOverlaps": [
+    {
+      "sha256": "ef4488c85ee395a1eb69b9a8689eda523f05c44ede4892e74f45dd4c04ba57ca",
+      "chars": 43
+    },
+    {
+      "sha256": "167cbacec3d4987ba87ade733e775838aa32face1a39daf0d3c000c25a59440c",
+      "chars": 755
+    },
+    {
+      "sha256": "74aebd30c525fe9278bac6deee7d8115362f91c2f3072ab8c5ccc5079131c747",
+      "chars": 6975
+    }
+  ],
+  "retainedClauseOccurrences": [
+    {
+      "sha256": "098e1766fa2a695fc964293bc55d9ddf231aade9fef00a10f8268210528d2e23",
+      "occurrences": 2,
+      "chars": 377
+    }
+  ],
+  "independentReasons": [],
+  "retainedReasons": [],
+  "heldForRealOccurrenceLoss": true,
+  "heldForDrift": true,
+  "eligible": true
+}

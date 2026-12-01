@@ -1,0 +1,52 @@
+{
+  "id": "a8ab06701346a8d60eff923",
+  "policy": "Privacy Statement",
+  "archivedEntitySha256": "37d8d0c9f69616b093eeb91c6b31ab89f57e30e8d84ceb8064bd045f71f50801",
+  "retainedEntitySha256": "a8c9164068b7095410c8acc79b5fb6ffa682db79240fd638b3013644eef0314f",
+  "independentParentReferenceSha256": "d430b20f624ce2a0219b5404da9c5993f28c6e20fc6362bfe96457402d19aefe",
+  "oldAndNewLinkDestinationsProvenBySourceDigest": "17ad1af421180a9c0688999f222c72c4f339d5d9b37924e2611e9bcb6183291c",
+  "reviewedHeaders": 20,
+  "retainedPublisherCta": true,
+  "separateAnnexStillRequired": true,
+  "original": {
+    "parentMatched": true,
+    "orderedUnits": 339,
+    "countSourceLinks": 59,
+    "linkState": "matched",
+    "issues": [],
+    "attachmentStates": [
+      {
+        "id": "annex-1",
+        "state": "missing",
+        "reasons": [
+          "attachment_capture_missing"
+        ]
+      }
+    ],
+    "engineFullEligible": false
+  },
+  "retained": {
+    "parentMatched": true,
+    "orderedUnits": 339,
+    "countSourceLinks": 59,
+    "linkState": "matched",
+    "issues": [],
+    "attachmentStates": [
+      {
+        "id": "annex-1",
+        "state": "missing",
+        "reasons": [
+          "attachment_capture_missing"
+        ]
+      }
+    ],
+    "engineFullEligible": false
+  },
+  "lossControls": {
+    "legalClauseHeld": true,
+    "ambiguousTargetHeld": true,
+    "semanticIconEvenWhenRepinnedHeld": true,
+    "unknownExactLinkHeld": true,
+    "withdrawingExactAliasHeld": true
+  }
+}

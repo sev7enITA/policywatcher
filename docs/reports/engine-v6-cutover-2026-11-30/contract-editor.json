@@ -1,0 +1,31 @@
+{
+  "browser": "Playwright Chromium",
+  "application": "actual EnginePage component, isolated HTTP fixture",
+  "pass": [
+    "loads existing inventory",
+    "malformed JSON blocks POST",
+    "sends replacement and exact expected version",
+    "reload after save uses new version",
+    "conflict retains draft and disables write"
+  ],
+  "timestamp": "2026-11-30T04:32:42.840017+00:00",
+  "commit": "61a3b39",
+  "apiroute": "actual Next route against isolated SQLite; mocked outbound URL resolution",
+  "types": 0,
+  "lint": 0,
+  "apiSuite": {
+    "tests": 16,
+    "failed": 0,
+    "checks": [
+      "create large valid v2 inventory",
+      "load saved inventory with CAS hash",
+      "ordinary edit retains original inventory",
+      "explicit replacement accepted",
+      "invalid null inventory refused",
+      "two writers at different times: stale write rolled back before state, review or audit changes",
+      "oversize request rejected with HTTP 413",
+      "ordered old/new hash trail preserved"
+    ]
+  },
+  "componentSha256": "8c895ff36ddd7ff84ec9efc2a285596d486a2e306df9bcfd7c080db1e890a359"
+}

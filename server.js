@@ -54,6 +54,20 @@ async function start() {
     throw new Error(`Hostinger environment gate failed with status ${environmentCheck.status ?? 'unknown'}.`);
   }
 
+  const tsxCandidates = [
+    path.join(__dirname, 'node_modules', '.bin', 'tsx'),
+    path.resolve(path.dirname(environmentGate), '..', 'node_modules', '.bin', 'tsx'),
+  ];
+  const tsxExecutable = tsxCandidates.find((candidate) => fs.existsSync(candidate));
+  if (!tsxExecutable) {
+    throw new Error(`Engine preflight runtime is unavailable. Checked: ${tsxCandidates.join(', ')}`);
+  }
+  const sourceDirectory = path.resolve(path.dirname(environmentGate), '..');
+  const enginePreflight = spawnSync(tsxExecutable, [path.join(sourceDirectory, 'scripts', 'hosted-preview-preflight.mjs')], {
+    cwd: sourceDirectory, env: { ...process.env, NODE_ENV: process.env.NODE_ENV || 'production' }, stdio: 'inherit',
+  });
+  if (enginePreflight.error || enginePreflight.status !== 0) throw new Error('Engine deployment preflight failed.');
+
   const databasePreparationCandidates = [
     path.join(__dirname, 'scripts', 'prepare-database.sh'),
     // Hostinger's managed Next.js preset places build files in /nodejs while
@@ -84,14 +98,6 @@ async function start() {
   const evidenceActivationGate = evidenceActivationGateCandidates.find((candidate) => fs.existsSync(candidate));
   if (!evidenceActivationGate) {
     throw new Error(`Canonical evidence activation gate not found. Checked: ${evidenceActivationGateCandidates.join(', ')}`);
-  }
-  const tsxCandidates = [
-    path.join(__dirname, 'node_modules', '.bin', 'tsx'),
-    path.resolve(path.dirname(evidenceActivationGate), '..', 'node_modules', '.bin', 'tsx'),
-  ];
-  const tsxExecutable = tsxCandidates.find((candidate) => fs.existsSync(candidate));
-  if (!tsxExecutable) {
-    throw new Error(`Canonical evidence activation runtime is unavailable. Checked: ${tsxCandidates.join(', ')}`);
   }
   const evidenceActivationCheck = spawnSync(
     tsxExecutable,

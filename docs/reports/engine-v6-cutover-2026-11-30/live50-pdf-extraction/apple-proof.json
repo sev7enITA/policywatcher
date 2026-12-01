@@ -1,0 +1,58 @@
+[
+  {
+    "id": "421b3f0c-5924-4e3d-b84e-2ff68a441041",
+    "name": "Apple Intelligence & Privacy",
+    "eligible": true,
+    "missing": 0,
+    "extra": 0,
+    "reasons": [],
+    "removedDuplicateWrappers": [
+      {
+        "wrapperSha": "5983350e470e8dcf9acf5950041ec69c7a2e585dbc9aeb657adb830fbcac702d",
+        "chars": 28
+      },
+      {
+        "wrapperSha": "bfe179fb078d78b78e7891abc0afe2ce9cb01e0dcf7d561643835dbbda93bdb7",
+        "chars": 59
+      },
+      {
+        "wrapperSha": "b473b2ab15e5cb724289bbb9a1e13baaea6f769f3b7705f2ffab402e426c7361",
+        "chars": 5186
+      }
+    ],
+    "substantiveOutsideNested": [],
+    "rawSourceSha": "65f6098f015c4f5ff90809859e8c1dc91d9eab51c22c4a7109900509e1c47965",
+    "lossHeld": true,
+    "driftHeld": true
+  },
+  {
+    "id": "86088457-fcad-4537-a6b7-809019ce586c",
+    "name": "Improve Siri and Apple Intelligence Privacy Notice",
+    "eligible": false,
+    "missing": 1,
+    "extra": 1,
+    "reasons": [
+      "completeness_reference_units_missing",
+      "completeness_unexpected_units",
+      "completeness_order_mismatch",
+      "independent_content_inventory_mismatch"
+    ],
+    "removedDuplicateWrappers": [
+      {
+        "wrapperSha": "ef4488c85ee395a1eb69b9a8689eda523f05c44ede4892e74f45dd4c04ba57ca",
+        "chars": 43
+      },
+      {
+        "wrapperSha": "74aebd30c525fe9278bac6deee7d8115362f91c2f3072ab8c5ccc5079131c747",
+        "chars": 6975
+      }
+    ],
+    "substantiveOutsideNested": [
+      {
+        "sourceSha": "098e1766fa2a695fc964293bc55d9ddf231aade9fef00a10f8268210528d2e23",
+        "charCount": 377
+      }
+    ],
+    "rawSourceSha": "042594a4b906d8cf97d070f5c225c19f6f1368f8300c6980fce93e03bcd87bb5"
+  }
+]

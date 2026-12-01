@@ -1,0 +1,517 @@
+{
+  "sourcePdfSha256": "6de59705b4efa4afecaf3bddf7a326216678df0c0276dc5414524fae3e3e5c53",
+  "page": 17,
+  "independentReference": "Visible words/values from the source document rendered display list clipped to a table identified from vector grid boundaries",
+  "candidate": "Original PDF.js positioned text items and widget field values before the application appends widgets to the bottom",
+  "scope": "Page 17 visible text, with header/preamble, grid and footer in physical order. Digital signature authentication and parent contract remain separate.",
+  "outsideTableBands": [
+    {
+      "role": "envelope",
+      "rect": [
+        0,
+        0,
+        595.32,
+        28
+      ],
+      "appearanceTextSha256": "1da3b782b8b489367919a23b6997a735298bdeb9bb40499af76444da7c2788d6",
+      "sourceTextItems": 0,
+      "widgetCount": 1
+    },
+    {
+      "role": "preamble",
+      "rect": [
+        0,
+        28,
+        595.32,
+        194.96
+      ],
+      "appearanceTextSha256": "e8b5e72df1c95109bb25a923d9535b278c3a8fca219a7d1a6ce21be5eeed655d",
+      "sourceTextItems": 37,
+      "widgetCount": 0
+    },
+    {
+      "role": "footer",
+      "rect": [
+        0,
+        762.756,
+        595.32,
+        841.92
+      ],
+      "appearanceTextSha256": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+      "sourceTextItems": 1,
+      "widgetCount": 0
+    }
+  ],
+  "positionedTextItems": 110,
+  "positionedTextWidgets": 7,
+  "physicalRows": 12,
+  "signatureRows": 6,
+  "physicalColumns": 3,
+  "checkedCells": 26,
+  "heldFalsifiers": [
+    "deleted_date_widget",
+    "duplicated_date_widget",
+    "date_widget_moved_to_other_signature_row",
+    "changed_signed_entity"
+  ],
+  "cells": [
+    {
+      "renderedRow": 0,
+      "column": 0,
+      "role": "heading",
+      "rectangle": [
+        36.23,
+        194.96,
+        142.34,
+        216.98
+      ],
+      "expectedAppearanceTextSha256": "5aed3afa84377c48b9cb3b2689644cb14c4b1b1d6c0384b9a79a500f91732f88",
+      "observedCellTextSha256": "5aed3afa84377c48b9cb3b2689644cb14c4b1b1d6c0384b9a79a500f91732f88",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 0,
+      "column": 1,
+      "role": "heading",
+      "rectangle": [
+        142.34,
+        194.96,
+        284.23,
+        216.98
+      ],
+      "expectedAppearanceTextSha256": "01e9a84143b954a79fe203f80f5544733321be0b8886797529f33199c5eb04af",
+      "observedCellTextSha256": "01e9a84143b954a79fe203f80f5544733321be0b8886797529f33199c5eb04af",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 0,
+      "column": 2,
+      "role": "heading",
+      "rectangle": [
+        284.23,
+        194.96,
+        560.65,
+        216.98
+      ],
+      "expectedAppearanceTextSha256": "f1a73e2204a114077f988c9da98d7f8b604ab250496f25aeb3cbd153f5369c83",
+      "observedCellTextSha256": "f1a73e2204a114077f988c9da98d7f8b604ab250496f25aeb3cbd153f5369c83",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 1,
+      "column": 0,
+      "role": "entity",
+      "rectangle": [
+        36.23,
+        216.98,
+        142.34,
+        353.81
+      ],
+      "expectedAppearanceTextSha256": "3aa544c7a6684fdbc3b66ac9cb0dde5d8502e8050c65800e4f7c9c97f6e8b762",
+      "observedCellTextSha256": "3aa544c7a6684fdbc3b66ac9cb0dde5d8502e8050c65800e4f7c9c97f6e8b762",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 1,
+      "column": 1,
+      "role": "product",
+      "rectangle": [
+        142.34,
+        216.98,
+        284.23,
+        353.81
+      ],
+      "expectedAppearanceTextSha256": "bebce259cbaae0d9e1446678171aea94600cfba1a408ca4aeb28859d5edec49f",
+      "observedCellTextSha256": "bebce259cbaae0d9e1446678171aea94600cfba1a408ca4aeb28859d5edec49f",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 1,
+      "column": 2,
+      "role": "signature",
+      "rectangle": [
+        284.23,
+        216.98,
+        560.65,
+        353.81
+      ],
+      "expectedAppearanceTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "observedCellTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "textMatches": true,
+      "widgetCount": 1,
+      "observedWidgetPlacement": [
+        [
+          310.16,
+          299.16,
+          595.32,
+          313.28
+        ]
+      ]
+    },
+    {
+      "renderedRow": 2,
+      "column": 0,
+      "role": "spacer",
+      "rectangle": [
+        36.23,
+        353.81,
+        560.65,
+        377.45
+      ],
+      "expectedAppearanceTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedCellTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 3,
+      "column": 0,
+      "role": "entity",
+      "rectangle": [
+        36.23,
+        377.45,
+        142.34,
+        435.53
+      ],
+      "expectedAppearanceTextSha256": "3e4fa2d807c6c020b982b20efea13f57401bbb76ec018b5f13a5b37f0601026b",
+      "observedCellTextSha256": "3e4fa2d807c6c020b982b20efea13f57401bbb76ec018b5f13a5b37f0601026b",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 3,
+      "column": 1,
+      "role": "product",
+      "rectangle": [
+        142.34,
+        377.45,
+        284.23,
+        435.53
+      ],
+      "expectedAppearanceTextSha256": "bd81ba4ee85c292a859d34d4ba3dd864a57cd7932e956d0646c8dd04be42b821",
+      "observedCellTextSha256": "bd81ba4ee85c292a859d34d4ba3dd864a57cd7932e956d0646c8dd04be42b821",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 3,
+      "column": 2,
+      "role": "signature",
+      "rectangle": [
+        284.23,
+        377.45,
+        560.65,
+        435.53
+      ],
+      "expectedAppearanceTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "observedCellTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "textMatches": true,
+      "widgetCount": 1,
+      "observedWidgetPlacement": [
+        [
+          310.16,
+          419.16,
+          595.32,
+          433.28
+        ]
+      ]
+    },
+    {
+      "renderedRow": 4,
+      "column": 0,
+      "role": "spacer",
+      "rectangle": [
+        36.23,
+        435.53,
+        560.65,
+        459.31
+      ],
+      "expectedAppearanceTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedCellTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 5,
+      "column": 0,
+      "role": "entity",
+      "rectangle": [
+        36.23,
+        459.31,
+        142.34,
+        517.39
+      ],
+      "expectedAppearanceTextSha256": "8c82fb7ec0a5400ffb6201b64b169208ef8a38be3a73e7bfff87336fc54545ca",
+      "observedCellTextSha256": "8c82fb7ec0a5400ffb6201b64b169208ef8a38be3a73e7bfff87336fc54545ca",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 5,
+      "column": 1,
+      "role": "product",
+      "rectangle": [
+        142.34,
+        459.31,
+        284.23,
+        517.39
+      ],
+      "expectedAppearanceTextSha256": "4904fbfd73db85a37a281f87b193f4fc01edc9abc15f4e192df1f0dcfe277380",
+      "observedCellTextSha256": "4904fbfd73db85a37a281f87b193f4fc01edc9abc15f4e192df1f0dcfe277380",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 5,
+      "column": 2,
+      "role": "signature",
+      "rectangle": [
+        284.23,
+        459.31,
+        560.65,
+        517.39
+      ],
+      "expectedAppearanceTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "observedCellTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "textMatches": true,
+      "widgetCount": 1,
+      "observedWidgetPlacement": [
+        [
+          310.16,
+          501.24,
+          595.32,
+          515.36
+        ]
+      ]
+    },
+    {
+      "renderedRow": 6,
+      "column": 0,
+      "role": "spacer",
+      "rectangle": [
+        36.23,
+        517.39,
+        560.65,
+        541.03
+      ],
+      "expectedAppearanceTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedCellTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 7,
+      "column": 0,
+      "role": "entity",
+      "rectangle": [
+        36.23,
+        541.03,
+        142.34,
+        599.11
+      ],
+      "expectedAppearanceTextSha256": "43da922f202729e1d63171dc2b3d37e0395510a446048a275a15f583e68a2c83",
+      "observedCellTextSha256": "43da922f202729e1d63171dc2b3d37e0395510a446048a275a15f583e68a2c83",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 7,
+      "column": 1,
+      "role": "product",
+      "rectangle": [
+        142.34,
+        541.03,
+        284.23,
+        599.11
+      ],
+      "expectedAppearanceTextSha256": "6f0619a7e38c704ebb653e4cdc2b7779686d5e1fbfea4a8034b0aa27b4a65084",
+      "observedCellTextSha256": "6f0619a7e38c704ebb653e4cdc2b7779686d5e1fbfea4a8034b0aa27b4a65084",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 7,
+      "column": 2,
+      "role": "signature",
+      "rectangle": [
+        284.23,
+        541.03,
+        560.65,
+        599.11
+      ],
+      "expectedAppearanceTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "observedCellTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "textMatches": true,
+      "widgetCount": 1,
+      "observedWidgetPlacement": [
+        [
+          310.16,
+          580.92,
+          595.32,
+          595.04
+        ]
+      ]
+    },
+    {
+      "renderedRow": 8,
+      "column": 0,
+      "role": "spacer",
+      "rectangle": [
+        36.23,
+        599.11,
+        560.65,
+        622.87
+      ],
+      "expectedAppearanceTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedCellTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 9,
+      "column": 0,
+      "role": "entity",
+      "rectangle": [
+        36.23,
+        622.87,
+        142.34,
+        680.98
+      ],
+      "expectedAppearanceTextSha256": "8941df28624ae94f6bb9ea675f81f37d18896c02ee6884b419cccc1e4a12f77f",
+      "observedCellTextSha256": "8941df28624ae94f6bb9ea675f81f37d18896c02ee6884b419cccc1e4a12f77f",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 9,
+      "column": 1,
+      "role": "product",
+      "rectangle": [
+        142.34,
+        622.87,
+        284.23,
+        680.98
+      ],
+      "expectedAppearanceTextSha256": "890ff646a0e58f1fba41ebbda39e69a256058df738b4b614140bfc08539a4e27",
+      "observedCellTextSha256": "890ff646a0e58f1fba41ebbda39e69a256058df738b4b614140bfc08539a4e27",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 9,
+      "column": 2,
+      "role": "signature",
+      "rectangle": [
+        284.23,
+        622.87,
+        560.65,
+        680.98
+      ],
+      "expectedAppearanceTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "observedCellTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "textMatches": true,
+      "widgetCount": 1,
+      "observedWidgetPlacement": [
+        [
+          312.08,
+          663.0,
+          595.32,
+          677.12
+        ]
+      ]
+    },
+    {
+      "renderedRow": 10,
+      "column": 0,
+      "role": "spacer",
+      "rectangle": [
+        36.23,
+        680.98,
+        560.65,
+        704.62
+      ],
+      "expectedAppearanceTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedCellTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 11,
+      "column": 0,
+      "role": "entity",
+      "rectangle": [
+        36.23,
+        704.62,
+        142.34,
+        762.756
+      ],
+      "expectedAppearanceTextSha256": "662b292eb3723ca8e0bbf59ce222fe17684ea82e1d1b43d83ba43d1c0b5085d3",
+      "observedCellTextSha256": "662b292eb3723ca8e0bbf59ce222fe17684ea82e1d1b43d83ba43d1c0b5085d3",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 11,
+      "column": 1,
+      "role": "product",
+      "rectangle": [
+        142.34,
+        704.62,
+        284.23,
+        762.756
+      ],
+      "expectedAppearanceTextSha256": "33d0fa882c35523c6b87229e26a9de74dc6447a71a34219c6945182d09654ceb",
+      "observedCellTextSha256": "33d0fa882c35523c6b87229e26a9de74dc6447a71a34219c6945182d09654ceb",
+      "textMatches": true,
+      "widgetCount": 0,
+      "observedWidgetPlacement": []
+    },
+    {
+      "renderedRow": 11,
+      "column": 2,
+      "role": "signature",
+      "rectangle": [
+        284.23,
+        704.62,
+        560.65,
+        762.756
+      ],
+      "expectedAppearanceTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "observedCellTextSha256": "e12165122d76328df7ca3edb44ce498f6c886c3d71ee4fce286516e39d7e309f",
+      "textMatches": true,
+      "widgetCount": 1,
+      "observedWidgetPlacement": [
+        [
+          310.16,
+          746.04,
+          595.32,
+          760.16
+        ]
+      ]
+    }
+  ]
+}
