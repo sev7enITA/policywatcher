@@ -41,6 +41,8 @@ The [bilingual press kit](https://policywatcher.online/press-kit) includes dated
 
 ## Current service and Engine 6 Preview
 
+[Watch the Engine 6 walkthrough](https://youtu.be/KOdZn7LG2aU) for Stable’s current workflow, source and extraction checks, and OntoGraph. The [workspace concept at 1:12](https://youtu.be/KOdZn7LG2aU?t=72) illustrates the planned reviewer experience.
+
 **22 November 2026.** [Release 5.6.0](CHANGELOG.md) records six-hour server checks of chatbot policy sources and six new public snapshots for Kimi, Qwen Studio and Grok.
 
 **16 November 2026.** The public product runs stable 5.5.0. Administrators use the separate hosted r3 Preview. The r4 implementation in this repository is awaiting qualification. The [reconciliation and ten-source diary](docs/reports/engine-v6-reconciliation-2026-11-16.md) links each observed outcome to its scope.
