@@ -147,3 +147,38 @@
 .receipts li + li { border-top: 1px solid var(--border); }
 .receipts a { display: flex; align-items: center; min-height: 44px; padding: .5rem .75rem; text-decoration: underline; }
 .receipts a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+.walkthrough {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+.walkthrough figure { margin: 0; min-width: 0; }
+.walkthrough video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #071421;
+}
+.walkthrough figcaption { margin-top: 12px; line-height: 1.55; }
+.walkthrough figcaption a { font-weight: 650; text-decoration: underline; }
+.walkthroughChapters h3 { margin: 0 0 12px; color: var(--text-main); }
+.walkthroughChapters ol { list-style: none; padding: 0; margin: 0; }
+.walkthroughChapters li { border-top: 1px solid var(--border-color); }
+.walkthroughChapters a {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 0;
+  line-height: 1.35;
+}
+.walkthroughChapters a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.walkthroughChapters a span { font-family: var(--font-mono); color: var(--text-muted); }
+@media (max-width: 780px) {
+  .walkthrough { grid-template-columns: 1fr; }
+}
