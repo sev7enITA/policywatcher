@@ -38,6 +38,6 @@ CI publishes artifacts for the tested commit. A point-in-time deployable depende
 
 ## Reuse and history
 
-The repository licence covers PolicyWatcher-authored software and documentation under CC BY 4.0, including commercial reuse with attribution. Retain the licence link, credit Fabrizio Degni and identify modifications. Individual press assets have their own credits and terms. Dependencies and third-party policy texts, photographs and marks retain their respective rights. [Repository licence](LICENSE) · [Editorial asset terms](public/press-kit/LICENSE-ASSETS.md)
+The repository licence covers PolicyWatcher-authored software and documentation under CC BY 4.0, including commercial reuse with attribution. Retain the licence link, credit Fabrizio Degni and identify modifications. Individual press assets have their own credits and terms. Dependencies and third-party policy texts, photographs and marks retain their respective rights. [Full licence](LICENSE) · [Copyright and attribution notice](NOTICE) · [Editorial asset terms](public/press-kit/LICENSE-ASSETS.md)
 
 [Historical technical reference at the assessed commit](https://github.com/sev7enITA/policywatcher/blob/f1621cceab84f471fc2c1a6537766d9ad0bddfe9/README.md) · [Earlier release notes](docs/archive/changelog-through-4.x.md) · [Development diary](DEV_LOG.md)
