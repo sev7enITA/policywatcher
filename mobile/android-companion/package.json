@@ -8,7 +8,7 @@
     "android": "expo run:android",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node --test tests/router-query-compat.test.cjs",
     "lint": "eslint . --max-warnings=0",
     "export:web": "expo export --platform web",
     "prebuild:android": "expo prebuild --platform android --no-install"
