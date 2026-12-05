@@ -20,48 +20,11 @@ Thank you for your interest in contributing to PolicyWatcher. This document expl
 5. Test your changes locally with the quality commands below.
 6. Write a clear PR description explaining what changed and why.
 
-### Development Setup
+### Development setup and checks
 
-```bash
-# Clone your fork
-git clone https://github.com/<your-username>/policywatcher.git
-cd policywatcher
+Start with the [local quickstart](QUICKSTART.md). Run `npm run check` for focused changes. Run `npm test` and `npm run lint:web` for web changes. The companion has its own lockfile and requires `npm ci --prefix mobile/android-companion` before mobile lint and tests. CI also verifies coverage, the production build and database portability.
 
-# Install dependencies
-npm ci
-
-# Set up environment
-cp .env.example .env
-# Edit .env with your API keys
-
-# Generate Prisma client and push schema
-npx prisma generate
-npx prisma db push
-
-# Seed the database locally when needed
-npx prisma db seed
-
-# Repair and validate dataset evidence
-npm run db:repair
-npm run db:backfill-check-logs
-npm run qa:dataset
-
-# Start the dev server
-npm run dev
-```
-
-### Local Quality Gate
-
-Run these before opening a pull request:
-
-```bash
-npm run test
-npm run qa:dataset
-npm run lint
-npm run build
-```
-
-Use `npm run test:coverage` when changing core library logic.
+Use the [maintenance guide](docs/repository-governance.md) for triage targets, review, deprecation and release responsibilities.
 
 ### Code Style
 

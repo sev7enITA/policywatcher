@@ -11,6 +11,7 @@ export default defineConfig({
     include: ['src/lib/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
+      thresholds: { statements: 60, branches: 59, functions: 72, lines: 62 },
       reporter: ['text', 'json-summary', 'lcov'],
       include: [
         'src/lib/adminAuth.ts',

@@ -1,0 +1,10 @@
+# Accountable maintainer. Add deputies after they accept write access.
+* @sev7enITA
+/src/ @sev7enITA
+/shared/ @sev7enITA
+/prisma/ @sev7enITA
+/data/ @sev7enITA
+/renderer/ @sev7enITA
+/vps-agent/ @sev7enITA
+/.github/ @sev7enITA
+/SECURITY.md @sev7enITA

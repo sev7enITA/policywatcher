@@ -59,7 +59,8 @@
     "extraction:profile": "node scripts/extraction-profile.mjs",
     "prebuild": "node scripts/extraction-profile.mjs --check",
     "pretest": "node scripts/extraction-profile.mjs --check",
-    "eu:pilot": "tsx scripts/eu-archive-pilot.ts"
+    "eu:pilot": "tsx scripts/eu-archive-pilot.ts",
+    "check": "npm run typecheck:critical-tests && vitest run src/lib/__tests__/adminAuth.test.ts src/lib/__tests__/rateLimit.test.ts src/lib/__tests__/scraperFallbackSmoke.test.ts && node --test renderer/server.test.mjs renderer/http.test.mjs vps-agent/agent.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.17.1",
@@ -103,12 +104,13 @@
   "overrides": {
     "deepmerge-ts": "8.0.1",
     "effect": "3.22.5",
-    "js-yaml": "4.3.1",
+    "js-yaml": "4.3.2",
     "nanoid": "3.3.18",
     "postcss": "8.5.23",
     "sharp": "0.35.5"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
-  }
+  },
+  "license": "CC-BY-4.0"
 }

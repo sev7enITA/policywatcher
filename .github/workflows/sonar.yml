@@ -11,7 +11,24 @@ permissions:
   contents: read
 
 jobs:
+  configuration:
+    runs-on: ubuntu-24.04
+    outputs:
+      enabled: ${{ steps.config.outputs.enabled }}
+    steps:
+      - id: config
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Sonar scan skipped because SONAR_TOKEN is unavailable." >> "$GITHUB_STEP_SUMMARY"
+          fi
   sonar:
+    needs: configuration
+    if: needs.configuration.outputs.enabled == 'true'
     name: Sonar quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -22,12 +39,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -39,11 +56,8 @@ jobs:
         run: npm run test:coverage
 
       - name: Run SonarQube Cloud scan
-        if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@v7.1.0
+        uses: SonarSource/sonarqube-scan-action@299e4b793aaa83bf2aba7c9c14bedbb485688ec4 # v7.1.0
+        with:
+          args: -Dsonar.qualitygate.wait=true
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-
-      - name: SonarQube Cloud not configured
-        if: env.SONAR_TOKEN == ''
-        run: echo "SONAR_TOKEN is not configured; skipping SonarQube Cloud scan."

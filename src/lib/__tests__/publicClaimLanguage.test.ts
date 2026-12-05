@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const publicClaimSurfaces = [
   'README.md',
   'CHANGELOG.md',
+  'docs/archive/changelog-through-4.x.md',
   'docs/press-outreach-2026-07-27.md',
   'public/press-kit/policywatcher-fact-sheet-2026-07-27.md',
   'src/app/about/page.tsx',
