@@ -98,7 +98,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "playwright": "1.61.1",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.11"
   },
   "overrides": {
     "deepmerge-ts": "8.0.1",
