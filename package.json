@@ -60,7 +60,8 @@
     "prebuild": "node scripts/extraction-profile.mjs --check",
     "pretest": "node scripts/extraction-profile.mjs --check",
     "eu:pilot": "tsx scripts/eu-archive-pilot.ts",
-    "check": "npm run typecheck:critical-tests && vitest run src/lib/__tests__/adminAuth.test.ts src/lib/__tests__/rateLimit.test.ts src/lib/__tests__/scraperFallbackSmoke.test.ts && node --test renderer/server.test.mjs renderer/http.test.mjs vps-agent/agent.test.mjs"
+    "check": "npm run typecheck:critical-tests && vitest run src/lib/__tests__/adminAuth.test.ts src/lib/__tests__/rateLimit.test.ts src/lib/__tests__/scraperFallbackSmoke.test.ts && node --test renderer/server.test.mjs renderer/http.test.mjs vps-agent/agent.test.mjs",
+    "docs:api": "tsx scripts/api-reference.ts"
   },
   "dependencies": {
     "@google/genai": "^2.17.1",
@@ -95,11 +96,11 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^4.1.9",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "playwright": "1.61.1",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "deepmerge-ts": "8.0.1",

@@ -69,6 +69,7 @@ jobs:
         run: |
           mkdir -p test-results
           npm run release:evidence:validate | tee test-results/release-ledger.txt
+          npm run --silent docs:api > test-results/api-reference.md
         shell: bash
 
       - name: Inventory dependencies and declared licenses for each lockfile

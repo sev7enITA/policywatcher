@@ -6,6 +6,8 @@ The `v1` integration directory is a small, read-only surface for public evidence
 
 For the complete integration decision guide and readiness matrix, see [`integrations.md`](integrations.md). Enterprise tenant-bound use cases belong to the separate [API v2 pilot](azure/enterprise-api-v2.md).
 
+Run `npm run --silent docs:api` for a Markdown listing generated from the agent gateway and enterprise OpenAPI documents. CI includes that listing in its release and dependency inventory artifact.
+
 ## Endpoints
 
 | Endpoint | Method | Purpose |
@@ -18,7 +20,7 @@ For the complete integration decision guide and readiness matrix, see [`integrat
 | `/api/v1/change-events?limit=25&lang=en` | `GET` | Forward-only polling feed for already-published policy change events. Accepts `cursor`, `limit` and `lang`. |
 | `/api/v1/integrations/palo/signals?limit=25&lang=en` | `GET` | No-store, complete active snapshot pagination for the optional PALO pull transport. Accepts `cursor`, `limit` and `lang`; every embedded signal retains the PALO-owned non-authoritative review boundary. |
 | `/api/v1/release-evidence` | `GET` | Versioned fourteen-day release evidence ledger with implementation impact, metrics, residual boundaries, ETag and a deterministic SHA-256 digest. |
-| `/api/v1/agent/openapi.json` | `GET` | OpenAPI 3.0 contract for the three-operation Agent Evidence Gateway. |
+| `/api/v1/agent/openapi.json` | `GET` | OpenAPI 3.0 contract for the Agent Evidence Gateway. |
 | `/api/v1/agent/capabilities` | `GET` | Current agent contract, compatibility targets and interpretation boundary. |
 | `/api/v1/agent/change-brief?topic=privacy&limit=3` | `GET` | Flattened source-linked brief over published policy-change evidence. |
 | `/api/v1/agent/observatory-brief?topic=AI&limit=3` | `GET` | Flattened source-linked brief over the manually curated Observatory registry. |
