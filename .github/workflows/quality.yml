@@ -101,25 +101,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: policywatcher_ci
-          POSTGRES_USER: policywatcher
-          POSTGRES_PASSWORD: policywatcher
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U policywatcher -d policywatcher_ci"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     env:
       NEXT_TELEMETRY_DISABLED: '1'
-      DATABASE_URL: postgresql://policywatcher:policywatcher@127.0.0.1:5432/policywatcher_ci?schema=public
-      DIRECT_URL: postgresql://policywatcher:policywatcher@127.0.0.1:5432/policywatcher_ci?schema=public
       GEMINI_API_KEY: ci-placeholder
       API_SECRET: ci-api-secret-not-for-production-0001
       ADMIN_SESSION_HMAC_SECRET: ci-admin-session-secret-not-production-0002
@@ -136,6 +119,27 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      - name: Start disposable PostgreSQL on loopback
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run --detach --name portability-postgres \
+            --publish 127.0.0.1::5432 \
+            --env POSTGRES_USER=policywatcher --env POSTGRES_DB=policywatcher_ci \
+            --env POSTGRES_PASSWORD postgres:16-alpine
+          port=$(docker inspect -f '{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}' portability-postgres)
+          url="postgresql://policywatcher:$POSTGRES_PASSWORD@127.0.0.1:$port/policywatcher_ci?schema=public"
+          for attempt in {1..30}; do
+            if psql "${url%\?*}" -v ON_ERROR_STOP=1 -c 'SELECT 1' >/dev/null 2>&1; then
+              printf 'DATABASE_URL=%s\nDIRECT_URL=%s\n' "$url" "$url" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "PostgreSQL failed its authenticated readiness check." >&2
+          exit 1
 
       - name: Install dependencies and generate the PostgreSQL client
         run: npm ci

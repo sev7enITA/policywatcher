@@ -35,7 +35,6 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       DATABASE_URL: file:./dev.db
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
     steps:
       - name: Checkout

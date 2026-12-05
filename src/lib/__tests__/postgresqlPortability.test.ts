@@ -67,7 +67,9 @@ describe('PostgreSQL portability contract', () => {
   it('runs migration, drift and relational smoke checks against a PostgreSQL CI service', () => {
     const workflow = readFileSync('.github/workflows/quality.yml', 'utf8');
     expect(workflow).toContain('postgresql-portability:');
-    expect(workflow).toContain('image: postgres:16-alpine');
+    expect(workflow).toContain('postgres:16-alpine');
+    expect(workflow).toContain('openssl rand -hex 32');
+    expect(workflow).toContain('--publish 127.0.0.1::5432');
     expect(workflow).toContain('npm run db:postgresql:migrate');
     expect(workflow).toContain('migrate diff --exit-code');
     expect(workflow).toContain('npm run db:postgresql:smoke');

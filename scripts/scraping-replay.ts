@@ -45,10 +45,9 @@ async function main() {
     }, (id) => id === receipt.receiptId ? receipt : undefined, now);
   }).filter((lesson) => lesson !== null);
   await writeImmutableJson(join(values.out, `${receipt.receiptId}.lessons.json`), lessons);
-  console.log(JSON.stringify({
-    receiptId: receipt.receiptId, corpusKind: receipt.corpusKind, cases: receipt.baseline.length,
-    candidates: receipt.candidates.map(({ recipe, decision, wins, regressions, reasons }) =>
-      ({ id: recipe.id, decision, wins, regressions, reasons })),
-  }, null, 2));
+  console.log('Replay complete. The output directory contains the receipt and candidate decisions.');
 }
-main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+main().catch(() => {
+  console.error('Replay failed. Check the input files and output directory.');
+  process.exitCode = 1;
+});
