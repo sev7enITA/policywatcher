@@ -10,7 +10,7 @@
 
 | If you want to… | Follow this path |
 | --- | --- |
-| **Review changes** | Open [Policy Briefing](https://policywatcher.online/briefing?lang=en) and choose the services and topics you follow. The [dashboard guide](docs/native-dashboard-user-guide.md) explains the filters and evidence views. |
+| **Review changes** | Open [Policy Briefing](https://policywatcher.online/briefing?lang=en) and choose the services and topics you follow. The [11-step bilingual How To guide](docs/native-dashboard-user-guide.md) explains the filters and evidence views. |
 | **Understand the evidence** | Start with [source reliability](docs/source-reliability.md), then read the [evaluation protocol](docs/ai-evaluation-protocol-2026-08-14.md) or inspect the [visual workflow atlas](https://github.com/sev7enITA/policywatcher/wiki/Workflow-Atlas-Publication). |
 | **Build or contribute** | Run the [first local test](QUICKSTART.md), then explore the [runtime boundaries](docs/runtime-boundaries.md), [public API](docs/public-api-v1.md) or [Android companion](mobile/android-companion/README.md). See the [contribution guide](CONTRIBUTING.md) and [ownership rules](docs/repository-governance.md) before opening a PR. |
 | **Operate the service** | Follow [staging and promotion](docs/hostinger-staging-promotion.md), [PostgreSQL rehearsal](docs/postgresql-rehearsal.md) or [VPS agent operations](vps-agent/README.md). Use [private reporting](SECURITY.md) for security issues. |
