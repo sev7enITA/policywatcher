@@ -3,7 +3,7 @@ import { getEnterpriseOpenApiDocument } from '../src/lib/enterpriseOpenApi';
 
 const contracts = [
   getAgentGatewayOpenApi(),
-  getEnterpriseOpenApiDocument({}),
+  getEnterpriseOpenApiDocument({ NODE_ENV: 'test' }),
 ];
 
 for (const contract of contracts) {

@@ -40,6 +40,10 @@ jobs:
       - run: npm ci --prefix mobile/android-companion
       - run: npm run typecheck --prefix mobile/android-companion
       - run: npm test --prefix mobile/android-companion
+      - name: Bundle the Android companion with the pinned Expo SDK
+        if: runner.os == 'Linux'
+        working-directory: mobile/android-companion
+        run: npx --no-install expo export --platform android --output-dir "$RUNNER_TEMP/companion-android"
       - run: npm run extension:validate
       - run: npx --no-install playwright install chromium
       - run: npm run extension:smoke
