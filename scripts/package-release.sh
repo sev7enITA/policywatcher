@@ -102,7 +102,7 @@ fi
 
 required_sources=(
   package.json package-lock.json next.config.ts tsconfig.json server.js design-qa.md
-  README.md HOSTINGER-DEPLOY.md CHANGELOG.md SECURITY.md LICENSE .env.example public src shared prisma scripts integrations evals data
+  README.md HOSTINGER-DEPLOY.md CHANGELOG.md SECURITY.md LICENSE NOTICE .env.example public src shared prisma scripts integrations evals data
   QUICKSTART.md CONTRIBUTING.md DEV_LOG.md docs/archive docs/runtime-boundaries.md docs/repository-governance.md
   docs/citizen-experience.md docs/citizen-experience-validation.md
   docs/evidence-assurance-pilot.md docs/reports/eu-terms-reuse-2026-10-07
