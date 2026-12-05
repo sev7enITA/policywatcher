@@ -54,6 +54,16 @@ jobs:
       - name: Run coverage for Sonar
         run: npm run test:coverage
 
+      - name: Exercise local renderer fixtures and record coverage
+        run: |
+          node --test --experimental-test-coverage \
+            --test-coverage-include='renderer/**/*.mjs' \
+            --test-coverage-include='docs/reports/renderer-independent-review-2026-11-22/resource-lifecycle.test.mjs' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/renderer.lcov \
+            docs/reports/renderer-independent-review-2026-11-22/resource-lifecycle.test.mjs \
+            renderer/fixtures/http-source-regression.mjs
+
       - name: Run SonarQube Cloud scan
         uses: SonarSource/sonarqube-scan-action@299e4b793aaa83bf2aba7c9c14bedbb485688ec4 # v7.1.0
         with:

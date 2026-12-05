@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -5,10 +6,10 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { request } from 'node:http';
 
-process.env.RENDERER_SECRET = 'SYNTHETIC_INDEPENDENT_LOCAL_SECRET_32';
+process.env.RENDERER_SECRET = randomBytes(32).toString('hex');
 process.env.RENDERER_ALLOWED_DOMAINS = 'example.com';
 process.env.MAX_CONCURRENCY = '1';
-const auth = { authorization: 'Bearer SYNTHETIC_INDEPENDENT_LOCAL_SECRET_32', 'content-type': 'application/json' };
+const auth = { authorization: `Bearer ${process.env.RENDERER_SECRET}`, 'content-type': 'application/json' };
 let contextFactory, dnsLookup = async () => [{ address: '93.184.216.34', family: 4 }];
 globalThis.__reviewChromium = { launch: async () => ({ on() {}, isConnected: () => true, version: () => '149.0.0.0', newContext: (...args) => contextFactory(...args) }) };
 globalThis.__reviewLookup = (...args) => dnsLookup(...args);

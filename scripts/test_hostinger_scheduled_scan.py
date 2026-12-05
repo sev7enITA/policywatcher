@@ -2,6 +2,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
 
@@ -14,10 +15,26 @@ class Response(io.BytesIO):
 
 class SchedulerTests(unittest.TestCase):
     def test_smtp_is_compatible_with_explicit_api_contract(self):
-        db = Path("/tmp/production.db")
-        m.validate_environment({"POLICYWATCHER_DEPLOYMENT_TARGET":"production", "DATABASE_URL":"file:/tmp/production.db", "API_SECRET":"test", "SMTP_HOST":"smtp.example.test"}, db)
+        with TemporaryDirectory() as directory:
+            database = Path(directory) / "production.db"
+            m.validate_environment({
+                "POLICYWATCHER_DEPLOYMENT_TARGET": "production",
+                "DATABASE_URL": f"file:{database}",
+                "API_SECRET": "test",
+                "SMTP_HOST": "smtp.example.test",
+            }, database)
+
     def test_wrong_database_is_rejected(self):
-        with self.assertRaises(m.ScanError): m.validate_environment({"POLICYWATCHER_DEPLOYMENT_TARGET":"production", "DATABASE_URL":"file:/tmp/wrong.db", "API_SECRET":"test"}, Path("/tmp/production.db"))
+        with TemporaryDirectory() as directory:
+            database = Path(directory) / "production.db"
+            other = Path(directory) / "wrong.db"
+            with self.assertRaises(m.ScanError):
+                m.validate_environment({
+                    "POLICYWATCHER_DEPLOYMENT_TARGET": "production",
+                    "DATABASE_URL": f"file:{other}",
+                    "API_SECRET": "test",
+                }, database)
+
     def test_old_server_cannot_ignore_silent_mode(self):
         opener = Mock(); opener.open.return_value = Response(b'{"ok":true}')
         with self.assertRaises(m.ScanError): m.validate_capabilities("test", opener)
