@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { registerHooks } from 'node:module';
 import { createServer } from 'node:http';
@@ -15,11 +16,11 @@ globalThis.__qaLookup=async()=>{lookupCount++;await lookupGate;return[{address:'
 globalThis.__qaBrowser={isConnected:()=>true,version:()=> '149.0.0.0',on:()=>{},close:async()=>{},newContext:async()=>{contexts++;return{close:async()=>{},newPage:async()=>{let current='';return{route:async()=>{},goto:async(url)=>{current=url;await renderGate;return{status:()=>200}},waitForLoadState:async()=>{},waitForTimeout:async()=>{},url:()=>current,content:async()=>'<html><body>synthetic policy only</body></html>',close:async()=>{}}}}}};
 globalThis.__qaCreateServer=(...args)=>{server=createServer(...args);const listen=server.listen.bind(server);server.listen=(_port,callback)=>listen(0,'127.0.0.1',()=>{callback?.();resolveListen()});return server;};
 registerHooks({resolve(specifier,context,next){if(['http','dns/promises','playwright'].includes(specifier))return{url:'fixture:'+specifier,shortCircuit:true};return next(specifier,context)},load(url,context,next){if(sourceOverride&&url===pathToFileURL(sourcePath).href)return{format:'module',source:sourceOverride,shortCircuit:true};if(url==='fixture:http')return{format:'module',source:'export const createServer=(...args)=>globalThis.__qaCreateServer(...args)',shortCircuit:true};if(url==='fixture:dns/promises')return{format:'module',source:'export const lookup=(...args)=>globalThis.__qaLookup(...args)',shortCircuit:true};if(url==='fixture:playwright')return{format:'module',source:'export const chromium={launch:async()=>globalThis.__qaLaunch()}',shortCircuit:true};return next(url,context)}});
-process.env.RENDERER_SECRET='SYNTHETIC_LOCAL_ONLY_32_CHARACTERS';process.env.RENDERER_ALLOWED_DOMAINS='example.com';process.env.MAX_CONCURRENCY='1';
+process.env.RENDERER_SECRET = randomBytes(32).toString('hex');process.env.RENDERER_ALLOWED_DOMAINS='example.com';process.env.MAX_CONCURRENCY='1';
 process.argv[1]=sourcePath;
 await import(pathToFileURL(process.argv[1]));await listening;
 const origin='http://127.0.0.1:'+server.address().port;
-const headers={'Authorization':'Bearer SYNTHETIC_LOCAL_ONLY_32_CHARACTERS','Content-Type':'application/json'};
+const headers={'Authorization':`Bearer ${process.env.RENDERER_SECRET}`,'Content-Type':'application/json'};
 const results={scope:'Real renderer HTTP admission flow; DNS and Chromium stubbed, listener forced onto isolated loopback ephemeral port; no external target request.'};
 results.sourceRef=sourceRef||'working-tree-candidate';
 let requests=[];
