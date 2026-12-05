@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import cp from 'node:child_process';
 import { require as requireTypeScript } from 'tsx/cjs/api';
 import ts from 'typescript';
-const root=process.cwd(),out=process.env.POLICYWATCHER_ROUTE_INVENTORY_OUT || path.join(root,'output/audit-20261122/route-inventory');
+const root=process.cwd(),out=path.join(root,'output/audit-20261122/route-inventory');
 const { publicRequestLanguage: language } = requireTypeScript('../../../../src/lib/seo.ts', import.meta.url);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);}
