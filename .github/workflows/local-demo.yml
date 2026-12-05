@@ -1,0 +1,34 @@
+name: Local demo smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .devcontainer/**
+      - compose.yaml
+      - QUICKSTART.md
+      - prisma/seed.ts
+      - .github/workflows/local-demo.yml
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build from tracked files
+        shell: bash
+        run: git archive HEAD | docker build -f .devcontainer/demo.Dockerfile -t policywatcher-local-demo:local -
+      - name: Verify the dashboard and seeded records without external credentials
+        run: |
+          docker compose --profile demo up -d
+          curl --retry 20 --retry-delay 3 --retry-all-errors --retry-max-time 240 -fsS http://127.0.0.1:3000/api/companies -o "$RUNNER_TEMP/companies.json"
+          jq -e 'any(.[]; .name == "Google" and (.policies | length > 0))' "$RUNNER_TEMP/companies.json"
+          curl -fsS http://127.0.0.1:3000/ -o /dev/null
+      - if: failure()
+        run: docker compose --profile demo logs --tail 80
+      - if: always()
+        run: docker compose --profile demo down

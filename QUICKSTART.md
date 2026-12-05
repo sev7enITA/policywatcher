@@ -23,7 +23,7 @@ From that fresh clone, run the following in a POSIX shell. The commands create a
   test ! -e .env
   test ! -e .env.local
   set -C
-  echo 'DATABASE_URL=file:./demo.db' > .env
+  printf '%s\n' 'DATABASE_URL=file:./demo.db' 'ALLOW_SEEDED_PUBLIC_DATA=true' > .env
   : > prisma/demo.db
   export DATABASE_URL=file:./demo.db
   npx --no-install prisma db push
