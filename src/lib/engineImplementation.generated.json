@@ -167,7 +167,7 @@
     ],
     [
       "scripts/hostinger-init-db.mjs",
-      "4097811b2b487667173b19537882fbdbf5263fd85b5a29282b7071ecaf38f0a6"
+      "ee161b614d548a47320ebc708921b50e7b04d540dacfc2096112e28c22cfced9"
     ],
     [
       "scripts/hostinger-init-db.py",
@@ -494,5 +494,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "8942a18b2d1dc29ed117289d41b05c08c2db44a3ac072262973d14427f1df2f9"
+  "hash": "5d0706a131a0cc3d646406273b5f9ae82f4b886063f26a865369c9494eba0d41"
 }
