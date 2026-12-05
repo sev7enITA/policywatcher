@@ -14,6 +14,7 @@ export default defineConfig({
       thresholds: { statements: 60, branches: 59, functions: 72, lines: 62 },
       reporter: ['text', 'json-summary', 'lcov'],
       include: [
+        'docs/reports/public-document-language-2026-11-22/baseline-inventory/inventory.mjs',
         'src/lib/adminAuth.ts',
         'src/lib/auth.ts',
         'src/lib/adminMutationBoundary.ts',
