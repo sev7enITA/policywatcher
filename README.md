@@ -1,20 +1,39 @@
 # PolicyWatcher
 
-PolicyWatcher follows changes to the public terms and privacy policies of monitored services. Readers can compare two published versions, inspect the changed passage and open the original source. The dashboard and Policy Briefing are available in English and Italian. [Public dashboard](https://policywatcher.online) · [Policy Briefing](https://policywatcher.online/briefing)
+![PolicyWatcher logo beside two policy versions showing a removed and an added passage](docs/media/github/policywatcher-comparison.png)
 
-[![Quality Gate](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml) [![CodeQL](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml) [![Critical-control coverage](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml)
+**What changed in the policy you agreed to?** PolicyWatcher lets you compare published versions of privacy policies and terms of service, read the changed passage in context and follow it back to the publisher.
+
+[Explore the dashboard in English](https://policywatcher.online/?lang=en) · [Apri il dashboard in italiano](https://policywatcher.online/?lang=it) · [Run the local demo](QUICKSTART.md) · [Browse the Wiki](https://github.com/sev7enITA/policywatcher/wiki)
 
 ## Start here
 
-| I want to… | Start with |
+| If you want to… | Follow this path |
 | --- | --- |
-| Run a first test or explore sample data | [Local quickstart](QUICKSTART.md). Node.js and SQLite suffice. |
-| Develop a web or client feature | [Runtime boundaries](docs/runtime-boundaries.md), [public API directory](docs/public-api-v1.md), [Android companion](mobile/android-companion/README.md) |
-| Use the dashboard | [11-step bilingual How To guide](docs/native-dashboard-user-guide.md) |
-| Operate or release the service | [Staging and promotion](docs/hostinger-staging-promotion.md), [PostgreSQL rehearsal](docs/postgresql-rehearsal.md), [release notes](CHANGELOG.md) |
-| Administer access or report a security issue | [Security and private reporting](SECURITY.md), [VPS agent operations](vps-agent/README.md) |
-| Evaluate claims or research the engine | [Source reliability](docs/source-reliability.md), [evaluation protocol](docs/ai-evaluation-protocol-2026-08-14.md), [Engine 6 qualification](docs/architecture/engine-v6-qualification-campaign.md) |
-| Contribute or review | [Contribution guide](CONTRIBUTING.md), [ownership, triage and deprecation](docs/repository-governance.md), [public roadmap](https://policywatcher.online/roadmap) |
+| **Review changes** | Open [Policy Briefing](https://policywatcher.online/briefing?lang=en) and choose the services and topics you follow. The [dashboard guide](docs/native-dashboard-user-guide.md) explains the filters and evidence views. |
+| **Understand the evidence** | Start with [source reliability](docs/source-reliability.md), then read the [evaluation protocol](docs/ai-evaluation-protocol-2026-08-14.md) or inspect the [visual workflow atlas](https://github.com/sev7enITA/policywatcher/wiki/Workflow-Atlas-Publication). |
+| **Build or contribute** | Run the [first local test](QUICKSTART.md), then explore the [runtime boundaries](docs/runtime-boundaries.md), [public API](docs/public-api-v1.md) or [Android companion](mobile/android-companion/README.md). See the [contribution guide](CONTRIBUTING.md) and [ownership rules](docs/repository-governance.md) before opening a PR. |
+| **Operate the service** | Follow [staging and promotion](docs/hostinger-staging-promotion.md), [PostgreSQL rehearsal](docs/postgresql-rehearsal.md) or [VPS agent operations](vps-agent/README.md). Use [private reporting](SECURITY.md) for security issues. |
+
+## From a source to a published change
+
+```mermaid
+flowchart TD
+    source["Publisher’s policy"] --> check["Retrieve and validate the document"]
+    check -->|First accepted capture| baseline["Save a baseline"]
+    check -->|Comparable later capture| compare["Compare with the saved version"]
+    baseline -.-> compare
+    compare -->|Verified change| evidence["Publish the passage and source link"]
+    check -->|Insufficient evidence| hold["Record the limitation for review"]
+```
+
+A first capture gives readers a reference point. A published change needs a later, comparable version. The [ingestion guide](https://github.com/sev7enITA/policywatcher/wiki/Policy-Ingestion-Pipeline) explains source checks, fallbacks and holds.
+
+## Policy Briefing
+
+[![Policy Briefing in English with scope filters and a list of published changes to review](public/press-kit/policywatcher-briefing-en-2026-11-20.webp)](https://policywatcher.online/briefing?lang=en)
+
+*Product screenshot, 20 November 2026. Images: PolicyWatcher / Fabrizio Degni.* [Open the briefing in English](https://policywatcher.online/briefing?lang=en) · [Apri il briefing in italiano](https://policywatcher.online/briefing?lang=it)
 
 ## Commands by task
 
@@ -35,6 +54,12 @@ A check can fail because a source blocks retrieval or changes its format. A firs
 The public 5.x line uses the stable scanner. Engine 6 is an isolated experimental channel with private observations and separate qualification. [Web release notes](CHANGELOG.md) · [Preview runbook](docs/architecture/engine-v6-hosted-preview.md)
 
 CI publishes artifacts for the tested commit. A point-in-time deployable dependency audit is not a security certification. The coverage report lists the measured modules, and each Actions run shows which external integrations executed. [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/sev7enITA/policywatcher) · [Best Practices self-assessment](https://www.bestpractices.dev/projects/13465)
+
+## Project checks and roadmap
+
+[![Quality Gate](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml) [![CodeQL](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml) [![Critical-control coverage](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml)
+
+[SonarQube analysis](https://sonarcloud.io/dashboard?id=sev7enITA_policywatcher) · [Public roadmap](https://policywatcher.online/roadmap) · [Engine 6 qualification](docs/architecture/engine-v6-qualification-campaign.md)
 
 ## Reuse and history
 
