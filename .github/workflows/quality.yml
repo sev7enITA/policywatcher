@@ -13,7 +13,7 @@ permissions:
 jobs:
   quality:
     name: Lint, build, and dataset assurance
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     env:
@@ -28,10 +28,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -44,15 +44,6 @@ jobs:
 
       - name: Install Android companion dependencies
         run: npm ci --prefix mobile/android-companion
-
-      - name: Install Chromium for extension smoke test
-        run: npx playwright install --with-deps chromium
-
-      - name: Validate browser extension package
-        run: npm run extension:validate
-
-      - name: Smoke test browser extension in Chromium
-        run: npm run extension:smoke
 
       - name: Validate Prisma schema
         run: npx prisma validate
@@ -75,7 +66,26 @@ jobs:
           python3 scripts/reconciliation/check-language-pairs.py
 
       - name: Validate release evidence ledger
-        run: npm run release:evidence:validate
+        run: |
+          mkdir -p test-results
+          npm run release:evidence:validate | tee test-results/release-ledger.txt
+          npm run --silent docs:api > test-results/api-reference.md
+        shell: bash
+
+      - name: Inventory dependencies and declared licenses for each lockfile
+        run: |
+          for app in . renderer vps-agent mobile/android-companion; do
+            name=$(basename "$app")
+            if [ "$app" = "." ]; then name=web; fi
+            (cd "$app" && npm sbom --package-lock-only --sbom-format=cyclonedx) > "test-results/sbom-$name.json"
+          done
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: release-and-dependency-inventory
+          path: test-results/
+          retention-days: 14
 
       - name: Lint
         run: npm run lint
@@ -88,7 +98,7 @@ jobs:
 
   postgresql-portability:
     name: PostgreSQL schema and runtime portability
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     services:
@@ -119,10 +129,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -176,7 +186,7 @@ jobs:
 
       - name: Upload sanitized rehearsal evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: postgresql-rehearsal-report
           path: |

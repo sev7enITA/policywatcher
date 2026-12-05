@@ -1,0 +1,7 @@
+## Change and affected surfaces
+
+Describe the user-visible or operational effect. Identify any changes to contracts, permissions, data, release channels or dependencies.
+
+## Verification
+
+Record the commands and results, including checks that need a separate environment. For migrations or releases, link the rehearsal or staging receipt and describe recovery.

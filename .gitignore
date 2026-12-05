@@ -87,3 +87,6 @@ PolicyWatcher-architecture-infographics-*/
 
 # Third-party policy text copied for the ontology assessment stays local only.
 /research/auto-ontology/data/extract/apple-*
+
+# Disposable database from QUICKSTART.md
+/prisma/demo.db*

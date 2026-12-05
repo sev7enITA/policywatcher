@@ -1,0 +1,55 @@
+name: Client compatibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - browser-extension/**
+      - mobile/**
+      - shared/**
+      - scripts/*extension*
+      - package*.json
+      - .github/workflows/client-compatibility.yml
+
+permissions:
+  contents: read
+
+jobs:
+  clients:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: file:./demo.db
+      POLICYWATCHER_EVIDENCE_DIR: ${{ github.workspace }}/test-results/extension
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/android-companion/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix mobile/android-companion
+      - run: npm run typecheck --prefix mobile/android-companion
+      - run: npm test --prefix mobile/android-companion
+      - name: Bundle the Android companion with the pinned Expo SDK
+        if: runner.os == 'Linux'
+        working-directory: mobile/android-companion
+        run: npx --no-install expo export --platform android --output-dir "$RUNNER_TEMP/companion-android"
+      - run: npm run extension:validate
+      - run: npx --no-install playwright install chromium
+      - run: npm run extension:smoke
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: extension-smoke-${{ matrix.os }}
+          path: test-results/extension/
+          retention-days: 14

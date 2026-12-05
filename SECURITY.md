@@ -2,21 +2,11 @@
 
 ## Supported Versions
 
-PolicyWatcher is currently maintained on the latest public major release line.
-Security fixes are prioritized for the active release and the next Confidence
-Release track.
-
-| Release line | Status |
-| --- | --- |
-| 3.x | Supported |
-| 2.x | Public legacy deployment; upgrade recommended |
-| 1.x | Unsupported |
+The current 5.x public web line receives security fixes. Report vulnerabilities in the separately versioned clients and the private Engine 6 preview with the affected version and deployment context. The 1.x through 4.x web releases are historical.
 
 ## Reporting a Vulnerability
 
-Please report suspected vulnerabilities privately by email:
-
-security@policywatcher.online
+Use [GitHub private vulnerability reporting](https://github.com/sev7enITA/policywatcher/security/advisories/new) or email security@policywatcher.online.
 
 Include as much detail as possible:
 
@@ -73,3 +63,9 @@ verification evidence are recorded in
 Do not open public issues or pull requests containing secrets, tokens, database
 files, session keys, API keys, or production credentials. If a secret is exposed,
 report it privately so it can be rotated.
+
+### Credential rotation
+
+Track the owner, environment, key identifier, last rotation and next review in the deployment secret manager. Keep values out of the rotation record. Generate separate high-entropy credentials for each purpose and environment.
+
+For a renderer rotation, install the new primary with the old value in `RENDERER_SECRET_PREVIOUS`, restart the renderer and verify authenticated readiness. Update both the web renderer client and the agent's smoke credential. Run the fixed smoke, remove the previous value, restart, and confirm the old credential is rejected. For admin sessions, rotate the signing secret and increment `ADMIN_SESSION_VERSION` during the approved window. Coordinate single-key operations tokens with all callers. For managed provider keys, issue the replacement, verify the consumer, then revoke the old key. Record completion and the verification outcome. Unattended rotation needs the hosting secret store, consumer restart integration and a recovery owner.

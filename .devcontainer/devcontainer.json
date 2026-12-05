@@ -1,0 +1,11 @@
+{
+  "name": "PolicyWatcher local development",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [
+    3000
+  ],
+  "containerEnv": {
+    "DATABASE_URL": "file:./demo.db"
+  }
+}
