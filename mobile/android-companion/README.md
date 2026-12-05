@@ -103,3 +103,9 @@ resulting APK is a development build and was not installed on a device. Browser
 checks also covered 200% text, keyboard focus and recovery from corrupt local
 preferences. Native speech, sharing and screen-reader behavior still need device
 verification; no store distribution or backend deployment was performed.
+
+## Router and build dependency compatibility
+
+Expo SDK 57 uses query-string 7, which calls its decoder as a CommonJS function. The local adapter in `compat/query-decoder` exposes that function from the upstream MIT-licensed `decode-uri-component` 0.5.1 ES module. Its dependency is an npm alias for the original package. The lockfile records the upstream tarball and integrity digest. The router regression test resolves the actual installed query-string package and round-trips a bilingual link. Remove the adapter when the supported Expo Router version consumes the fixed decoder directly or replaces this parser.
+
+The scoped minimatch overrides apply to TypeScript ESLint and Expo fingerprint generation. Review them when either upstream accepts the fixed major. The client workflow checks lint through the Quality Gate, public-client behavior on Linux and macOS, and the Android bundle.

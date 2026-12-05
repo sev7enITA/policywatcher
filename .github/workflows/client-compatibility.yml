@@ -40,6 +40,12 @@ jobs:
       - run: npm ci --prefix mobile/android-companion
       - run: npm run typecheck --prefix mobile/android-companion
       - run: npm test --prefix mobile/android-companion
+      - name: Verify the Android fingerprint with the locked matcher
+        if: runner.os == 'Linux'
+        working-directory: mobile/android-companion
+        run: |
+          npx --no-install fingerprint fingerprint:generate --platform android > "$RUNNER_TEMP/companion-fingerprint.json"
+          jq -e '.hash | type == "string" and length > 0' "$RUNNER_TEMP/companion-fingerprint.json"
       - name: Bundle the Android companion with the pinned Expo SDK
         if: runner.os == 'Linux'
         working-directory: mobile/android-companion

@@ -1,0 +1,10 @@
+{
+  "name": "@policywatcher/query-decoder-compat",
+  "version": "1.0.0",
+  "private": true,
+  "license": "CC-BY-4.0",
+  "main": "index.cjs",
+  "dependencies": {
+    "upstream-uri-decoder": "npm:decode-uri-component@0.5.1"
+  }
+}
