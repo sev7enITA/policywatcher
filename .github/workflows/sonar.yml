@@ -65,7 +65,7 @@ jobs:
             renderer/fixtures/http-source-regression.mjs
 
       - name: Run SonarQube Cloud scan
-        uses: SonarSource/sonarqube-scan-action@299e4b793aaa83bf2aba7c9c14bedbb485688ec4 # v7.1.0
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
           args: -Dsonar.qualitygate.wait=true
         env:
