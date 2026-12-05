@@ -1,0 +1,8 @@
+**/.env*
+**/*.pem
+**/*.key
+**/*.db*
+**/*.sqlite*
+.git
+**/node_modules
+.next

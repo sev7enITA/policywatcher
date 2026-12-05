@@ -3,24 +3,32 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import vm from 'node:vm';
-import { test } from 'node:test';
+import { after, mock, test } from 'node:test';
 const argument = process.argv.indexOf('--runtime-dir');
 const runtime = resolve(argument >= 0 ? process.argv[argument + 1] : 'browser-extension');
-const source = readFileSync(resolve(runtime, 'service-worker.js'), 'utf8');
+// The selected package must contain exactly the worker we exercise below.
+assert.deepEqual(
+  readFileSync(resolve(runtime, 'service-worker.js')),
+  readFileSync(new URL('../browser-extension/service-worker.js', import.meta.url)),
+);
 const manifest = JSON.parse(readFileSync(resolve(runtime, 'manifest.json'), 'utf8'));
+let listener;
+const originalChrome = Object.getOwnPropertyDescriptor(globalThis, 'chrome');
+globalThis.chrome = {runtime: {id: 'policywatcher-test', onMessage: {addListener(fn) { listener = fn; }}}};
+const network = mock.method(globalThis, 'fetch', () => { throw new Error('Unexpected request'); });
+after(() => {
+  network.mock.restore();
+  if (originalChrome) Object.defineProperty(globalThis, 'chrome', originalChrome);
+  else delete globalThis.chrome;
+});
+await import('../browser-extension/service-worker.js');
 function environment(status = 200, shouldThrow = false) {
-  let listener;
   const requests = [];
-  const context = vm.createContext({AbortController, setTimeout, clearTimeout,
-    chrome: {runtime: {id: 'policywatcher-test', onMessage: {addListener: fn => {listener = fn;}}}},
-    fetch: async (url, options) => {
-      requests.push({url,options});
-      if (shouldThrow) throw Error('synthetic offline');
-      return {ok: status === 200, status, json: async () => ({state:'queued', reference:'SYNTHETIC-ONLY'})};
-    },
+  network.mock.mockImplementation(async (url, options) => {
+    requests.push({url, options});
+    if (shouldThrow) throw new Error('synthetic offline');
+    return {ok: status === 200, status, json: async () => ({state:'queued', reference:'SYNTHETIC-ONLY'})};
   });
-  vm.runInContext(source, context);
   return {requests, listener};
 }
 const clues = {companyName:'Example organization',senderDomain:'example.invalid',sourceUrl:'https://example.invalid/privacy',noticeDate:'2026-11-22',effectiveDate:'2026-12-01',policyTypes:['privacy'],lang:'en',honeypot:''};

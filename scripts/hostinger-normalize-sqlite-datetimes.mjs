@@ -21,7 +21,7 @@ if (!databaseUrl?.startsWith('file:')) {
 
 const dbPath = sqlitePathFromUrl(databaseUrl);
 if (!fs.existsSync(dbPath)) {
-  console.error(`Database file does not exist: ${dbPath}`);
+  console.error('The configured SQLite database file does not exist.');
   process.exit(1);
 }
 

@@ -53,7 +53,7 @@ if (!databaseUrl.startsWith('file:')) {
 
 const dbPath = sqlitePathFromUrl(databaseUrl);
 if (!fs.existsSync(dbPath)) {
-  console.error(`Database file does not exist: ${dbPath}`);
+  console.error('The configured SQLite database file does not exist.');
   process.exit(1);
 }
 
@@ -107,7 +107,6 @@ let notFound = 0;
 console.log('\nPolicyWatcher Hostinger Source Remediation\n');
 console.log(`${URL_UPDATES.length} source remediation rules loaded.`);
 if (dryRun) console.log('DRY RUN: no database rows will be changed.');
-console.log(`Database: ${dbPath}\n`);
 
 if (!dryRun) db.exec('BEGIN');
 

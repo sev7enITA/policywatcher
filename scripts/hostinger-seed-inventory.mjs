@@ -257,7 +257,7 @@ const companies = [
 
 const dbPath = sqlitePathFromUrl(databaseUrl);
 if (!fs.existsSync(dbPath)) {
-  console.error(`Database file does not exist: ${dbPath}`);
+  console.error('The configured SQLite database file does not exist.');
   console.error('Run scripts/hostinger-init-db.sh first.');
   process.exit(1);
 }
@@ -411,7 +411,6 @@ try {
 }
 
 const summary = {
-  database: dbPath,
   ...stats,
   totals: {
     companies: Number(countCompanyRows.get()?.count || 0),

@@ -35,8 +35,6 @@ const dbPath = sqlitePathFromUrl(databaseUrl);
 const dbDir = path.dirname(dbPath);
 fs.mkdirSync(dbDir, { recursive: true });
 
-console.log(`Database file: ${dbPath}`);
-console.log(`Directory: ${dbDir}`);
 
 const ddl = [
   `-- CreateTable
