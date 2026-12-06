@@ -30,3 +30,9 @@ gh attestation verify "$archive" --repo sev7enITA/policywatcher \
 ```
 
 The CLI verifies the artifact digest, certificate and transparency evidence against its trusted Sigstore roots. A checksum-only historical download will have no matching workflow attestation. [GitHub verifier documentation](https://cli.github.com/manual/gh_attestation_verify)
+
+## Maintainer continuity exercise
+
+The owner records an accepted alternate and the scope of their authority in the governance record, or documents an equivalent lawful recovery arrangement. Keep actual credentials, recovery codes and private contact details outside the repository. On confirmed loss of the owner, the alternate must be able to open and close an issue, accept a change through protected main, and issue a verifiable release within seven days. Include DNS and distribution rights if release availability depends on them.
+
+Exercise the procedure using a test issue, a normal reviewed change and a disposable release candidate. Record the date, which steps the alternate completed independently, elapsed time and any remaining dependency on the owner. Record an explicit failure if an essential action still requires the unavailable person.
