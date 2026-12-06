@@ -70,7 +70,7 @@
     "@react-pdf/renderer": "^4.5.1",
     "@types/d3-geo": "^3.1.0",
     "@types/diff": "^7.0.2",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/nodemailer": "^8.0.1",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19",
