@@ -149,8 +149,6 @@ def main():
                                       ('LD', 'LD'), ('LDPLUSPLUS', 'LDPLUSPLUS')]:
                 if os.environ.get(variable):
                     settings.append(f'{setting}={os.environ[variable]}')
-            if not os.environ.get('LD'):
-                settings.append(f'LD={ROOT / "scripts/safari-swift-link.py"}')
             for variable, (setting, defaults) in flags.items():
                 value = ' '.join(filter(None, [shlex.join(defaults), os.environ.get(variable)]))
                 if value:
@@ -160,7 +158,11 @@ def main():
                  # Xcode canonicalizes /private/tmp to /tmp. Resolve paths with
                  # its macros so compiler flags use exactly the same spelling.
                  'PW_PACKAGE_RELATIVE=$(PROJECT_DIR)/../..', 'PW_PACKAGE_ROOT=$(PW_PACKAGE_RELATIVE:standardizepath)',
-                 'DEPLOYMENT_POSTPROCESSING=YES',
+                 # Both targets are executables. Keep the per-architecture Swift
+                 # module for compilation and dSYM generation; no public library
+                 # module needs copying into the build products.
+                 'PER_ARCH_MODULE_FILE_DIR=$(PROJECT_DIR:relativeto=$(PER_ARCH_OBJECT_FILE_DIR))',
+                 'SWIFT_INSTALL_MODULE=NO', 'DEPLOYMENT_POSTPROCESSING=YES',
                  *settings, '-derivedDataPath', str(derived), *arguments], log)
         finally:
             object_reference.unlink()
