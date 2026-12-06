@@ -2,11 +2,27 @@
 
 **SonarQube Cloud** [![Quality Gate status on main](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=alert_status)](https://sonarcloud.io/dashboard?id=sev7enITA_policywatcher)
 
+[![OpenSSF Best Practices self-assessment](https://www.bestpractices.dev/projects/13465/badge)](https://www.bestpractices.dev/projects/13465) [![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/sev7enITA/policywatcher/badge)](https://scorecard.dev/viewer/?uri=github.com/sev7enITA/policywatcher)
+
 ![PolicyWatcher logo beside two policy versions showing a removed and an added passage](docs/media/github/policywatcher-comparison.png)
 
 **What changed in the policy you agreed to?** PolicyWatcher lets you compare published versions of privacy policies and terms of service, read the changed passage in context and follow it back to the publisher.
 
 [Explore the dashboard in English](https://policywatcher.online/?lang=en) · [Apri il dashboard in italiano](https://policywatcher.online/?lang=it) · [Run the local demo](QUICKSTART.md) · [Browse the Wiki](https://github.com/sev7enITA/policywatcher/wiki)
+
+**GitHub Actions**
+
+[![GitHub Actions build and test workflow](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml) [![CodeQL analysis](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml) [![Targeted reliability coverage workflow](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml) [![Pull request controls](https://github.com/sev7enITA/policywatcher/actions/workflows/pr-controls.yml/badge.svg?event=pull_request)](https://github.com/sev7enITA/policywatcher/actions/workflows/pr-controls.yml)
+
+[![Client compatibility](https://github.com/sev7enITA/policywatcher/actions/workflows/client-compatibility.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/client-compatibility.yml) [![Local demo smoke](https://github.com/sev7enITA/policywatcher/actions/workflows/local-demo.yml/badge.svg)](https://github.com/sev7enITA/policywatcher/actions/workflows/local-demo.yml) [![OpenSSF Scorecard workflow](https://github.com/sev7enITA/policywatcher/actions/workflows/scorecard.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/scorecard.yml) [![SonarQube analysis workflow](https://github.com/sev7enITA/policywatcher/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/sonar.yml)
+
+**Project and releases**
+
+[![Live demo policywatcher.online](https://img.shields.io/badge/Live%20demo-policywatcher.online-6366f1)](https://policywatcher.online) [![Repository licence](https://img.shields.io/github/license/sev7enITA/policywatcher?label=license)](https://github.com/sev7enITA/policywatcher/blob/main/LICENSE) [![Web package version](https://img.shields.io/github/package-json/v/sev7enITA/policywatcher?label=web)](https://github.com/sev7enITA/policywatcher/blob/main/CHANGELOG.md) [![Browser extension version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsev7enITA%2Fpolicywatcher%2Fmain%2Fbrowser-extension%2Fmanifest.json&query=%24.version_name&label=Browser%20extension&color=b45309)](https://github.com/sev7enITA/policywatcher/blob/main/browser-extension/manifest.json)
+
+[![Next.js version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsev7enITA%2Fpolicywatcher%2Fmain%2Fpackage.json&query=%24.dependencies.next&label=Next.js&color=222222)](https://github.com/sev7enITA/policywatcher/blob/main/package.json) [![React version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsev7enITA%2Fpolicywatcher%2Fmain%2Fpackage.json&query=%24.dependencies.react&label=React&color=087ea4)](https://github.com/sev7enITA/policywatcher/blob/main/package.json) [![TypeScript version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsev7enITA%2Fpolicywatcher%2Fmain%2Fpackage-lock.json&query=%24.packages%5B%27node_modules%2Ftypescript%27%5D.version&label=TypeScript&color=3178c6)](https://github.com/sev7enITA/policywatcher/blob/main/package-lock.json) [![Gemini 2.5 Flash](https://img.shields.io/badge/Gemini-2.5%20Flash-4285f4)](https://github.com/sev7enITA/policywatcher/blob/main/src/lib/gemini.ts)
+
+[SonarQube metrics](#sonarqube-metrics) · [Badges to work towards](#badges-to-work-towards)
 
 ## Start here
 
@@ -57,11 +73,26 @@ The public 5.x line uses the stable scanner. Engine 6 is an isolated experimenta
 
 CI publishes artifacts for the tested commit. A point-in-time deployable dependency audit is not a security certification. The coverage report lists the measured modules, and each Actions run shows which external integrations executed. [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/sev7enITA/policywatcher) · [Best Practices self-assessment](https://www.bestpractices.dev/projects/13465)
 
-## Project checks and roadmap
+## SonarQube metrics
 
-[![GitHub Actions build and test workflow](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml) [![CodeQL](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml) [![Critical-control coverage](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml)
+The Quality Gate evaluates new code on `main`. These badges describe the overall code analysed by SonarQube. Coverage reflects the files included in the coverage analysis.
 
-[SonarQube analysis](https://sonarcloud.io/dashboard?id=sev7enITA_policywatcher) · [Public roadmap](https://policywatcher.online/roadmap) · [Engine 6 qualification](docs/architecture/engine-v6-qualification-campaign.md)
+[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=reliability_rating)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=reliability_rating&view=list) [![Security](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=security_rating)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=security_rating&view=list) [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=sqale_rating)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=sqale_rating&view=list) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=coverage)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=coverage&view=list) [![Duplicated lines](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=duplicated_lines_density)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=duplicated_lines_density&view=list)
+
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=bugs)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=bugs&view=list) [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=vulnerabilities)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=vulnerabilities&view=list) [![Code smells](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=code_smells)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=code_smells&view=list) [![Technical debt](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=sqale_index)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=sqale_index&view=list) [![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=ncloc)](https://sonarcloud.io/component_measures?id=sev7enITA_policywatcher&metric=ncloc&view=list)
+
+## Badges to work towards
+
+| Target | Next step for PolicyWatcher |
+| --- | --- |
+| [OpenSSF Best Practices Silver](https://www.bestpractices.dev/en/projects/13465/silver) | Document who makes project decisions and who can take over a release. Attach the evidence to the Silver assessment. |
+| [OpenSSF Best Practices Gold](https://www.bestpractices.dev/en/projects/13465/gold) | Build on Silver with evidence of two-person review and reproducible builds. |
+| [OpenSSF Baseline Level 1](https://www.bestpractices.dev/en/projects/13465/baseline-1) | Map the repository’s existing controls to the first level of the separate OSPS Baseline assessment. |
+| [Codecov targeted coverage](https://app.codecov.io/gh/sev7enITA/policywatcher) | Configure the repository upload token and verify that the first public report on `main` displays a percentage for the measured modules. |
+
+## Roadmap
+
+[Public roadmap](https://policywatcher.online/roadmap) · [Engine 6 qualification](docs/architecture/engine-v6-qualification-campaign.md)
 
 ## Reuse and history
 
