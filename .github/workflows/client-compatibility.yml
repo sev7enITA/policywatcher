@@ -10,6 +10,9 @@ on:
       - renderer/**
       - vps-agent/**
       - scripts/test-runtime-coverage.mjs
+      - scripts/apple_native.py
+      - scripts/test_apple_native.py
+      - scripts/*safari*
       - mobile/**
       - shared/**
       - scripts/*extension*
@@ -63,6 +66,11 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: mobile/android-companion
         run: npx --no-install expo export --platform android --output-dir "$RUNNER_TEMP/companion-android"
+      - name: Verify native Safari handler and supported Swift arguments
+        if: runner.os == 'macOS'
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_apple_native.py'
+          python3 scripts/apple_native.py test --scratch-path "$RUNNER_TEMP/safari-handler" --enable-code-coverage
       - run: npm run extension:validate
       - run: npx --no-install playwright install chromium
       - name: Measure browser extension, renderer and VPS agent statements
