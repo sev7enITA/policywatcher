@@ -6,7 +6,10 @@ agentdir = $(DESTDIR)$(prefix)/policywatcher-vps-agent
 renderer_version := $(shell node -p "require('./renderer/package.json').version")
 rendererdir = $(DESTDIR)$(prefix)/policywatcher-renderer/versions/$(renderer_version)
 
-.PHONY: install install-vps-agent install-renderer
+.PHONY: help install install-vps-agent install-renderer
+help:
+	@echo 'Stage both services: make install DESTDIR=/absolute/stage prefix=/opt'
+
 install: install-vps-agent install-renderer
 
 install-vps-agent:
