@@ -191,3 +191,5 @@ node --test renderer/server.test.mjs renderer/http.test.mjs vps-agent/agent.test
 Prima di qualunque deploy: review del candidato e checksum, staging isolato con
 browser reale, prova di upgrade e rollback, verifica di timeout/risorse e solo
 poi promozione esplicita. Questa modifica non cambia il servizio live 1.2.0.
+
+Per preparare i sorgenti del renderer in una directory di staging POSIX, usare il target [install-renderer dalla radice del repository](../vps-agent/README.md#stage-the-posix-services). La variabile DESTDIR seleziona la radice temporanea, prefix il percorso finale.

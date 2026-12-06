@@ -181,3 +181,7 @@ extracted Renderer package), and verify the rule with:
 ```bash
 sudo -u policywatcher /usr/bin/systemctl restart policywatcher-renderer.service
 ```
+
+### Stage the POSIX services
+
+From the repository root, `make install DESTDIR="$staging_root" prefix=/opt` copies the agent and versioned renderer sources beneath an existing absolute staging root. Use a fresh directory for a distribution package. The default prefix matches the layout above. The separate `install-vps-agent` and `install-renderer` targets accept the same variables. Staging copies only the listed runtime files, lockfiles, documentation and notices. Dependency installation, service configuration and switching the active version follow the deployment procedure above.
