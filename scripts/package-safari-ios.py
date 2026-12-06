@@ -113,6 +113,10 @@ def main():
     builds = {}
     base = ['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
             '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO']
+    for variable, setting in [('CC', 'CC'), ('CXX', 'CPLUSPLUS'), ('SWIFT_EXEC', 'SWIFT_EXEC'),
+                              ('LD', 'LD'), ('LDPLUSPLUS', 'LDPLUSPLUS')]:
+        if os.environ.get(variable):
+            base.append(f'{setting}={os.environ[variable]}')
     for variable, setting in [('CFLAGS', 'OTHER_CFLAGS'), ('CXXFLAGS', 'OTHER_CPLUSPLUSFLAGS'),
                               ('SWIFTFLAGS', 'OTHER_SWIFT_FLAGS'), ('LDFLAGS', 'OTHER_LDFLAGS')]:
         if os.environ.get(variable):
