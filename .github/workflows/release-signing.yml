@@ -1,0 +1,58 @@
+name: Build and verify signed distribution candidates
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Build distribution archives from the selected main revision
+        run: |
+          set -eu
+          for package in release renderer-release vps-agent-release browser-extension; do
+            bash "scripts/package-$package.sh" "$RUNNER_TEMP/packages"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: distribution-candidates
+          path: ${{ runner.temp }}/packages/*.zip
+          if-no-files-found: error
+
+  sign:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: distribution-candidates
+          path: packages
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: packages/*.zip
+          create-storage-record: false
+      - name: Verify the signature and source revision of every archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for file in packages/*.zip; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-signing.yml" \
+              --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done

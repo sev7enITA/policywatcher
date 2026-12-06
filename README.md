@@ -94,7 +94,7 @@ The Quality Gate evaluates new code on `main`. These badges describe the overall
 
 ## Roadmap
 
-[Public roadmap](https://policywatcher.online/roadmap) · [Engine 6 qualification](docs/architecture/engine-v6-qualification-campaign.md)
+[Year-ahead priorities and exclusions](docs/product-roadmap.md) · [Public roadmap](https://policywatcher.online/roadmap) · [Engine 6 qualification](docs/architecture/engine-v6-qualification-campaign.md)
 
 ## Reuse and history
 
