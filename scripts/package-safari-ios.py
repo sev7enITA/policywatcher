@@ -100,8 +100,14 @@ def main():
     shutil.copyfile(ROOT / 'browser-extension/apple/container/Main.html', app / 'Resources/Base.lproj/Main.html')
     shutil.copyfile(ROOT / 'browser-extension/apple/container/Style.css', app / 'Resources/Style.css')
     # Use the existing official square mark, never a generated placeholder or third-party icon.
-    run(['/usr/bin/sips', '-s', 'format', 'png', str(ROOT / 'public/press-kit/policywatcher-logo-square-1024.jpg'),
-         '--out', str(app / 'Assets.xcassets/AppIcon.appiconset/universal-icon-1024@1x.png')], logs / 'app-icon.log')
+    logo = ROOT / 'public/press-kit/policywatcher-logo-square-1024.jpg'
+    if not logo.is_file():
+        raise RuntimeError('Missing official square logo for the Safari container.')
+    icon = app / 'Assets.xcassets/AppIcon.appiconset/universal-icon-1024@1x.png'
+    icon.unlink(missing_ok=True)
+    run(['/usr/bin/sips', '-s', 'format', 'png', str(logo), '--out', str(icon)], logs / 'app-icon.log')
+    if not icon.is_file():
+        raise RuntimeError('The Safari app icon was not generated.')
     shutil.copyfile(ROOT / 'browser-extension/icons/icon-128.png', app / 'Resources/Icon.png')
     resources = extension / 'Resources'
     actual = sorted(str(f.relative_to(resources)) for f in resources.rglob('*') if f.is_file())
@@ -126,7 +132,9 @@ def main():
             base.append(f'{setting}={os.environ[setting]}')
     if args.build in ['simulator', 'all']:
         derived = output / 'derived-simulator'
-        run(base + ['-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator',
+        # Use the Release install processing also used during archive. Xcode emits
+        # dSYMs before removing build-directory paths from the shipping symbol table.
+        run(base + ['DEPLOYMENT_POSTPROCESSING=YES', '-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator',
                     '-derivedDataPath', str(derived), 'build'], logs / 'build-simulator.log')
         builds['simulator'] = {'status': 'built_unsigned', 'app': str((derived / 'Build/Products/Release-iphonesimulator/PolicyWatcher.app').relative_to(output))}
     if args.build in ['device', 'all']:
@@ -161,7 +169,8 @@ def main():
         bundle_checks.append({'target': flavor, 'appMinimumOS': app_info['MinimumOSVersion'],
                               'extensionMinimumOS': ext_info['MinimumOSVersion'], 'architectures': architectures,
                               'runtimeHashesMatched': len(RUNTIME), 'noDocumentationOrSigningMaterial': True,
-                              'executableSha256': digest(bundle / app_info['CFBundleExecutable'])})
+                              'executableSha256': digest(bundle / app_info['CFBundleExecutable']),
+                              'extensionExecutableSha256': digest(embedded / ext_info['CFBundleExecutable'])})
     source_zip = output / 'PolicyWatcher-Safari-iOS-0.1.0-build1-source.zip'
     sources = [(name, ROOT / name) for name in ('LICENSE', 'NOTICE')]
     sources.extend((path.relative_to(output).as_posix(), path)
