@@ -26,7 +26,7 @@ The [issuer's Level 1 questionnaire](https://www.bestpractices.dev/en/projects/1
 
 ## Best Practices Silver and Gold
 
-See the [criterion-by-criterion Silver review](openssf-silver.md) for the current evidence and outstanding work.
+The [initial Silver review](openssf-silver.md) records the first assessment. The [mandatory criteria register](openssf-silver-required.md) records subsequent implementations, measurements and outstanding evidence.
 
 | Form fields | Evidence or open requirement |
 | --- | --- |
@@ -36,5 +36,5 @@ See the [criterion-by-criterion Silver review](openssf-silver.md) for the curren
 | small_tasks, code_review_standards | The [contributing guide](../CONTRIBUTING.md#reviewing-a-change) now gives first-task examples and specifies what reviewers check, record and accept. |
 | build_repeatable, build_reproducible | For the browser extension, two clean checkouts on the same host, with different time zones, produced matching Chrome, Edge and Safari-source ZIP bytes. SHA-256 for each was `2164efd6d98e7c0e5b3503b895e7a0cb971ac3d69173e0929dbe2672e0b1bce7`. Reproduce with the [extension packaging instructions](../browser-extension/README.md#release-packages). Cross-builder and other release-channel evidence remains outstanding. |
 | test_statement_coverage80, test_branch_coverage80 | Verify whole-project statement and branch coverage against the issuer’s 80% thresholds. The [Vitest report](../vitest.config.ts) covers selected modules. |
-| signed_releases | The checked web ZIP has a matching published digest. Supply cryptographic release signature or provenance and public verification instructions. |
+| signed_releases | All six software ZIPs from [stable v5.6.0](https://github.com/sev7enITA/policywatcher/releases/tag/v5.6.0) were downloaded anonymously and authenticated using the published Sigstore bundle, workflow identity and source commit. [Verification procedure](repository-governance.md#verify-a-signed-distribution) |
 | bus_factor, contributors_unassociated, two_person_review | Gold requires two people who can sustain the project, two unaffiliated significant contributors, and independent human review on at least half of proposed modifications. Record actual contributions and reviews. The [repository history](https://github.com/sev7enITA/policywatcher/graphs/contributors) and branch rules alone do not establish these conditions. |
