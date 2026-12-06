@@ -56,3 +56,5 @@ There is no paid-service setup, account creation, permission change, signing-key
 ## Italiano
 
 Il progetto locale iOS permette di preparare e compilare l'estensione Safari per iPhone e iPad. Il contenitore è **0.1.0 (1)** e usa senza modifiche il runtime **3.8.3.3**. Progetto sorgente, build per simulatore e archivio device **senza firma** non equivalgono a disponibilità su App Store. Restano necessari collaudo funzionale Safari e su dispositivo, scelta del team del publisher, provisioning/firma, App Privacy e revisione Apple. Il comando non carica né pubblica nulla e non cambia il motore online.
+
+The packager accepts CFLAGS, CXXFLAGS, SWIFTFLAGS and LDFLAGS in the environment and preserves inherited Xcode settings. CC, CXX and LD may select compatible tools. Inspect the simulator or device build log to see the actual invocations. The generated source ZIP uses stable target IDs and normalized entry metadata.

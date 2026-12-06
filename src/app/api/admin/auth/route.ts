@@ -20,6 +20,7 @@ import {
   clearSessionCookie,
 } from '@/lib/adminAuth';
 import { rateLimit } from '@/lib/rateLimit';
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { AdminAccessEvent, recordAdminAccess } from '@/lib/adminAccessLog';
 
 function trackAccess(input: {
@@ -58,10 +59,14 @@ export async function POST(request: NextRequest) {
   if (limited) return limited;
 
   try {
-    const body = await request.json();
-    const { username, password } = body;
-
-    if (!username || !password) {
+    const parsed = await readBoundedJsonObject(request, 32 * 1024);
+    if (!parsed.ok) {
+      const status = parsed.reason === 'body_too_large' ? 413 : 400;
+      return NextResponse.json({ error: 'Invalid login request.' }, { status });
+    }
+    const { username, password } = parsed.value;
+    if (typeof username !== 'string' || typeof password !== 'string' ||
+        !username.trim() || !password) {
       trackAccess({
         event: 'login_failed',
         request,

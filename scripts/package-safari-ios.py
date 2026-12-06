@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import plistlib
 import re
 import shutil
@@ -68,6 +69,15 @@ def main():
     if not project.is_file():
         raise RuntimeError('Unrecognized Apple project format. Review generated project rather than patching blindly.')
     text = project.read_text()
+    # Xcode generates fresh IDs for the products and targets on every run.
+    products = ['PolicyWatcher.app', 'PolicyWatcher Extension.appex']
+    labels = {'<PRODUCTS>/' + name for name in products} | {'PolicyWatcher', 'PolicyWatcher Extension'}
+    objects = re.findall(r'"(?:name|path)": "([^"]+)",\s*"id": "([A-F0-9]{24})"', text)
+    if {label for label, _ in objects} != labels or len(objects) != len(labels):
+        raise RuntimeError('Unexpected generated target or product IDs.')
+    for label, generated_id in objects:
+        stable_id = hashlib.sha256(f'{APP_ID}:{label}'.encode()).hexdigest()[:24].upper()
+        text = text.replace(generated_id, stable_id)
     identities = re.findall(r'"PRODUCT_BUNDLE_IDENTIFIER": "([^"]+)"', text)
     if len(identities) != 2:
         raise RuntimeError('Expected precisely two generated bundle identifiers.')
@@ -103,6 +113,13 @@ def main():
     builds = {}
     base = ['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
             '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO']
+    for variable, setting in [('CFLAGS', 'OTHER_CFLAGS'), ('CXXFLAGS', 'OTHER_CPLUSPLUSFLAGS'),
+                              ('SWIFTFLAGS', 'OTHER_SWIFT_FLAGS'), ('LDFLAGS', 'OTHER_LDFLAGS')]:
+        if os.environ.get(variable):
+            base.append(f'{setting}=$(inherited) {os.environ[variable]}')
+    for setting in ('CC', 'CXX', 'LD'):
+        if os.environ.get(setting):
+            base.append(f'{setting}={os.environ[setting]}')
     if args.build in ['simulator', 'all']:
         derived = output / 'derived-simulator'
         run(base + ['-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator',
@@ -142,12 +159,15 @@ def main():
                               'runtimeHashesMatched': len(RUNTIME), 'noDocumentationOrSigningMaterial': True,
                               'executableSha256': digest(bundle / app_info['CFBundleExecutable'])})
     source_zip = output / 'PolicyWatcher-Safari-iOS-0.1.0-build1-source.zip'
-    with zipfile.ZipFile(source_zip, 'x', compression=zipfile.ZIP_DEFLATED) as package:
-        for name in ('LICENSE', 'NOTICE'):
-            package.write(ROOT / name, name)
-        for f in sorted((output / 'apple-project').rglob('*')):
-            if f.is_file():
-                package.write(f, f.relative_to(output))
+    sources = [(name, ROOT / name) for name in ('LICENSE', 'NOTICE')]
+    sources.extend((path.relative_to(output).as_posix(), path)
+                   for path in (output / 'apple-project').rglob('*') if path.is_file())
+    with zipfile.ZipFile(source_zip, 'x') as package:
+        for name, path in sorted(sources):
+            entry = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = (0o100755 if path.stat().st_mode & 0o111 else 0o100644) << 16
+            package.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
     evidence = {'createdAt': datetime.now(timezone.utc).isoformat(), 'sourceRevision': revision,
                 'sharedExtensionVersion': manifest['version'], 'wrapperVersion': WRAPPER_VERSION,
                 'wrapperBuild': WRAPPER_BUILD, 'appBundleIdentifier': APP_ID, 'extensionBundleIdentifier': EXTENSION_ID,

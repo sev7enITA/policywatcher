@@ -69,13 +69,23 @@ jobs:
             docs/reports/renderer-independent-review-2026-11-22/resource-lifecycle.test.mjs \
             renderer/fixtures/http-source-regression.mjs
 
-      - name: Upload the two LCOV reports
+      - name: Measure the Expo native flag plugin through its registered Gradle mod
+        run: |
+          npm ci --ignore-scripts --prefix mobile/android-companion --no-audit --fund=false
+          node --experimental-test-coverage --test \
+            --test-coverage-include='mobile/android-companion/plugins/withNativeBuildFlags.js' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/native-flags.lcov \
+            mobile/android-companion/tests/nativeBuildFlags.test.cjs
+
+      - name: Upload LCOV reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sonar-lcov
           path: |
             coverage/lcov.info
             coverage/renderer.lcov
+            coverage/native-flags.lcov
           if-no-files-found: error
 
   sonar:

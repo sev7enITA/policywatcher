@@ -118,5 +118,9 @@
   "hardening_status": "Met",
   "hardening_justification": "The web proxy applies nonce-based CSP, the renderer bounds browser operations and the agent executes fixed commands without a shell. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver.md#hardening",
   "assurance_case_status": "Met",
-  "assurance_case_justification": "The public case identifies assets, actors, trust boundaries, design decisions, mitigated weaknesses, verification evidence and deployment assumptions. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver.md#assurance_case"
+  "assurance_case_justification": "The public case identifies assets, actors, trust boundaries, design decisions, mitigated weaknesses, verification evidence and deployment assumptions. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver.md#assurance_case",
+  "documentation_roadmap_status": "Met",
+  "documentation_roadmap_justification": "The year-ahead roadmap covers 6 December 2026 through 31 December 2027, with existing priorities, exclusions and decision gates. https://github.com/sev7enITA/policywatcher/blob/main/docs/product-roadmap.md",
+  "installation_standard_variables_status": "Met",
+  "installation_standard_variables_justification": "The POSIX installer honors DESTDIR and prefix for both services. A staged installation verified twelve byte-identical source files under a custom root. Web, browser and mobile use host- or platform-selected locations. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver-required.md"
 }

@@ -2,6 +2,8 @@
 
 Reviewed on 6 December 2026 against [main at 63e4932](https://github.com/sev7enITA/policywatcher/tree/63e4932fdc51b51a49bde2d4135f05de1d30fc0d) and the documentation changes accompanying this review. The [issuer's Silver assessment](https://www.bestpractices.dev/en/projects/13465/silver) is the authoritative status. At the start it showed 18 of 55 criteria met. The table covers the other 37. “Review” means there is insufficient evidence to attest the full requirement. A documented unmet recommendation is distinct from a satisfied technical control.
 
+[Follow-up on the eleven mandatory criteria](openssf-silver-required.md) records the verified issuer result and subsequent implementation work.
+
 ## Security requirements and assurance case
 
 Readers can use the public evidence views without administrative credentials. Source material and external submissions are untrusted. A public reader or an upstream publisher must not gain administrative authority, direct unrestricted host operations or cause an unsuccessful retrieval to be published as a verified change. Protect privileged sessions, operational credentials, the database and the integrity of the evidence accepted for publication. The [runtime contracts](runtime-boundaries.md) identify each service and its state owner.

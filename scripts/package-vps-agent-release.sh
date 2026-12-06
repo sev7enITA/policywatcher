@@ -14,6 +14,7 @@ fi
 VERSION="$(node -p "require('${APP_DIR}/vps-agent/package.json').version")"
 LOCK_VERSION="$(node -p "require('${APP_DIR}/vps-agent/package-lock.json').version")"
 SOURCE_REVISION="$(git -C "${APP_DIR}" rev-parse HEAD)"
+SOURCE_EPOCH="$(git -C "${APP_DIR}" show -s --format=%ct "${SOURCE_REVISION}")"
 DATE_STAMP="$(date +%Y-%m-%d)"
 ARTIFACT_LABEL="${POLICYWATCHER_ARTIFACT_LABEL:-}"
 if [[ -n "${ARTIFACT_LABEL}" ]] && [[ ! "${ARTIFACT_LABEL}" =~ ^[a-z0-9][a-z0-9.-]*$ ]]; then
@@ -51,14 +52,15 @@ for source in package.json package-lock.json agent.mjs README.md; do
 done
 cp "${APP_DIR}/LICENSE" "${APP_DIR}/NOTICE" "${STAGING_DIR}/vps-agent/"
 
-node -e '
+PACKAGE_SOURCE_EPOCH="${SOURCE_EPOCH}" node -e '
   const fs = require("fs");
   const [target, version, revision] = process.argv.slice(1);
   fs.writeFileSync(target, JSON.stringify({
     product: "PolicyWatcher VPS Operations Agent",
     version,
     sourceRevision: revision,
-    builtAt: new Date().toISOString(),
+    builtAt: new Date(Number(process.env.PACKAGE_SOURCE_EPOCH) * 1000).toISOString(),
+    timestampBasis: "source commit",
     target: "VPS Node.js control-plane service",
     installCommand: "npm ci --omit=dev",
     startupCommand: "npm start",
@@ -67,7 +69,7 @@ node -e '
   }, null, 2) + "\n");
 ' "${STAGING_DIR}/vps-agent/release-manifest.json" "${VERSION}" "${SOURCE_REVISION}"
 
-(cd "${STAGING_DIR}" && zip -q -r "${ARCHIVE}" vps-agent)
+python3 "${APP_DIR}/scripts/write-release-zip.py" "${STAGING_DIR}" "${ARCHIVE}" "${SOURCE_EPOCH}"
 archive_entries="$(zipinfo -1 "${ARCHIVE}")"
 if printf '%s\n' "${archive_entries}" | grep -E '(^/|(^|/)\.\.(/|$))' >/dev/null; then
   echo "Agent archive contains an absolute or traversal path." >&2
