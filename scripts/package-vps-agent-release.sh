@@ -49,6 +49,7 @@ mkdir -p "${OUTPUT_DIR}" "${STAGING_DIR}/vps-agent"
 for source in package.json package-lock.json agent.mjs README.md; do
   cp "${APP_DIR}/vps-agent/${source}" "${STAGING_DIR}/vps-agent/${source}"
 done
+cp "${APP_DIR}/LICENSE" "${APP_DIR}/NOTICE" "${STAGING_DIR}/vps-agent/"
 
 node -e '
   const fs = require("fs");
@@ -76,7 +77,7 @@ if printf '%s\n' "${archive_entries}" | grep -E '(^|/)(node_modules|\.git|artifa
   echo "Agent archive contains a forbidden runtime, test or secret path." >&2
   exit 1
 fi
-for entry in vps-agent/package.json vps-agent/package-lock.json vps-agent/agent.mjs vps-agent/README.md vps-agent/release-manifest.json; do
+for entry in vps-agent/LICENSE vps-agent/NOTICE vps-agent/package.json vps-agent/package-lock.json vps-agent/agent.mjs vps-agent/README.md vps-agent/release-manifest.json; do
   if ! printf '%s\n' "${archive_entries}" | grep -Fx "${entry}" >/dev/null; then
     echo "Agent archive is missing required entry: ${entry}" >&2
     exit 1

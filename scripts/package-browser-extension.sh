@@ -33,9 +33,9 @@ fi
 (cd "${APP_DIR}" && node scripts/validate-browser-extension.mjs)
 
 runtime_sources=(manifest.json popup.html popup.css popup.js service-worker.js _locales icons)
-for source in "${runtime_sources[@]}"; do
-  cp -R "${EXTENSION_DIR}/${source}" "${STAGING_DIR}/${source}"
-done
+git -C "${APP_DIR}" archive --format=tar "${SOURCE_REVISION}:browser-extension" "${runtime_sources[@]}" |
+  tar -xf - -C "${STAGING_DIR}"
+cp "${APP_DIR}/LICENSE" "${APP_DIR}/NOTICE" "${STAGING_DIR}/"
 
 if find "${STAGING_DIR}" -type l -print -quit | grep -q .; then
   echo "Extension staging contains a symbolic link." >&2
@@ -49,13 +49,30 @@ chrome_name="PolicyWatcher-Browser-Extension-${VERSION}-chrome-${DATE_STAMP}.zip
 edge_name="PolicyWatcher-Browser-Extension-${VERSION}-edge-${DATE_STAMP}.zip"
 safari_name="PolicyWatcher-Browser-Extension-${VERSION}-safari-source-${DATE_STAMP}.zip"
 
+# ZIP_STORED keeps the bytes independent of the installed compression library.
+canonical_archive="${STAGING_DIR}/runtime.zip"
+python3 - "${STAGING_DIR}" "${canonical_archive}" <<'PYZIP'
+from pathlib import Path
+import sys
+import zipfile
+
+root, output = map(Path, sys.argv[1:])
+files = sorted(path for path in root.rglob("*") if path.is_file())
+with zipfile.ZipFile(output, "x") as archive:
+    for path in files:
+        entry = zipfile.ZipInfo(path.relative_to(root).as_posix(), (1980, 1, 1, 0, 0, 0))
+        entry.create_system = 3
+        entry.external_attr = 0o100644 << 16
+        archive.writestr(entry, path.read_bytes())
+PYZIP
+
 for archive_name in "${chrome_name}" "${edge_name}" "${safari_name}"; do
   archive="${OUTPUT_DIR}/${archive_name}"
   if [[ -e "${archive}" || -e "${archive}.sha256" ]]; then
     echo "Extension output already exists: ${archive}" >&2
     exit 1
   fi
-  (cd "${STAGING_DIR}" && zip -q -r "${archive}" .)
+  cp "${canonical_archive}" "${archive}"
   entries="$(zipinfo -1 "${archive}")"
   if printf '%s\n' "${entries}" | grep -E '(^/|(^|/)\.\.(/|$)|(^|/)(node_modules|\.git|__tests__|docs)(/|$)|\.(pem|p12|pfx|key)$)' >/dev/null; then
     echo "Extension archive contains a forbidden path: ${archive_name}" >&2
