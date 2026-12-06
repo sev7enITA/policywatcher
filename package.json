@@ -61,7 +61,8 @@
     "pretest": "node scripts/extraction-profile.mjs --check",
     "eu:pilot": "tsx scripts/eu-archive-pilot.ts",
     "check": "npm run typecheck:critical-tests && vitest run src/lib/__tests__/adminAuth.test.ts src/lib/__tests__/rateLimit.test.ts src/lib/__tests__/scraperFallbackSmoke.test.ts && node --test renderer/server.test.mjs renderer/http.test.mjs vps-agent/agent.test.mjs",
-    "docs:api": "tsx scripts/api-reference.ts"
+    "docs:api": "tsx scripts/api-reference.ts",
+    "test:coverage:runtimes": "node scripts/test-runtime-coverage.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.17.1",
@@ -97,8 +98,11 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.12",
+    "acorn": "^8.17.0",
+    "ast-v8-to-istanbul": "^1.0.4",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "istanbul-lib-coverage": "^3.2.2",
     "playwright": "1.61.1",
     "vitest": "^4.1.12"
   },
