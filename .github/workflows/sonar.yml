@@ -71,7 +71,7 @@ jobs:
 
       - name: Measure the Expo native flag plugin through its registered Gradle mod
         run: |
-          npm ci --prefix mobile/android-companion --no-audit --fund=false
+          npm ci --ignore-scripts --prefix mobile/android-companion --no-audit --fund=false
           node --experimental-test-coverage --test \
             --test-coverage-include='mobile/android-companion/plugins/withNativeBuildFlags.js' \
             --test-reporter=spec --test-reporter-destination=stdout \
