@@ -20,6 +20,12 @@ Thank you for your interest in contributing to PolicyWatcher. This document expl
 5. Test your changes locally with the quality commands below.
 6. Write a clear PR description explaining what changed and why.
 
+### Reviewing a change
+
+Read the diff against the problem in the PR and check the affected public contracts, permissions and data handling. Verify the reported test or reproduce the change. Review the CI results for that revision. For release changes, compare artifact contents and recovery instructions. Request changes for unresolved regressions or missing evidence. Record the scope and outcome in the GitHub review. The owner makes the merge decision under the active branch rules.
+
+A first contribution can be small. For example, exercise one step in the [local quickstart](QUICKSTART.md) on a clean checkout and correct an instruction that differs from the observed result. A bilingual contributor can check one section of the [dashboard guide](docs/native-dashboard-user-guide.md) against both interface languages and propose a focused correction.
+
 ### Development setup and checks
 
 Start with the [local quickstart](QUICKSTART.md). Run `npm run check` for focused changes. Run `npm test` and `npm run lint:web` for web changes. The companion has its own lockfile and requires `npm ci --prefix mobile/android-companion` before mobile lint and tests. CI also verifies coverage, the production build and database portability.

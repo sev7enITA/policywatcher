@@ -50,6 +50,7 @@ fi
 for source in package.json package-lock.json server.mjs README.md; do
   cp "${APP_DIR}/renderer/${source}" "${STAGING_DIR}/renderer/${source}"
 done
+cp "${APP_DIR}/LICENSE" "${APP_DIR}/NOTICE" "${STAGING_DIR}/renderer/"
 
 node -e '
   const fs = require("fs");
@@ -77,7 +78,7 @@ if printf '%s\n' "${archive_entries}" | grep -E '(^|/)(node_modules|\.git|artifa
   exit 1
 fi
 
-for entry in renderer/package.json renderer/package-lock.json renderer/server.mjs renderer/README.md renderer/release-manifest.json; do
+for entry in renderer/LICENSE renderer/NOTICE renderer/package.json renderer/package-lock.json renderer/server.mjs renderer/README.md renderer/release-manifest.json; do
   if ! printf '%s\n' "${archive_entries}" | grep -Fx "${entry}" >/dev/null; then
     echo "Renderer archive is missing required entry: ${entry}" >&2
     exit 1
