@@ -113,3 +113,7 @@ The scoped minimatch overrides apply to TypeScript ESLint and Expo fingerprint g
 ## Native compiler and linker flags
 
 After Expo prebuild, Gradle forwards CFLAGS, CXXFLAGS and LDFLAGS to the native CMake projects for the app and its Android libraries. Set them in the environment that runs Gradle. Flag values extend the Android NDK defaults. Use options compatible with the selected ABI and NDK. Clear the variables for a normal build. To inspect what the compiler and linker received, inspect the ABI's generated build.ninja and the resulting native library.
+
+Set `CC` and `CXX` to NDK-compatible compiler drivers to override the selected C or C++ compiler. The Gradle plugin passes these choices to each native CMake build, including compiler probes. It retains the NDK target, API level and sysroot. Supply executable paths or compiler commands with shell-quoted arguments. Gradle tracks the selected commands as CMake arguments, so different choices get distinct configure inputs.
+
+With the Android project generated, run the native task from its `android` directory. For example, `./gradlew ':app:buildCMakeDebug[arm64-v8a]' -PreactNativeArchitectures=arm64-v8a` exercises the application and its native dependencies. The [native toolchain receipt](../../docs/reports/openssf-native-toolchains-2026-12-06.md) gives marker values and verification steps.

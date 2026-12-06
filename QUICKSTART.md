@@ -55,7 +55,7 @@ The commands below run from the checkout root after the web setup above. Each pa
 | --- | --- |
 | Browser extension | Run `npm run extension:validate`. Load or remove the unpacked extension in the browser's extension manager. See the [extension guide](browser-extension/README.md). |
 | Android companion | Run `npm ci --prefix mobile/android-companion` and `npm test --prefix mobile/android-companion`. For native builds install the Android toolchain described in the [companion guide](mobile/android-companion/README.md). |
-| Safari wrapper | Use macOS with the Swift and Xcode toolchain specified in the [Apple guide](browser-extension/apple/README.md). Run `swift test --package-path browser-extension/apple`. |
+| Safari wrapper | Use macOS with the Swift and Xcode toolchain specified in the [Apple guide](browser-extension/apple/README.md). Run `python3 scripts/apple_native.py test`. |
 | Renderer | Run `npm ci --prefix renderer` and `npm test --prefix renderer`. The install fetches Chromium. See the [service guide](renderer/README.md). |
 | VPS agent | Run `npm ci --prefix vps-agent` and `npm test --prefix vps-agent`. The [agent guide](vps-agent/README.md) covers the separate deployment permissions. |
 | Engine worker | The worker uses the web package and its database tooling. Use the [runtime contracts](docs/runtime-boundaries.md) to select the correct database and preview channel. |

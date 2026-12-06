@@ -4,11 +4,14 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import plistlib
 import re
 import subprocess
 import time
 from pathlib import Path
+
+from apple_native import swift_flags
 
 
 def command(args, timeout=60):
@@ -62,7 +65,8 @@ def main():
         pid = int(re.search(r': (\d+)\s*$', launched)[1])
         root = Path(__file__).resolve().parent.parent
         ocr = output / 'local-screenshot-ocr'
-        compiled = command(['xcrun', 'swiftc', '-O', str(root / 'scripts/ocr-safari-preview.swift'), '-o', str(ocr)], timeout=120)
+        compiler = ['xcrun', '--sdk', 'macosx', os.environ.get('SWIFT_EXEC') or 'swiftc']
+        compiled = command([*compiler, '-O', *swift_flags(), str(root / 'scripts/ocr-safari-preview.swift'), '-o', str(ocr)], timeout=120)
         (output / 'ocr-compile.log').write_text(compiled.stdout + compiled.stderr)
         if compiled.returncode:
             raise RuntimeError('Local OCR helper did not compile; do not count a blank screenshot as UI evidence.')
