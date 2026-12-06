@@ -15,6 +15,7 @@ LOCK_VERSION="$(node -p "require('${APP_DIR}/package-lock.json').version")"
 RELEASE_NAME="$(sed -n "s/.*POLICYWATCHER_RELEASE_NAME = '\([^']*\)'.*/\1/p" "${APP_DIR}/src/lib/release.ts")"
 RELEASE_VERSION="$(sed -n "s/.*POLICYWATCHER_VERSION = '\([^']*\)'.*/\1/p" "${APP_DIR}/src/lib/release.ts")"
 SOURCE_REVISION="$(git -C "${APP_DIR}" rev-parse HEAD)"
+SOURCE_EPOCH="$(git -C "${APP_DIR}" show -s --format=%ct "${SOURCE_REVISION}")"
 SOURCE_STATE="clean"
 SOURCE_STATE_DIGEST=""
 DATE_STAMP="$(date +%Y-%m-%d)"
@@ -225,7 +226,7 @@ find "${STAGING_DIR}/evals" -type f \( -name '*vitest.config.ts' -o -name '*.reh
 # never package a workspace materialization that could be stale.
 find "${STAGING_DIR}/prisma/postgresql" -maxdepth 1 -type f -name 'schema.prisma' -delete 2>/dev/null || true
 
-node -e '
+PACKAGE_SOURCE_EPOCH="${SOURCE_EPOCH}" node -e '
   const fs = require("fs");
   const [target, version, releaseName, revision, artifactLabel, sourceState, sourceStateDigest] = process.argv.slice(1);
   fs.writeFileSync(target, JSON.stringify({
@@ -235,7 +236,8 @@ node -e '
     sourceRevision: revision,
     sourceState,
     sourceStateDigest: sourceStateDigest || null,
-    builtAt: new Date().toISOString(),
+    builtAt: new Date(Number(process.env.PACKAGE_SOURCE_EPOCH) * 1000).toISOString(),
+    timestampBasis: "source commit",
     target: "Hostinger Next.js source deployment",
     startupCommand: "npm start",
     startupFile: "server.js",
@@ -244,7 +246,7 @@ node -e '
   }, null, 2) + "\n");
 ' "${STAGING_DIR}/release-manifest.json" "${VERSION}" "${RELEASE_NAME}" "${SOURCE_REVISION}" "${ARTIFACT_LABEL}" "${SOURCE_STATE}" "${SOURCE_STATE_DIGEST}"
 
-(cd "${STAGING_DIR}" && zip -q -r "${ARCHIVE}" .)
+python3 "${APP_DIR}/scripts/write-release-zip.py" "${STAGING_DIR}" "${ARCHIVE}" "${SOURCE_EPOCH}"
 
 archive_entries="$(zipinfo -1 "${ARCHIVE}")"
 if printf '%s\n' "${archive_entries}" | grep -E '(^/|(^|/)\.\.(/|$))' >/dev/null; then

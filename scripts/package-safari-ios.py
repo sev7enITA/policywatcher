@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import plistlib
 import re
 import shutil
@@ -103,6 +104,13 @@ def main():
     builds = {}
     base = ['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
             '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO']
+    for variable, setting in [('CFLAGS', 'OTHER_CFLAGS'), ('CXXFLAGS', 'OTHER_CPLUSPLUSFLAGS'),
+                              ('SWIFTFLAGS', 'OTHER_SWIFT_FLAGS'), ('LDFLAGS', 'OTHER_LDFLAGS')]:
+        if os.environ.get(variable):
+            base.append(f'{setting}=$(inherited) {os.environ[variable]}')
+    for setting in ('CC', 'CXX', 'LD'):
+        if os.environ.get(setting):
+            base.append(f'{setting}={os.environ[setting]}')
     if args.build in ['simulator', 'all']:
         derived = output / 'derived-simulator'
         run(base + ['-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator',
