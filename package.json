@@ -79,7 +79,7 @@
     "cheerio": "^1.2.0",
     "d3-geo": "^3.1.1",
     "diff": "^9.0.0",
-    "framer-motion": "^12.40.0",
+    "framer-motion": "^14.14.0",
     "lucide-react": "^1.21.0",
     "next": "16.4.6",
     "nodemailer": "10.1.4",
