@@ -40,6 +40,7 @@ jobs:
       - run: npm ci --prefix mobile/android-companion
       - run: npm run typecheck --prefix mobile/android-companion
       - run: npm test --prefix mobile/android-companion
+      - run: node --test mobile/android-companion/tests/nativeBuildFlags.test.cjs
       - name: Verify the Android fingerprint with the locked matcher
         if: runner.os == 'Linux'
         working-directory: mobile/android-companion
