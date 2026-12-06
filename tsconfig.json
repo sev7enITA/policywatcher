@@ -38,6 +38,7 @@
     "coverage",
     "test-results",
     "vitest.config.ts",
+    "vitest.web-coverage.config.ts",
     "**/*.test.ts",
     "**/*.test.tsx",
     "src/**/__tests__/**"
