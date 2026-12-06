@@ -129,10 +129,10 @@ def main():
                 'CXXFLAGS': ('OTHER_CPLUSPLUSFLAGS', []),
                 'SWIFTFLAGS': ('OTHER_SWIFT_FLAGS', [
                     '-file-compilation-dir', '.',
-                    '-debug-prefix-map', f'{project_root}=.',
-                    '-debug-prefix-map', f'{derived}/Build=../../{derived.name}/Build',
+                    '-debug-prefix-map', '$(PROJECT_DIR)=.',
+                    '-debug-prefix-map', f'$(PW_PACKAGE_ROOT)/{derived.name}/Build=../../{derived.name}/Build',
                 ]),
-                'LDFLAGS': ('OTHER_LDFLAGS', ['-Xlinker', '-oso_prefix', '-Xlinker', str(output) + '/']),
+                'LDFLAGS': ('OTHER_LDFLAGS', ['-Xlinker', '-oso_prefix', '-Xlinker', '$(PW_PACKAGE_ROOT)/']),
             }
             settings = []
             for variable, setting in [('CC', 'CC'), ('CXX', 'CPLUSPLUS'), ('SWIFT_EXEC', 'SWIFT_EXEC'),
@@ -147,6 +147,9 @@ def main():
                     settings.append(f'{setting}=$(inherited) {value}')
             run(['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
                  '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO',
+                 # Xcode canonicalizes /private/tmp to /tmp. Resolve paths with
+                 # its macros so compiler flags use exactly the same spelling.
+                 'PW_PACKAGE_RELATIVE=$(PROJECT_DIR)/../..', 'PW_PACKAGE_ROOT=$(PW_PACKAGE_RELATIVE:standardizepath)',
                  'DEPLOYMENT_POSTPROCESSING=YES',
                  *settings, '-derivedDataPath', str(derived), *arguments], log)
         finally:
