@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { test } from 'node:test';
-import { runInNewContext } from 'node:vm';
+import { after, test } from 'node:test';
 
-const worker = new URL('../browser-extension/service-worker.js', import.meta.url);
-const script = await readFile(worker, 'utf8');
+let listener;
+const previousChrome = Object.getOwnPropertyDescriptor(globalThis, 'chrome');
+Object.defineProperty(globalThis, 'chrome', {
+  configurable: true,
+  value: { runtime: { id: 'fixture', onMessage: { addListener(callback) { listener = callback; } } } },
+});
+after(() => {
+  if (previousChrome) Object.defineProperty(globalThis, 'chrome', previousChrome);
+  else delete globalThis.chrome;
+});
 
-function startWorker(fetch) {
-  let listener;
-  const chrome = { runtime: { id: 'fixture', onMessage: { addListener(callback) { listener = callback; } } } };
-  runInNewContext(script, { chrome, fetch, setTimeout, clearTimeout, AbortController }, { filename: worker.href });
-  return listener;
-}
+await import('../browser-extension/service-worker.js');
 
-test('forwards a reviewed inquiry with normalised fields and returns its receipt', async () => {
+test('forwards a reviewed inquiry with normalised fields and returns its receipt', async t => {
   const request = { companyName: ' Example ', lang: 'en', policyTypes: ['privacy', 'privacy', 'terms'] };
-  const listener = startWorker(async (url, options) => {
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'https://policywatcher.online/api/policy-inquiries');
     assert.equal(options.credentials, 'omit');
     assert.equal(options.method, 'POST');
@@ -32,9 +33,9 @@ test('forwards a reviewed inquiry with normalised fields and returns its receipt
   assert.equal(result.payload.reference, 'fixture-receipt');
 });
 
-test('reports an offline submission and leaves unrelated messages unanswered', async () => {
+test('reports an offline submission and leaves unrelated messages unanswered', async t => {
   let attempts = 0;
-  const listener = startWorker(() => { attempts++; throw new Error('Offline'); });
+  t.mock.method(globalThis, 'fetch', () => { attempts++; throw new Error('Offline'); });
   assert.equal(listener({ type: 'POPUP_OPENED' }, { id: 'fixture' }, () => assert.fail()), false);
   assert.equal(attempts, 0);
   const result = await new Promise(resolve => listener({ type: 'POLICYWATCHER_QUERY', payload: {} }, { id: 'fixture' }, resolve));
