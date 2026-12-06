@@ -1,5 +1,7 @@
 # PolicyWatcher
 
+**SonarQube Cloud** [![Quality Gate status on main](https://sonarcloud.io/api/project_badges/measure?project=sev7enITA_policywatcher&metric=alert_status)](https://sonarcloud.io/dashboard?id=sev7enITA_policywatcher)
+
 ![PolicyWatcher logo beside two policy versions showing a removed and an added passage](docs/media/github/policywatcher-comparison.png)
 
 **What changed in the policy you agreed to?** PolicyWatcher lets you compare published versions of privacy policies and terms of service, read the changed passage in context and follow it back to the publisher.
@@ -57,7 +59,7 @@ CI publishes artifacts for the tested commit. A point-in-time deployable depende
 
 ## Project checks and roadmap
 
-[![Quality Gate](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml) [![CodeQL](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml) [![Critical-control coverage](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml)
+[![GitHub Actions build and test workflow](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/quality.yml) [![CodeQL](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/codeql.yml) [![Critical-control coverage](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/sev7enITA/policywatcher/actions/workflows/coverage.yml)
 
 [SonarQube analysis](https://sonarcloud.io/dashboard?id=sev7enITA_policywatcher) · [Public roadmap](https://policywatcher.online/roadmap) · [Engine 6 qualification](docs/architecture/engine-v6-qualification-campaign.md)
 
