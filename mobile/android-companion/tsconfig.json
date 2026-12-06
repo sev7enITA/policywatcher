@@ -15,6 +15,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "tests/**/*.ts",
+    "tests/**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ]

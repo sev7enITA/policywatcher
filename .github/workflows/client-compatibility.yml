@@ -39,7 +39,16 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix mobile/android-companion
       - run: npm run typecheck --prefix mobile/android-companion
-      - run: npm test --prefix mobile/android-companion
+      - name: Test companion and enforce statement coverage
+        run: npm run test:coverage --prefix mobile/android-companion
+      - run: node --test mobile/android-companion/tests/router-query-compat.test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: companion-coverage-${{ matrix.os }}
+          path: mobile/android-companion/coverage/coverage-summary.json
+          if-no-files-found: error
+          retention-days: 14
       - run: node --test mobile/android-companion/tests/nativeBuildFlags.test.cjs
       - name: Verify the Android fingerprint with the locked matcher
         if: runner.os == 'Linux'

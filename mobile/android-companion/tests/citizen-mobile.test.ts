@@ -1,12 +1,11 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
+import { date, feed } from './fixtures/citizen-feed';
 import { migratePreferences } from '../src/domain/storageCodec';
 import { mergeCitizenPage } from '../src/domain/citizenFeed';
-import { emptyCitizenPreferences, type CitizenFeed } from '../../../shared/citizen';
+import { emptyCitizenPreferences } from '../../../shared/citizen';
 import { fetchCitizenFeed } from '../src/services/citizenApi';
 vi.mock('../src/services/origin', () => ({ POLICYWATCHER_ORIGIN: 'https://policywatcher.online' }));
 
-const date = '2026-10-06T12:00:00.000Z';
-const feed = (): CitizenFeed => ({ schemaVersion: '1.0', generatedAt: date, services: [{ id: 'openai', name: 'OpenAI', slug: 'openai', website: 'https://openai.com', policies: [{ id: 'privacy', name: 'Privacy', type: 'privacy', jurisdiction: 'global', sourceUrl: 'https://openai.com/privacy', lastRetrievedAt: date, freshness: 'recent', latestChange: { id: 'new', publishedAt: date } }] }], changes: [{ id: 'new', serviceId: 'openai', policyId: 'privacy', publishedAt: date, detectedAt: date, summary: { it: 'Una modifica', en: 'A change' }, kind: 'substantive', impact: 'not_assessed', evidence: [], detailPath: '/change/new', evidencePath: '/api/evidence-packet/new' }], history: { limit: 25, hasMore: true, nextCursor: 'public-cursor' }, catalogTruncated: false });
 afterEach(() => vi.unstubAllGlobals());
 
 describe('citizen companion integration boundaries', () => {

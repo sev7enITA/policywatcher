@@ -9,6 +9,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "vitest run && node --test tests/router-query-compat.test.cjs",
+    "test:coverage": "vitest run --coverage",
     "lint": "eslint . --max-warnings=0",
     "export:web": "expo export --platform web",
     "prebuild:android": "expo prebuild --platform android --no-install"
@@ -40,8 +41,11 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "@types/react-dom": "~19.2.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9.39.1",
     "eslint-config-expo": "~57.0.0",
+    "jsdom": "^27.4.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
