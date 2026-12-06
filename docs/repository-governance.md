@@ -20,10 +20,11 @@ When the project receives public recognition, link the issuer’s result from th
 
 The owner can run the [distribution signing workflow](../.github/workflows/release-signing.yml) on protected main. The build job produces web, VPS and browser-extension source ZIPs. A separate job uses GitHub OIDC and public Sigstore signing infrastructure. No long-lived project signing key is stored on the download host. For public software releases, publish those exact verified bytes, attach the signature bundle and record the full source commit. Fetch the published downloads and verify them from the consumer side. Native Apple and Android packages require their own platform release process.
 
-Download the published archive and obtain the expected source commit from the release notes. With GitHub CLI installed, verify the archive before installation.
+Download the published archive and its accompanying `release-provenance.jsonl`. Obtain the expected source commit from the release notes. With GitHub CLI installed, verify the archive before installation.
 
 ```sh
 gh attestation verify "$archive" --repo sev7enITA/policywatcher \
+  --bundle release-provenance.jsonl \
   --signer-workflow sev7enITA/policywatcher/.github/workflows/release-signing.yml \
   --source-ref refs/heads/main --source-digest "$expected_source_commit" \
   --deny-self-hosted-runners
