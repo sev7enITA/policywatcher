@@ -143,6 +143,8 @@ def main():
                               'executableSha256': digest(bundle / app_info['CFBundleExecutable'])})
     source_zip = output / 'PolicyWatcher-Safari-iOS-0.1.0-build1-source.zip'
     with zipfile.ZipFile(source_zip, 'x', compression=zipfile.ZIP_DEFLATED) as package:
+        for name in ('LICENSE', 'NOTICE'):
+            package.write(ROOT / name, name)
         for f in sorted((output / 'apple-project').rglob('*')):
             if f.is_file():
                 package.write(f, f.relative_to(output))

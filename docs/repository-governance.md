@@ -2,7 +2,7 @@
 
 ## Responsibility and triage
 
-The repository owner, @sev7enITA, is accountable for web and client changes, evidence and schema changes, security reports, infrastructure and releases. Contributors propose changes and provide reproducible evidence. A reviewer checks the affected contract and records the result on the PR. A release operator records the artifact digest, staging outcome, approval and production receipt. A deputy becomes an owner after accepting the role and obtaining repository write access.
+The repository owner, @sev7enITA, is accountable for web and client changes, evidence and schema changes, security reports, infrastructure and releases. Contributors propose changes and provide reproducible evidence. A reviewer checks the affected contract and records the result on the PR. A release operator records the artifact digest, staging outcome, approval and production receipt. Before granting write or administrative access, the owner verifies that the incoming collaborator has MFA enabled and required. A deputy becomes an owner after accepting the role and obtaining repository write access.
 
 Triage targets are five business days to acknowledge a public issue and ten to classify it by surface, assign an owner and record an acceptance criterion or a reason for deferral. Use the Product, Engine, Database and Infrastructure milestones for the primary delivery surface. Security reports follow the private channel and targets in [SECURITY.md](../SECURITY.md). Reviewers should give schema migrations, model promotion, publication policy and security changes independent review. Two independent approvals on an author's change require two eligible people besides the author. The owner records any temporary coverage gap on the PR.
 
