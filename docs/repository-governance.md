@@ -13,3 +13,5 @@ The current web major receives fixes. A preview is qualified against its own sou
 ## Release evidence
 
 Use the version in the root package, the public release register and the newest changelog entry together. CI runs the release consistency test and validates the dated evidence ledger. A release operator packages once, verifies that digest in staging, and attaches the receipt to the promotion decision. Record web, extension, mobile and experimental engine versions separately. [Promotion procedure](hostinger-staging-promotion.md) · [Roadmap](https://policywatcher.online/roadmap)
+
+When the project receives public recognition, link the issuer’s result from the README within 48 hours. During release review, check the support matrix, installation instructions and public badges against the shipped revision. Track documentation defects in the issue tracker and correct them as part of the affected change.

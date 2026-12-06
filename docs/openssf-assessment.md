@@ -26,6 +26,8 @@ The [issuer's Level 1 questionnaire](https://www.bestpractices.dev/en/projects/1
 
 ## Best Practices Silver and Gold
 
+See the [criterion-by-criterion Silver review](openssf-silver.md) for the current evidence and outstanding work.
+
 | Form fields | Evidence or open requirement |
 | --- | --- |
 | governance, roles_responsibilities, code_of_conduct | [Decision ownership and release roles](repository-governance.md), [CODEOWNERS](../.github/CODEOWNERS) and [Code of Conduct](../CODE_OF_CONDUCT.md). The repository collaborator listing showed one administrator. |

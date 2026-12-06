@@ -52,6 +52,8 @@ evidence. These checks do not certify that the platform is free from
 vulnerabilities and do not constitute legal, regulatory, or compliance
 certification.
 
+See the [security requirements, threat model and supporting controls](docs/openssf-silver.md#security-requirements-and-assurance-case) for the protections users rely on and the responsibilities of the deployment operator.
+
 ## Security Warning Assessments
 
 Dependency warning triage, reachability decisions, remediation status, and
@@ -69,3 +71,5 @@ report it privately so it can be rotated.
 Track the owner, environment, key identifier, last rotation and next review in the deployment secret manager. Keep values out of the rotation record. Generate separate high-entropy credentials for each purpose and environment.
 
 For a renderer rotation, install the new primary with the old value in `RENDERER_SECRET_PREVIOUS`, restart the renderer and verify authenticated readiness. Update both the web renderer client and the agent's smoke credential. Run the fixed smoke, remove the previous value, restart, and confirm the old credential is rejected. For admin sessions, rotate the signing secret and increment `ADMIN_SESSION_VERSION` during the approved window. Coordinate single-key operations tokens with all callers. For managed provider keys, issue the replacement, verify the consumer, then revoke the old key. Record completion and the verification outcome. Unattended rotation needs the hosting secret store, consumer restart integration and a recovery owner.
+
+For a systemd deployment, keep ordinary settings in the service configuration and add a separate root-owned, mode-0600 credentials file with an additional `EnvironmentFile=` entry in the service drop-in. Store only secret assignments there, outside the checkout and database. On managed hosting, inject the same variable names from the deployment secret store. Restart the affected process after changing a value and use the checks above. No build is required to rotate runtime credentials.

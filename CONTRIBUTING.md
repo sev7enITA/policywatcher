@@ -16,7 +16,8 @@ Thank you for your interest in contributing to PolicyWatcher. This document expl
 2. Follow the existing code style (TypeScript strict mode, CSS Modules).
 3. Add JSDoc comments to all new exported functions and interfaces.
 4. Add or update focused tests when changing shared logic, parsing, security,
-   data-quality, or API behavior.
+   data-quality, or API behavior. Every major new feature must include automated
+   tests of its new behavior in the same change. Identify those tests in the PR.
 5. Test your changes locally with the quality commands below.
 6. Write a clear PR description explaining what changed and why.
 

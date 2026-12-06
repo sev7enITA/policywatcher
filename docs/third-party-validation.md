@@ -100,28 +100,7 @@ Placement:
 
 ## 5. SonarQube Cloud
 
-Status: workflow prepared; external project and token required.
-
-Files:
-
-- `sonar-project.properties`
-- `.github/workflows/sonar.yml`
-
-Setup:
-
-1. Create or import the repository in SonarQube Cloud.
-2. Use organization key `sev7enita` and project key
-   `sev7enITA_policywatcher`, or update `sonar-project.properties`.
-3. Create a Sonar token.
-4. Add GitHub secret `SONAR_TOKEN`.
-5. Run the `SonarQube Cloud` workflow.
-6. Copy the generated Quality Gate badge from Sonar project information.
-
-Public wording:
-
-- Acceptable: "SonarQube Cloud Quality Gate: passed" after the gate is actually
-  passing.
-- Avoid before setup: "Sonar passed."
+The [SonarQube Cloud workflow](../.github/workflows/sonar.yml) analyzes the default branch. The [live Quality Gate](https://sonarcloud.io/dashboard?id=sev7enITA_policywatcher) and its badge in the README show the result. To investigate a change, match the analyzed revision to the [GitHub run](https://github.com/sev7enITA/policywatcher/actions/workflows/sonar.yml).
 
 ## 6. Codecov Targeted Reliability Coverage
 
