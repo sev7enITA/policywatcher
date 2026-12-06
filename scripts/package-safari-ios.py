@@ -7,6 +7,7 @@ import os
 import plistlib
 import re
 import shutil
+import shlex
 import subprocess
 import sys
 import zipfile
@@ -117,30 +118,49 @@ def main():
         if digest(resources / name) != digest(ROOT / 'browser-extension' / name):
             raise RuntimeError('Generated Safari runtime differs from reviewed shared source.')
     builds = {}
-    base = ['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
-            '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO']
-    for variable, setting in [('CC', 'CC'), ('CXX', 'CPLUSPLUS'), ('SWIFT_EXEC', 'SWIFT_EXEC'),
-                              ('LD', 'LD'), ('LDPLUSPLUS', 'LDPLUSPLUS')]:
-        if os.environ.get(variable):
-            base.append(f'{setting}={os.environ[variable]}')
-    for variable, setting in [('CFLAGS', 'OTHER_CFLAGS'), ('CXXFLAGS', 'OTHER_CPLUSPLUSFLAGS'),
-                              ('SWIFTFLAGS', 'OTHER_SWIFT_FLAGS'), ('LDFLAGS', 'OTHER_LDFLAGS')]:
-        if os.environ.get(variable):
-            base.append(f'{setting}=$(inherited) {os.environ[variable]}')
-    for setting in ('CC', 'CXX', 'LD'):
-        if os.environ.get(setting):
-            base.append(f'{setting}={os.environ[setting]}')
+    def xcode_release(derived, arguments, log):
+        # Resolve linker object references during dSYM generation from Xcode's
+        # project working directory. The symlink exists only for this invocation.
+        object_reference = project_root / derived.name
+        object_reference.symlink_to(os.path.relpath(derived, project_root), target_is_directory=True)
+        try:
+            flags = {
+                'CFLAGS': ('OTHER_CFLAGS', []),
+                'CXXFLAGS': ('OTHER_CPLUSPLUSFLAGS', []),
+                'SWIFTFLAGS': ('OTHER_SWIFT_FLAGS', [
+                    '-file-compilation-dir', '.',
+                    '-debug-prefix-map', f'{project_root}=.',
+                    '-debug-prefix-map', f'{derived}/Build=../../{derived.name}/Build',
+                ]),
+                'LDFLAGS': ('OTHER_LDFLAGS', ['-Xlinker', '-oso_prefix', '-Xlinker', str(output) + '/']),
+            }
+            settings = []
+            for variable, setting in [('CC', 'CC'), ('CXX', 'CPLUSPLUS'), ('SWIFT_EXEC', 'SWIFT_EXEC'),
+                                      ('LD', 'LD'), ('LDPLUSPLUS', 'LDPLUSPLUS')]:
+                if os.environ.get(variable):
+                    settings.append(f'{setting}={os.environ[variable]}')
+            if not os.environ.get('LD'):
+                settings.append(f'LD={ROOT / "scripts/safari-swift-link.py"}')
+            for variable, (setting, defaults) in flags.items():
+                value = ' '.join(filter(None, [shlex.join(defaults), os.environ.get(variable)]))
+                if value:
+                    settings.append(f'{setting}=$(inherited) {value}')
+            run(['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
+                 '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO',
+                 'DEPLOYMENT_POSTPROCESSING=YES',
+                 *settings, '-derivedDataPath', str(derived), *arguments], log)
+        finally:
+            object_reference.unlink()
+
     if args.build in ['simulator', 'all']:
         derived = output / 'derived-simulator'
-        # Use the Release install processing also used during archive. Xcode emits
-        # dSYMs before removing build-directory paths from the shipping symbol table.
-        run(base + ['DEPLOYMENT_POSTPROCESSING=YES', '-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator',
-                    '-derivedDataPath', str(derived), 'build'], logs / 'build-simulator.log')
+        xcode_release(derived, ['-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator', 'build'],
+                      logs / 'build-simulator.log')
         builds['simulator'] = {'status': 'built_unsigned', 'app': str((derived / 'Build/Products/Release-iphonesimulator/PolicyWatcher.app').relative_to(output))}
     if args.build in ['device', 'all']:
         archive = output / 'PolicyWatcher-Safari-0.1.0-build1-unsigned.xcarchive'
-        run(base + ['-sdk', 'iphoneos', '-destination', 'generic/platform=iOS', '-archivePath', str(archive),
-                    '-derivedDataPath', str(output / 'derived-device'), 'archive'], logs / 'archive-device.log')
+        xcode_release(output / 'derived-device', ['-sdk', 'iphoneos', '-destination', 'generic/platform=iOS',
+                      '-archivePath', str(archive), 'archive'], logs / 'archive-device.log')
         builds['device'] = {'status': 'archived_unsigned_not_installable', 'archive': archive.name}
     bundle_checks = []
     for flavor, bundle in [
