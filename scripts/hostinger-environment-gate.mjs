@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { isPasswordVerifier } from '../src/lib/passwordVerifier.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,7 +71,15 @@ function validateSharedEnvironment(errors, environment, expectedOrigin) {
   if (publicOrigin !== expectedOrigin) errors.push(`NEXT_PUBLIC_APP_URL must be exactly ${expectedOrigin}.`);
 
   requireValue(errors, environment, 'ADMIN_USER');
-  requireSecretLength(errors, environment, 'ADMIN_PASSWORD', 16);
+  for (const role of ['ADMIN', 'AUDITOR']) {
+    const hashKey = role + '_PASSWORD_HASH';
+    if (environment[hashKey]) {
+      if (!isPasswordVerifier(environment[hashKey])) errors.push(hashKey + ' is malformed.');
+      if (environment[role + '_PASSWORD']) errors.push('Remove the legacy password when configuring ' + hashKey + '.');
+    } else if (role === 'ADMIN') {
+      requireSecretLength(errors, environment, 'ADMIN_PASSWORD', 16);
+    }
+  }
   requireSecretLength(errors, environment, 'API_SECRET', 32);
   requireSecretLength(errors, environment, 'ADMIN_SESSION_HMAC_SECRET', 32);
   requireSecretLength(errors, environment, 'INVESTOR_SESSION_HMAC_SECRET', 32);

@@ -54,6 +54,17 @@ jobs:
           path: coverage/
           if-no-files-found: error
 
+      - name: Measure all web application statements
+        run: npx --no-install vitest run --coverage --config vitest.web-coverage.config.ts
+
+      - name: Upload the complete web application statement inventory
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web-application-coverage
+          path: coverage/web-source/coverage-summary.json
+          if-no-files-found: error
+
   publish:
     name: Publish main coverage to Codecov
     needs: coverage

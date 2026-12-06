@@ -66,6 +66,12 @@ Do not open public issues or pull requests containing secrets, tokens, database
 files, session keys, API keys, or production credentials. If a secret is exposed,
 report it privately so it can be rotated.
 
+### Named account password verifiers
+
+Generate a distinct verifier for each named admin or auditor with `python3 scripts/create-password-verifier.py` in a private terminal. The generator prompts without echo, generates a fresh 128-bit salt and derives a 256-bit verifier with PBKDF2-HMAC-SHA-256 and 600,000 iterations. Store the output in the deployment secret manager under `ADMIN_PASSWORD_HASH` or `AUDITOR_PASSWORD_HASH`. Keep one identity per account and assign distinct usernames.
+
+Migrate one role at a time in staging. Configure its verifier and remove its legacy plaintext password in the same configuration change, restart, and verify login with the original password through the normal route. Check that the other role still has its expected permissions. Apply the same process separately in production with that environment's credentials. The deployment check rejects malformed verifiers and simultaneous plaintext and hash settings. The application still supports existing plaintext-only deployments during migration. A smoke-test client's password belongs in its own secret store. Record completion by environment without publishing secrets or verifiers.
+
 ### Credential rotation
 
 Track the owner, environment, key identifier, last rotation and next review in the deployment secret manager. Keep values out of the rotation record. Generate separate high-entropy credentials for each purpose and environment.

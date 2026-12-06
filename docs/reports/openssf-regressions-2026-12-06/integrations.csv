@@ -1,0 +1,121 @@
+commit,date,pull_request,summary,defects_in_register,changed_conventional_test_files,added_named_test_declarations
+192c1b6cd6c612e8afddded044cd57b44361557a,2026-06-25T10:42:34+02:00,,Initial release: PolicyWatcher v2.4.0,0,0,0
+7a9933653d94cc98dff48cee2083c01619e2229c,2026-06-25T10:46:05+02:00,,"fix(onboarding): replace emoji with custom SVG icons, fix mixed language titles, correct beta label",2,0,0
+bca2a0bae4f55e34144b85c845be0eff05de5e60,2026-06-25T11:11:46+02:00,,feat(gemini): add model fallback chain for 503/429 resilience,0,0,0
+66b6e84a45b245298b9e102a9d7b4e4a6bdbe6e8,2026-06-25T11:12:54+02:00,,docs(changelog): update v2.4.0 with model fallback chain and SVG icon migration,0,0,0
+4b5805e30d5d9e087d05cc2aacb8fb1927ef8776,2026-06-25T16:27:32+02:00,,fix(command-palette): move early return after all hooks to fix crash,1,0,0
+e9f89beb9ba52a72a14dc42b62a443bdf9626569,2026-06-25T22:43:34+02:00,,feat(sources): add Sources tab with Wayback Machine integration,0,0,0
+9ff36922b1fc2d99087f77926886b87293e12b09,2026-06-25T23:11:59+02:00,,"feat(admin): add complete admin dashboard with login, metrics, cron manager, KPI audit, company management, and explainability",0,0,0
+43e9f6111f161c0b4b3e459a65a25967803e3b87,2026-06-25T23:14:54+02:00,,"security(admin): harden auth with timing-safe comparison, rate limiting, and changelog v2.5.0",0,0,0
+936526f8481b0e4a9e45daefb8fbd5ae97d3cf15,2026-06-25T23:22:00+02:00,,"security: complete audit remediation - CSP headers, TermsGate TTL, PDF cache, error sanitization",0,0,0
+7965a2e196600b88e64dda3d12dc791547d1d69e,2026-06-29T09:17:56+02:00,,"release: v3.2.0-hostinger (adaptive fallback scraper cascade, KPI preservation, visual diff rendering, sitemap & OG tags, admin quality audit dashboard, and data repair scripts)",0,0,0
+797bd47dc1464b9f6d66e7981ebab8638b9755d1,2026-07-02T04:07:32+02:00,,release: v3.0.1 - interchangeable navigation framework and 3.5 roadmap,0,0,0
+f696188f7a167deba865b45851a8cd02b46a1273,2026-07-02T04:08:29+02:00,,chore: add packaging script and gitignore *.zip rule,0,0,0
+773acdde21038f2a843c3e72da261cbdd5a32fe5,2026-07-02T04:19:00+02:00,,"feat: implement P0 Truth & Confidence Layer (v3.5) - metadata tracking, confidence badges, auditing panel, and methodology confidence page",0,0,0
+1cb90b2f1e5d03f10758238782a3e96599c9d03f,2026-07-02T11:11:51+02:00,,chore: finalize PolicyWatcher 3.5 confidence release,0,3,10
+0742f143829a47ed363acee79335bfc0e16ee766,2026-07-02T11:15:10+02:00,,docs: highlight public quality badges,0,0,0
+d9e65fc41c212b7fd0bf22d78478e9f7939f6d0d,2026-07-02T11:24:00+02:00,,fix: exclude vitest config from production typecheck,1,0,0
+2dcf59cebd2ba83c59c76133d52b3b0e520423d8,2026-07-02T11:31:09+02:00,,fix: override postcss vulnerability,1,0,0
+4cf877021c6b8192c91e822606e57153e885f834,2026-07-02T11:44:16+02:00,,fix: stabilize public dashboard toolbar,1,0,0
+d11eec3d4883f1e6cc2452748fd9d6c13509bb5a,2026-07-02T14:51:10+02:00,,test: add API smoke validation,0,0,0
+7f5d27461d0891b19569e3c20cfbc8a08e80fc72,2026-07-02T14:53:09+02:00,,ci: fix OpenSSF Scorecard permissions,1,0,0
+4d6c0fb3c9c4499bac50ba5a643d0ae630099b68,2026-07-02T15:19:20+02:00,,test: expand targeted reliability coverage,0,4,18
+74a0b424ec13304856db237343398f1aa770e7e4,2026-07-02T15:21:06+02:00,,ci: upload coverage through codecov oidc,0,0,0
+2147a20f644a4f9ab030988dcecfa690b5c944aa,2026-07-02T15:23:07+02:00,,ci: require token for codecov upload,1,0,0
+5cca44875d86806d9e842c2ae1c795c5a69de3c1,2026-07-02T20:21:00+02:00,,feat: ship audit operations release 3.5.1,0,0,0
+ec2f69985e632e80b09f36078e779f11da6cca6e,2026-07-05T12:44:45+02:00,,debug: add debug-env endpoint to inspect runtime environment variables,0,0,0
+f453b4ad16863aad8df03f82c490dde14792818b,2026-07-08T10:38:54+02:00,,fix: remove debug environment endpoint,1,0,0
+9ea3795298af92d868086837c50f6eec5de2299c,2026-07-08T10:44:13+02:00,,chore: align public repo with PolicyWatcher 3.5.1,0,6,59
+fcfbd8e5cab37dae3a0e147ed671b6d3cf258bd8,2026-07-08T19:54:38+02:00,,ci: distinguish seeded fixture dataset assurance,1,0,0
+959c8bd931f425a6192da0155c9d97833fd0f2e1,2026-07-21T11:36:43+02:00,1,Release 3.6.3 guided evidence workflows,0,9,42
+0aea020e7a0182c55dad9a2650ddc976ab2995e1,2026-07-21T12:10:34+02:00,2,Release 3.6.4 audit reliability fixes,6,7,16
+6386bcfa9da47337e34e78b6461f1d862677e7fe,2026-07-21T14:45:17+02:00,3,Release 3.6.5 stability consolidation,3,4,6
+817b251cb25422c1df5b14ceeb5a050aeb275048,2026-08-14T08:44:24+02:00,7,PolicyWatcher 3.9.0 Beta 41 — Evidence-first AI evaluation and adaptive experience,6,125,559
+381dee3accf7bad176b008fb19211acb98c64407,2026-08-14T16:01:03+02:00,8,Evidence-first AI bake-off completion and fallback hardening,2,6,5
+13b3b61f20e78c6f56df93bae4af8d592c0712f0,2026-08-20T04:20:17+02:00,9,PolicyWatcher 4.0.0 Beta 1 — Canonical Evidence Foundation,7,52,142
+375e4f340d8a9f13c40e5d8d6cb2ab30f0e7389e,2026-08-20T09:22:44+02:00,10,PolicyWatcher 4.0.0 Beta 2 — Production Readiness Hardening,4,20,31
+d73ecaa46d178a199eec22befe8b5ef77e91676e,2026-08-26T11:44:30+02:00,11,PolicyWatcher: agentic incident observatory,0,2,16
+0d19d9b9ce4e97ff1c3536eb29c978829feab745,2026-08-26T15:54:11+02:00,12,feat: export public changes as PALO signals,0,3,6
+7821ca1f3cc632d7caf0ab966567bc699ef97564,2026-08-26T16:01:42+02:00,13,fix: remove nested test trees from release artifacts,1,1,1
+83171948bf62a9fd2bc2d22ae5383440fa3dfd0d,2026-08-26T18:12:32+02:00,14,Make PolicyWatcher-to-PALO transport operational,0,4,8
+a2fd809ac2c0fe4d1625b7d3b29f07e33c5544f1,2026-08-28T06:11:40+02:00,15,PolicyWatcher 4 Beta 3: AI discoverability and citation readiness,0,6,4
+d1f463fc2bf714e16c0212235a696d684e8c4af2,2026-08-28T11:35:26+02:00,16,docs: record Beta 3 production deployment,0,1,0
+7f7b25139d0483118f4829268bd4efd322a281dd,2026-10-06T19:29:55+02:00,18,"Beta 5: comparable document scope, source recovery and historical evidence",5,24,48
+c39e1f5269c714a808b29b864970af7e7823b25a,2026-10-06T19:40:18+02:00,20,PolicyWatcher 5.0.0: citizen journey and local choices,0,10,29
+085d7fce3f29025d3fa2de7995c5de16a3f4c890,2026-10-06T19:57:52+02:00,21,Record PolicyWatcher 5 publication evidence and news draft,0,0,0
+77914ff883a01e585fd741bd78945d8adccc2a92,2026-10-07T00:03:37+02:00,22,"Reconcile v5 changelog, Atlas and page release references",2,2,5
+5634609a9fa3b8080a6f7e5ea12e04329c7d411c,2026-10-07T06:19:24+02:00,23,Add native extraction guard and EU metadata assurance pilot,1,7,21
+08fce31f7d822b516202a7a1a7a2452e35cc41b2,2026-10-07T06:46:43+02:00,24,Record assurance production rollout and fix Scorecard registry,1,0,0
+b1cf6335f4f53642d20f2d0bc14d341450101eb5,2026-10-09T00:45:30+02:00,26,"Repair scan scheduling, extraction and administrative QA consistency",5,6,18
+d99fee2b8564d8b385adf4d7da27da2ed5caf0f3,2026-10-09T04:55:55+02:00,27,docs: record admin reliability production verification,0,0,0
+9fd5e57b08eb9e2c38038895f11f4efc61b87b74,2026-10-15T22:22:38+02:00,28,Release 5.1.0: traceable analysis and immutable capture lineage,3,13,25
+84dee9a95f67435658f343b0df89fc313fbf71b3,2026-10-26T05:07:05+01:00,29,Release 5.2.0: Adaptive Acquisition Evidence,0,9,72
+f8f0abb0b7344b08c0c9fbb17404e270ff1b4e41,2026-10-26T05:14:56+01:00,30,Keep development evaluation runners out of Hostinger release artifacts,1,0,0
+dd89993e37facf8aff06ff8886cdd0647347bf3b,2026-10-27T07:14:36+01:00,31,Make notice verification easier to find and focus search on public HTML pages,0,3,0
+7be651e26ebe33e6d45306cb7ba9c2d6f47c3f09,2026-10-27T22:18:40+01:00,32,Improve contrast of public header and notice boundary text,1,0,0
+d0703d302ab617ae756de3876252f393f2919c11,2026-10-27T23:47:31+01:00,33,"Align JSON-LD identities, source-code markup and safe serialization",4,3,5
+3e197ead241b292ff0b5834a049445258bc588f8,2026-10-28T00:14:45+01:00,34,Fix collection discovery link and document production SEO verification,1,0,0
+5587ba0f559c6a38f073f0e1b30963f77abfe4c6,2026-10-28T05:51:18+01:00,35,Restore the Android Companion privacy policy URL used by Google Play,1,0,0
+5ebd0c08b04fc58a6ea4b0e0076f54320996a133,2026-11-01T22:14:42+01:00,36,Make Engine 6 development and refreshed wiki visible from the repository home,0,0,0
+d2525bf7c552d7ce2cd802cea35fbffcbb4d9221,2026-11-01T23:14:09+01:00,37,"Engine 6.0 Preview: private acquisition, durable work and evidence qualification",0,25,179
+d649aa58ad9837b0d618f914a855af9a054bd3b1,2026-11-01T23:33:15+01:00,38,Publish verified Engine 6 hosted availability and access links,0,0,0
+9443be01c94385b1d26b6234d9b4acc52a7da797,2026-11-01T23:48:06+01:00,39,fix: preserve literal backslashes in policy table evidence,1,1,2
+190deb2495a106077182a5084e493fcbeff9c2ee,2026-11-02T03:38:03+01:00,40,Make the online Engine 6 Preview visible and record the verified rollout,0,0,0
+25e678f0fb0ddf951b1c79befad62249dbe463d3,2026-11-02T04:43:51+01:00,41,PolicyWatcher 5.5: publish Engine 6 Preview news across official release surfaces,0,6,1
+9b680f9ad87cd02c48044561b05a2b901c2aa957,2026-11-02T21:25:38+01:00,42,Record first frozen-parser live window and update Engine 6 diary,0,0,0
+57ee285d6de20b32b7954c3a70437492bf45349a,2026-11-02T22:49:44+01:00,43,docs: record verified day-one diary publication and Preview restoration,0,0,0
+4ecf21e6d136506314154798d90059b09b45b613,2026-11-03T22:28:32+01:00,44,docs: retain failed daily capture and AWS snapshot difference,0,0,0
+142868bf0d1c2a00f56730c0f60c9ae5489d5da3,2026-11-04T04:35:52+01:00,45,docs: verify public diary delivery and private Preview restoration,0,0,0
+29bd0d736b726074433af57c5616e1f45fb7d579,2026-11-04T21:16:02+01:00,46,"Engine 6: second accepted live date, with failed window retained",0,0,0
+986e8268b73d8b759986fbd59a8be9c77b86d83d,2026-11-05T21:07:42+01:00,47,docs(engine): complete bounded three-date acquisition observation,0,0,0
+515263315b15fd31b09a4d66c7e29505e18b180b,2026-11-05T21:26:07+01:00,48,docs(engine): record public diary delivery and exact Preview restoration,0,0,0
+6de0b2aee9a05f68595f3b9f031d4ae7596b0e14,2026-11-06T07:44:10+01:00,49,Engine 6 QA: 500-endpoint trial and source completeness limits,0,0,0
+c133a961b47a59ef63bfc8f67856c0ff41aa7f3b,2026-11-06T09:54:42+01:00,50,Record Engine 6 QA diary publication and Preview preservation,0,0,0
+734729732fe1b494f844406f719ce2005a4c4d6b,2026-11-07T14:24:15+01:00,51,Engine 6: persist grounded claims and verifier verdicts as a queryable ledger,0,4,9
+abd71fb846569c7ac2e85ef5cc83a0e284821e80,2026-11-11T21:08:13+01:00,55,Assess r3 O2 with live API failures and retained qualification limits,0,1,1
+695201d1420af40600b4afaa8d0dd1636f96fb91,2026-11-11T22:06:32+01:00,56,"Engine 6 r4: repair audited assessment, SDK and evidence controls",13,5,21
+f74469b604b4dc830769f9236f66e0f58fd63711,2026-11-11T22:17:17+01:00,54,Surface Preview r3 research separately from stable 5.5 and refresh public discovery,0,1,0
+69a72f3ac05c8d1754e8ba8799f3194abe6062c5,2026-11-16T07:50:33+01:00,57,"Reconcile Engine 6 evidence across site, admin, Git and wiki",0,0,0
+e1d58a45ea6da0d34b10edc87125aab514f5df92,2026-11-16T08:07:24+01:00,58,"Record live EN/IT diary, private r3 restoration and per-path UI evidence",0,0,0
+e695d2e94cbd6bb9f46155ed87bc34a7a0237461,2026-11-16T09:19:48+01:00,59,"Close bilingual navigation, passage replay and reconciliation QA findings",2,1,4
+2191600bd7bd014441524b851c00ed7a85baad43,2026-11-16T09:38:47+01:00,60,Make both homepage diary actions native document navigations,1,0,0
+b30faf30f905d689ad851c4e16ad491b99c187ed,2026-11-16T09:51:01+01:00,61,Record offline replay and verified bilingual diary deployment,0,0,0
+39d60174cbd586e82c4f75f0c2f63bb3da7b6459,2026-11-16T14:47:29+01:00,62,Recover Google table passage boundaries with offline regression evidence,1,1,1
+e3fe03df6d7b59b18c86093d2751392ce9a0dab4,2026-11-16T15:03:22+01:00,63,Record verified Google recovery diary delivery and r3 preservation,0,0,0
+3efc838cf7ee53cc35053d7ab42353bf11ba5e35,2026-11-16T15:47:33+01:00,64,Triage 120 held scopes and fix passive CAPTCHA and short-selector failures,2,2,5
+03c149a9b86fcc67e5243849ff0104587311a089,2026-11-16T16:01:18+01:00,65,Record real target-host capacity diagnostic and reconcile EN/IT diary,0,0,0
+b3ecff2744d7ed5f03de6af99b8eee6bce4eb901,2026-11-16T16:24:50+01:00,66,Record verified held-case diary publication and r3 preservation,0,0,0
+4cd2b48ba28f9098a218d830aa417ff4b62f5e33,2026-11-20T08:59:33+01:00,67,"Publish the Policy Briefing, November research update and press coverage",0,3,13
+4514b124cf524fb69e95317cc471dec3c6d88bce,2026-11-20T13:52:03+01:00,68,Publish 20 November Policy Briefing press assets in English and Italian,0,1,0
+b48da81d6dd3c35d697075b8b89b42de8faedc4d,2026-11-20T14:41:02+01:00,69,Fix mobile press-kit language links and clarify Briefing guidance,1,2,0
+486e088ac46bfc2d7c1d5a0b9b65e01849e475f6,2026-11-20T15:08:51+01:00,70,Record the verified public press-kit deployment,0,0,0
+110c8a95b11a6e5b83d002f15f8f2b59e75fe01f,2026-11-20T18:23:41+01:00,71,Use a consistent homepage language and a compact mobile research notice,1,4,1
+f3b2ca91ec37020ce7940c6291ac30db9f1d7d16,2026-11-20T19:25:28+01:00,72,"Report evidence, score movement and KPI coverage separately",1,3,2
+9c15c15c24f8d56d606be3712cf6ae6393c21f17,2026-11-20T20:19:36+01:00,73,Show clause audiences and share exact public comparisons from Briefing,0,3,2
+ede9c0b02434bee76046afaf49dbee3e987d2c31,2026-11-20T20:25:32+01:00,74,Pin Briefing version numbers and wait for interactive filters,2,1,0
+7b387c41d1f3daa0e50b2b0b77403ff2b665c798,2026-11-20T20:42:14+01:00,75,Preserve the scope of Wise personal US terms in the source inventory,1,0,0
+c7deedbc1d926eb54845c2ffeca0e42efab2b6aa,2026-11-21T17:28:46+01:00,76,"Follow safe HTTP2 redirects, bound DNS and retain 133 remote outcomes",2,1,8
+8244c53eebc5055021d3ed250fd49fb56d8ddcd1,2026-11-22T05:36:54+01:00,77,Fix renderer admission and recovery; reconcile bilingual UI and iOS developer preview,3,15,39
+c96b4f08fc93e6a35acb1acda30122f894f53a39,2026-11-22T06:17:52+01:00,78,Link verified iOS developer assets and record bounded audit delivery,0,1,0
+7bee80a5a8f4aaa349534ea4e5d89a4b51d0b4f4,2026-11-22T09:21:03+01:00,79,Qualify held129 evidence and selective rendering without widening source scope,0,2,19
+afa8d726aba25c0126d05be5862e9950d950ff91,2026-11-22T14:02:30+01:00,82,PolicyWatcher 5.6.0: chatbot source monitoring and bilingual changelog,1,6,1
+4fc6eada45ffd59f3f52fd981a2320ca077a85a5,2026-11-23T23:42:00+01:00,88,Fix mixed English and Italian in PolicyWatcher Admin,1,2,2
+325fda57de617863dfc4e62a8b8f9a1bad9b39a7,2026-11-24T05:08:59+01:00,89,Launch Live Dev Diary and publish Episode 001,0,1,3
+eacd8fc422ac06e3cb4e03bff2657591c70cc8a8,2026-11-24T05:34:14+01:00,90,Make Live Dev Diary Episode 001 a public interface tour,0,1,1
+14135858a4efad975e46d32f94906c355e9c4628,2026-11-25T19:45:04+01:00,91,Document the three-framework governance hub,0,0,0
+f1621cceab84f471fc2c1a6537766d9ad0bddfe9,2026-12-01T15:54:10+01:00,94,Add the Engine 6 Preview video and chapters,0,0,0
+2697f1641dd53c77a44bbddf9a9a2296e435f79d,2026-12-05T18:08:18+01:00,102,"Address repository governance, onboarding and CI assessment",0,2,0
+9f2a7d941e422d74f35b78dac8b5b9aa080d75bf,2026-12-05T18:19:28+01:00,112,Resolve remaining dependency alerts and verify Expo router compatibility,2,1,1
+8e0fec5fde79687227d69c095e872c16b40114e0,2026-12-05T18:24:49+01:00,113,Make GitHub recognise the existing CC BY 4.0 licence,0,0,0
+a5837744940d46f948298e6c1a1bf08db9dbee9c,2026-12-05T21:51:16+01:00,114,Resolve PostgreSQL credential and Sonar critical findings,6,1,0
+6366a168b9287ed7b9b7c7dee8157b8bb4cf3331,2026-12-05T22:07:42+01:00,115,Cover the bilingual route inventory in the Sonar report,1,1,1
+b12f818fc3398519b949251e10a743dd7f02819b,2026-12-05T22:18:45+01:00,116,Resolve the four additional Sonar findings in test fixtures,2,2,0
+817211bb8eee69567e276b64a603f022b5cc9581,2026-12-05T22:32:52+01:00,117,Redesign the GitHub front page around readers and evidence,0,0,0
+04be0a68db00347b2374ef356fff175ec4fac11f,2026-12-06T07:04:14+01:00,118,Show the live SonarQube Quality Gate on the repository front page,0,0,0
+aee3b548167b1b6fecbaaac8b114dd34cf0cea5c,2026-12-06T07:15:32+01:00,119,Restore project badges and show the next attainable milestones,1,0,0
+8448bd2ac30b2809c3b96db279ff4bbe8d191bf6,2026-12-06T08:33:25+01:00,120,Publish targeted main coverage to Codecov with GitHub OIDC,0,0,0
+d7cd67788ecd9cbb7cf01ae064254b5ccb8e25e9,2026-12-06T08:41:36+01:00,121,Document OpenSSF controls and verify repeatable extension release archives,0,0,0
+0b3c377ffe90b2b27d3379da85f0b1f0a8368933,2026-12-06T08:53:57+01:00,122,Make verified controls available to OpenSSF project automation,0,0,0
+63e4932fdc51b51a49bde2d4135f05de1d30fc0d,2026-12-06T10:39:39+01:00,123,Close the evidence gaps for OSPS Baseline Level 1,0,0,0
+ba87328b2ba77b3784b53298803a036fe51fccbb,2026-12-06T13:13:37+01:00,124,Document and attest verified OpenSSF Silver criteria,0,0,0
+b3107dfe266168d4df084d356517030c03802b96,2026-12-06T13:59:17+01:00,125,Address the eleven outstanding mandatory OpenSSF Silver criteria,0,2,2

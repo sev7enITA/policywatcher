@@ -7,6 +7,12 @@ on:
   pull_request:
     paths:
       - browser-extension/**
+      - renderer/**
+      - vps-agent/**
+      - scripts/test-runtime-coverage.mjs
+      - scripts/apple_native.py
+      - scripts/test_apple_native.py
+      - scripts/*safari*
       - mobile/**
       - shared/**
       - scripts/*extension*
@@ -39,7 +45,16 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix mobile/android-companion
       - run: npm run typecheck --prefix mobile/android-companion
-      - run: npm test --prefix mobile/android-companion
+      - name: Test companion and enforce statement coverage
+        run: npm run test:coverage --prefix mobile/android-companion
+      - run: node --test mobile/android-companion/tests/router-query-compat.test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: companion-coverage-${{ matrix.os }}
+          path: mobile/android-companion/coverage/coverage-summary.json
+          if-no-files-found: error
+          retention-days: 14
       - run: node --test mobile/android-companion/tests/nativeBuildFlags.test.cjs
       - name: Verify the Android fingerprint with the locked matcher
         if: runner.os == 'Linux'
@@ -51,9 +66,25 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: mobile/android-companion
         run: npx --no-install expo export --platform android --output-dir "$RUNNER_TEMP/companion-android"
+      - name: Verify native Safari handler and supported Swift arguments
+        if: runner.os == 'macOS'
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_apple_native.py'
+          python3 scripts/apple_native.py test --scratch-path "$RUNNER_TEMP/safari-handler" --enable-code-coverage
       - run: npm run extension:validate
       - run: npx --no-install playwright install chromium
+      - name: Measure browser extension, renderer and VPS agent statements
+        if: runner.os == 'Linux'
+        run: npm run test:coverage:runtimes
+      - name: Upload JavaScript runtime coverage
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: extension-and-service-coverage
+          path: coverage/runtimes/coverage-summary.json
+          if-no-files-found: error
       - run: npm run extension:smoke
+        if: runner.os == 'macOS'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

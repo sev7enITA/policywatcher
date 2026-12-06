@@ -7,6 +7,7 @@ import os
 import plistlib
 import re
 import shutil
+import shlex
 import subprocess
 import sys
 import zipfile
@@ -95,13 +96,29 @@ def main():
     project.write_text(text)
     app = project_root / 'PolicyWatcher'
     extension = project_root / 'PolicyWatcher Extension'
+    # The Apple template expands the current user and local calendar date in
+    # these generated comments, which otherwise changes the archived source.
+    for delegate_name in ['AppDelegate.swift', 'SceneDelegate.swift']:
+        delegate = app / delegate_name
+        lines = delegate.read_text().splitlines(keepends=True)
+        for index, line in enumerate(lines[:8]):
+            if line.startswith('//  Created by '):
+                lines[index] = '//  Generated for PolicyWatcher.\n'
+                break
+        delegate.write_text(''.join(lines))
     shutil.copyfile(ROOT / 'browser-extension/apple/native/ViewController.swift', app / 'ViewController.swift')
     shutil.copyfile(ROOT / 'browser-extension/apple/native/SafariWebExtensionHandler.swift', extension / 'SafariWebExtensionHandler.swift')
     shutil.copyfile(ROOT / 'browser-extension/apple/container/Main.html', app / 'Resources/Base.lproj/Main.html')
     shutil.copyfile(ROOT / 'browser-extension/apple/container/Style.css', app / 'Resources/Style.css')
     # Use the existing official square mark, never a generated placeholder or third-party icon.
-    run(['/usr/bin/sips', '-s', 'format', 'png', str(ROOT / 'public/press-kit/policywatcher-logo-square-1024.jpg'),
-         '--out', str(app / 'Assets.xcassets/AppIcon.appiconset/universal-icon-1024@1x.png')], logs / 'app-icon.log')
+    logo = ROOT / 'public/press-kit/policywatcher-logo-square-1024.jpg'
+    if not logo.is_file():
+        raise RuntimeError('Missing official square logo for the Safari container.')
+    icon = app / 'Assets.xcassets/AppIcon.appiconset/universal-icon-1024@1x.png'
+    icon.unlink(missing_ok=True)
+    run(['/usr/bin/sips', '-s', 'format', 'png', str(logo), '--out', str(icon)], logs / 'app-icon.log')
+    if not icon.is_file():
+        raise RuntimeError('The Safari app icon was not generated.')
     shutil.copyfile(ROOT / 'browser-extension/icons/icon-128.png', app / 'Resources/Icon.png')
     resources = extension / 'Resources'
     actual = sorted(str(f.relative_to(resources)) for f in resources.rglob('*') if f.is_file())
@@ -111,24 +128,54 @@ def main():
         if digest(resources / name) != digest(ROOT / 'browser-extension' / name):
             raise RuntimeError('Generated Safari runtime differs from reviewed shared source.')
     builds = {}
-    base = ['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
-            '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO']
-    for variable, setting in [('CFLAGS', 'OTHER_CFLAGS'), ('CXXFLAGS', 'OTHER_CPLUSPLUSFLAGS'),
-                              ('SWIFTFLAGS', 'OTHER_SWIFT_FLAGS'), ('LDFLAGS', 'OTHER_LDFLAGS')]:
-        if os.environ.get(variable):
-            base.append(f'{setting}=$(inherited) {os.environ[variable]}')
-    for setting in ('CC', 'CXX', 'LD'):
-        if os.environ.get(setting):
-            base.append(f'{setting}={os.environ[setting]}')
+    def xcode_release(derived, arguments, log):
+        # Resolve linker object references during dSYM generation from Xcode's
+        # project working directory. The symlink exists only for this invocation.
+        object_reference = project_root / derived.name
+        object_reference.symlink_to(os.path.relpath(derived, project_root), target_is_directory=True)
+        try:
+            flags = {
+                'CFLAGS': ('OTHER_CFLAGS', []),
+                'CXXFLAGS': ('OTHER_CPLUSPLUSFLAGS', []),
+                'SWIFTFLAGS': ('OTHER_SWIFT_FLAGS', [
+                    '-file-compilation-dir', '.',
+                    '-debug-prefix-map', '$(PROJECT_DIR)=.',
+                    '-debug-prefix-map', f'$(PW_PACKAGE_ROOT)/{derived.name}/Build=../../{derived.name}/Build',
+                ]),
+                'LDFLAGS': ('OTHER_LDFLAGS', ['-Xlinker', '-oso_prefix', '-Xlinker', '$(PW_PACKAGE_ROOT)/']),
+            }
+            settings = []
+            for variable, setting in [('CC', 'CC'), ('CXX', 'CPLUSPLUS'), ('SWIFT_EXEC', 'SWIFT_EXEC'),
+                                      ('LD', 'LD'), ('LDPLUSPLUS', 'LDPLUSPLUS')]:
+                if os.environ.get(variable):
+                    settings.append(f'{setting}={os.environ[variable]}')
+            for variable, (setting, defaults) in flags.items():
+                value = ' '.join(filter(None, [shlex.join(defaults), os.environ.get(variable)]))
+                if value:
+                    settings.append(f'{setting}=$(inherited) {value}')
+            run(['xcodebuild', '-project', str(project_root / 'PolicyWatcher.xcodeproj'), '-scheme', 'PolicyWatcher',
+                 '-configuration', 'Release', '-jobs', '2', 'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO',
+                 # Xcode canonicalizes /private/tmp to /tmp. Resolve paths with
+                 # its macros so compiler flags use exactly the same spelling.
+                 'PW_PACKAGE_RELATIVE=$(PROJECT_DIR)/../..', 'PW_PACKAGE_ROOT=$(PW_PACKAGE_RELATIVE:standardizepath)',
+                 # Both targets are executables. Keep the per-architecture Swift
+                 # module for compilation and dSYM generation; no public library
+                 # module needs copying into the build products.
+                 'PER_ARCH_MODULE_FILE_DIR=$(PROJECT_DIR:relativeto=$(PER_ARCH_OBJECT_FILE_DIR))',
+                 'SWIFT_INSTALL_MODULE=NO', 'DEPLOYMENT_POSTPROCESSING=YES',
+                 *settings, '-derivedDataPath', str(derived), *arguments], log)
+        finally:
+            object_reference.unlink()
+
     if args.build in ['simulator', 'all']:
         derived = output / 'derived-simulator'
-        run(base + ['-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator',
-                    '-derivedDataPath', str(derived), 'build'], logs / 'build-simulator.log')
+        xcode_release(derived, ['-sdk', 'iphonesimulator', '-destination', 'generic/platform=iOS Simulator', 'build'],
+                      logs / 'build-simulator.log')
         builds['simulator'] = {'status': 'built_unsigned', 'app': str((derived / 'Build/Products/Release-iphonesimulator/PolicyWatcher.app').relative_to(output))}
     if args.build in ['device', 'all']:
         archive = output / 'PolicyWatcher-Safari-0.1.0-build1-unsigned.xcarchive'
-        run(base + ['-sdk', 'iphoneos', '-destination', 'generic/platform=iOS', '-archivePath', str(archive),
-                    '-derivedDataPath', str(output / 'derived-device'), 'archive'], logs / 'archive-device.log')
+        xcode_release(output / 'derived-device', ['-sdk', 'iphoneos', '-destination', 'generic/platform=iOS',
+                      '-archivePath', str(archive), 'archive'], logs / 'archive-device.log')
         builds['device'] = {'status': 'archived_unsigned_not_installable', 'archive': archive.name}
     bundle_checks = []
     for flavor, bundle in [
@@ -157,7 +204,8 @@ def main():
         bundle_checks.append({'target': flavor, 'appMinimumOS': app_info['MinimumOSVersion'],
                               'extensionMinimumOS': ext_info['MinimumOSVersion'], 'architectures': architectures,
                               'runtimeHashesMatched': len(RUNTIME), 'noDocumentationOrSigningMaterial': True,
-                              'executableSha256': digest(bundle / app_info['CFBundleExecutable'])})
+                              'executableSha256': digest(bundle / app_info['CFBundleExecutable']),
+                              'extensionExecutableSha256': digest(embedded / ext_info['CFBundleExecutable'])})
     source_zip = output / 'PolicyWatcher-Safari-iOS-0.1.0-build1-source.zip'
     sources = [(name, ROOT / name) for name in ('LICENSE', 'NOTICE')]
     sources.extend((path.relative_to(output).as_posix(), path)

@@ -89,7 +89,7 @@ The Quality Gate evaluates new code on `main`. These badges describe the overall
 
 | Target | Next step for PolicyWatcher |
 | --- | --- |
-| [OpenSSF Best Practices Silver](https://www.bestpractices.dev/en/projects/13465/silver) | Submit the documented governance and test evidence. Verify project-wide statement coverage and release signatures. |
+| [OpenSSF Best Practices Silver](https://www.bestpractices.dev/en/projects/13465/silver) | The [stable v5.6.0 distribution](https://github.com/sev7enITA/policywatcher/releases/tag/v5.6.0) includes independently verifiable signatures. Track the remaining governance, build and test requirements in the [Silver evidence register](docs/openssf-silver-required.md). |
 | [OpenSSF Best Practices Gold](https://www.bestpractices.dev/en/projects/13465/gold) | Record independent contributions and reviews. Extend the repeatable extension build check to other release channels. |
 
 ## Roadmap

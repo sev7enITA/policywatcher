@@ -15,6 +15,7 @@
 
 import { createHmac, timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyPassword } from './passwordVerifier.mjs';
 
 /** Role type for admin dashboard users. */
 export type AdminRole = 'admin' | 'auditor';
@@ -169,7 +170,7 @@ export function verifySessionToken(token: string | null | undefined): SessionRes
  * @param password - Provided password.
  * @returns The role if valid, or null.
  */
-export function validateCredentials(username: string, password: string): AdminRole | null {
+export async function validateCredentials(username: string, password: string): Promise<AdminRole | null> {
   const requireExplicitUsernames = process.env.NODE_ENV === 'production';
   const adminUser = normalizeConfiguredSecret(process.env.ADMIN_USER) || (requireExplicitUsernames ? null : 'admin');
   const adminPass = process.env.ADMIN_PASSWORD;
@@ -177,8 +178,14 @@ export function validateCredentials(username: string, password: string): AdminRo
   const auditorPass = process.env.AUDITOR_PASSWORD;
   const providedUser = username.trim();
 
-  if (adminUser && providedUser === adminUser && matchesConfiguredValue(password, adminPass)) return 'admin';
-  if (auditorUser && providedUser === auditorUser && matchesConfiguredValue(password, auditorPass)) return 'auditor';
+  if (adminUser && providedUser === adminUser) {
+    const hash = process.env.ADMIN_PASSWORD_HASH;
+    if (hash ? await verifyPassword(password, hash) : matchesConfiguredValue(password, adminPass)) return 'admin';
+  }
+  if (auditorUser && providedUser === auditorUser) {
+    const hash = process.env.AUDITOR_PASSWORD_HASH;
+    if (hash ? await verifyPassword(password, hash) : matchesConfiguredValue(password, auditorPass)) return 'auditor';
+  }
 
   return null;
 }

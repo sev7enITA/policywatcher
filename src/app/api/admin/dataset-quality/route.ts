@@ -14,6 +14,7 @@ import { createHash } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import {
   SUBSCRIBER_FREQUENCIES,
   SUBSCRIBER_INDUSTRIES,
@@ -1180,39 +1181,38 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    const body = await request.json() as {
-      issueKey?: unknown;
-      status?: unknown;
-      reason?: unknown;
-      issue?: Partial<DatasetIssue>;
-    };
-
-    const issueKey = cleanText(body.issueKey, 64);
-    const status = body.status;
-    if (!issueKey || !/^[a-f0-9]{16,64}$/i.test(issueKey) || !isIssueReviewStatus(status)) {
+    const parsed = await readBoundedJsonObject(request, 32 * 1024);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: 'Invalid issue review payload.' }, {
+        status: parsed.reason === 'body_too_large' ? 413 : 400,
+      });
+    }
+    const { issueKey, status, issue = {} } = parsed.value;
+    if (typeof issueKey !== 'string' || !/^[a-f0-9]{16,64}$/i.test(issueKey) ||
+        !isIssueReviewStatus(status) || !issue || typeof issue !== 'object' || Array.isArray(issue)) {
       return NextResponse.json({ error: 'Invalid issue review payload.' }, { status: 400 });
     }
 
-    const reason = cleanText(body.reason, 500);
+    const reason = cleanText(parsed.value.reason, 500);
     if (status === 'ignored' && !reason) {
       return NextResponse.json({ error: 'Ignoring an issue requires a reason.' }, { status: 400 });
     }
 
-    const issue = body.issue || {};
+    const fields = issue as Record<string, unknown>;
     const existing = await db.datasetQaIssueReview.findUnique({
       where: { issueKey },
     });
 
     const issueSnapshot = {
-      severity: cleanText(issue.severity, 24) || 'info',
-      area: cleanText(issue.area, 120) || 'Dataset QA',
-      entityType: cleanText(issue.entityType, 40) || 'system',
-      entityId: cleanText(issue.entityId, 120),
-      companyName: cleanText(issue.companyName, 160),
-      policyName: cleanText(issue.policyName, 160),
-      label: cleanText(issue.label, 240) || 'Dataset QA issue',
-      detail: cleanText(issue.detail, 1000) || 'No detail provided.',
-      action: cleanText(issue.action, 1000) || 'Review the affected record.',
+      severity: cleanText(fields.severity, 24) || 'info',
+      area: cleanText(fields.area, 120) || 'Dataset QA',
+      entityType: cleanText(fields.entityType, 40) || 'system',
+      entityId: cleanText(fields.entityId, 120),
+      companyName: cleanText(fields.companyName, 160),
+      policyName: cleanText(fields.policyName, 160),
+      label: cleanText(fields.label, 240) || 'Dataset QA issue',
+      detail: cleanText(fields.detail, 1000) || 'No detail provided.',
+      action: cleanText(fields.action, 1000) || 'Review the affected record.',
     };
 
     const reviewed = await db.datasetQaIssueReview.upsert({

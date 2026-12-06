@@ -1,0 +1,23 @@
+# CMake 3.22 whole-project try_compile calls do not forward parent cache
+# entries. Keep the NDK and compiler choices in this configure process so that
+# its nested compiler checks run with the same drivers.
+if(ANDROID_NDK)
+  set(ENV{POLICYWATCHER_NESTED_NDK} "${ANDROID_NDK}")
+  set(ENV{POLICYWATCHER_NESTED_CC} "${POLICYWATCHER_CC}")
+  set(ENV{POLICYWATCHER_NESTED_CXX} "${POLICYWATCHER_CXX}")
+endif()
+include("$ENV{POLICYWATCHER_NESTED_NDK}/build/cmake/android.toolchain.cmake")
+foreach(language IN ITEMS C CXX)
+  if(language STREQUAL "C")
+    set(driver "$ENV{POLICYWATCHER_NESTED_CC}")
+  else()
+    set(driver "$ENV{POLICYWATCHER_NESTED_CXX}")
+  endif()
+  if(driver)
+    if(NOT EXISTS "${driver}")
+      separate_arguments(driver NATIVE_COMMAND "${driver}")
+    endif()
+    set(CMAKE_${language}_COMPILER "${driver}")
+  endif()
+endforeach()
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES ANDROID_NDK POLICYWATCHER_CC POLICYWATCHER_CXX)

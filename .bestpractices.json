@@ -111,8 +111,8 @@
   "crypto_certificate_verification_justification": "The HTTPS scraper sets hostname and certificate validation, Playwright keeps HTTPS errors enabled for the browser context including subresources, and the Node clients retain TLS verification defaults. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver.md#crypto_certificate_verification",
   "crypto_verification_private_status": "Met",
   "crypto_verification_private_justification": "The default HTTPS clients validate the server certificate during the handshake. A local Node 22 check against an untrusted certificate with a dummy Authorization header produced a certificate error and zero HTTP requests at the server. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver.md#crypto_verification_private",
-  "signed_releases_status": "Unmet",
-  "signed_releases_justification": "Stable v5.5.0 distributes a ZIP and SHA-256 digest. The assets have no release signature and the tag is unsigned. Implement artifact signing with separate signing-key custody and publish independent user verification instructions. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver.md#signed_releases",
+  "signed_releases_status": "Met",
+  "signed_releases_justification": "Stable v5.6.0 distributes six signed software ZIPs with a Sigstore bundle and verification instructions. All public downloads were verified against the signing workflow and source commit. Ephemeral signing runs separately from distribution. https://github.com/sev7enITA/policywatcher/releases/tag/v5.6.0",
   "version_tags_signed_status": "Unmet",
   "version_tags_signed_justification": "GitHub returned verified=false and reason=unsigned for the annotated v5.5.0 tag. Establish verifiable signing for important future release tags. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver.md#version_tags_signed",
   "hardening_status": "Met",
@@ -122,5 +122,7 @@
   "documentation_roadmap_status": "Met",
   "documentation_roadmap_justification": "The year-ahead roadmap covers 6 December 2026 through 31 December 2027, with existing priorities, exclusions and decision gates. https://github.com/sev7enITA/policywatcher/blob/main/docs/product-roadmap.md",
   "installation_standard_variables_status": "Met",
-  "installation_standard_variables_justification": "The POSIX installer honors DESTDIR and prefix for both services. A staged installation verified twelve byte-identical source files under a custom root. Web, browser and mobile use host- or platform-selected locations. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver-required.md"
+  "installation_standard_variables_justification": "The POSIX installer honors DESTDIR and prefix for both services. A staged installation verified twelve byte-identical source files under a custom root. Web, browser and mobile use host- or platform-selected locations. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver-required.md",
+  "build_standard_variables_status": "Met",
+  "build_standard_variables_justification": "Android Gradle built the app with caller-selected compiler drivers and a linker marker verified in its ELF. C and C++ probes passed for all four Android ABIs. Xcode built the Safari simulator and archived the device app with the selected Swift toolchain and linker flags. https://github.com/sev7enITA/policywatcher/blob/main/docs/reports/openssf-native-toolchains-2026-12-06.md"
 }

@@ -73,7 +73,7 @@ APP_URL=https://staging.policywatcher.online
 NEXT_PUBLIC_APP_URL=https://staging.policywatcher.online
 DATABASE_URL=file:/home/u847874844/domains/staging.policywatcher.online/policywatcher-staging-data/staging.db
 ADMIN_USER=<staging-only username>
-ADMIN_PASSWORD=<staging-only password of at least 16 characters>
+ADMIN_PASSWORD_HASH=<verifier generated for this staging account>
 API_SECRET=<staging-only random value of at least 32 characters>
 ADMIN_SESSION_HMAC_SECRET=<staging-only admin-session random value of at least 32 characters>
 INVESTOR_SESSION_HMAC_SECRET=<different staging-only investor-session random value of at least 32 characters>
@@ -219,3 +219,5 @@ A saved schedule is not a completed execution: retain the launcher receipt and s
 Dataset QA uses successful live check logs within 30 hours; archive-only and review-held
 observations do not refresh that measure. Administrative KPI and regional completeness
 must not be promoted into an accuracy percentage.
+
+For the web account verifier and migration from the legacy plaintext setting, use the [security policy](../SECURITY.md#named-account-password-verifiers). The smoke client receives its own login secret.

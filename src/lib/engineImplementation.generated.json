@@ -7,11 +7,11 @@
     ],
     [
       "package-lock.json",
-      "0de0cf931a9750ab7e6374dae13a17eba72d7ad1e726c7e9f2f9163e937a15da"
+      "19adf1c2ab2d7b44ec860742f858cdf03c1e1eb820d9d9028792ab76cb8b225f"
     ],
     [
       "package.json",
-      "f7f2397985924101ebc9a535c415d0e0128e5b4f498823bf17ed4b6b89f2fa43"
+      "f8db8042e01d4d69c3af9a6a8207a06eba5a213bdfcd2fd9b5fc3e06d7c522c7"
     ],
     [
       "prisma/migrations/20260706213500_init/migration.sql",
@@ -151,7 +151,7 @@
     ],
     [
       "scripts/engine-implementation-manifest.mjs",
-      "dcd493a64d97c640e8a3ab20a06fcb5964b6acd6002ce4cd722b03635618310c"
+      "414024268d7c662a2f6805faa81f0a4dddc143af7f5e2ea35095d461fad64794"
     ],
     [
       "scripts/engine-worker.ts",
@@ -163,7 +163,7 @@
     ],
     [
       "scripts/hostinger-environment-gate.mjs",
-      "6023805b18d442be56464550295bc79da58374a387d1c92b65f2eefcfccc6000"
+      "324db11058657712c8ab11191618b2a7b54fb9d6bde9933478592c2a1cd59ed1"
     ],
     [
       "scripts/hostinger-init-db.mjs",
@@ -231,7 +231,7 @@
     ],
     [
       "src/lib/adminAuth.ts",
-      "92b9f6ba52ff48e8bc43ef6db432d4a519e93e6cb94bdad68b71f73e9f8508df"
+      "4ca1ec6714558ad030ece4fe4221f713543b847fcb3830428c8a1adb6109fd1b"
     ],
     [
       "src/lib/adminMutationBoundary.ts",
@@ -394,6 +394,10 @@
       "febd17d3f7a29ae115a68c32879363f16f22ab744e44945cf451411244c74bb7"
     ],
     [
+      "src/lib/passwordVerifier.mjs",
+      "3a8435f70cf3f3e18441dd0cfe42e9ea6858d21897e0c1cd2b60c2c06080493c"
+    ],
+    [
       "src/lib/pdfPolicy.ts",
       "8e7547a94f0a447be6797dc8b37dd0a532de5cbb64050ceb48bc7b13552a791b"
     ],
@@ -494,5 +498,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "5d0706a131a0cc3d646406273b5f9ae82f4b886063f26a865369c9494eba0d41"
+  "hash": "bfe2086c794daa2d1020be220ade65a7199803935d65ce9cd73a2cf938ab7bda"
 }

@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const role = validateCredentials(username, password);
+    const role = await validateCredentials(username, password);
     if (!role) {
       // Intentional delay on failed login to slow down brute force attempts
       await new Promise(resolve => setTimeout(resolve, 1000));

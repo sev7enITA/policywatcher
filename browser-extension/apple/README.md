@@ -21,7 +21,7 @@ Outputs include a source-project ZIP, simulator `.app`, unsigned device `.xcarch
 The containing app was installed/launched in a dedicated iPhone Duo simulator (iOS27.1). A screenshot verifies initial English onboarding rendering, not Safari extension behavior. The installed runtime supports no iPad device type. The four native-handler XCTest cases run on macOS and check that JSON dictionaries/strings/arrays are not read or echoed. Six worker tests run actual packaged JavaScript against stub browser/fetch APIs. These are deliberately separate from real Safari enablement, injection or live query evidence.
 
 ```sh
-swift test --package-path browser-extension/apple --scratch-path /absolute/new/swift-build
+python3 scripts/apple_native.py test --scratch-path /absolute/new/swift-build
 node scripts/test-safari-runtime-contract.mjs --runtime-dir '/path/to/PolicyWatcher Extension.appex'
 python3 scripts/validate-safari-submission-kit.py
 python3 scripts/smoke-safari-ios-simulator.py --app '/path/to/PolicyWatcher.app' --output /absolute/new/evidence
@@ -58,3 +58,9 @@ There is no paid-service setup, account creation, permission change, signing-key
 Il progetto locale iOS permette di preparare e compilare l'estensione Safari per iPhone e iPad. Il contenitore è **0.1.0 (1)** e usa senza modifiche il runtime **3.8.3.3**. Progetto sorgente, build per simulatore e archivio device **senza firma** non equivalgono a disponibilità su App Store. Restano necessari collaudo funzionale Safari e su dispositivo, scelta del team del publisher, provisioning/firma, App Privacy e revisione Apple. Il comando non carica né pubblica nulla e non cambia il motore online.
 
 The packager accepts CFLAGS, CXXFLAGS, SWIFTFLAGS and LDFLAGS in the environment and preserves inherited Xcode settings. CC, CXX and LD may select compatible tools. Inspect the simulator or device build log to see the actual invocations. The generated source ZIP uses stable target IDs and normalized entry metadata.
+
+## Compiler and linker overrides
+
+The Xcode packager forwards compiler selections from `CC`, `CXX` and `SWIFT_EXEC` and linker driver selections from `LD` and `LDPLUSPLUS`. Supply compiler and linker drivers compatible with the selected Xcode SDK. Xcode's Swift driver expects a Swift toolchain executable named `swiftc`. The app and extension contain Swift sources. `CFLAGS`, `CXXFLAGS`, `SWIFTFLAGS` and `LDFLAGS` extend the inherited target flags.
+
+For the macOS handler package, run `python3 scripts/apple_native.py build` or `test`. The wrapper passes `SWIFTFLAGS` and `LDFLAGS` to SwiftPM and selects its native backend when `SWIFT_EXEC` is requested. Use `--scratch-path DIRECTORY` for a dedicated build directory, `--verbose` for compiler invocations and `--enable-code-coverage` with `test` for a coverage report. The simulator smoke test uses the same flag conventions for its local OCR helper.

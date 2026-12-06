@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
+import { pbkdf2Sync, randomBytes } from 'node:crypto';
 import {
   COOKIE_NAME,
   clearSessionCookie,
@@ -89,38 +90,66 @@ describe('adminAuth', () => {
     expect(createSessionToken('admin')).toBeNull();
   });
 
-  it('validates admin and auditor credentials from environment variables', () => {
+  it('validates admin and auditor credentials from environment variables', async () => {
     vi.stubEnv('ADMIN_USER', 'root');
     vi.stubEnv('ADMIN_PASSWORD', 'root-pass');
     vi.stubEnv('AUDITOR_USER', 'reviewer');
     vi.stubEnv('AUDITOR_PASSWORD', 'review-pass');
 
-    expect(validateCredentials('root', 'root-pass')).toBe('admin');
-    expect(validateCredentials('reviewer', 'review-pass')).toBe('auditor');
-    expect(validateCredentials('root', 'wrong')).toBeNull();
-    expect(validateCredentials('missing', 'root-pass')).toBeNull();
+    expect(await validateCredentials('root', 'root-pass')).toBe('admin');
+    expect(await validateCredentials('reviewer', 'review-pass')).toBe('auditor');
+    expect(await validateCredentials('root', 'wrong')).toBeNull();
+    expect(await validateCredentials('missing', 'root-pass')).toBeNull();
   });
 
-  it('does not accept default usernames in production when usernames are not configured', () => {
+  it('checks independent salted verifiers for both roles and preserves password whitespace', async () => {
+    const password = ' ' + randomBytes(18).toString('hex') + ' ';
+    function verifier() {
+      const salt = randomBytes(16);
+      const digest = pbkdf2Sync(password, salt, 600000, 32, 'sha256');
+      return ['pbkdf2-sha256', '600000', salt.toString('hex'), digest.toString('hex')].join(':');
+    }
+    const adminHash = verifier();
+    const auditorHash = verifier();
+    expect(adminHash).not.toBe(auditorHash);
+    vi.stubEnv('ADMIN_USER', 'root');
+    vi.stubEnv('AUDITOR_USER', 'reviewer');
+    vi.stubEnv('ADMIN_PASSWORD_HASH', adminHash);
+    vi.stubEnv('AUDITOR_PASSWORD_HASH', auditorHash);
+    expect(await validateCredentials('root', password)).toBe('admin');
+    expect(await validateCredentials('reviewer', password)).toBe('auditor');
+    expect(await validateCredentials('root', password.trim())).toBeNull();
+    expect(await validateCredentials('reviewer', adminHash)).toBeNull();
+  });
+
+  it('rejects a malformed verifier without falling back to the legacy credential', async () => {
+    const legacy = randomBytes(24).toString('hex');
+    vi.stubEnv('ADMIN_USER', 'root');
+    vi.stubEnv('ADMIN_PASSWORD', legacy);
+    vi.stubEnv('ADMIN_PASSWORD_HASH', 'unsupported-format');
+    expect(await validateCredentials('root', legacy)).toBeNull();
+  });
+
+  it('does not accept default usernames in production when usernames are not configured', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('ADMIN_USER', '');
     vi.stubEnv('ADMIN_PASSWORD', 'root-pass');
     vi.stubEnv('AUDITOR_USER', '');
     vi.stubEnv('AUDITOR_PASSWORD', 'review-pass');
 
-    expect(validateCredentials('admin', 'root-pass')).toBeNull();
-    expect(validateCredentials('auditor', 'review-pass')).toBeNull();
+    expect(await validateCredentials('admin', 'root-pass')).toBeNull();
+    expect(await validateCredentials('auditor', 'review-pass')).toBeNull();
   });
 
-  it('tolerates quoted or padded Hostinger environment values', () => {
+  it('tolerates quoted or padded Hostinger environment values', async () => {
     vi.stubEnv('ADMIN_USER', ' adm ');
     vi.stubEnv('ADMIN_PASSWORD', '"admin-pass" ');
     vi.stubEnv('AUDITOR_USER', "'auditor'");
     vi.stubEnv('AUDITOR_PASSWORD', ' auditor-pass\n');
 
-    expect(validateCredentials('adm ', 'admin-pass')).toBe('admin');
-    expect(validateCredentials('auditor', 'auditor-pass')).toBe('auditor');
-    expect(validateCredentials('adm', '"admin-pass"')).toBeNull();
+    expect(await validateCredentials('adm ', 'admin-pass')).toBe('admin');
+    expect(await validateCredentials('auditor', 'auditor-pass')).toBe('auditor');
+    expect(await validateCredentials('adm', '"admin-pass"')).toBeNull();
   });
 
   it('reads, sets, and clears the signed admin session cookie', () => {
