@@ -136,6 +136,20 @@ describe('dataset QA report', () => {
 });
 
 describe('dataset QA review decisions', () => {
+  it.each([
+    ['missing JSON object', 'null', 400],
+    ['oversized body', JSON.stringify({ reason: 'a'.repeat(32768) }), 413],
+    ['overlong issue key', JSON.stringify({ issueKey: 'b'.repeat(65), status: 'open' }), 400],
+    ['invalid issue details', JSON.stringify({ issueKey: 'c'.repeat(24), status: 'open', issue: [] }), 400],
+  ] as const)('rejects %s before accessing review storage', async (_label, payload, status) => {
+    store.session.mockReturnValue({ valid: true, role: 'admin' });
+    const response = await PATCH(new NextRequest(endpoint, { method: 'PATCH', body: payload }));
+    expect(response.status).toBe(status);
+    expect(store.findReview).not.toHaveBeenCalled();
+    expect(store.saveReview).not.toHaveBeenCalled();
+    expect(store.audit).not.toHaveBeenCalled();
+  });
+
   it('requires a reason to ignore a reported issue, then records the decision and the audit transition', async () => {
     const [issue] = (await report()).issues;
     store.session.mockReturnValue({ valid: true, role: 'admin' });
