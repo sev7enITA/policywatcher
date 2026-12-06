@@ -45,7 +45,7 @@ try {
   ))).flat();
   run(['--test', 'scripts/test-extension-worker.mjs', ...serviceTests], { NODE_V8_COVERAGE: raw });
   run(['scripts/extension-browser-smoke.mjs'], {
-    POLICYWATCHER_POPUP_COVERAGE: join(raw, 'popup.json'), POLICYWATCHER_EVIDENCE_DIR: temp,
+    POLICYWATCHER_POPUP_COVERAGE: join(raw, 'popup.json'), POLICYWATCHER_EVIDENCE_DIR: process.env.POLICYWATCHER_EVIDENCE_DIR || temp,
   });
 
   for (const entry of await readdir(raw)) {

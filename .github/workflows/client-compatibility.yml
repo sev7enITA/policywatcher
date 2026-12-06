@@ -7,6 +7,9 @@ on:
   pull_request:
     paths:
       - browser-extension/**
+      - renderer/**
+      - vps-agent/**
+      - scripts/test-runtime-coverage.mjs
       - mobile/**
       - shared/**
       - scripts/*extension*
@@ -62,7 +65,18 @@ jobs:
         run: npx --no-install expo export --platform android --output-dir "$RUNNER_TEMP/companion-android"
       - run: npm run extension:validate
       - run: npx --no-install playwright install chromium
+      - name: Measure browser extension, renderer and VPS agent statements
+        if: runner.os == 'Linux'
+        run: npm run test:coverage:runtimes
+      - name: Upload JavaScript runtime coverage
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: extension-and-service-coverage
+          path: coverage/runtimes/coverage-summary.json
+          if-no-files-found: error
       - run: npm run extension:smoke
+        if: runner.os == 'macOS'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
