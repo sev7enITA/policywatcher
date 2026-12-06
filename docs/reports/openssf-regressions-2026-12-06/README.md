@@ -2,7 +2,7 @@
 
 PolicyWatcher reviewed its public main history from 6 June 2026 UTC through [the 6 December snapshot](https://github.com/sev7enITA/policywatcher/commit/b3107dfe266168d4df084d356517030c03802b96). The first public commit in that window was on 25 June. The [OpenSSF Silver criterion](https://www.bestpractices.dev/en/criteria/1#regression_tests_added50) counts bugs fixed during the window and asks whether the project added automated regression tests for at least half.
 
-**109 distinct corrected behaviors recorded, 67 linked to regression checks added with the fix, two covered in this follow-up, and 40 awaiting a defensible link.** This gives 69/109 (63.3%) among catalogued behaviors after the two new tests land. The denominator for the whole project remains open. Keep the criterion pending while the mixed-release and archive reconciliation below is incomplete.
+**247 fixed behaviors individually catalogued, 127 with an added regression check (51.4%).** This includes the [historical release reconciliation](bundle-review.md) and its [138 additional rows](historical-bundles.csv). The official six-month threshold remains pending because several source reports still group or overlap possible fixes.
 
 ## Sources and counting rules
 
@@ -19,7 +19,7 @@ Linked historical checks point to the exact file and line in the integrating com
 | 1 | [7a99336](https://github.com/sev7enITA/policywatcher/commit/7a9933653d94cc98dff48cee2083c01619e2229c) | Onboarding mixed English and Italian titles | Open |
 | 2 | [7a99336](https://github.com/sev7enITA/policywatcher/commit/7a9933653d94cc98dff48cee2083c01619e2229c) | Onboarding showed an incorrect beta label | Open |
 | 3 | [4b5805e](https://github.com/sev7enITA/policywatcher/commit/4b5805e30d5d9e087d05cc2aacb8fb1927ef8776) | Changing command-palette visibility broke React hook ordering | Open |
-| 4 | [d9e65fc](https://github.com/sev7enITA/policywatcher/commit/d9e65fc41c212b7fd0bf22d78478e9f7939f6d0d) | The production typecheck picked up the development-only Vitest configuration | Open |
+| 4 | [d9e65fc](https://github.com/sev7enITA/policywatcher/commit/d9e65fc41c212b7fd0bf22d78478e9f7939f6d0d) | The production typecheck picked up the development-only Vitest configuration | [keeps test-runner configuration outside the production TypeScript program](https://github.com/sev7enITA/policywatcher/blob/329b54da961c0ad51e339178dcfbedc99e80cbfe/src/lib/__tests__/repositoryEntryPoints.test.ts#L6) |
 | 5 | [2dcf59c](https://github.com/sev7enITA/policywatcher/commit/2dcf59cebd2ba83c59c76133d52b3b0e520423d8) | The locked PostCSS dependency included a reported vulnerability | Open |
 | 6 | [4cf8770](https://github.com/sev7enITA/policywatcher/commit/4cf877021c6b8192c91e822606e57153e885f834) | The public dashboard toolbar was unstable | Open |
 | 7 | [7f5d274](https://github.com/sev7enITA/policywatcher/commit/7f5d27461d0891b19569e3c20cfbc8a08e80fc72) | Scorecard could not run with the assigned workflow permissions | Open |
@@ -37,7 +37,7 @@ Linked historical checks point to the exact file and line in the integrating com
 | 19 | [#3](https://github.com/sev7enITA/policywatcher/pull/3) | The dashboard scrolled horizontally on narrow screens | Open |
 | 20 | [#7](https://github.com/sev7enITA/policywatcher/pull/7) | Plain-text MioDottore mail mapped a greeting to the company | [recognizes MioDottore from a signature instead of treating the greeting as a company](https://github.com/sev7enITA/policywatcher/blob/817b251cb25422c1df5b14ceeb5a050aeb275048/src/lib/__tests__/policyInquiry.test.ts#L97) |
 | 21 | [#7](https://github.com/sev7enITA/policywatcher/pull/7) | Plain-text BlaBlaCar mail mapped a section heading to the company | [recognizes BlaBlaCar in a realistic plain-text copy without a leading brand or links](https://github.com/sev7enITA/policywatcher/blob/817b251cb25422c1df5b14ceeb5a050aeb275048/src/lib/__tests__/policyInquiry.test.ts#L89) |
-| 22 | [#7](https://github.com/sev7enITA/policywatcher/pull/7) | Extension store publication copy overstated the actual listing state | Open |
+| 22 | [#7](https://github.com/sev7enITA/policywatcher/pull/7) | Extension store publication copy overstated the actual listing state | [checks the published Chrome and Edge states, unavailable Safari and absent unconfigured store URLs](https://github.com/sev7enITA/policywatcher/blob/817b251cb25422c1df5b14ceeb5a050aeb275048/src/lib/__tests__/browserExtensionStores.test.ts#L10) |
 | 23 | [#7](https://github.com/sev7enITA/policywatcher/pull/7) | Notification intake required links that were missing from copied email | [supports a plain-text notice without links and explicit company/category confirmation](https://github.com/sev7enITA/policywatcher/blob/817b251cb25422c1df5b14ceeb5a050aeb275048/src/lib/__tests__/policyInquiry.test.ts#L176) |
 | 24 | [#7](https://github.com/sev7enITA/policywatcher/pull/7) | Conflicting company and URL identities silently resolved to the URL owner | [returns a dedicated conflict when company and official URL identify different known companies](https://github.com/sev7enITA/policywatcher/blob/817b251cb25422c1df5b14ceeb5a050aeb275048/src/lib/__tests__/policyInquiry.test.ts#L215) |
 | 25 | [#7](https://github.com/sev7enITA/policywatcher/pull/7) | Missing inquiry storage surfaced as a generic failure | [recognizes missing/unavailable inquiry schema dependencies as controlled unavailability](https://github.com/sev7enITA/policywatcher/blob/817b251cb25422c1df5b14ceeb5a050aeb275048/src/lib/__tests__/policyInquiry.test.ts#L300) |
@@ -124,14 +124,13 @@ Linked historical checks point to the exact file and line in the integrating com
 | 106 | [#115](https://github.com/sev7enITA/policywatcher/pull/115) | The bilingual route inventory verification ran outside reported test coverage | [writes the public route inventory with English and Italian query results](https://github.com/sev7enITA/policywatcher/blob/6366a168b9287ed7b9b7c7dee8157b8bb4cf3331/src/lib/__tests__/routeInventory.test.ts#L6) |
 | 107 | [#116](https://github.com/sev7enITA/policywatcher/pull/116) | Two renderer fixture suites used fixed synthetic bearer credentials | Open |
 | 108 | [#116](https://github.com/sev7enITA/policywatcher/pull/116) | Two scheduler tests used fixed shared temporary paths | Open |
-| 109 | [#119](https://github.com/sev7enITA/policywatcher/pull/119) | The README redesign dropped existing project status badges | Open |
+| 109 | [#119](https://github.com/sev7enITA/policywatcher/pull/119) | The README redesign dropped existing project status badges | [keeps the project status badges visible and linked to their providers](https://github.com/sev7enITA/policywatcher/blob/329b54da961c0ad51e339178dcfbedc99e80cbfe/src/lib/__tests__/repositoryEntryPoints.test.ts#L19) |
 
 ## Outstanding denominator checks
 
-- The June/July 3.0 and 3.5 release imports bundle product, security, database and deployment changes. Reconcile the older release-specific changelogs against their before-and-after code and account for each explicit correction once.
-- PR #7 incorporates several dozen intermediate releases in one integration. The register includes verified parsing and intake defects. Review the remaining release notes and the historical diffs for additional distinct corrections.
-- PR #56 contains a [29-finding historical audit](../engine-v6-r4-remediation-2026-11-11/register.json). Distinguish implemented portions with a specific old failure from still-open diagnostics and planned work. The register currently includes the individually mapped corrections.
-- For rows marked Open, extend the search to assertions added inside existing tests, release checks, browser smokes and later test-only commits. Record a named assertion or an equivalent machine-checked pass condition before increasing the numerator.
+The [historical release reconciliation](bundle-review.md) lists the remaining historical attribution decisions, the disposition of all 29 findings in PR #56, and the difference between confirmed fixes and unimplemented observations. The first-pass per-integration counts in `integrations.csv` describe the original 109 rows. The additional historical cases are assigned separately in `historical-bundles.csv` because cumulative notes sometimes span more than one commit.
+
+IDs 4 and 109 were subsequently exercised against their respective first-parent input files and the current files. Their tests failed on the previous inputs and passed on the corrected ones. This follow-up adds two linked checks for defects already in the denominator.
 
 For a new review, update the exact date and head below. Retrieve all closed issues and merged pull requests with pagination. Inspect each first-parent diff, including commits without a bug-fix keyword. Compare a proposed test against its introducing diff, read the assertion, and reconcile corrections in bundled releases before calculating the project-wide percentage.
 
