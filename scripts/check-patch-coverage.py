@@ -17,6 +17,8 @@ def changed_lines(base, filename):
 
 
 def main():
+    if len(sys.argv) != 2 or not re.fullmatch(r"[0-9a-f]{40}", sys.argv[1]):
+        raise SystemExit("Expected the full GitHub base commit SHA.")
     report = Path("coverage/lcov.info").read_text()
     measured = covered = files = 0
     for record in report.split("end_of_record"):

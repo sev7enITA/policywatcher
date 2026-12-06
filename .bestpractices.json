@@ -56,5 +56,19 @@
   "small_tasks_status": "Met",
   "small_tasks_justification": "The guide identifies bounded quickstart verification and bilingual guide corrections for first contributions. https://github.com/sev7enITA/policywatcher/blob/main/CONTRIBUTING.md#reviewing-a-change",
   "code_review_standards_status": "Met",
-  "code_review_standards_justification": "The guide defines review scope, checks, treatment of regressions, acceptance and recording the outcome. https://github.com/sev7enITA/policywatcher/blob/main/CONTRIBUTING.md#reviewing-a-change"
+  "code_review_standards_justification": "The guide defines review scope, checks, treatment of regressions, acceptance and recording the outcome. https://github.com/sev7enITA/policywatcher/blob/main/CONTRIBUTING.md#reviewing-a-change",
+  "osps_ac_01_01_status": "Met",
+  "osps_ac_01_01_justification": "GitHub lists one privileged collaborator. On 6 December 2026 GitHub Account security confirmed MFA is enabled and required for that owner. New privileged collaborators must satisfy the same check. https://github.com/sev7enITA/policywatcher/blob/main/docs/repository-governance.md",
+  "osps_br_01_01_status": "Met",
+  "osps_br_01_01_justification": "The eight workflows avoid shell interpolation of untrusted PR metadata. The PR base SHA is quoted, validated as 40 lowercase hex digits and passed to Git as an argument. https://github.com/sev7enITA/policywatcher/blob/main/scripts/check-patch-coverage.py",
+  "osps_br_01_03_status": "Met",
+  "osps_br_01_03_justification": "Fork PRs use restricted GitHub tokens and cannot enter the Sonar secret path. Tests run separately from the scanner. CodeQL performs source analysis without running repository scripts. Codecov OIDC publishing is limited to main. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-assessment.md",
+  "osps_le_02_02_status": "Met",
+  "osps_le_02_02_justification": "All 16 published release tags identify CC BY 4.0 for PolicyWatcher-authored software. SPDX records this licence as FSF Libre. Separately credited media and third-party components retain their own terms. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-assessment.md",
+  "osps_le_03_02_status": "Met",
+  "osps_le_03_02_justification": "The released sources include LICENSE. All 13 releases with software downloads additionally publish LICENSE.txt alongside the assets, verified by digest. https://github.com/sev7enITA/policywatcher/releases",
+  "osps_qa_05_01_status": "Met",
+  "osps_qa_05_01_justification": "An inventory of 2,245 versioned files including recursively inspected archives found no generated executable artifacts. All 11 executable-mode files were readable source scripts. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-assessment.md",
+  "osps_qa_05_02_status": "Met",
+  "osps_qa_05_02_justification": "The content-type review classified 2,679 leaf files including nested documents and press archives. Binary content consisted of documents and media, with no opaque application or library binaries. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-assessment.md"
 }
