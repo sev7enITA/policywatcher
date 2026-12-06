@@ -10,7 +10,7 @@ const target = 'src/lib/engineImplementation.generated.json';
 const files = [
   'package.json', 'package-lock.json', 'prisma/schema.prisma',
   'scripts/engine-implementation-manifest.mjs', 'scripts/engine-worker.ts',
-  'scripts/hostinger-managed-build.mjs', 'scripts/hostinger-environment-gate.mjs', 'scripts/hosted-preview-preflight.mjs',
+  'scripts/hostinger-managed-build.mjs', 'scripts/hostinger-environment-gate.mjs', 'src/lib/passwordVerifier.mjs', 'scripts/hosted-preview-preflight.mjs',
   'scripts/hostinger-normalize-next-config.mjs',
   'src/instrumentation.ts', 'src/lib/scanChannels.ts', 'src/lib/hostedPreview.ts', 'src/lib/db.ts', 'src/lib/databaseUrl.ts',
   'src/lib/scraper.ts', 'src/lib/extractionProfile.ts', 'src/lib/extractionProfile.generated.json',
@@ -44,7 +44,7 @@ function include(file) {
       : name.startsWith('.') ? join(dirname(file), name) : null;
     if (!base) continue;
     const dependency = [base, `${base}.ts`, `${base}.tsx`, `${base}.json`, `${base}/index.ts`]
-      .find(candidate => existsSync(join(root, candidate)) && /\.(?:tsx?|json)$/.test(candidate));
+      .find(candidate => existsSync(join(root, candidate)) && /\.(?:tsx?|mjs|json)$/.test(candidate));
     if (!dependency) throw new Error(`Unresolved implementation dependency: ${file} -> ${name}`);
     include(dependency);
   }

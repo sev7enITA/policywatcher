@@ -18,7 +18,7 @@ When the project receives public recognition, link the issuer’s result from th
 
 ## Verify a signed distribution
 
-The owner can run the [distribution signing workflow](../.github/workflows/release-signing.yml) on protected main. The build job produces web, VPS and browser-extension source ZIPs. A separate job uses GitHub OIDC and public Sigstore signing infrastructure. No long-lived project signing key is stored on the download host. The owner can publish those exact verified bytes and record the full source commit with the release. Native Apple and Android packages require their own platform release process.
+The owner can run the [distribution signing workflow](../.github/workflows/release-signing.yml) on protected main. The build job produces web, VPS and browser-extension source ZIPs. A separate job uses GitHub OIDC and public Sigstore signing infrastructure. No long-lived project signing key is stored on the download host. For public software releases, publish those exact verified bytes, attach the signature bundle and record the full source commit. Fetch the published downloads and verify them from the consumer side. Native Apple and Android packages require their own platform release process.
 
 Download the published archive and obtain the expected source commit from the release notes. With GitHub CLI installed, verify the archive before installation.
 

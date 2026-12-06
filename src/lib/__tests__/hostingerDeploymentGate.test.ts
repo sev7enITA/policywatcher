@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import robots from '../../app/robots';
 import { proxy } from '../../proxy';
@@ -53,6 +54,21 @@ function productionEnvironment(): NodeJS.ProcessEnv {
 }
 
 describe('Hostinger staging-to-production gate', () => {
+  it('accepts a hash-only deployment and flags conflicting or malformed credentials', () => {
+    const environment = stagingEnvironment();
+    const validFormat = ['pbkdf2-sha256', '600000', 'ab'.repeat(16), 'cd'.repeat(32)].join(':');
+    delete environment.ADMIN_PASSWORD;
+    environment.ADMIN_PASSWORD_HASH = validFormat;
+    const evaluate = () => validateHostingerEnvironment({ target: 'staging', environment }).errors;
+    expect(evaluate().filter((error: string) => error.includes('PASSWORD'))).toEqual([]);
+    environment.ADMIN_PASSWORD = randomBytes(18).toString('hex');
+    environment.AUDITOR_PASSWORD_HASH = 'invalid-format';
+    expect(evaluate()).toEqual(expect.arrayContaining([
+      'Remove the legacy password when configuring ADMIN_PASSWORD_HASH.',
+      'AUDITOR_PASSWORD_HASH is malformed.',
+    ]));
+  });
+
   it('accepts a separated staging configuration', () => {
     const result = validateHostingerEnvironment({
       target: 'staging',

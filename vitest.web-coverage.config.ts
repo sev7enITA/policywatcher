@@ -9,7 +9,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'json-summary'],
       reportsDirectory: 'coverage/web-source',
-      include: ['src/**/*.{ts,tsx}'],
+      include: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
       exclude: ['**/*.test.*', '**/__tests__/**', '**/*.d.ts'],
     },
   },

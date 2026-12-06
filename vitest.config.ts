@@ -16,6 +16,7 @@ export default defineConfig({
       include: [
         'docs/reports/public-document-language-2026-11-22/baseline-inventory/inventory.mjs',
         'src/lib/adminAuth.ts',
+        'src/lib/passwordVerifier.mjs',
         'src/lib/auth.ts',
         'src/lib/adminMutationBoundary.ts',
         'src/lib/documentEvidenceReconciliation.ts',
