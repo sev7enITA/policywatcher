@@ -100,10 +100,12 @@ def main():
     # these generated comments, which otherwise changes the archived source.
     for delegate_name in ['AppDelegate.swift', 'SceneDelegate.swift']:
         delegate = app / delegate_name
-        template = delegate.read_text()
-        template = re.sub(r'^//  Created by [^\n]+ on [^\n]+\.$',
-                          '//  Generated for PolicyWatcher.', template, count=1, flags=re.MULTILINE)
-        delegate.write_text(template)
+        lines = delegate.read_text().splitlines(keepends=True)
+        for index, line in enumerate(lines[:8]):
+            if line.startswith('//  Created by '):
+                lines[index] = '//  Generated for PolicyWatcher.\n'
+                break
+        delegate.write_text(''.join(lines))
     shutil.copyfile(ROOT / 'browser-extension/apple/native/ViewController.swift', app / 'ViewController.swift')
     shutil.copyfile(ROOT / 'browser-extension/apple/native/SafariWebExtensionHandler.swift', extension / 'SafariWebExtensionHandler.swift')
     shutil.copyfile(ROOT / 'browser-extension/apple/container/Main.html', app / 'Resources/Base.lproj/Main.html')
