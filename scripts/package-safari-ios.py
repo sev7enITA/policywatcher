@@ -96,6 +96,14 @@ def main():
     project.write_text(text)
     app = project_root / 'PolicyWatcher'
     extension = project_root / 'PolicyWatcher Extension'
+    # The Apple template expands the current user and local calendar date in
+    # these generated comments, which otherwise changes the archived source.
+    for delegate_name in ['AppDelegate.swift', 'SceneDelegate.swift']:
+        delegate = app / delegate_name
+        template = delegate.read_text()
+        template = re.sub(r'^//  Created by [^\n]+ on [^\n]+\.$',
+                          '//  Generated for PolicyWatcher.', template, count=1, flags=re.MULTILINE)
+        delegate.write_text(template)
     shutil.copyfile(ROOT / 'browser-extension/apple/native/ViewController.swift', app / 'ViewController.swift')
     shutil.copyfile(ROOT / 'browser-extension/apple/native/SafariWebExtensionHandler.swift', extension / 'SafariWebExtensionHandler.swift')
     shutil.copyfile(ROOT / 'browser-extension/apple/container/Main.html', app / 'Resources/Base.lproj/Main.html')
