@@ -125,36 +125,14 @@ Public wording:
 
 ## 6. Codecov Targeted Reliability Coverage
 
-Status: workflow and Vitest targeted reliability coverage prepared; Codecov upload requires the repository `CODECOV_TOKEN` secret.
+Vitest publishes a coverage artifact for each tested revision. After a successful
+coverage run on `main`, a separate job uses GitHub OIDC to upload that run’s
+LCOV report to Codecov under the `core` flag. Only the publisher receives the
+OIDC permission. Pull requests retain their local coverage and changed-line checks.
 
-Files:
-
-- `vitest.config.ts`
-- `.github/workflows/coverage.yml`
-- `codecov.yml`
-
-Setup:
-
-1. Register or import the repository on Codecov.
-2. Copy the repository upload token from Codecov.
-3. Add GitHub secret `CODECOV_TOKEN` under repository Actions secrets.
-4. Run the `Targeted Reliability Coverage` workflow.
-5. Add or promote the Codecov badge only after the first successful upload.
-
-Current targeted scope:
-
-- `src/lib/adminAuth.ts`
-- `src/lib/auth.ts`
-- `src/lib/policyConfidence.ts`
-- `src/lib/rateLimit.ts`
-- `src/lib/subscriberPreferences.ts`
-- `src/lib/diffParse.ts`
-- `src/lib/exporters.ts`
-
-Public wording:
-
-- Acceptable: "Targeted reliability coverage tracked with Codecov for critical utility modules."
-- Avoid: "PolicyWatcher is fully covered."
+The [Vitest configuration](../vitest.config.ts) lists the measured modules.
+Check the [main branch report](https://app.codecov.io/gh/sev7enITA/policywatcher/tree/main)
+and match the commit to the [coverage workflow](../.github/workflows/coverage.yml).
 
 ## 7. MDN HTTP Observatory
 

@@ -90,7 +90,7 @@ The Quality Gate evaluates new code on `main`. These badges describe the overall
 | [OpenSSF Best Practices Silver](https://www.bestpractices.dev/en/projects/13465/silver) | Submit the documented governance and test evidence. Verify project-wide statement coverage and release signatures. |
 | [OpenSSF Best Practices Gold](https://www.bestpractices.dev/en/projects/13465/gold) | Record independent contributions and reviews. Extend the repeatable extension build check to other release channels. |
 | [OpenSSF Baseline Level 1](https://www.bestpractices.dev/en/projects/13465/baseline-1) | Submit the verified controls from the worksheet and confirm MFA enforcement for privileged collaborators. |
-| [Codecov targeted coverage](https://app.codecov.io/gh/sev7enITA/policywatcher) | Configure the repository upload token and verify that the first public report on `main` displays a percentage for the measured modules. |
+| [Codecov targeted coverage](https://app.codecov.io/gh/sev7enITA/policywatcher) | Enable the repository in the Codecov GitHub App and verify the first processed LCOV report from the OIDC publisher on `main`. |
 
 ## Roadmap
 
