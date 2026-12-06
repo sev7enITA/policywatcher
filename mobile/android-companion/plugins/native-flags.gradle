@@ -1,0 +1,25 @@
+// The NDK toolchain configures the ABI and sysroot. Append the caller's flags
+// after each CMake project's initialization so those target defaults survive.
+def flagNames = ['CFLAGS', 'CXXFLAGS', 'LDFLAGS']
+def flags = flagNames.collectEntries { name ->
+    [(name): providers.environmentVariable(name).orNull]
+}.findAll { name, value -> value }
+if (!flags.isEmpty()) {
+    def hook = new File(rootDir, '../plugins/native-flags.cmake').canonicalPath
+    subprojects { child ->
+        ['com.android.application', 'com.android.library'].each { pluginId ->
+            child.pluginManager.withPlugin(pluginId) {
+                child.androidComponents.finalizeDsl { dsl ->
+                    def options = dsl.defaultConfig.externalNativeBuild.cmake
+                    if (options.arguments.any { it.startsWith('-DCMAKE_PROJECT_INCLUDE=') || it.startsWith('-DCMAKE_PROJECT_INCLUDE:') }) {
+                        throw new GradleException("Conflicting CMake project include in ${child.path}")
+                    }
+                    options.arguments.add("-DCMAKE_PROJECT_INCLUDE:FILEPATH=${hook}".toString())
+                    flags.each { name, value ->
+                        options.arguments.add("-DPOLICYWATCHER_${name}:STRING=${value}".toString())
+                    }
+                }
+            }
+        }
+    }
+}

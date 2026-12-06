@@ -109,3 +109,7 @@ verification; no store distribution or backend deployment was performed.
 Expo SDK 57 uses query-string 7, which calls its decoder as a CommonJS function. The local adapter in `compat/query-decoder` exposes that function from the upstream MIT-licensed `decode-uri-component` 0.5.1 ES module. Its dependency is an npm alias for the original package. The lockfile records the upstream tarball and integrity digest. The router regression test resolves the actual installed query-string package and round-trips a bilingual link. Remove the adapter when the supported Expo Router version consumes the fixed decoder directly or replaces this parser.
 
 The scoped minimatch overrides apply to TypeScript ESLint and Expo fingerprint generation. Review them when either upstream accepts the fixed major. The client workflow checks lint through the Quality Gate, public-client behavior on Linux and macOS, and the Android bundle.
+
+## Native compiler and linker flags
+
+After Expo prebuild, Gradle forwards CFLAGS, CXXFLAGS and LDFLAGS to the native CMake projects for the app and its Android libraries. Set them in the environment that runs Gradle. Flag values extend the Android NDK defaults. Use options compatible with the selected ABI and NDK. Clear the variables for a normal build. To inspect what the compiler and linker received, inspect the ABI's generated build.ninja and the resulting native library.
