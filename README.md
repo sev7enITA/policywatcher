@@ -4,7 +4,7 @@
 
 **Targeted coverage** [![Codecov coverage for measured modules on main](https://codecov.io/gh/sev7enITA/policywatcher/branch/main/graph/badge.svg)](https://app.codecov.io/gh/sev7enITA/policywatcher/tree/main)
 
-[![OpenSSF Best Practices self-assessment](https://www.bestpractices.dev/projects/13465/badge)](https://www.bestpractices.dev/projects/13465) [![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/sev7enITA/policywatcher/badge)](https://scorecard.dev/viewer/?uri=github.com/sev7enITA/policywatcher)
+[![OpenSSF Best Practices self-assessment](https://www.bestpractices.dev/projects/13465/badge)](https://www.bestpractices.dev/projects/13465) [![OpenSSF OSPS Baseline status](https://www.bestpractices.dev/projects/13465/baseline)](https://www.bestpractices.dev/en/projects/13465/baseline-1) [![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/sev7enITA/policywatcher/badge)](https://scorecard.dev/viewer/?uri=github.com/sev7enITA/policywatcher)
 
 ![PolicyWatcher logo beside two policy versions showing a removed and an added passage](docs/media/github/policywatcher-comparison.png)
 
@@ -91,7 +91,6 @@ The Quality Gate evaluates new code on `main`. These badges describe the overall
 | --- | --- |
 | [OpenSSF Best Practices Silver](https://www.bestpractices.dev/en/projects/13465/silver) | Submit the documented governance and test evidence. Verify project-wide statement coverage and release signatures. |
 | [OpenSSF Best Practices Gold](https://www.bestpractices.dev/en/projects/13465/gold) | Record independent contributions and reviews. Extend the repeatable extension build check to other release channels. |
-| [OpenSSF Baseline Level 1](https://www.bestpractices.dev/en/projects/13465/baseline-1) | Submit the verified controls from the worksheet and confirm MFA enforcement for privileged collaborators. |
 
 ## Roadmap
 
