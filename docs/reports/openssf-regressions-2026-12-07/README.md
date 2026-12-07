@@ -2,6 +2,8 @@
 
 **The reviewed changes reach 165 covered behaviors among at most 318 catalogued or possible corrections (51.9%).** This counts fixes on main from 7 June through [main on 7 December](https://github.com/sev7enITA/policywatcher/tree/de4693e861f4ca1aea6fe13147c2723aa60334a2), the changes through [PR 128 revision c0b0449](https://github.com/sev7enITA/policywatcher/commit/c0b0449), and the accompanying follow-up regression tests in this report's revision. The ratio applies once those tests are in the shared suite. The [OpenSSF criterion](https://www.bestpractices.dev/en/criteria/1#regression_tests_added50) measures bugs fixed over the previous six months. Review new fixes after the cutoff before reusing this figure.
 
+The final PR review after c0b0449 found one further runtime change. [The optional empty logo](../../../src/lib/__tests__/companyCreationInput.test.ts) is accepted again for compatibility. Even reserving a separate uncredited fix for that change, the lower bound is **165/319 (51.7%)**. Grouping all eight public rate-limit fixes as a single behavior reduces the lower bound to **158/312 (50.6%)**. The other follow-ups update tests and documentation.
+
 | Evidence | Possible fixes counted | Fixes with an added check |
 | --- | ---: | ---: |
 | [Prior main integration and historical release census](../openssf-regressions-2026-12-06/README.md) | 247 | 127 |
