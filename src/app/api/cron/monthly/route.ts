@@ -20,6 +20,7 @@ import { classifyPolicyChange, classificationSnapshotSelect } from '@/lib/change
 import { shouldNotifyChange } from '@/lib/changeClassificationTypes';
 import { isAuthorized } from '@/lib/auth';
 import { normalizePreferenceKey, splitPreferenceKeys } from '@/lib/subscriberPreferences';
+import { publishedAssessmentFilter } from '@/lib/publicAssessment';
 import { publicChangeWhere } from '@/lib/publicDataGate';
 import { cleanupOldAdminAccessLogs } from '@/lib/adminAccessLog';
 import { cleanupAdminDashboardTelemetry } from '@/lib/adminDashboardTelemetryStorage';
@@ -29,7 +30,7 @@ import { cleanupAdminDashboardTelemetry } from '@/lib/adminDashboardTelemetrySto
  *
  * Steps:
  * 1. Fetch active subscribers who opted into digest delivery.
- * 2. Query PolicyChanges created within the last 30 days.
+ * 2. Query PolicyChanges published within the last 30 days.
  * 3. For each subscriber, filter changes by matching regions & industries.
  * 4. Send the digest email (failures are logged but do not abort the loop).
  *
@@ -62,14 +63,14 @@ export async function GET(request: NextRequest) {
     }
 
     // 2. Get recent policy changes (last 30 days)
-    const thirtyDaysAgo = new Date();
+    const now = new Date();
+    const thirtyDaysAgo = new Date(now);
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
     const recentChanges = await db.policyChange.findMany({
       where: publicChangeWhere({
-        createdAt: {
-          gte: thirtyDaysAgo,
-        },
+        ...publishedAssessmentFilter(now),
+        publicPublishedAt: { gte: thirtyDaysAgo, lte: now },
       }),
       include: {
         oldSnapshot: { select: classificationSnapshotSelect },
@@ -80,7 +81,7 @@ export async function GET(request: NextRequest) {
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ publicPublishedAt: 'desc' }, { id: 'asc' }],
     });
 
     // 3. Map to ChangedPolicySummary format

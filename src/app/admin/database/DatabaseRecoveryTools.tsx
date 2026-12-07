@@ -1,5 +1,6 @@
 'use client';
 
+import { MAX_VERIFY_BACKUP_BYTES } from '@/lib/backupTransport';
 import { useState } from 'react';
 import {
   AlertTriangle,
@@ -71,6 +72,10 @@ export function DatabaseRecoveryTools({ role }: { role: 'admin' | 'auditor' }) {
   async function handleVerifyBackup() {
     if (!decryptFile) {
       setDecryptError('Select an encrypted backup file first.');
+      return;
+    }
+    if (decryptFile.size > MAX_VERIFY_BACKUP_BYTES) {
+      setDecryptError('Online verification accepts backup files up to 64 MiB.');
       return;
     }
     if (!decryptPassword) {

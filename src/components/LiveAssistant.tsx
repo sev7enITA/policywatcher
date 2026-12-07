@@ -32,6 +32,7 @@ import {
   Cpu
 } from 'lucide-react';
 import styles from './LiveAssistant.module.css';
+import { parsePolicyChatReply } from '@/lib/policyChatReply';
 import { documentScopeLabel, type DocumentType } from '@/lib/documentScope';
 import type { Company } from '@/types/index';
 
@@ -199,8 +200,8 @@ export default function LiveAssistant({ onClose, lang, companies, documentTypes 
 
       if (!res.ok) throw new Error('Request failed');
 
-      const data = await res.json();
-      setMessages((prev) => [...prev, { sender: 'system', text: `${documentScopeLabel(documentTypes, lang)} · ${data.contextPoliciesCount ?? 0}/${data.availablePoliciesCount ?? 0} ${lang === 'it' ? 'documenti nel contesto' : 'documents in context'}\n\n${data.answer}` }]);
+      const data = parsePolicyChatReply(await res.json());
+      setMessages((prev) => [...prev, { sender: 'system', text: `${documentScopeLabel(documentTypes, lang)} · ${data.contextPoliciesCount}/${data.availablePoliciesCount} ${lang === 'it' ? 'documenti nel contesto' : 'documents in context'}\n\n${data.answer}` }]);
       
       // Speak response via Google Cloud TTS if enabled
       if (speechEnabled && !ttsUnavailableRef.current) {
@@ -214,10 +215,11 @@ export default function LiveAssistant({ onClose, lang, companies, documentTypes 
           const ttsRes = await fetch('/api/tts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: `${documentScopeLabel(documentTypes, lang)} · ${data.contextPoliciesCount ?? 0}/${data.availablePoliciesCount ?? 0} ${lang === 'it' ? 'documenti nel contesto' : 'documents in context'}\n\n${data.answer}`, lang }),
+            body: JSON.stringify({ text: `${documentScopeLabel(documentTypes, lang)} · ${data.contextPoliciesCount}/${data.availablePoliciesCount} ${lang === 'it' ? 'documenti nel contesto' : 'documents in context'}\n\n${data.answer}`, lang }),
           });
 
           if (ttsRes.ok) {
+            if (ttsRes.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'audio/mpeg') throw new Error('invalid_speech_media');
             const audioBlob = await ttsRes.blob();
             const audioUrl = URL.createObjectURL(audioBlob);
             const audio = new Audio(audioUrl);
@@ -239,7 +241,7 @@ export default function LiveAssistant({ onClose, lang, companies, documentTypes 
           } else {
             // TTS API not available, fall back to browser TTS
             const errData = await ttsRes.json().catch(() => null);
-            if (errData?.fallback) {
+            if (errData?.fallback === true) {
               ttsUnavailableRef.current = true;
               speakWithBrowserTTS(data.answer, lang);
             }

@@ -11,9 +11,13 @@
 import { stripTrailingCharacters } from '@/lib/stringBoundaries.mjs';
 import { createHash, createHmac, randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { readBoundedJsonObject } from '@/lib/requestBody';
+import { hasExactKeys } from '@/lib/objectKeys';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { recordAdminAccess } from '@/lib/adminAccessLog';
 import {
+  MAX_RENDERER_PACKAGE_REQUEST_BYTES,
   isValidRendererPackageSha256,
   isValidRendererVersion,
 } from '@/lib/vpsPackageContract';
@@ -36,6 +40,26 @@ interface RendererHealthPayload {
   subresourceAllowlistCount?: number;
   browserVersionMajor?: string;
   userAgentMode?: string;
+}
+
+function readRendererReadiness(value: Record<string, unknown>): RendererHealthPayload | null {
+  const numeric = ['active', 'uptimeSeconds', 'capacity', 'maxConcurrency', 'navTimeoutMs',
+    'targetAllowlistCount', 'subresourceAllowlistCount'];
+  const options: Record<string, readonly string[]> = {
+    service: ['policywatcher-renderer'], state: ['ready', 'draining', 'browser_unavailable'],
+    secretRotation: ['single-active', 'overlap-active'], userAgentMode: ['operator-override', 'browser-default'],
+  };
+  if (typeof value.ok !== 'boolean') return null;
+  for (const [field, data] of Object.entries(value)) {
+    if (field === 'ok') continue;
+    if (numeric.includes(field) && typeof data === 'number' && Number.isSafeInteger(data) && data >= 0) continue;
+    if (Object.hasOwn(options, field) && typeof data === 'string' && options[field].includes(data)) continue;
+    if (field === 'version' && isValidRendererVersion(data)) continue;
+    if (field === 'browserVersionMajor' && typeof data === 'string' && /^(?:[0-9]{1,4}|unknown)$/.test(data)) continue;
+    return null;
+  }
+  if (value.ok && (value.state !== undefined ? value.state !== 'ready' : value.active === undefined)) return null;
+  return value as RendererHealthPayload;
 }
 
 interface AgentStatusPayload {
@@ -121,14 +145,8 @@ function getAgentSecret(): string | null {
   return raw && raw.length >= 32 ? raw : null;
 }
 
-function publicEndpoint(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return `${parsed.protocol}//${parsed.host}`;
-  } catch {
-    return url;
-  }
+function publicEndpoint(validatedUrl: string) {
+  return new URL(validatedUrl).origin;
 }
 
 function sha256Text(value: string): string {
@@ -148,24 +166,38 @@ async function timedFetch(
   init: RequestInit,
   timeoutMs: number
 ): Promise<{ response: Response; latencyMs: number }> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const started = Date.now();
-  try {
-    const response = await fetch(url, {
-      ...init,
-      cache: 'no-store',
-      signal: controller.signal,
-    });
-    return { response, latencyMs: Date.now() - started };
-  } finally {
-    clearTimeout(timeout);
+  const response = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) });
+  return { response, latencyMs: Date.now() - started };
+}
+
+function confirmedAgentResult(path: string, receipt: Record<string, unknown>, request?: Record<string, unknown>) {
+  if (receipt.ok !== true) return false;
+  switch (path) {
+    case '/packages/upload':
+      return receipt.staged === true && receipt.filename === request?.filename
+        && receipt.version === request?.version && receipt.sha256 === request?.sha256;
+    case '/update':
+      return receipt.accepted === true && receipt.version === request?.version
+        && typeof receipt.operationId === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(receipt.operationId);
+    case '/logs':
+      return Array.isArray(receipt.lines) && receipt.lines.length <= 200;
+    case '/backup':
+      return typeof receipt.backup === 'string' && isValidRendererVersion(receipt.currentVersion);
+    case '/rollback':
+      return isValidRendererVersion(receipt.version);
+    case '/smoke-test':
+      return typeof receipt.htmlLength === 'number' && receipt.htmlLength > 100;
+    case '/status':
+      return typeof receipt.state === 'string' && typeof receipt.agentVersion === 'string';
+    default:
+      return false;
   }
 }
 
 async function callAgent(
   path: string,
-  options: { method?: 'GET' | 'POST'; body?: unknown; timeoutMs?: number } = {},
+  options: { method?: 'GET' | 'POST'; body?: Record<string, unknown>; timeoutMs?: number } = {},
 ) {
   const agentUrl = getAgentUrl();
   const secret = getAgentSecret();
@@ -198,20 +230,13 @@ async function callAgent(
       },
       options.timeoutMs ?? AGENT_TIMEOUT_MS
     );
-    const text = await response.text();
-    let payload: unknown = {};
-    try {
-      payload = JSON.parse(text);
-    } catch {
-      payload = { error: 'invalid_agent_json' };
-    }
-    return {
-      ok: response.ok,
-      httpStatus: response.status,
-      latencyMs,
-      payload,
-      error: response.ok ? null : (payload as { error?: string }).error || `agent_http_${response.status}`,
-    };
+    // The agent caps logs at 64 KiB before JSON encoding.
+    const decoded = await readBoundedJsonObject(response, 1024 * 1024);
+    const payload = decoded.ok ? decoded.value : { error: 'invalid_agent_response' };
+    const ok = response.ok && confirmedAgentResult(path, payload, options.body);
+    const failure = typeof payload.error === 'string' ? payload.error
+      : response.ok ? 'invalid_agent_response' : `agent_http_${response.status}`;
+    return { ok, httpStatus: response.status, latencyMs, payload, error: ok ? null : failure };
   } catch (error) {
     return {
       ok: false,
@@ -232,7 +257,7 @@ async function checkRendererHealth() {
       id: 'renderer',
       name: 'Renderer VPS',
       status: 'misconfigured' as ServiceStatus,
-      endpoint: publicEndpoint(process.env.RENDERER_URL?.trim() || null),
+      endpoint: null,
       configured: false,
       secretConfigured: Boolean(secret),
       latencyMs: null,
@@ -263,13 +288,8 @@ async function checkRendererHealth() {
       { method: 'GET', headers: { Authorization: `Bearer ${secret}` } },
       HEALTH_TIMEOUT_MS
     );
-    const text = await response.text();
-    let health: RendererHealthPayload | null = null;
-    try {
-      health = JSON.parse(text) as RendererHealthPayload;
-    } catch {
-      health = null;
-    }
+    const decoded = await readBoundedJsonObject(response, 16 * 1024);
+    const health = decoded.ok ? readRendererReadiness(decoded.value) : null;
 
     const ok = response.ok && health?.ok === true;
     return {
@@ -311,7 +331,7 @@ async function checkAgentStatus() {
       id: 'agent',
       name: 'VPS Operations Agent',
       status: 'misconfigured' as ServiceStatus,
-      endpoint: publicEndpoint(process.env.VPS_AGENT_URL?.trim() || null),
+      endpoint: null,
       configured: false,
       secretConfigured: Boolean(secret),
       latencyMs: null,
@@ -383,26 +403,25 @@ async function runRendererSmoke() {
       SMOKE_TIMEOUT_MS
     );
 
-    const body = await response.text();
-    let parsed: { html?: string; finalUrl?: string; status?: number; error?: string } = {};
-    try {
-      parsed = JSON.parse(body);
-    } catch {
-      parsed = {};
-    }
-
-    const htmlLength = parsed.html?.length ?? 0;
-    const ok = response.ok && htmlLength > 100;
+    const decoded = await readBoundedJsonObject(response, 16 * 1024 * 1024);
+    const payload = decoded.ok ? decoded.value : {};
+    const htmlLength = typeof payload.html === 'string' ? payload.html.length : 0;
+    const url = typeof payload.finalUrl === 'string' && URL.canParse(payload.finalUrl) ? new URL(payload.finalUrl) : null;
+    const finalUrl = url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+    const renderedStatus = typeof payload.status === 'number' && Number.isInteger(payload.status)
+      && payload.status >= 100 && payload.status <= 599 ? payload.status : null;
+    const ok = response.ok && htmlLength > 100 && finalUrl !== null && renderedStatus !== null
+      && renderedStatus >= 200 && renderedStatus < 300;
     return {
       ok,
       status: (ok ? 'online' : 'degraded') as ServiceStatus,
       latencyMs,
       httpStatus: response.status,
       sourceUrl: smokeUrl,
-      finalUrl: parsed.finalUrl || null,
-      renderedStatus: parsed.status ?? null,
+      finalUrl,
+      renderedStatus,
       htmlLength,
-      error: ok ? null : parsed.error || `Unexpected render response: HTTP ${response.status}`,
+      error: ok ? null : `Unexpected render response: HTTP ${response.status}`,
       testedAt: new Date().toISOString(),
     };
   } catch (error) {
@@ -465,20 +484,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
-  let body: {
-    action?: string;
-    serviceId?: string;
-    version?: string;
-    filename?: string;
-    sha256?: string;
-    contentBase64?: string;
-  } = {};
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  const input = await readAdminFields(request, ['serviceId', 'action', 'version', 'filename', 'sha256', 'contentBase64'],
+    MAX_RENDERER_PACKAGE_REQUEST_BYTES);
+  if (!input.ok) return input.response;
+  if (Object.values(input.value).some(value => typeof value !== 'string')) {
+    return NextResponse.json({ error: 'Invalid service fields.' }, { status: 400 });
   }
-
+  const body = input.value as Record<string, string>;
+  const required = ['serviceId', 'action'];
+  if (body.action === 'update' || body.action === 'upload-and-update') required.push('version', 'sha256');
+  if (body.action === 'upload-and-update') required.push('filename', 'contentBase64');
+  if (!hasExactKeys(body, required)) return NextResponse.json({ error: 'Unexpected service fields.' }, { status: 400 });
   if (body.serviceId === 'renderer' && body.action === 'smoke-render') {
     const result = await runRendererSmoke();
     auditVpsOperation(request, 'renderer_smoke_render', undefined, session.role, result.ok ? 'ok' : result.error || 'failed');
@@ -560,7 +576,7 @@ export async function POST(request: NextRequest) {
     }, { status: 202 });
   }
 
-  const actionToEndpoint: Record<string, { path: string; method: 'GET' | 'POST'; payload?: unknown }> = {
+  const actionToEndpoint: Record<string, { path: string; method: 'GET' | 'POST'; payload?: Record<string, unknown> }> = {
     'agent-smoke': { path: '/smoke-test', method: 'POST' },
     backup: { path: '/backup', method: 'POST' },
     rollback: { path: '/rollback', method: 'POST' },
@@ -572,7 +588,7 @@ export async function POST(request: NextRequest) {
     },
   };
 
-  const operation = body.action ? actionToEndpoint[body.action] : null;
+  const operation = Object.hasOwn(actionToEndpoint, body.action) ? actionToEndpoint[body.action] : null;
   if (!operation) {
     return NextResponse.json({ error: 'Unsupported agent action.' }, { status: 400 });
   }

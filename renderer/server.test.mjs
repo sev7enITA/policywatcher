@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  parseRenderTarget,
   buildBrowserContextOptions,
   isAllowedEgressHost,
   isAuthorizedWithSecrets,
@@ -56,4 +57,12 @@ test('requires HTTPS and an allowlisted public DNS target', async () => {
 
 test('redacts query and fragment values from operational logs', () => {
   assert.equal(sanitizeTargetForLog('https://example.com/privacy?token=secret#section'), 'https://example.com/privacy');
+});
+
+test('accepts a single bounded URL in the render request', () => {
+  const valid = 'https://example.test/privacy';
+  assert.equal(parseRenderTarget({ url: valid }), valid);
+  for (const body of [null, [], {}, { url: 1 }, { url: '  ' }, { url: valid, detail: true }, { url: 'x'.repeat(8193) }]) {
+    assert.equal(parseRenderTarget(body), null);
+  }
 });

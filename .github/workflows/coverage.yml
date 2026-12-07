@@ -54,8 +54,11 @@ jobs:
           path: coverage/
           if-no-files-found: error
 
+      - name: Install Chromium for web interaction tests
+        run: npx --no-install playwright install --with-deps chromium
+
       - name: Measure all web application statements
-        run: npx --no-install vitest run --coverage --config vitest.web-coverage.config.ts
+        run: npm run test:coverage:web
 
       - name: Upload the complete web application statement inventory
         if: always()

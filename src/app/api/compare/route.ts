@@ -1,3 +1,5 @@
+import { isBoundedQueryText } from '@/lib/queryFields';
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * PolicyWatcher - A/B Company Compare API
  *
@@ -10,7 +12,7 @@ import { parseDocumentTypes, documentTypeWhere, documentCoverage, typeBalancedSc
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
-import { publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, publicPolicyWhere } from '@/lib/publicDataGate';
 import {
   KPI_FIELD_KEYS,
   KPI_METRICS,
@@ -74,7 +76,7 @@ async function getCompanyProfile(companyId: string, documentTypes: DocumentType[
         where: publicPolicyWhere(documentTypeWhere(documentTypes)),
         include: {
           changes: {
-            where: { publicEvidence: true },
+            where: publishedAssessmentFilter(new Date()),
             orderBy: { createdAt: 'desc' },
             take: 1,
           },
@@ -126,7 +128,7 @@ async function getIndustryBenchmarkProfile(industry: string, documentTypes: Docu
         where: publicPolicyWhere(documentTypeWhere(documentTypes)),
         include: {
           changes: {
-            where: { publicEvidence: true },
+            where: publishedAssessmentFilter(new Date()),
             orderBy: { createdAt: 'desc' },
             take: 1,
           },
@@ -198,6 +200,9 @@ async function getIndustryBenchmarkProfile(industry: string, documentTypes: Docu
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-compare' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('companyComparison', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const documentTypes = parseDocumentTypes(request.nextUrl.searchParams.get('documents'));
@@ -206,7 +211,7 @@ export async function GET(request: NextRequest) {
     const companyA = searchParams.get('companyA');
     const companyB = searchParams.get('companyB');
 
-    if (!companyA || !companyB) {
+    if (!companyA || !companyB || !isBoundedQueryText(companyA, 128) || !isBoundedQueryText(companyB, 128)) {
       return NextResponse.json(
         { error: 'Both companyA and companyB query params are required.' },
         { status: 400 }

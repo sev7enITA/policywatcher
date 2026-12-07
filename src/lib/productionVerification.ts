@@ -1,6 +1,7 @@
+import { POLICYWATCHER_CANONICAL_ORIGIN, POLICYWATCHER_WWW_HOSTNAME } from './siteOrigin';
+import { HOSTED_PREVIEW_ORIGIN } from './hostedPreview';
 import { getDatabaseReadinessReport } from './databaseReadiness';
 import { POLICYWATCHER_VERSION } from './release';
-import { POLICYWATCHER_CANONICAL_ORIGIN } from './siteOrigin';
 import type { AdminRole } from './adminAuth';
 
 export type ProductionVerificationState = 'passed' | 'attention' | 'unavailable' | 'external';
@@ -45,9 +46,13 @@ function cleanOrigin(raw: string | undefined): string | null {
 }
 
 export function resolveProductionVerificationOrigin(requestOrigin: string): string | null {
-  return cleanOrigin(process.env.APP_URL)
-    || cleanOrigin(process.env.NEXT_PUBLIC_APP_URL)
-    || cleanOrigin(requestOrigin);
+  const configured = cleanOrigin(process.env.APP_URL) || cleanOrigin(process.env.NEXT_PUBLIC_APP_URL);
+  if (configured) return configured;
+  const origin = cleanOrigin(requestOrigin);
+  if (!origin) return null;
+  if ([POLICYWATCHER_CANONICAL_ORIGIN, HOSTED_PREVIEW_ORIGIN, `https://${POLICYWATCHER_WWW_HOSTNAME}`].includes(origin)) return origin;
+  const local = process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname);
+  return local ? origin : null;
 }
 
 async function fetchWithTimeout(fetcher: Fetcher, url: string, timeoutMs = 8_000) {

@@ -32,19 +32,39 @@ export const readEuMetadata: ArchiveReader = async path => {
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
 };
 
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function revisionDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:[0-5]\d))?$/.test(value)) return false;
+  const day = value.slice(0, 10);
+  return Number.isFinite(Date.parse(value)) && new Date(day).toISOString().slice(0, 10) === day;
+}
 function commit(value: unknown): Commit {
-  const c = value as Commit;
-  if (!c || !SHA.test(c.id) || !Number.isFinite(Date.parse(c.committed_date))) throw new Error('eu_archive_invalid_commit');
-  return c;
+  if (!record(value) || typeof value.id !== 'string' || !SHA.test(value.id) || !revisionDate(value.committed_date)) {
+    throw new Error('eu_archive_invalid_commit');
+  }
+  return { id: value.id, committed_date: value.committed_date };
+}
+function entry(value: unknown): value is TreeEntry {
+  return record(value) && typeof value.id === 'string' && SHA.test(value.id)
+    && (value.type === 'blob' || value.type === 'tree') && typeof value.path === 'string'
+    && value.path.length <= 500 && !Array.from(value.path).some(c => c.charCodeAt(0) < 32)
+    && value.path.split('/').every(segment => segment && segment !== '.' && segment !== '..');
 }
 function entries(value: unknown): TreeEntry[] {
-  if (!Array.isArray(value) || value.length > 100 || !value.every(x => x && SHA.test(x.id)
-    && typeof x.path === 'string' && x.path.length <= 500 && !x.path.split('/').includes('..')
-    && ['blob', 'tree'].includes(x.type))) throw new Error('eu_archive_invalid_tree');
+  if (!Array.isArray(value) || value.length > 100 || !value.every(entry)) throw new Error('eu_archive_invalid_tree');
   return value;
+}
+function pinnedLicense(value: unknown) {
+  if (!record(value) || value.encoding !== 'base64' || typeof value.content !== 'string' || value.content.length > 50_000) return false;
+  const encoded = value.content.replace(/[\r\n]/g, '');
+  const bytes = Buffer.from(encoded, 'base64');
+  return bytes.toString('base64') === encoded
+    && sha256(bytes.toString('utf8')) === 'f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f';
 }
 export function pilotDocument(path: string) {
   const parts = path.split('/');
@@ -58,9 +78,8 @@ export async function discoverEuPilot(read: ArchiveReader = readEuMetadata) {
   const heads = await read('/commits?per_page=1');
   if (!Array.isArray(heads) || heads.length !== 1) throw new Error('eu_archive_missing_head');
   const head = commit(heads[0]);
-  const license = await read(`/files/LICENSE?ref=${head.id}`) as { content?: string; encoding?: string };
-  if (license.encoding !== 'base64' || typeof license.content !== 'string' || license.content.length > 50_000
-    || sha256(Buffer.from(license.content, 'base64').toString('utf8')) !== 'f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f') {
+  const license = await read(`/files/LICENSE?ref=${head.id}`);
+  if (!pinnedLicense(license)) {
     throw new Error('eu_archive_license_requires_review');
   }
   const tree: TreeEntry[] = []; let complete = false;
@@ -69,6 +88,7 @@ export async function discoverEuPilot(read: ArchiveReader = readEuMetadata) {
     tree.push(...batch); if (batch.length < 100) { complete = true; break; }
   }
   if (!complete) throw new Error('eu_archive_catalog_truncated');
+  if (new Set(tree.map(item => item.path)).size !== tree.length) throw new Error('eu_archive_duplicate_path');
   const documents = tree.filter(x => x.type === 'blob' && pilotDocument(x.path));
   if (!documents.length) throw new Error('eu_archive_empty_pilot');
   if (documents.length > 30) throw new Error('eu_archive_pilot_scope_expanded');

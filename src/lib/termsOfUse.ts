@@ -4,6 +4,13 @@ export const TERMS_STORAGE_KEY = 'policywatcher_terms_accepted_v2' as const;
 export const TERMS_ACCEPTANCE_TTL_DAYS = 90 as const;
 export const TERMS_LAST_UPDATED = '26 July 2026' as const;
 
+export function termsAcceptanceIsCurrent(raw: string, now = Date.now()): boolean {
+  const timestamp = Number(raw);
+  const age = now - timestamp;
+  return Number.isSafeInteger(timestamp) && timestamp > 0 && String(timestamp) === raw
+    && age >= 0 && age < TERMS_ACCEPTANCE_TTL_DAYS * 86_400_000;
+}
+
 export const TERMS_OF_USE = {
   en: {
     title: 'Terms of Use',

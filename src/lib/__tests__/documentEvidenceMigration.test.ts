@@ -123,7 +123,7 @@ describe('document evidence migration and dual-write contracts', () => {
       'document_evidence_dual_write_assertion_failed',
     );
     for (const script of [
-      'scripts/backfill-document-evidence.ts',
+      'scripts/lib/backfillReport.ts',
       'scripts/reconcile-document-evidence.ts',
       'scripts/smoke-document-evidence-dual-write.ts',
     ]) {

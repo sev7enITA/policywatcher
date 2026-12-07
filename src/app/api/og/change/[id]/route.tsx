@@ -10,6 +10,7 @@
  *
  * Runtime: nodejs (ImageResponse works on node in Next 16, and we need Prisma).
  */
+import { PUBLIC_RECORD_ID } from '../../../../../../shared/publicRecordId';
 import { NextRequest } from 'next/server';
 import { ImageResponse } from 'next/og';
 import { db } from '@/lib/db';
@@ -19,7 +20,6 @@ export const runtime = 'nodejs';
 // OG images for the same change are stable, so cache aggressively.
 export const revalidate = 3600;
 
-const UUID_RE = /^[a-f0-9-]{36}$/i;
 
 function scoreColorHex(score: number): { bg: string; fg: string } {
   if (score >= 7) return { bg: '#dc2626', fg: '#fef2f2' };
@@ -34,7 +34,7 @@ export async function GET(
   const { id } = await params;
 
   // Fast reject on junk
-  if (!UUID_RE.test(id)) {
+  if (!PUBLIC_RECORD_ID.test(id)) {
     return new Response('Not found', { status: 404 });
   }
 

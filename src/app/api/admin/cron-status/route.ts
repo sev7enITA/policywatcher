@@ -1,3 +1,4 @@
+import { hasOnlySingleQueryFields } from '@/lib/queryFields';
 /**
  * Admin Cron Status API
  *
@@ -94,11 +95,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
+  const query = request.nextUrl.searchParams;
+  const runId = query.get('channelRunId');
+  if (!hasOnlySingleQueryFields(query, ['channelRunId']) || (runId !== null && !/^[\w:-]{1,160}$/.test(runId))) {
+    return NextResponse.json({ error: 'invalid_run_id' }, { status: 400 });
+  }
   const channels = scanChannelCapabilities();
-  const runId = request.nextUrl.searchParams.get('channelRunId');
   if (runId) {
     if (!isolatedChannelWorkspace()) return NextResponse.json({ error: 'experimental_channel_unavailable' }, { status: 409 });
-    if (!/^[\w:-]{1,160}$/.test(runId)) return NextResponse.json({ error: 'invalid_run_id' }, { status: 400 });
     const report = await channelRunReport(runId);
     return NextResponse.json(report || { error: 'run_not_found' }, { status: report ? 200 : 404, headers: { 'Cache-Control': 'private, no-store' } });
   }

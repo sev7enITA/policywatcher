@@ -162,6 +162,23 @@ describe('extraction guard with real isolated SQLite', () => {
     const third = await scrapeApi.POST(request({ policyId: policy.id }));
     expect(third.status).toBe(200); expect(analyze).toHaveBeenCalledOnce();
   });
+  it.each(['invalid', 'unavailable', 'partial'] as const)('records a %s manual observation without replacing the public baseline', async outcome => {
+    const { policy, result } = await setup();
+    const partial = outcome === 'partial';
+    vi.spyOn(scraper, 'scrapePolicyText').mockResolvedValue({
+      ...result, status: partial ? 'ok' : outcome === 'invalid' ? 'invalid' : 'unavailable',
+      httpStatus: partial ? 200 : outcome === 'invalid' ? 404 : 503,
+      reason: 'Observation incomplete', partial, partialReason: 'partial_retrieval',
+    });
+    const response = await scrapeApi.POST(request({ policyId: policy.id }));
+    expect(response.status).toBe(partial ? 202 : outcome === 'invalid' ? 422 : 503);
+    expect(await response.json()).toMatchObject({ changed: false, officialUrl: policy.url });
+    const after = await db.policy.findUniqueOrThrow({ where: { id: policy.id }, include: { checkLogs: true, changes: true } });
+    expect(after.currentHash).toBe(policy.currentHash);
+    expect(after.changes).toHaveLength(0);
+    expect(after.checkLogs).toContainEqual(expect.objectContaining({ httpStatus: partial ? 200 : outcome === 'invalid' ? 404 : 503 }));
+    expect(analyze).not.toHaveBeenCalled();
+  });
   it('requires the same profile and live source for consecutive confirmation', () => {
     const log = { status: 'Needs Review', reason: confirmationReason('profile'), textHash: 'hash', source: 'direct' };
     expect(isConsecutiveChangeConfirmation(log, 'hash', 'profile')).toBe(true);
@@ -267,6 +284,22 @@ describe('EU metadata-only discovery', () => {
     for (let i = 0; i < 2; i++) for (const row of result.references) await db.externalDocumentReference.upsert({ where: { referenceKey: row.referenceKey }, create: row, update: {} });
     expect(await db.externalDocumentReference.count()).toBe(1); expect(await db.policyChange.count()).toBe(0);
     expect(Object.keys(result.references[0])).not.toContain('text');
+  });
+  it.each([
+    { id: ['a'.repeat(40)], committed_date: '2026-10-02' },
+    { id: 'a'.repeat(40), committed_date: '2026-02-31T12:00:00Z' },
+    { id: 'a'.repeat(40), committed_date: ['2026-10-02'] },
+  ])('stops at malformed revision metadata', async revision => {
+    await expect(discoverEuPilot(async () => [revision])).rejects.toThrow('eu_archive_invalid_commit');
+  });
+  it('rejects duplicate source paths before consulting history', async () => {
+    const row = { path: 'Google/Privacy Policy.md', id: 'b'.repeat(40), type: 'blob' };
+    const license = readFileSync('docs/reports/eu-terms-reuse-2026-10-07/cc-by-4.0.txt', 'base64');
+    await expect(discoverEuPilot(async path => {
+      if (path.startsWith('/files/LICENSE')) return { encoding: 'base64', content: license };
+      if (path.startsWith('/commits')) return [{ id: 'a'.repeat(40), committed_date: '2026-10-02T00:00:00+02:00' }];
+      return [row, row];
+    })).rejects.toThrow('eu_archive_duplicate_path');
   });
   it('stops if upstream licensing changes', async () => {
     await expect(discoverEuPilot(async path => path.startsWith('/commits')

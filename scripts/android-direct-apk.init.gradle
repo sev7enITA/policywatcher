@@ -1,0 +1,11 @@
+// Direct APK distribution supplies AGP's dependency inventory as a sidecar.
+// This opt-in build profile retains the default Google Play App Bundle metadata.
+gradle.beforeProject { project ->
+    if (project.gradle.parent == null && project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.androidComponents.finalizeDsl { dsl ->
+                dsl.dependenciesInfo.includeInApk = false
+            }
+        }
+    }
+}

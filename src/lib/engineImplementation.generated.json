@@ -7,11 +7,11 @@
     ],
     [
       "package-lock.json",
-      "19adf1c2ab2d7b44ec860742f858cdf03c1e1eb820d9d9028792ab76cb8b225f"
+      "4931410d369dda259b8d7292e2334e08cb120675b3ea2dc6291e4890fe3dde13"
     ],
     [
       "package.json",
-      "f8db8042e01d4d69c3af9a6a8207a06eba5a213bdfcd2fd9b5fc3e06d7c522c7"
+      "d4ed346f3ceaf4f0d4e78cbdfc1810cff351f1dc013f967c96d124b724c8b4e6"
     ],
     [
       "prisma/migrations/20260706213500_init/migration.sql",
@@ -183,15 +183,15 @@
     ],
     [
       "src/app/api/admin/cron-status/route.ts",
-      "26497e15906d714ae73f1d0101df938440465a99826503a496da56249889f663"
+      "2117e139aabc78a626036c0f3eefa1e468d233bddde6fa37a1551bac989ad140"
     ],
     [
       "src/app/api/admin/engine/route.ts",
-      "336a5064338c67a8ecd7a5b0c4a077e897884ed513f0b3a96f125e78073bcbb1"
+      "c1e4d0c3cc409fc3ed6667f9ebd317f807145442d12fc413dfc79cdbda9a0379"
     ],
     [
       "src/app/api/cron/check-all/route.ts",
-      "e93cb87e66bc1efffb46c699ef7a252f7bb1a8c5d3f5e5e2cf50b591c4935f8f"
+      "586d467eb1f63d7bd4f41a685a14fbc042f69e069e60ac2e8a63d13743061f08"
     ],
     [
       "src/instrumentation.ts",
@@ -270,6 +270,10 @@
       "a1c431bea7374a0f6a25df276617fe08bb85fc246b7b8525631979fff651741a"
     ],
     [
+      "src/lib/commonCrawlIndex.ts",
+      "7f6596c2f6fb663a7302d6dbef8a1600f6663f3468fe2bc38a82153349116851"
+    ],
+    [
       "src/lib/databaseConfig.ts",
       "de9e97413227b1b130b16742a4526ba44dc10f4cd8d10d0373d08dfa4d5e9f89"
     ],
@@ -295,15 +299,15 @@
     ],
     [
       "src/lib/encryptedBackup.ts",
-      "12caedbf80b3645681c8bdae40381f742c7d070d7e3bcc5352ecf589287dd2b8"
+      "79eefe963eddb5829580e91ef7265b695d8f3a9b66730ebd13de83de8b93b731"
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "3c9a10042a0e3fce802f651088c2bfaff495463e290b9276f8025aa2108149bd"
+      "d650102ee2427b9003119a616ac72da11e592b504aebcbd857405841311ce983"
     ],
     [
       "src/lib/engine/channelReports.ts",
-      "c7a00d4c9ef4a810aa3bed3e5f2c0365e59c74c15da7b379e4ab58ba4caabcee"
+      "6d698c6db9b9f8fb4b80f9f67e4fd1443aececbb2d34d7ae10a106a0e4e23800"
     ],
     [
       "src/lib/engine/claimLedger.ts",
@@ -335,7 +339,7 @@
     ],
     [
       "src/lib/engine/pipeline.ts",
-      "e94845806959a398d85b5f37adb3cbc979f8d756b1588e84dc5eb89bbe90943c"
+      "e32a86162b94f00a0a40bf35074d5afed190c16548bf026b2b52d46a348cff7b"
     ],
     [
       "src/lib/engine/qualification.ts",
@@ -343,7 +347,19 @@
     ],
     [
       "src/lib/engine/store.ts",
-      "4f45b75d5b922c072d5ab83dee860740ef32d3c2b5a045a52616f0cba0b0dfc6"
+      "44e050d99375dbc5427950ce5de0a0f7b8bd35ac55be932e29c60562cdfcc977"
+    ],
+    [
+      "src/lib/engine/storedArtifacts.ts",
+      "2eab6d1612f5c391b16d4a1a03321fa166056292dbec6a51ae3540c0055acc53"
+    ],
+    [
+      "src/lib/engine/storedObservation.ts",
+      "e7b5263f1b75b393e77289816caccae116873aa18c11f8c59b017143995d2c11"
+    ],
+    [
+      "src/lib/engine/taskInput.ts",
+      "44142a8e29255d1c4b00f27d9b815a9481acdb5183ecb54e7d065e1b97d12dcd"
     ],
     [
       "src/lib/extractionGuard.ts",
@@ -430,6 +446,10 @@
       "0ce55358a385d9dfbff2c86adb7d92c6cd11350b4d3bb78bf1d5b3f10cbf67a3"
     ],
     [
+      "src/lib/queryFields.ts",
+      "f1cecb06454daf79c2821005034252d9285d3d3c0f423ab0d20698deb09f595f"
+    ],
+    [
       "src/lib/rateLimit.ts",
       "54e11f5260699756369a4b94b289f9bbf22548d639b12a23741a8afdc841f7a2"
     ],
@@ -439,7 +459,11 @@
     ],
     [
       "src/lib/requestBody.ts",
-      "24380e733a24b275adfe0736093139a815da39c4a4f0e9eb070a7a781f0297ed"
+      "cf0349c13ba85f67877705a4e420a4954de254bb8a1e1b78a9e0746a11009728"
+    ],
+    [
+      "src/lib/retiredSource.ts",
+      "6c27ed98529aad1435aca0c188a0781d472b36c8c58c716021f27a2420e1c6d6"
     ],
     [
       "src/lib/riskReasonEvidence.ts",
@@ -455,7 +479,7 @@
     ],
     [
       "src/lib/scanChannels.ts",
-      "1c3211a4afbf0633fd5ea8d6a3434c91f55934f06424b96add6ced840940b44a"
+      "73ef6a38de27883a9485b1e9c8f16b61c18bc9dcf05932df6675539c745b539c"
     ],
     [
       "src/lib/scanNotifications.ts",
@@ -463,7 +487,7 @@
     ],
     [
       "src/lib/scraper.ts",
-      "7f7c5b9051fe668fcac18720403d86a4068b5f13fe1fa52ae56cbebff43efb9e"
+      "60e6af92e507f6d012277a668a4b0dbadbc303dce3090a778dd27498bb9bfb91"
     ],
     [
       "src/lib/seo.ts",
@@ -503,12 +527,12 @@
     ],
     [
       "src/lib/vpsPackageContract.ts",
-      "0ca2a6763498a0b5215f979d95e8ff1460ac43fb7ec959619ef36a72fb84504b"
+      "b8e3a35ee5f5f1a3c81ae2163eaf39f686f6bf3beb5ab26f3e6f3e579bff4043"
     ],
     [
       "src/proxy.ts",
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "83548c945c34ad1df22122e329da0cdda566d35515b047ac7f0114120c54149f"
+  "hash": "63e4eb77942f1f262320d0f14c527c51a99a96126c319b94848c086501a9123b"
 }

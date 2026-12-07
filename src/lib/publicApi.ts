@@ -50,11 +50,7 @@ export interface PublicApiManifestSource {
   description: string;
 }
 
-export function parsePublicApiLocale(raw: string | null): PublicApiLocale | null {
-  if (raw === null || raw === '') return 'en';
-  if (raw === 'en' || raw === 'it') return raw;
-  return null;
-}
+export { parsePublicApiLocale } from './queryFields';
 
 function serializeDataSource(sourceId: PublicDataSourceId): PublicApiManifestSource {
   const source = PUBLIC_DATA_SOURCES[sourceId];

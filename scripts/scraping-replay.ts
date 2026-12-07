@@ -6,6 +6,7 @@ import { sha256 } from '../src/lib/adaptiveAcquisition/evidence';
 import { replayCorpus, type ReplayCorpus } from '../src/lib/adaptiveAcquisition/replay';
 import { resolveLesson } from '../src/lib/adaptiveAcquisition/experience';
 import type { ExtractionRecipe } from '../src/lib/adaptiveAcquisition/recipe';
+import { readBoundedEvidenceFile } from './lib/boundedEvidenceFile';
 import { writeImmutableJson } from '../src/lib/adaptiveAcquisition/storage';
 
 async function main() {
@@ -15,8 +16,9 @@ async function main() {
     out: { type: 'string' },
   } });
   if (!values.out) throw new Error('Usage: tsx scripts/scraping-replay.ts --out RECEIPT_DIRECTORY [--corpus FILE --recipes FILE]');
-  const corpus = JSON.parse(await readFile(values.corpus!, 'utf8')) as ReplayCorpus;
-  const recipes = JSON.parse(await readFile(values.recipes!, 'utf8')) as ExtractionRecipe[];
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const corpus = JSON.parse(decoder.decode(await readBoundedEvidenceFile(values.corpus!, 128 * 1024 * 1024))) as ReplayCorpus;
+  const recipes = JSON.parse(decoder.decode(await readBoundedEvidenceFile(values.recipes!, 1024 * 1024))) as ExtractionRecipe[];
   const files = [
     'src/lib/scraper.ts', 'src/lib/sourceReliability.ts', 'src/lib/pdfPolicy.ts',
     'src/lib/extractionProfile.ts', 'src/lib/extractionProfile.generated.json', 'src/lib/acquisitionScope.ts',

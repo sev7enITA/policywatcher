@@ -1,10 +1,13 @@
 import { after, NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
+import { publishedAssessmentFilter } from '@/lib/publicAssessment';
+import { hasOnlySingleQueryFields } from '@/lib/queryFields';
 import { publicChangeWhere } from '@/lib/publicDataGate';
 import { createCompanyAndStartDiscovery, normalizeCompanySlug } from '@/lib/companyOnboardingService';
-import { readJsonObject } from '@/lib/requestBody';
 
+const STATUSES = new Set(['all', 'Proposed', 'Approved', 'Onboarding', 'Rejected', 'Duplicate', 'Resolved']);
 const ACTIONS = new Set(['link_company', 'approve_new_company', 'reject', 'duplicate', 'resolve_change']);
 
 function text(value: unknown, max = 500): string {
@@ -16,7 +19,11 @@ export async function GET(request: NextRequest) {
   if (!session.valid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
-    const status = new URL(request.url).searchParams.get('status');
+    const params = request.nextUrl.searchParams;
+    const status = params.get('status');
+    if (!hasOnlySingleQueryFields(params, ['status']) || (status !== null && !STATUSES.has(status))) {
+      return NextResponse.json({ error: 'Invalid inquiry filter.' }, { status: 400 });
+    }
     const inquiries = await db.policyInquiry.findMany({
       where: status && status !== 'all' ? { status } : undefined,
       orderBy: { createdAt: 'desc' },
@@ -56,7 +63,13 @@ export async function PATCH(request: NextRequest) {
   if (!session.valid || session.role !== 'admin') {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
-  const body = await readJsonObject(request);
+  const limits: Record<string, number> = { inquiryId: 80, action: 60, adminNote: 1000, companyId: 80, companyName: 160, website: 2000, industry: 120, changeId: 80 };
+  const input = await readAdminFields(request, Object.keys(limits));
+  if (!input.ok) return input.response;
+  const body = input.value;
+  if (Object.entries(body).some(([field, value]) => typeof value !== 'string' || value.length > limits[field])) {
+    return NextResponse.json({ error: 'Invalid inquiry field value.' }, { status: 400 });
+  }
   const inquiryId = text(body?.inquiryId, 80);
   const action = text(body?.action, 60);
   const note = text(body?.adminNote, 1000);
@@ -119,7 +132,7 @@ export async function PATCH(request: NextRequest) {
     if (action === 'resolve_change') {
       const changeId = text(body?.changeId, 80);
       const change = await db.policyChange.findFirst({
-        where: publicChangeWhere({ id: changeId }) as never,
+        where: publicChangeWhere({ id: changeId, ...publishedAssessmentFilter(new Date()) }) as never,
         select: { id: true, policyId: true, policy: { select: { companyId: true } } },
       });
       if (!change) return NextResponse.json({ error: 'A public verified change is required.' }, { status: 400 });

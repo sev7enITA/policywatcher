@@ -1,3 +1,6 @@
+import { parseTaskInput, requireTaskInput } from './taskInput';
+import { evidenceIsFresh, isStoredObservation, validCheckpointEnvelope } from './storedObservation';
+import { readCaptureArtifact, readDocumentArtifact } from './storedArtifacts';
 import implementation from '../engineImplementation.generated.json';
 import { EngineModelError, REVIEW_FAILURES, REASSESSABLE_FAILURES } from './failures';
 import { diffLines } from 'diff';
@@ -5,14 +8,14 @@ import type { Policy } from '@prisma/client';
 import { db } from '../db';
 import { dualWriteCanonicalPolicyGraph } from '../documentEvidenceSync';
 import { acquire, assessCapture, extractEngineBody, saveRepresentation, type Observation, type CaptureBody } from './acquisition';
-import { digest, structureDocument, compareDocuments, ENGINE_SCHEMA } from './document';
+import { digest, structureDocument, compareDocuments, ENGINE_SCHEMA, parseSourceContract } from './document';
 import { assertChannelWorkerContext, type ChannelMetadata } from '../scanChannels';
 import { assertHostedPreviewContext, isHostedPreview } from '../hostedPreview';
 import { compareCapturedExtraction } from './comparison';
 import { liveAnalysis, validateClaims, validateVerification, validateModelPair, type AnalysisProvider, type AnalysisInput, type ClaimSet,
   type ModelOutput, type Verification } from './claims';
 import { approveClaimLedger, recordClaimLedger } from './claimLedger';
-import { advanceTask, claimTask, failTask, fenced, finishTask, heartbeat, putArtifact, readArtifact, reconcileRun,
+import { advanceTask, claimTask, failTask, fenced, finishTask, heartbeat, putArtifact, reconcileRun,
   policyScopeHash, stateKey, engineExtractionProfileHash, DAILY_MS, CONFIRMATION_MS, MAX_ATTEMPTS, type Lease, type TaskInput, type Tx } from './store';
 
 interface Checkpoint {
@@ -24,6 +27,12 @@ interface Checkpoint {
   analysis?: ModelOutput<ClaimSet>;
   verification?: ModelOutput<Verification>;
 }
+function parseCheckpoint(json: string): Checkpoint {
+  const value: unknown = JSON.parse(json);
+  if (!validCheckpointEnvelope(value)) throw new Error('invalid_engine_checkpoint');
+  return value as Checkpoint;
+}
+
 export interface EngineDependencies {
   acquire: typeof acquire;
   analysis: AnalysisProvider;
@@ -45,14 +54,22 @@ async function rememberAssessment(tx: Tx, lease: Lease, input: TaskInput, checkp
 async function publicationMode(tx: Tx, runId: string) {
   return (await tx.engineRun.findUniqueOrThrow({ where: { id: runId } })).mode === 'publish';
 }
+function assertReviewTask(task: Pick<Lease, 'inputJson' | 'runId'>, review: { runId: string; input: TaskInput }) {
+  if (review.runId !== task.runId || JSON.stringify(requireTaskInput(task.inputJson)) !== JSON.stringify(review.input)) {
+    throw new Error('engine_context_changed');
+  }
+}
 async function currentPolicy(tx: Tx, lease: Lease, input: TaskInput): Promise<Policy> {
   const policy = await tx.policy.findUniqueOrThrow({ where: { id: lease.policyId! } });
   const contract = await tx.engineSourceContract.findUnique({ where: { policyId: policy.id } });
-  if (policy.currentHash !== lease.expectedBaselineHash || policyScopeHash(policy) !== input.scopeHash
+  if ((policy.retrievalUrl || policy.url) !== input.sourceUrl || policy.currentHash !== lease.expectedBaselineHash || policyScopeHash(policy) !== input.scopeHash
     || (contract?.contractHash || null) !== input.contractHash || engineExtractionProfileHash(input.sourceUrl) !== input.profileHash) {
     throw new Error('engine_context_changed');
   }
   if (contract) {
+    if (JSON.stringify(parseSourceContract(JSON.parse(contract.contractJson))) !== JSON.stringify(input.contract)) {
+      throw new Error('engine_context_changed');
+    }
     const lockedContract = await tx.engineSourceContract.updateMany({ where: { policyId: policy.id, contractHash: input.contractHash!, updatedAt: contract.updatedAt }, data: { contractHash: input.contractHash!, updatedAt: contract.updatedAt } });
     if (!lockedContract.count) throw new Error('engine_context_changed');
   }
@@ -67,7 +84,7 @@ async function currentPolicy(tx: Tx, lease: Lease, input: TaskInput): Promise<Po
 }
 async function recordAttempt(tx: Tx, lease: Lease, observation: Observation, reason: string, verified: boolean) {
   const now = new Date();
-  const input = JSON.parse(lease.inputJson) as TaskInput;
+  const input = requireTaskInput(lease.inputJson);
   await currentPolicy(tx, lease, input);
   const configurationMissing = /source_contract_missing|source_contract_mismatch/.test(reason);
   if (!configurationMissing && await publicationMode(tx, lease.runId)) {
@@ -84,7 +101,7 @@ async function recordAttempt(tx: Tx, lease: Lease, observation: Observation, rea
 
 /** claimsValidated: only the commit stage passes true, after validateClaims accepted every span. */
 async function hold(lease: Lease, observation: Observation, reasons: string[], checkpoint?: Checkpoint, claimsValidated = false) {
-  const input = JSON.parse(lease.inputJson) as TaskInput;
+  const input = requireTaskInput(lease.inputJson);
   await fenced(lease, async tx => {
     await recordAttempt(tx, lease, observation, reasons.join(','), false);
     // A new hold supersedes the prior review: never leave its memo pointing to hidden evidence.
@@ -136,8 +153,9 @@ async function evaluate(lease: Lease, input: TaskInput) {
   const observation: Observation = dependency.status === 'completed' && dependency.resultJson ? JSON.parse(dependency.resultJson) : {
     artifactId: null, observedAt: new Date().toISOString(), source: 'none', httpStatus: 0, finalUrl: input.sourceUrl,
     notModified: false, eligible: false, reasons: ['acquisition_failed'], diagnostics: [] };
+  if (!isStoredObservation(observation)) throw new Error('invalid_stored_observation');
   if (!observation.eligible || !observation.artifactId) return hold(lease, observation, observation.reasons);
-  const body = await readArtifact<CaptureBody>(observation.artifactId);
+  const body = await readCaptureArtifact(observation.artifactId);
   const policy = await db.policy.findUniqueOrThrow({ where: { id: lease.policyId! } });
   if (policy.currentHash !== lease.expectedBaselineHash || policyScopeHash(policy) !== input.scopeHash) return hold(lease, observation, ['engine_context_changed']);
   if (body.document.hash === policy.currentHash && !policy.sourceMigrationPending) {
@@ -178,7 +196,11 @@ async function evaluate(lease: Lease, input: TaskInput) {
   const key = assessmentKey(input, policy.id, body.document.hash, observation);
   if (state?.assessedKey === key && state.assessedTaskId) {
     const previous = await db.engineTask.findUnique({ where: { id: state.assessedTaskId } });
-    const assessedAt = previous?.checkpointJson ? Date.parse((JSON.parse(previous.checkpointJson) as Checkpoint).observation.observedAt) : Number.NaN;
+    let assessedAt = Number.NaN;
+    if (previous?.checkpointJson) {
+      try { assessedAt = Date.parse(parseCheckpoint(previous.checkpointJson).observation.observedAt); }
+      catch { /* An unreadable historical assessment requires fresh analysis. */ }
+    }
     if (previous?.status === 'completed' && previous.policyId === policy.id && previous.resultJson
       && Number.isFinite(assessedAt) && assessedAt <= Date.now() && Date.now() - assessedAt < 2 * DAILY_MS) {
       // Refresh acquisition accounting, not semantic approval or the original evidence age.
@@ -246,7 +268,7 @@ async function evaluate(lease: Lease, input: TaskInput) {
 }
 
 async function analysisInput(checkpoint: Checkpoint): Promise<AnalysisInput> {
-  const [old, body] = await Promise.all([readArtifact<AnalysisInput['old']>(checkpoint.oldArtifactId), readArtifact<CaptureBody>(checkpoint.observation.artifactId!)]);
+  const [old, body] = await Promise.all([readDocumentArtifact(checkpoint.oldArtifactId), readCaptureArtifact(checkpoint.observation.artifactId!)]);
   return { old, next: body.document, deltas: compareDocuments(old, body.document).deltas };
 }
 
@@ -280,7 +302,7 @@ async function publish(tx: Tx, policy: Policy, input: TaskInput, checkpoint: Che
 }
 
 async function processTask(lease: Lease, dependencies: EngineDependencies) {
-  const input = JSON.parse(lease.inputJson) as TaskInput;
+  const input = requireTaskInput(lease.inputJson);
   const run = await db.engineRun.findUniqueOrThrow({ where: { id: lease.runId } });
   let channel: ChannelMetadata | null;
   try { channel = run.channelMetadataJson ? JSON.parse(run.channelMetadataJson) as ChannelMetadata : null; }
@@ -290,6 +312,7 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
     if (!channel || input.mode !== 'observe' || run.mode !== 'observe' || run.notificationMode !== 'silent') throw new Error('channel_context_changed');
   }
   if (channel) assertChannelWorkerContext(channel, run.mode, run.notificationMode);
+  if (input.mode !== run.mode) throw new Error('engine_context_changed');
   if (lease.kind === 'fetch') {
     const observation = await dependencies.acquire(input);
     if (!observation.eligible && observation.reasons.some(r => ['origin_backoff', 'live_source_unverified'].includes(r)) && lease.attempt < MAX_ATTEMPTS) {
@@ -297,7 +320,7 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
     }
     const result: Observation & { comparisonArtifactId?: string } = { ...observation };
     if (channel?.channel === 'compare' && observation.artifactId) {
-      const body = await readArtifact<CaptureBody>(observation.artifactId);
+      const body = await readCaptureArtifact(observation.artifactId);
       result.comparisonArtifactId = await putArtifact(compareCapturedExtraction(body, input, observation));
     }
     if (channel) assertChannelWorkerContext(channel, run.mode, run.notificationMode);
@@ -305,7 +328,7 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
     return;
   }
   if (lease.stage === 'evaluate') return evaluate(lease, input);
-  const checkpoint = JSON.parse(lease.checkpointJson!) as Checkpoint;
+  const checkpoint = parseCheckpoint(lease.checkpointJson!);
   const evidence = await analysisInput(checkpoint);
   if (lease.stage === 'analyze') {
     checkpoint.analysis = await dependencies.analysis.analyze(evidence);
@@ -323,9 +346,9 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
   const reasons = [...validateVerification(checkpoint.verification?.value, validation.claims),
     ...validateModelPair(checkpoint.analysis?.receipt, checkpoint.verification?.receipt)];
   if (validation.highImpact) reasons.push('high_impact_review_required');
-  if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS) reasons.push('evidence_stale');
+  if (!evidenceIsFresh(checkpoint.observation.observedAt, 2 * DAILY_MS)) reasons.push('evidence_stale');
   if (reasons.length) return hold(lease, checkpoint.observation, reasons, checkpoint, true);
-  const body = await readArtifact<CaptureBody>(checkpoint.observation.artifactId!);
+  const body = await readCaptureArtifact(checkpoint.observation.artifactId!);
   await fenced(lease, async tx => {
     const policy = await currentPolicy(tx, lease, input);
     const shouldPublish = await publicationMode(tx, lease.runId);
@@ -351,7 +374,7 @@ export async function workerStep(dependencies: EngineDependencies = defaults): P
   } catch (error) {
     const code = error instanceof Error ? error.message : 'engine_processing_error';
     if (REVIEW_FAILURES.has(code) && lease.kind === 'policy' && lease.checkpointJson) {
-      const checkpoint = JSON.parse(lease.checkpointJson) as Checkpoint;
+      const checkpoint = parseCheckpoint(lease.checkpointJson);
       try { await hold(lease, checkpoint.observation, [code], checkpoint); } catch { /* Fencing still applies. */ }
     } else if (!lost && code !== 'engine_lease_lost') {
       try { await failTask(lease, code, error instanceof EngineModelError ? error.retryAfterMs : 0); } catch { /* Another lease owner now decides the outcome. */ }
@@ -373,14 +396,16 @@ export async function requestConfirmedRebaseline(id: string, note: string, actor
     if (review.status !== 'pending' || review.mode !== 'publish'
       || JSON.stringify(JSON.parse(review.reasonsJson)) !== JSON.stringify(['parser_upgrade_rebaseline_required'])) throw new Error('rebaseline_review_required');
     const payload = JSON.parse(review.payloadJson) as { input: TaskInput; runId: string; observation?: Observation };
-    if (!payload.observation?.eligible || !payload.observation.artifactId
-      || Date.now() - Date.parse(payload.observation.observedAt) > 2 * DAILY_MS) throw new Error('review_hard_gate_unresolved');
-    const captured = await readArtifact<CaptureBody>(payload.observation.artifactId, tx);
+    payload.input = parseTaskInput(payload.input);
+    if (!isStoredObservation(payload.observation) || !payload.observation.eligible || !payload.observation.artifactId
+      || !evidenceIsFresh(payload.observation.observedAt, 2 * DAILY_MS)) throw new Error('review_hard_gate_unresolved');
+    const captured = await readCaptureArtifact(payload.observation.artifactId, tx);
     if (!assessCapture(captured, payload.input.contract, payload.input.sourceUrl).eligible) throw new Error('review_hard_gate_unresolved');
     if (await tx.engineTask.count({ where: { activePolicyId: review.policyId } })) throw new Error('policy_active_cancel_first');
     const task = await tx.engineTask.findUniqueOrThrow({ where: { id: review.taskId } });
+    assertReviewTask(task, payload);
     const policy = await currentPolicy(tx, task as Lease, payload.input);
-    if (!await publicationMode(tx, payload.runId)) throw new Error('observe_run_cannot_publish');
+    if (!await publicationMode(tx, task.runId)) throw new Error('observe_run_cannot_publish');
     const won = await tx.engineReview.updateMany({ where: { id, status: 'pending' }, data: { status: 'rebaseline_requested', reviewedAt: new Date(), reviewedBy: actor, reviewNote: note } });
     if (!won.count) throw new Error('review_conflict');
     await tx.policy.update({ where: { id: policy.id }, data: { sourceMigrationPending: true, sourceMigrationRequestedAt: new Date() } });
@@ -398,20 +423,24 @@ export async function approveReview(id: string, note: string, actor: string) {
   if (review.status === 'approved') return review.changeId;
   if (review.status !== 'pending') throw new Error('review_not_pending');
   const payload = JSON.parse(review.payloadJson) as { checkpoint?: Checkpoint; input: TaskInput; runId: string };
-  const reasons = JSON.parse(review.reasonsJson) as string[];
+  payload.input = parseTaskInput(payload.input);
+  const reasons: unknown = JSON.parse(review.reasonsJson);
+  if (!Array.isArray(reasons) || !reasons.length || !reasons.every(r => typeof r === 'string')
+    || (payload?.checkpoint && !validCheckpointEnvelope(payload.checkpoint))) throw new Error('review_hard_gate_unresolved');
   if (reasons.length === 1 && ['parser_upgrade_requires_baseline_review', 'formatting_requires_baseline_review'].includes(reasons[0])) return approveBaselineReview(review, payload, note, actor);
   // Human approval resolves impact, not missing/invalid evidence or an observe-only run.
   if (!payload.checkpoint || reasons.some(r => r !== 'high_impact_review_required')) throw new Error('review_hard_gate_unresolved');
   const evidence = await analysisInput(payload.checkpoint);
-  const body = await readArtifact<CaptureBody>(payload.checkpoint.observation.artifactId!);
+  const body = await readCaptureArtifact(payload.checkpoint.observation.artifactId!);
   const validated = validateClaims(payload.checkpoint.analysis?.value, evidence);
   if (!validated.claims || validated.reasons.length || validateVerification(payload.checkpoint.verification?.value, validated.claims).length
     || validateModelPair(payload.checkpoint.analysis?.receipt, payload.checkpoint.verification?.receipt).length
-    || Date.now() - Date.parse(payload.checkpoint.observation.observedAt) > 2 * DAILY_MS) throw new Error('review_hard_gate_unresolved');
+    || !evidenceIsFresh(payload.checkpoint.observation.observedAt, 2 * DAILY_MS)) throw new Error('review_hard_gate_unresolved');
   return db.$transaction(async tx => {
     const task = await tx.engineTask.findUniqueOrThrow({ where: { id: review.taskId } });
+    assertReviewTask(task, payload);
     const policy = await currentPolicy(tx, task as Lease, payload.input);
-    if (!await publicationMode(tx, payload.runId)) throw new Error('observe_run_cannot_publish');
+    if (!await publicationMode(tx, task.runId)) throw new Error('observe_run_cannot_publish');
     const won = await tx.engineReview.updateMany({ where: { id, status: 'pending' }, data: { status: 'approving' } });
     if (won.count !== 1) throw new Error('review_conflict');
     const changeId = await publish(tx, policy, payload.input, payload.checkpoint!, review.taskId, body);
@@ -431,14 +460,15 @@ async function approveBaselineReview(review: { id: string; taskId: string }, pay
   const checkpoint = payload.checkpoint;
   if (!checkpoint) throw new Error('review_hard_gate_unresolved');
   const replay = Boolean(checkpoint.baselineCandidateArtifactId);
-  const body = await readArtifact<CaptureBody>(checkpoint.baselineCandidateArtifactId || checkpoint.observation.artifactId!);
+  const body = await readCaptureArtifact(checkpoint.baselineCandidateArtifactId || checkpoint.observation.artifactId!);
   if (body.document.hash !== digest(body.document.text)) throw new Error('artifact_integrity_failure');
   if (!assessCapture(body, payload.input.contract, payload.input.sourceUrl).eligible) throw new Error('review_hard_gate_unresolved');
-  if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS || (!replay && !checkpoint.confirmation)) throw new Error('review_hard_gate_unresolved');
+  if (!evidenceIsFresh(checkpoint.observation.observedAt, 2 * DAILY_MS) || (!replay && !checkpoint.confirmation)) throw new Error('review_hard_gate_unresolved');
   return db.$transaction(async tx => {
     const task = await tx.engineTask.findUniqueOrThrow({ where: { id: review.taskId } });
+    assertReviewTask(task, payload);
     const policy = await currentPolicy(tx, task as Lease, payload.input);
-    if (!await publicationMode(tx, payload.runId)) throw new Error('observe_run_cannot_publish');
+    if (!await publicationMode(tx, task.runId)) throw new Error('observe_run_cannot_publish');
     const won = await tx.engineReview.updateMany({ where: { id: review.id, status: 'pending' }, data: { status: 'approving' } });
     if (!won.count) throw new Error('review_conflict');
     const prior = await tx.extractionBaseline.findUnique({ where: { policyId: policy.id } });

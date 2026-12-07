@@ -1,3 +1,4 @@
+import { parseOutreachReadiness } from '../editorialCampaigns';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -87,4 +88,10 @@ describe('protected aggregate outreach operations', () => {
     expect(JSON.stringify(payload)).not.toContain('production.db');
     expect(errorLog).toHaveBeenCalledWith('[Admin Outreach] Aggregate event write failed.');
   });
+});
+
+it('restores only boolean checks that still belong to the outreach registry', () => {
+  expect(parseOutreachReadiness('{"homepage":true,"pulse":"false","release":false,"retired-check":true}'))
+    .toEqual({ homepage: true, release: false });
+  for (const raw of [null, 'null', '[]', '{']) expect(parseOutreachReadiness(raw)).toEqual({});
 });

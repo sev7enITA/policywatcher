@@ -25,6 +25,12 @@ export function normalizeConfiguredPolicyInput(input: unknown): ConfiguredPolicy
   }
 
   const source = input as Record<string, unknown>;
+  const limits: Record<string, number> = { name: 240, type: 80, url: 4096, retrievalUrl: 4096, jurisdiction: 120 };
+  for (const [field, limit] of Object.entries(limits)) {
+    const value = source[field];
+    if (value === undefined || (field === 'retrievalUrl' && value === null)) continue;
+    if (typeof value !== 'string' || value.length > limit) return { ok: false, error: 'Invalid policy field value.' };
+  }
   const name = normalizedString(source.name);
   const type = normalizedString(source.type).toLowerCase();
   const url = normalizedString(source.url);
@@ -37,6 +43,7 @@ export function normalizeConfiguredPolicyInput(input: unknown): ConfiguredPolicy
 
   try {
     const parsed = new URL(url);
+    if (parsed.username || parsed.password) return { ok: false, error: 'Policy URL must be credential-free.' };
     if (!['http:', 'https:'].includes(parsed.protocol)) {
       return { ok: false, error: 'Policy URL must use HTTP or HTTPS.' };
     }

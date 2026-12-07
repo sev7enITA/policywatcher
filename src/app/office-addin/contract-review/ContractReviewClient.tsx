@@ -10,6 +10,7 @@ import {
   type ContractEvidenceDerivation,
   type ContractEvidenceTopicId,
 } from '@/lib/contractEvidence';
+import { parseContractBrief } from '@/lib/agentBriefContract';
 import styles from './contract-review.module.css';
 
 type OfficeResult = { status: string; value?: string; error?: { message?: string } };
@@ -24,21 +25,8 @@ type OfficeApi = {
   onReady: (callback: () => void) => void;
 };
 
-type AgentBrief = {
-  generatedAt: string;
-  resultCount: number;
-  answerContext: string;
-  citations: string;
-  filterSummary: string;
-  boundary: string;
-};
-
 function getOffice() {
   return (window as typeof window & { Office?: OfficeApi }).Office;
-}
-
-function splitCitations(value: string) {
-  return value.split('\n').map((item) => item.trim()).filter((item) => /^https:\/\//.test(item));
 }
 
 export default function ContractReviewClient() {
@@ -48,7 +36,7 @@ export default function ContractReviewClient() {
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<'idle' | 'capturing' | 'ready' | 'searching' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState('Select a clause in Word, then capture the selection locally.');
-  const [brief, setBrief] = useState<AgentBrief | null>(null);
+  const [brief, setBrief] = useState<ReturnType<typeof parseContractBrief> | null>(null);
 
   useEffect(() => {
     let attempts = 0;
@@ -87,7 +75,7 @@ export default function ContractReviewClient() {
         setMessage(result.error?.message || 'Word could not read the current selection.');
         return;
       }
-      const next = deriveContractEvidenceQuery(result.value || '');
+      const next = deriveContractEvidenceQuery(typeof result.value === 'string' ? result.value : '');
       if (!next.characterCount) {
         setStatus('error');
         setMessage('No text is selected. Select one clause and try again.');
@@ -115,7 +103,7 @@ export default function ContractReviewClient() {
         credentials: 'omit',
       });
       if (!response.ok) throw new Error(`Evidence gateway returned ${response.status}.`);
-      const payload = await response.json() as AgentBrief;
+      const payload = parseContractBrief(await response.json());
       setBrief(payload);
       setStatus('done');
       setMessage(payload.resultCount
@@ -208,9 +196,9 @@ export default function ContractReviewClient() {
             <small>Generated {new Date(brief.generatedAt).toLocaleString()}</small>
           </div>
           <pre>{brief.answerContext}</pre>
-          {splitCitations(brief.citations).length ? (
+          {brief.citations.length ? (
             <ul className={styles.citations}>
-              {splitCitations(brief.citations).map((citation, index) => (
+              {brief.citations.map((citation, index) => (
                 <li key={`${citation}-${index}`}><a href={citation} target="_blank" rel="noreferrer">Source {index + 1}<ExternalLink size={13} /></a></li>
               ))}
             </ul>

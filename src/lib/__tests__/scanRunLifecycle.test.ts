@@ -71,3 +71,29 @@ it('preserves an explicit silent scan mode and rejects misspellings', async () =
   expect(await readScanOptions(req('silent'))).toEqual({ notificationMode: 'silent' });
   await expect(readScanOptions(req('silnet'))).rejects.toThrow('Invalid notification mode');
 });
+
+describe('scheduler request scope', () => {
+  function request(query: string, body?: string) {
+    return new NextRequest('https://example.test/api/cron/check-all' + query, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+    });
+  }
+
+  it.each([undefined, '', '{}'])('accepts a legacy empty scheduler request', async body => {
+    await expect(readScanOptions(request('', body))).resolves.toEqual({});
+  });
+
+  it('retains the company query alias and explicit JSON overrides', async () => {
+    await expect(readScanOptions(request('?company=ACME&limit=2', '{"limit":4,"notificationMode":"silent"}')))
+      .resolves.toEqual({ companySlug: 'acme', limit: 4, notificationMode: 'silent' });
+  });
+
+  it.each([
+    ['', '{'], ['', '[]'], ['', 'null'], ['', '  '], ['', '{"limit":0}'], ['', '{"limit":1.5}'],
+    ['', '{"limit":[2]}'], ['', '{"companySlug":null}'], ['', '{"companySlug":"  "}'], ['', '{"limt":1}'],
+    ['', JSON.stringify({ companySlug: 'a'.repeat(5000) })], ['?company=acme&companySlug=other', undefined],
+    ['?limit=1&limit=2', undefined], ['?limit=2x', undefined], ['?scope=acme', undefined],
+  ])('rejects unusable scope before a job can be created', async (query, body) => {
+    await expect(readScanOptions(request(query, body))).rejects.toThrow();
+  });
+});

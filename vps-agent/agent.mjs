@@ -305,6 +305,15 @@ async function fetchJson(url, options = {}, timeoutMs = 8_000) {
   }
 }
 
+export async function versionDirectory(versionsRoot, version) {
+  if (!validateVersion(version)) throw new Error('invalid_version');
+  const root = await realpath(versionsRoot);
+  const target = path.join(root, version);
+  const entry = await lstat(target);
+  if (!entry.isDirectory()) throw new Error('invalid_version_directory');
+  return target;
+}
+
 async function getCurrentTarget() {
   try {
     const linkStat = await lstat(PATHS.current);
@@ -312,7 +321,9 @@ async function getCurrentTarget() {
       return { ok: false, reason: 'current_is_not_symlink', path: PATHS.current };
     }
     const target = await realpath(PATHS.current);
-    return { ok: true, path: target, version: path.basename(target) };
+    const version = path.basename(target);
+    if (target !== await versionDirectory(PATHS.versions, version)) return { ok: false, reason: 'invalid_current_target' };
+    return { ok: true, path: target, version };
   } catch {
     return { ok: false, reason: 'current_not_configured', path: PATHS.current };
   }
@@ -733,7 +744,7 @@ async function runRecordedSmokeTest(context) {
 }
 
 function validateVersion(value) {
-  return typeof value === 'string' && /^[0-9A-Za-z._-]{1,64}$/.test(value);
+  return typeof value === 'string' && /^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$/.test(value);
 }
 
 function validateSha256(value) {
@@ -856,8 +867,7 @@ async function rollbackRenderer() {
   return withOperationLock('rollback', async () => {
     const state = await readState();
     if (!state.previousVersion) throw new Error('previous_version_not_available');
-    const previousPath = path.join(PATHS.versions, state.previousVersion);
-    if (!await exists(previousPath)) throw new Error('previous_version_missing');
+    const previousPath = await versionDirectory(PATHS.versions, state.previousVersion);
 
     await appendOperation({ type: 'rollback', status: 'started', version: state.previousVersion, automatic: false });
     try {
@@ -932,6 +942,29 @@ async function statusPayload() {
   };
 }
 
+const POST_FIELDS = new Map([
+  ['/smoke-test', []], ['/backup', []], ['/rollback', []],
+  ['/packages/upload', ['filename', 'version', 'sha256', 'contentBase64']], ['/update', ['version', 'sha256']],
+]);
+
+export function parseAgentCommand(path, rawBody) {
+  const fields = POST_FIELDS.get(path);
+  if (!fields) return undefined;
+  let body;
+  try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { body = null; }
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== fields.length
+    || !fields.every(field => Object.hasOwn(body, field) && typeof body[field] === 'string')) {
+    throw Object.assign(new Error('invalid_command_fields'), { statusCode: 400 });
+  }
+  if (fields.includes('version') && (!validateVersion(body.version) || !validateSha256(body.sha256))) {
+    throw Object.assign(new Error('invalid_release_identity'), { statusCode: 400 });
+  }
+  if (fields.includes('filename') && (!validatePackageFilename(body.filename) || !body.contentBase64)) {
+    throw Object.assign(new Error('invalid_package_metadata'), { statusCode: 400 });
+  }
+  return body;
+}
+
 async function routeAuthenticated(req, res, rawBody) {
   const auth = verifyAuth(req, rawBody);
   if (!auth.ok) {
@@ -941,6 +974,7 @@ async function routeAuthenticated(req, res, rawBody) {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
 
   try {
+    const body = req.method === 'POST' ? parseAgentCommand(url.pathname, rawBody) : undefined;
     if (req.method === 'GET' && url.pathname === '/version') {
       return jsonResponse(res, 200, {
         ok: true,
@@ -971,7 +1005,6 @@ async function routeAuthenticated(req, res, rawBody) {
     }
 
     if (req.method === 'POST' && url.pathname === '/packages/upload') {
-      const body = rawBody ? JSON.parse(rawBody) : {};
       const result = await withOperationLock(
         'package-upload',
         () => stageRendererPackage(body),
@@ -981,9 +1014,6 @@ async function routeAuthenticated(req, res, rawBody) {
     }
 
     if (req.method === 'POST' && url.pathname === '/update') {
-      const body = rawBody ? JSON.parse(rawBody) : {};
-      if (!validateVersion(body.version)) throw new Error('invalid_version');
-      if (!validateSha256(body.sha256)) throw new Error('invalid_sha256');
       if (operationLock) {
         const error = new Error('operation_locked');
         error.statusCode = 423;

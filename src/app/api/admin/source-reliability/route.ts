@@ -1,4 +1,6 @@
+import { parseAffectedPolicyIds } from '@/lib/retiredSource';
 import { NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { buildAcquisitionKey } from '@/lib/sourceReliability';
@@ -79,12 +81,7 @@ export async function GET(request: NextRequest) {
 
     const policyById = new Map(policies.map((policy) => [policy.id, policy]));
     const issues = sortRemediationIssues(remediationIssues).map((issue) => {
-      let affectedPolicyIds: string[] = [];
-      try {
-        affectedPolicyIds = JSON.parse(issue.affectedPolicyIdsJson) as string[];
-      } catch {
-        affectedPolicyIds = [];
-      }
+      const affectedPolicyIds = parseAffectedPolicyIds(issue.affectedPolicyIdsJson);
       const affectedPolicies = affectedPolicyIds
         .map((id) => policyById.get(id))
         .filter(Boolean);
@@ -160,9 +157,11 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
   try {
-    const body = await request.json() as { issueId?: string; status?: string };
-    const issueId = body.issueId?.trim();
-    if (!issueId || issueId.length > 100 || !['Open', 'Resolved'].includes(body.status || '')) {
+    const input = await readAdminFields(request, ['issueId', 'status']);
+    if (!input.ok) return input.response;
+    const body = input.value;
+    const issueId = typeof body.issueId === 'string' ? body.issueId.trim() : '';
+    if (!issueId || issueId.length > 100 || (body.status !== 'Open' && body.status !== 'Resolved')) {
       return NextResponse.json({ error: 'issueId and status Open|Resolved are required' }, { status: 400 });
     }
     const existing = await db.sourceRemediationIssue.findUnique({ where: { id: issueId } });

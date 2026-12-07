@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 import { publicChangeFields } from '@/lib/publicChangeFields';
 /**
  * PolicyWatcher - Single Policy Detail API
@@ -17,7 +18,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { classifyPolicyChange } from '@/lib/changeClassification';
 import { rateLimit } from '@/lib/rateLimit';
-import { publicPolicyWhere, publicSnapshotWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, publicPolicyWhere, publicSnapshotWhere } from '@/lib/publicDataGate';
 
 /**
  * Fetches a single policy by its dynamic `[id]` route parameter.
@@ -36,6 +37,9 @@ export async function GET(
 ) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-policy-detail' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('policyDetails', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const { id } = await params;
@@ -51,7 +55,7 @@ export async function GET(
           },
         },
         changes: {
-          where: { publicEvidence: true },
+          where: publishedAssessmentFilter(new Date()),
           orderBy: {
             createdAt: 'desc',
           },

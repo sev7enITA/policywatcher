@@ -1,5 +1,5 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ENTERPRISE_READ_ROLE,
   ENTERPRISE_READ_SCOPE,
@@ -151,4 +151,27 @@ describe('enterprise Entra authentication', () => {
       else process.env.POLICYWATCHER_APIM_SHARED_SECRET = previous.gateway;
     }
   });
+});
+
+it('refreshes rotated Entra signing keys and reuses the verified public key for the next gateway request', async () => {
+  const tenant = OTHER_TENANT_ID;
+  vi.stubEnv('POLICYWATCHER_ENTRA_AUDIENCES', AUDIENCE);
+  vi.stubEnv('POLICYWATCHER_ENTRA_ALLOWED_TENANTS', tenant);
+  vi.stubEnv('POLICYWATCHER_APIM_SHARED_SECRET', '');
+  const now = Math.floor(Date.now() / 1000);
+  const claims = { tid: tenant, iss: 'https://login.microsoftonline.com/' + tenant + '/v2.0',
+    iat: now - 60, nbf: now - 60, exp: now + 600 };
+  const request = new Request('https://catalog.example/api/v2/manifest', {
+    headers: { authorization: 'Bearer ' + createToken(claims) },
+  });
+  const keys = vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json({ keys: [null, { ...publicJwk, kid: 'retired' }] }))
+    .mockResolvedValueOnce(Response.json({ keys: [false, publicJwk] }, { headers: { 'cache-control': 'public, max-age=600' } }));
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(await authenticateEnterpriseRequest(request)).toMatchObject({ ok: true, context: { tenantId: tenant } });
+    }
+    expect(keys).toHaveBeenCalledTimes(2);
+    expect(keys.mock.calls[0][0]).toBe('https://login.microsoftonline.com/' + tenant + '/discovery/v2.0/keys');
+  } finally { keys.mockRestore(); vi.unstubAllEnvs(); }
 });

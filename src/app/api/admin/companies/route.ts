@@ -8,6 +8,7 @@ import { newestTimestampedRecord } from '@/lib/datasetQuality';
  */
 
 import { after, NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { readBoundedJsonObject } from '@/lib/requestBody';
@@ -101,21 +102,20 @@ export async function DELETE(request: NextRequest) {
 
   const url = new URL(request.url);
   const id = url.searchParams.get('id');
-  if (!id) {
+  if (!id?.trim() || id.length > 128 || url.searchParams.getAll('id').length !== 1) {
     return NextResponse.json({ error: 'id query param required' }, { status: 400 });
   }
 
   try {
+    const input = await readAdminFields(request, ['confirmName', 'confirmToken']);
+    if (!input.ok) return input.response;
+    const confirmation = input.value;
+    if (typeof confirmation.confirmName !== 'string' || typeof confirmation.confirmToken !== 'string') {
+      return NextResponse.json({ error: 'Destructive confirmation required.' }, { status: 409 });
+    }
     const company = await db.company.findUnique({ where: { id } });
     if (!company) {
       return NextResponse.json({ error: 'Company not found' }, { status: 404 });
-    }
-
-    let confirmation: { confirmName?: unknown; confirmToken?: unknown } = {};
-    try {
-      confirmation = await request.json();
-    } catch {
-      confirmation = {};
     }
 
     if (

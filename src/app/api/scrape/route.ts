@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { extractionGuardEnabled } from '@/lib/extractionProfile';
 import { guardExtraction, anchorCommittedExtraction } from '@/lib/extractionGuard';
 import { confirmationReason, isConsecutiveChangeConfirmation } from '@/lib/changeConfirmation';
@@ -80,9 +81,10 @@ export async function POST(request: NextRequest) {
   if (limited) return limited;
 
   try {
-    const { policyId } = await request.json();
-
-    if (!policyId) {
+    const body = await readBoundedJsonObject(request, 4096, { allowedFields: ['policyId'] });
+    if (!body.ok) return NextResponse.json({ error: 'Invalid scrape request.' }, { status: body.reason === 'body_too_large' ? 413 : 400 });
+    const { policyId } = body.value;
+    if (typeof policyId !== 'string' || !policyId.trim() || policyId.length > 128) {
       return NextResponse.json(
         { error: 'policyId is required.' },
         { status: 400 }

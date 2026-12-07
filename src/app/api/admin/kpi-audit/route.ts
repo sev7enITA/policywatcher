@@ -1,3 +1,4 @@
+import { hasOnlySingleQueryFields } from '@/lib/queryFields';
 /**
  * Admin KPI Audit API
  *
@@ -19,8 +20,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  if (!hasOnlySingleQueryFields(request.nextUrl.searchParams, ['documents', 'jurisdiction'])) {
+    return NextResponse.json({ error: 'Invalid document scope' }, { status: 400 });
+  }
   const documentTypes = parseDocumentTypes(request.nextUrl.searchParams.get('documents'));
-  const jurisdiction = request.nextUrl.searchParams.get('jurisdiction') || 'all';
+  const jurisdiction = request.nextUrl.searchParams.get('jurisdiction') ?? 'all';
   if (!documentTypes || !['all', 'Global', 'EU', 'US', 'UK'].includes(jurisdiction)) {
     return NextResponse.json({ error: 'Invalid document scope' }, { status: 400 });
   }

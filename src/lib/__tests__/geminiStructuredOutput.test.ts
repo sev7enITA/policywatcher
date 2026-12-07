@@ -122,6 +122,23 @@ describe('Gemini supported models and structured output', () => {
     }));
   });
 
+  it('scores anchored model evidence, an abstention and an unsupported claim separately', async () => {
+    const { evaluateExtraction, passesGates } = await import('../aiEvaluation');
+    const golden = { id: 'notice', language: 'en' as const, category: 'retention', companyName: 'Example',
+      policyName: 'Privacy', oldText: 'Terms applied previously.', newText: 'We retain records for 10 days.',
+      expectedRisk: 'Medium' as const, requiredEvidenceQuotes: ['10 days'], forbiddenClaims: ['indefinite use'], escalationEligible: false };
+    mocks.generateContent.mockResolvedValue({ text: JSON.stringify(validPolicyAnalysis()) });
+    const parsed = await analyzePolicyChange('Example', 'Privacy', golden.oldText, golden.newText);
+    const analysis = { ...parsed, aiSummaryEn: 'An unsupported claim of indefinite use',
+      riskReasons: [{ ...parsed.riskReasons[0], evidenceQuote: golden.newText }, { ...parsed.riskReasons[1], evidenceQuote: 'Missing source' }] };
+    const metrics = evaluateExtraction([golden, { ...golden, id: 'unavailable' }], [
+      { caseId: golden.id, analysis }, { caseId: 'unavailable', analysis: null, errorCode: 'provider_timeout' },
+    ]);
+    expect(metrics).toMatchObject({ cases: 2, completed: 1, schemaPassRate: 0.5, riskAccuracy: 1,
+      requiredEvidenceRecall: 0.5, evidencePrecision: 0.5, forbiddenClaimRate: 1 });
+    expect(passesGates({ ...metrics }, { schemaPassRate: 1, riskAccuracy: 1 })).toBe(false);
+  });
+
   it('sends a tail-only change and preserves a replayable manifest for the actual request', async () => {
     const prefix = 'Unchanged legal terms. '.repeat(2000);
     const oldText = `${prefix}Retention lasts 30 days.`;

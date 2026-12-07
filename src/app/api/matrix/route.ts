@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * PolicyWatcher - Cross-Company KPI Matrix API
  *
@@ -16,7 +17,7 @@ import { parseDocumentTypes, documentTypeWhere, documentCoverage } from '@/lib/d
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
-import { allowSeededPublicData, publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, allowSeededPublicData, publicPolicyWhere } from '@/lib/publicDataGate';
 import {
   KPI_FIELD_KEYS,
   NOT_ASSESSED_KPI_VALUE,
@@ -35,6 +36,9 @@ import {
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-matrix' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('kpiMatrix', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const documentTypes = parseDocumentTypes(request.nextUrl.searchParams.get('documents'));
@@ -47,7 +51,7 @@ export async function GET(request: NextRequest) {
           where: policyWhere,
           include: {
             changes: {
-              where: { publicEvidence: true },
+              where: publishedAssessmentFilter(new Date()),
               orderBy: {
                 createdAt: 'desc',
               },

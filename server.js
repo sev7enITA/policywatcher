@@ -1,12 +1,12 @@
 const INTERNAL_STUDY_CONFIGURATION_ERROR = 'Confidential study configuration is unavailable.';
 
-async function start() {
+async function start(appDirectory = __dirname, launch) {
   // Hostinger supplies environment variables directly. Local production
   // previews rely on the ignored .env file, which Next's CLI would otherwise
   // load only after this bridge has completed its own startup checks.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { loadEnvConfig } = require('@next/env');
-  loadEnvConfig(__dirname, false);
+  loadEnvConfig(appDirectory, false);
 
   // Validate the separately mounted confidential payload before any server or
   // database work begins. The validator deliberately emits one safe message
@@ -34,8 +34,8 @@ async function start() {
   const path = require('node:path');
   const deploymentTarget = (process.env.POLICYWATCHER_DEPLOYMENT_TARGET || '').trim().toLowerCase();
   const environmentGateCandidates = [
-    path.join(__dirname, 'scripts', 'hostinger-environment-gate.mjs'),
-    path.resolve(__dirname, '..', '.builds', 'last-source', 'scripts', 'hostinger-environment-gate.mjs'),
+    path.join(appDirectory, 'scripts', 'hostinger-environment-gate.mjs'),
+    path.resolve(appDirectory, '..', '.builds', 'last-source', 'scripts', 'hostinger-environment-gate.mjs'),
   ];
   const environmentGate = environmentGateCandidates.find((candidate) => fs.existsSync(candidate));
   if (!environmentGate) {
@@ -55,10 +55,10 @@ async function start() {
   }
 
   const databasePreparationCandidates = [
-    path.join(__dirname, 'scripts', 'prepare-database.sh'),
+    path.join(appDirectory, 'scripts', 'prepare-database.sh'),
     // Hostinger's managed Next.js preset places build files in /nodejs while
     // retaining the uploaded source in the sibling .builds/last-source tree.
-    path.resolve(__dirname, '..', '.builds', 'last-source', 'scripts', 'prepare-database.sh'),
+    path.resolve(appDirectory, '..', '.builds', 'last-source', 'scripts', 'prepare-database.sh'),
   ];
   const databasePreparation = databasePreparationCandidates.find((candidate) => fs.existsSync(candidate));
   if (!databasePreparation) {
@@ -78,15 +78,15 @@ async function start() {
   }
 
   const evidenceActivationGateCandidates = [
-    path.join(__dirname, 'scripts', 'gate-document-evidence-activation.ts'),
-    path.resolve(__dirname, '..', '.builds', 'last-source', 'scripts', 'gate-document-evidence-activation.ts'),
+    path.join(appDirectory, 'scripts', 'gate-document-evidence-activation.ts'),
+    path.resolve(appDirectory, '..', '.builds', 'last-source', 'scripts', 'gate-document-evidence-activation.ts'),
   ];
   const evidenceActivationGate = evidenceActivationGateCandidates.find((candidate) => fs.existsSync(candidate));
   if (!evidenceActivationGate) {
     throw new Error(`Canonical evidence activation gate not found. Checked: ${evidenceActivationGateCandidates.join(', ')}`);
   }
   const tsxCandidates = [
-    path.join(__dirname, 'node_modules', '.bin', 'tsx'),
+    path.join(appDirectory, 'node_modules', '.bin', 'tsx'),
     path.resolve(path.dirname(evidenceActivationGate), '..', 'node_modules', '.bin', 'tsx'),
   ];
   const tsxExecutable = tsxCandidates.find((candidate) => fs.existsSync(candidate));
@@ -108,14 +108,16 @@ async function start() {
 
   // Hostinger runs this bridge as CommonJS; keep require() for runtime compatibility.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const cli = require('next/dist/cli/next-start');
+  const cli = launch ? { nextStart: launch } : require('next/dist/cli/next-start');
   // Next.js 16 expects an options object. Passing the legacy argv array makes
   // it ignore PORT and bind to a random port, which the Hostinger proxy cannot
   // reach.
   await cli.nextStart({ port });
 }
 
-start().catch((error) => {
+module.exports = { start };
+
+if (require.main === module) start().catch((error) => {
   if (error instanceof Error && error.message === INTERNAL_STUDY_CONFIGURATION_ERROR) {
     console.error(`Failed to start Next.js server: ${INTERNAL_STUDY_CONFIGURATION_ERROR}`);
     process.exit(1);

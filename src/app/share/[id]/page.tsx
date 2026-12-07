@@ -14,7 +14,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { db } from '@/lib/db';
-import { publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, publicPolicyWhere } from '@/lib/publicDataGate';
 import { ShieldAlert, TrendingUp, Globe, FileDown, ExternalLink, AlertTriangle } from 'lucide-react';
 import styles from './share.module.css';
 import type { Metadata } from 'next';
@@ -51,7 +51,7 @@ export async function generateMetadata({
     include: {
       company: true,
       changes: {
-        where: { publicEvidence: true },
+        where: publishedAssessmentFilter(new Date()),
         orderBy: { createdAt: 'desc' },
         take: 1,
       },
@@ -100,7 +100,7 @@ export default async function SharePage({ params, searchParams }: SharePageProps
     include: {
       company: true,
       changes: {
-        where: { publicEvidence: true },
+        where: publishedAssessmentFilter(new Date()),
         orderBy: { createdAt: 'desc' },
         take: 1,
         include: { regionImpacts: true },

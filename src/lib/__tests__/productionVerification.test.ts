@@ -21,6 +21,18 @@ describe('production verification contract', () => {
     expect(resolveProductionVerificationOrigin('http://attacker.example')).toBeNull();
   });
 
+  it('uses only known deployment origins as request-derived fallback', () => {
+    vi.stubEnv('APP_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', '');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(resolveProductionVerificationOrigin('https://unconfigured.example')).toBeNull();
+    expect(resolveProductionVerificationOrigin('https://staging.policywatcher.online')).toBe('https://staging.policywatcher.online');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(resolveProductionVerificationOrigin('http://localhost:3000')).toBe('http://localhost:3000');
+    vi.stubEnv('APP_URL', 'https://configured.example');
+    expect(resolveProductionVerificationOrigin('https://unconfigured.example')).toBe('https://configured.example');
+  });
+
   it('keeps independent testing external while evaluating live and database evidence', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('APP_URL', 'https://policywatcher.online');

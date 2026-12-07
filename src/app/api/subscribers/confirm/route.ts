@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   });
   if (limited) return limited;
 
-  const body = await readBoundedJsonObject(request, MAX_CONFIRMATION_BODY_BYTES);
+  const body = await readBoundedJsonObject(request, MAX_CONFIRMATION_BODY_BYTES, { allowedFields: ['email', 'token'] });
   if (!body.ok) {
     return NextResponse.json(
       { error: body.reason === 'body_too_large' ? 'Payload too large.' : 'Invalid JSON body.' },

@@ -1,3 +1,5 @@
+import { readBoundedJsonObject } from './requestBody';
+import { collectionEndpoint, readArchiveRecord } from './commonCrawlIndex';
 import { extractionEvidence } from './extractionProfile';
 import * as cheerio from 'cheerio';
 import type { AnyNode, Element } from 'domhandler';
@@ -538,10 +540,12 @@ function enrichDiagnostics(diagnostics: ScrapeDiagnostic[]): ScrapeDiagnostic[] 
 
 /** Parses a Wayback/CDX timestamp (YYYYMMDDhhmmss, possibly shorter) into a UTC Date. */
 export function parseArchiveTimestamp(ts: string): Date | null {
-  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?/.exec(ts);
-  if (!m) return null;
-  const date = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (typeof ts !== 'string' || !/^\d{8}(?:\d{2}){0,3}$/.test(ts)) return null;
+  const full = ts.padEnd(14, '0');
+  const iso = full.slice(0, 4) + '-' + full.slice(4, 6) + '-' + full.slice(6, 8)
+    + 'T' + full.slice(8, 10) + ':' + full.slice(10, 12) + ':' + full.slice(12) + '.000Z';
+  const date = new Date(iso);
+  return Number.isFinite(date.getTime()) && date.toISOString() === iso ? date : null;
 }
 
 /**
@@ -670,6 +674,8 @@ function requestPinnedHttp(
     }
 
     const req = transport.request(requestOptions, (res) => {
+      res.once('error', rejectOnce);
+      res.once('aborted', () => rejectOnce(new Error('response_interrupted')));
       const chunks: Buffer[] = [];
       let receivedBytes = 0;
       const declaredLength = responseLength(res.headers);
@@ -1071,17 +1077,16 @@ async function fetchFromWayback(originalUrl: string, notBefore?: Date): Promise<
       });
 
       if (availRes.ok) {
-        const data = await availRes.json() as {
-          archived_snapshots?: { closest?: { available?: boolean; url?: string; timestamp?: string } };
-        };
+        const data = JSON.parse((await readBoundedFetchBody(availRes, 64 * 1024)).toString('utf8'));
         const snap = data?.archived_snapshots?.closest;
-        if (snap?.available && snap?.url && snap.timestamp) {
+        if (snap?.available === true && typeof snap.timestamp === 'string' &&
+            snap.timestamp.length === 14 && parseArchiveTimestamp(snap.timestamp)) {
+          const rawUrl = `https://web.archive.org/web/${snap.timestamp}id_/${originalUrl}`;
           if (isFreshEnough(snap.timestamp, notBefore)) {
-            const rawUrl = snap.url.replace(/\/web\/(\d+)\//, '/web/$1id_/');
             const result = await fetchWaybackPage(rawUrl);
             if (result.ok) return { ...result, archiveTimestamp: snap.timestamp };
           } else {
-            staleCandidate = { timestamp: snap.timestamp, url: snap.url };
+            staleCandidate = { timestamp: snap.timestamp, url: rawUrl };
           }
         }
       }
@@ -1099,30 +1104,31 @@ async function fetchFromWayback(originalUrl: string, notBefore?: Date): Promise<
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
-    let cdxRes: Response;
+    let rows: unknown;
     try {
-      cdxRes = await fetch(cdxUrl, {
+      const cdxRes = await fetch(cdxUrl, {
         signal: controller.signal,
         headers: { 'User-Agent': 'PolicyWatcher/3.1 (https://policywatcher.online)' },
       });
+      if (!cdxRes.ok) {
+        return { ok: false, html: '', status: cdxRes.status, finalUrl: cdxUrl, error: 'wayback_cdx_error' };
+      }
+      rows = JSON.parse((await readBoundedFetchBody(cdxRes, 64 * 1024)).toString('utf8'));
     } finally {
       clearTimeout(timeout);
     }
-
-    if (!cdxRes.ok) {
-      return { ok: false, html: '', status: cdxRes.status, finalUrl: cdxUrl, error: 'wayback_cdx_error' };
-    }
-
-    const rows = await cdxRes.json() as string[][];
     // First row is header ["timestamp"], rest are data
-    if (rows.length < 2) {
+    if (!Array.isArray(rows) || rows.length < 2 || rows.length > 4 || !Array.isArray(rows[0]) || rows[0][0] !== 'timestamp') {
       return { ok: false, html: '', status: 0, finalUrl: cdxUrl, error: 'wayback_no_snapshots' };
     }
 
     // Try latest first, then second-latest, skipping stale snapshots.
     let sawStale = false;
     for (let i = rows.length - 1; i >= 1; i--) {
-      const ts = rows[i][0];
+      const row: unknown = rows[i];
+      if (!Array.isArray(row) || row.length !== 1) continue;
+      const ts: unknown = row[0];
+      if (typeof ts !== 'string' || ts.length !== 14 || !parseArchiveTimestamp(ts)) continue;
       if (!isFreshEnough(ts, notBefore)) {
         sawStale = true;
         staleCandidate = { timestamp: ts, url: `https://web.archive.org/web/${ts}/${originalUrl}` };
@@ -1166,14 +1172,13 @@ export function stripArchiveScripts(html: string): string {
 
 /** Fetches and cleans a single Wayback Machine page. */
 async function fetchWaybackPage(rawUrl: string): Promise<TransportResult> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     const res = await fetch(rawUrl, {
-      signal: controller.signal,
+      signal: controller.signal, redirect: 'error',
       headers: { 'User-Agent': 'PolicyWatcher/3.1 (https://policywatcher.online)' },
     });
-    clearTimeout(timeout);
 
     if (!res.ok) {
       return { ok: false, html: '', status: res.status, finalUrl: rawUrl, error: `wayback_fetch_${res.status}` };
@@ -1192,6 +1197,8 @@ async function fetchWaybackPage(rawUrl: string): Promise<TransportResult> {
   } catch (err) {
     const e = err as Error;
     return { ok: false, html: '', status: 0, finalUrl: rawUrl, error: `wayback_page_error:${e.message}` };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -1228,42 +1235,27 @@ async function fetchWithRenderer(url: string): Promise<TransportResult> {
       body: JSON.stringify({ url }),
     });
 
+    // Account for JSON escaping while preserving the renderer's 10 MB maximum HTML setting.
+    const decoded = await readBoundedJsonObject(res, res.ok ? 60_100_000 : 16_384);
     if (!res.ok) {
-      let errorToken = `renderer_${res.status}`;
-      try {
-        const payload = await res.json() as { error?: string };
-        if (payload?.error) errorToken = payload.error;
-      } catch {
-        const detail = await res.text().catch(() => '');
-        if (detail) errorToken = `renderer_error:${detail.slice(0, 100)}`;
-      }
-      return {
-        ok: false,
-        html: '',
-        status: res.status,
-        finalUrl: url,
-        error: errorToken,
-      };
+      const error = decoded.ok && typeof decoded.value.error === 'string'
+        ? sanitizeLogText(decoded.value.error, 100) : `renderer_${res.status}`;
+      return { ok: false, html: '', status: res.status, finalUrl: url, error };
     }
-
-    const payload = await res.json() as { html?: string; finalUrl?: string; status?: number };
-    if (!payload.html) {
-      return {
-        ok: false,
-        html: '',
-        status: payload.status || 0,
-        finalUrl: payload.finalUrl || url,
-        error: 'renderer_empty_html',
-      };
+    const payload = decoded.ok ? decoded.value : null;
+    const finalUrl = payload?.finalUrl ?? url;
+    const status = payload?.status ?? 200;
+    if (!payload || typeof payload.html !== 'string' || Buffer.byteLength(payload.html) > 10_000_000
+        || typeof finalUrl !== 'string' || !URL.canParse(finalUrl) || !['https:', 'http:'].includes(new URL(finalUrl).protocol)
+        || typeof status !== 'number' || !Number.isInteger(status) || (status !== 0 && (status < 100 || status > 599))) {
+      return { ok: false, html: '', status: res.status, finalUrl: url, error: 'renderer_invalid_response' };
     }
-
-    return {
-      ok: true,
-      html: payload.html,
-      status: payload.status || 200,
-      finalUrl: payload.finalUrl || url,
-      error: '',
-    };
+    const target = new URL(finalUrl);
+    if (target.username || target.password) {
+      return { ok: false, html: '', status: res.status, finalUrl: url, error: 'renderer_invalid_response' };
+    }
+    if (!payload.html) return { ok: false, html: '', status, finalUrl, error: 'renderer_empty_html' };
+    return { ok: true, html: payload.html, status, finalUrl, error: '' };
   } catch (err) {
     const e = err as Error;
     return {
@@ -1283,8 +1275,7 @@ async function fetchWithRenderer(url: string): Promise<TransportResult> {
  * with its own CDX index. Often has snapshots that Wayback Machine doesn't.
  * API: https://index.commoncrawl.org/
  */
-type CommonCrawlCollection = { 'cdx-api': string; id: string };
-let commonCrawlCollectionCache: { expiresAt: number; collections: CommonCrawlCollection[] } | null = null;
+let commonCrawlCollectionCache: { expiresAt: number; collections: string[] } | null = null;
 let lastCommonCrawlRequestAt = 0;
 
 async function commonCrawlPacing(): Promise<void> {
@@ -1293,7 +1284,7 @@ async function commonCrawlPacing(): Promise<void> {
   lastCommonCrawlRequestAt = Date.now();
 }
 
-async function loadCommonCrawlCollections(): Promise<CommonCrawlCollection[]> {
+async function loadCommonCrawlCollections(): Promise<string[]> {
   if (commonCrawlCollectionCache && commonCrawlCollectionCache.expiresAt > Date.now()) {
     return commonCrawlCollectionCache.collections;
   }
@@ -1302,11 +1293,13 @@ async function loadCommonCrawlCollections(): Promise<CommonCrawlCollection[]> {
   const timeout = setTimeout(() => controller.abort(), 10_000);
   try {
     const response = await fetch('https://index.commoncrawl.org/collinfo.json', {
-      signal: controller.signal,
+      signal: controller.signal, redirect: 'error',
       headers: { 'User-Agent': 'PolicyWatcher/3.9 (+https://policywatcher.online/methodology/confidence)' },
     });
     if (!response.ok) throw new Error(`cc_collections_${response.status}`);
-    const collections = await response.json() as CommonCrawlCollection[];
+    const index: unknown = JSON.parse((await readBoundedFetchBody(response, 512 * 1024)).toString('utf8'));
+    if (!Array.isArray(index)) throw new Error('cc_invalid_collection_index');
+    const collections = index.map(collectionEndpoint).filter((entry): entry is string => entry !== null);
     commonCrawlCollectionCache = { expiresAt: Date.now() + 6 * 60 * 60 * 1000, collections };
     return collections;
   } finally {
@@ -1321,7 +1314,7 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
       return { ok: false, html: '', status: 0, finalUrl: originalUrl, error: 'cc_no_collections' };
     }
 
-    type CdxRecord = { url: string; filename: string; offset: string; length: string; timestamp?: string };
+    type CdxRecord = NonNullable<ReturnType<typeof readArchiveRecord>>;
     let record: CdxRecord | null = null;
     let lastSearchUrl = originalUrl;
     let lastFailure = 'cc_no_results';
@@ -1329,14 +1322,14 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
 
     for (const collection of collections.slice(0, 3)) {
       await commonCrawlPacing();
-      const searchUrl = `${collection['cdx-api']}?url=${encodeURIComponent(originalUrl)}&output=json&limit=1&filter=status:200`;
+      const searchUrl = `${collection}?url=${encodeURIComponent(originalUrl)}&output=json&limit=1&filter=status:200`;
       lastSearchUrl = searchUrl;
       for (let attempt = 0; attempt < 2; attempt++) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15_000);
         try {
           const response = await fetch(searchUrl, {
-            signal: controller.signal,
+            signal: controller.signal, redirect: 'error',
             headers: { 'User-Agent': 'PolicyWatcher/3.9 (+https://policywatcher.online/methodology/confidence)' },
           });
           if (!response.ok) {
@@ -1347,12 +1340,16 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
             }
             break;
           }
-          const lines = (await response.text()).trim().split('\n').filter(Boolean);
+          const lines = (await readBoundedFetchBody(response, 256 * 1024)).toString('utf8').trim().split('\n').filter(Boolean);
           if (!lines.length) {
             lastFailure = 'cc_no_results';
             break;
           }
-          const candidate = JSON.parse(lines[0]) as CdxRecord;
+          const candidate = readArchiveRecord(JSON.parse(lines[0]), MAX_NETWORK_RESPONSE_BYTES);
+          if (!candidate) {
+            lastFailure = 'cc_invalid_index_record';
+            break;
+          }
           if (!isFreshEnough(candidate.timestamp, notBefore)) {
             staleRecord = candidate;
             lastFailure = 'cc_only_stale_snapshots';
@@ -1387,15 +1384,14 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
 
     // 3. Fetch the actual page from Common Crawl S3
     const warc_url = `https://data.commoncrawl.org/${record.filename}`;
-    const offset = Number.parseInt(record.offset);
-    const length = Number.parseInt(record.length);
+    const { offset, length } = record;
 
     const controller3 = new AbortController();
     const timeout3 = setTimeout(() => controller3.abort(), 20_000);
     let warcRes: Response;
     try {
       warcRes = await fetch(warc_url, {
-        signal: controller3.signal,
+        signal: controller3.signal, redirect: 'error',
         headers: {
           'User-Agent': 'PolicyWatcher/3.9 (+https://policywatcher.online/methodology/confidence)',
           Range: `bytes=${offset}-${offset + length - 1}`,

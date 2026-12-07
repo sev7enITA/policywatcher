@@ -1,3 +1,20 @@
+import Foundation
+
+enum OnboardingNavigation: Equatable {
+    case localFile, openSite(URL), cancel
+}
+
+func onboardingNavigation(_ url: URL?, userActivated: Bool) -> OnboardingNavigation {
+    guard let url else { return .cancel }
+    if url.isFileURL { return .localFile }
+    if userActivated, url.scheme == "https", url.host == "policywatcher.online",
+       url.user == nil, url.password == nil, url.port == nil {
+        return .openSite(url)
+    }
+    return .cancel
+}
+
+#if canImport(UIKit)
 import UIKit
 import WebKit
 
@@ -18,15 +35,10 @@ final class ViewController: UIViewController, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        guard let url = action.request.url else { decisionHandler(.cancel); return }
-        if url.isFileURL { decisionHandler(.allow); return }
-        // Never turn this container into a web browser or accept arbitrary app links.
-        if action.navigationType == .linkActivated,
-           url.scheme == "https", url.host == "policywatcher.online",
-           url.user == nil, url.password == nil, url.port == nil {
-            UIApplication.shared.open(url)
-        }
-        decisionHandler(.cancel)
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        let decision = onboardingNavigation(action.request.url, userActivated: action.navigationType == .linkActivated)
+        if case let .openSite(url) = decision { UIApplication.shared.open(url) }
+        decisionHandler(decision == .localFile ? .allow : .cancel)
     }
 }
+#endif

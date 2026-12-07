@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   hasInvestorSessionSigningSecret,
@@ -35,8 +36,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json() as { token?: unknown };
-    const result = await redeemInvestorMagicToken(body.token);
+    const body = await readBoundedJsonObject(request, 4096, { allowedFields: ['token'] });
+    if (!body.ok) return withHeaders(NextResponse.json({ error: 'Invalid redemption request.' }, { status: body.reason === 'body_too_large' ? 413 : 400 }));
+    const result = await redeemInvestorMagicToken(body.value.token);
     if (!result.ok) {
       return withHeaders(NextResponse.json({ outcome: result.reason }, { status: 401 }));
     }

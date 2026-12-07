@@ -1,10 +1,11 @@
+import { hasOnlySingleQueryFields } from './queryFields';
 import { listEnterpriseChanges, ENTERPRISE_RISKS } from './enterpriseApiData';
 import { getPublicObservatoryPayload, type PublicApiLocale } from './publicApi';
 import { POLICYWATCHER_VERSION } from './release';
 import { agenticIncidentOpenApiPath } from './agenticIncidentAgent';
 
-export const AGENT_GATEWAY_SCHEMA_VERSION = '2026-08-26' as const;
-export const AGENT_GATEWAY_MAX_RESULTS = 5;
+import { AGENT_GATEWAY_MAX_RESULTS, AGENT_GATEWAY_SCHEMA_VERSION } from './agentBriefContract';
+export { AGENT_GATEWAY_MAX_RESULTS, AGENT_GATEWAY_SCHEMA_VERSION };
 export const AGENT_GATEWAY_BOUNDARY =
   'Public evidence or explicitly marked external research metadata only. Results are source-linked research context, not legal advice, a compliance decision, or a contract approval.';
 
@@ -31,8 +32,7 @@ function boundedValue(value: string | null, name: string, maxLength: number, pat
 }
 
 export function parseAgentBriefQuery(searchParams: URLSearchParams): AgentQueryResult {
-  const allowed = new Set(['companySlug', 'region', 'risk', 'topic', 'lang', 'limit']);
-  if ([...searchParams.keys()].some((key) => !allowed.has(key))) {
+  if (!hasOnlySingleQueryFields(searchParams, ['companySlug', 'region', 'risk', 'topic', 'lang', 'limit'])) {
     return { ok: false, error: 'Unsupported query parameter.' };
   }
 

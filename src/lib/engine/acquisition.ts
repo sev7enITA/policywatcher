@@ -1,9 +1,10 @@
+import { readCaptureArtifact } from './storedArtifacts';
 import { load } from 'cheerio';
 import type { AnyNode } from 'domhandler';
 import { acquireEngineTransport, hasLiveHostDrift, hasLivePathDrift, extractPolicyText, detectBlockPage, detectSoft404, type TransportResult } from '../scraper';
 import { db } from '../db';
 import { digest, normalized, structureDocument, assessDocument, type SourceContract, type StructuredDocument } from './document';
-import { DAILY_MS, putArtifact, readArtifact, type TaskInput, type Tx } from './store';
+import { DAILY_MS, putArtifact, type TaskInput, type Tx } from './store';
 
 export interface CaptureBody {
   html: string; document: StructuredDocument; language?: string;
@@ -236,7 +237,7 @@ export async function acquire(input: TaskInput, transport: Transport = acquireEn
   let cachedBody: CaptureBody | null = null;
   if (cached && cached.profileHash === input.profileHash && cached.expiresAt > new Date()) {
     try {
-      cachedBody = await readArtifact<CaptureBody>(cached.artifactId);
+      cachedBody = await readCaptureArtifact(cached.artifactId);
       if (cachedBody.document.hash !== input.baselineHash) cachedBody = null;
     } catch { /* Corrupt cache forces a full retrieval. */ }
   }

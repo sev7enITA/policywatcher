@@ -1,4 +1,6 @@
+import { hasValidRecordQuery } from '@/lib/queryFields';
 import { NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { getErrorMessage } from '@/lib/safeErrors';
@@ -63,6 +65,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
+  if (!hasValidRecordQuery(request.nextUrl.searchParams, ['batchId'])) return NextResponse.json({ error: 'Invalid record query.' }, { status: 400 });
   const requestedBatchId = request.nextUrl.searchParams.get('batchId')?.trim();
   const recentBatches = await db.sourceOnboardingBatch.findMany({
     orderBy: { createdAt: 'desc' },
@@ -93,8 +96,13 @@ export async function POST(request: NextRequest) {
   }
   const actorRole = session.role || 'admin';
 
-  const body = await request.json().catch(() => null) as { label?: unknown; text?: unknown } | null;
-  const label = typeof body?.label === 'string' ? body.label.trim().slice(0, 120) : '';
+  const input = await readAdminFields(request, ['label', 'text'], 1024 * 1024);
+  if (!input.ok) return input.response;
+  const body = input.value;
+  if (body.label !== undefined && (typeof body.label !== 'string' || body.label.length > 120)) {
+    return NextResponse.json({ error: 'Invalid batch label.' }, { status: 400 });
+  }
+  const label = typeof body?.label === 'string' ? body.label.trim() : '';
   const text = typeof body?.text === 'string' ? body.text : '';
   const preview = prepareSourceOnboardingRows(text);
   if (preview.errors.length > 0 || preview.rows.length === 0) {

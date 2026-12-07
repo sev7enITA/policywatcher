@@ -173,6 +173,7 @@ export default function DatasetQualityPage() {
   const [reviewStatusFilter, setReviewStatusFilter] = useState<ReviewStatusFilter>('open');
   const [areaFilter, setAreaFilter] = useState('all');
   const [query, setQuery] = useState('');
+  const [reviewError, setReviewError] = useState('');
   const [pendingIssueKey, setPendingIssueKey] = useState<string | null>(null);
   const [ignoreReasons, setIgnoreReasons] = useState<Record<string, string>>({});
 
@@ -242,12 +243,12 @@ export default function DatasetQualityPage() {
   const reviewIssue = useCallback(async (issue: DatasetIssue, status: IssueReviewStatus) => {
     const reason = ignoreReasons[issue.issueKey]?.trim();
     if (status === 'ignored' && !reason) {
-      setError('Ignoring an issue requires a reason.');
+      setReviewError('Ignoring an issue requires a reason.');
       return;
     }
 
     setPendingIssueKey(issue.issueKey);
-    setError('');
+    setReviewError('');
     try {
       const res = await fetch('/api/admin/dataset-quality', {
         method: 'PATCH',
@@ -271,7 +272,7 @@ export default function DatasetQualityPage() {
       }
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update issue review');
+      setReviewError(err instanceof Error ? err.message : 'Failed to update issue review');
     } finally {
       setPendingIssueKey(null);
     }
@@ -497,6 +498,11 @@ export default function DatasetQualityPage() {
           Issue Queue
         </h2>
 
+        {reviewError && (
+          <div className={`${styles.alert} ${styles.alertWarning}`} role="alert">
+            <AlertTriangle size={16} /> {reviewError}
+          </div>
+        )}
         {issueLimitReached && (
           <div className={`${styles.alert} ${styles.alertInfo}`} style={{ marginBottom: 14 }}>
             <AlertTriangle size={15} />

@@ -11,6 +11,6 @@ export function generateStaticParams() {
 
 export async function GET(_request: Request, context: { params: Promise<{ schema: string }> }) {
   const { schema } = await context.params;
-  if (!(schema in pressKitSchemas)) return NextResponse.json({ error: 'Schema not found.' }, { status: 404 });
+  if (!Object.hasOwn(pressKitSchemas, schema)) return NextResponse.json({ error: 'Schema not found.' }, { status: 404 });
   return NextResponse.json(pressKitSchemas[schema as SchemaName], { headers: { 'Cache-Control': 'public, max-age=86400, immutable' } });
 }

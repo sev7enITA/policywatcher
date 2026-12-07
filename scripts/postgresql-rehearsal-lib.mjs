@@ -150,13 +150,29 @@ function normalizeDate(value, fieldLabel) {
 }
 
 function normalizeFieldValue(field, value, modelName) {
+  const label = `${modelName}.${field.name}`;
   if (value === null || value === undefined) {
-    if (!field.optional && value === undefined) throw new Error(`MISSING_FIELD:${modelName}.${field.name}`);
+    if (!field.optional) throw new Error(`MISSING_FIELD:${label}`);
     return null;
   }
-  if (field.type === 'DateTime') return normalizeDate(value, `${modelName}.${field.name}`);
-  if (field.type === 'Boolean') return typeof value === 'boolean' ? value : Number(value) !== 0;
-  if (field.type === 'Int' || field.type === 'Float') return Number(value);
+  if (field.type === 'DateTime') return normalizeDate(value, label);
+  if (field.type === 'Boolean') {
+    if ([true, 1, 1n, '1', 'true'].includes(value)) return true;
+    if ([false, 0, 0n, '0', 'false'].includes(value)) return false;
+    throw new Error(`INVALID_BOOLEAN:${label}`);
+  }
+  if (field.type === 'Int' || field.type === 'Float') {
+    if (typeof value !== 'number' && typeof value !== 'bigint'
+        && !(typeof value === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value))) {
+      throw new Error(`INVALID_NUMBER:${label}`);
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) throw new Error(`INVALID_NUMBER:${label}`);
+    if (field.type === 'Int' && (!Number.isInteger(number) || number < -2147483648 || number > 2147483647)) {
+      throw new Error(`INVALID_INT:${label}`);
+    }
+    return number;
+  }
   if (field.type === 'BigInt') return typeof value === 'bigint' ? value : BigInt(value);
   if (field.type === 'Decimal') return String(value);
   if (field.type === 'Json' && typeof value === 'string') {

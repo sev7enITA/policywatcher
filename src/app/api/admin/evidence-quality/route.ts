@@ -1,3 +1,4 @@
+import { hasValidRecordQuery } from '@/lib/queryFields';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
@@ -10,7 +11,13 @@ const headers = { 'Cache-Control': 'private, no-store' };
 export async function GET(request: NextRequest) {
   const session = await getSession(request);
   if (!session.valid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (request.nextUrl.searchParams.get('metricsOnly') === '1') return NextResponse.json({ metrics: await getReviewedQualityMetrics() }, { headers });
+  const query = request.nextUrl.searchParams;
+  const metricsOnly = query.get('metricsOnly');
+  if (!hasValidRecordQuery(query, ['metricsOnly', 'changeId'], ['changeId'])
+    || (metricsOnly !== null && metricsOnly !== '0' && metricsOnly !== '1') || (metricsOnly === '1' && query.has('changeId'))) {
+    return NextResponse.json({ error: 'Invalid evidence query.' }, { status: 400, headers });
+  }
+  if (metricsOnly === '1') return NextResponse.json({ metrics: await getReviewedQualityMetrics() }, { headers });
   const changeId = request.nextUrl.searchParams.get('changeId');
   if (changeId) {
     const change = await db.policyChange.findUnique({ where: { id: changeId }, include: { oldSnapshot: true, newSnapshot: true, policy: true } });
@@ -32,6 +39,25 @@ export async function GET(request: NextRequest) {
     referenceScope: 'Metadata-only pilot, up to three revisions per document. No live confirmation, no completeness claim.' }, { headers });
 }
 
+function validReviewFields(input: Record<string, unknown>) {
+  const ordinary = ['changeId', 'evidenceHash', 'metric', 'verdict', 'claim', 'quote', 'note'];
+  const actionFields: Record<string, string[]> = {
+    baseline_review: ['action', 'policyId', 'expectedHash', 'note'],
+    reference_review: ['action', 'id', 'status', 'policyId', 'scopeConfirmed', 'note'],
+    compare: ['action', 'changeId', 'evidenceHash', 'externalText', 'rightsBasis', 'scopeConfirmed'],
+  };
+  if (input.action !== undefined && (typeof input.action !== 'string' || !Object.hasOwn(actionFields, input.action))) return false;
+  const allowed = typeof input.action === 'string' ? actionFields[input.action] : ordinary;
+  return Object.entries(input).every(([key, value]) => {
+    if (!allowed.includes(key)) return false;
+    if (key === 'scopeConfirmed') return typeof value === 'boolean';
+    if (typeof value !== 'string') return false;
+    if (['changeId', 'policyId', 'id'].includes(key)) return Boolean(value.trim()) && value.length <= 128;
+    if (['expectedHash', 'evidenceHash'].includes(key)) return /^[a-f0-9]{64}$/i.test(value);
+    return true;
+  });
+}
+
 export async function POST(request: NextRequest) {
   const session = await getSession(request);
   if (!session.valid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -40,6 +66,7 @@ export async function POST(request: NextRequest) {
   if (!body.ok) return NextResponse.json({ error: body.reason }, { status: 400 });
   const b = body.value;
   const invalid = () => NextResponse.json({ error: 'Invalid review, evidence changed, or missing scope/rights acknowledgement.' }, { status: 400 });
+  if (!validReviewFields(b)) return invalid();
   if (b.action === 'baseline_review') {
     if (typeof b.policyId !== 'string' || typeof b.expectedHash !== 'string'
       || typeof b.note !== 'string' || b.note.trim().length < 10 || b.note.length > 2000) return invalid();

@@ -20,9 +20,7 @@ import {
 } from 'lucide-react';
 import styles from './TermsGate.module.css';
 import type { Lang } from '@/types';
-import { TERMS_ACCEPTANCE_TTL_DAYS, TERMS_OF_USE, TERMS_STORAGE_KEY } from '@/lib/termsOfUse';
-
-const ACCEPTANCE_TTL_MS = TERMS_ACCEPTANCE_TTL_DAYS * 24 * 60 * 60 * 1000;
+import { termsAcceptanceIsCurrent, TERMS_OF_USE, TERMS_STORAGE_KEY } from '@/lib/termsOfUse';
 
 interface TermsGateProps {
   children: React.ReactNode;
@@ -115,8 +113,7 @@ export default function TermsGate({ children, lang, onLangToggle, onAcceptanceCh
       try {
         const stored = localStorage.getItem(TERMS_STORAGE_KEY);
         if (stored) {
-          const timestamp = Number.parseInt(stored, 10);
-          if (!Number.isNaN(timestamp) && Date.now() - timestamp < ACCEPTANCE_TTL_MS) {
+          if (termsAcceptanceIsCurrent(stored)) {
             setAccepted(true);
             onAcceptanceChange?.(true);
             return;

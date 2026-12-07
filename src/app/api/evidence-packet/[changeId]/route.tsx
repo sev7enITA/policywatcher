@@ -1,3 +1,4 @@
+import { PUBLIC_RECORD_ID } from '../../../../../shared/publicRecordId';
 import { NextRequest, NextResponse } from 'next/server';
 import { getPublicEvidencePacket } from '@/lib/evidencePacketData';
 import { rateLimit } from '@/lib/rateLimit';
@@ -5,7 +6,6 @@ import { rateLimit } from '@/lib/rateLimit';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CACHE_HEADERS = {
   'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
   'X-Content-Type-Options': 'nosniff',
@@ -21,7 +21,7 @@ export async function GET(
   if (limited) return limited;
 
   const { changeId } = await params;
-  if (!UUID_RE.test(changeId)) {
+  if (!PUBLIC_RECORD_ID.test(changeId)) {
     return NextResponse.json({ error: 'Evidence packet not found.' }, { status: 404 });
   }
 

@@ -22,6 +22,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:critical-tests": "tsc --project tsconfig.tests.json --noEmit",
     "test:coverage": "vitest run --coverage",
+    "test:coverage:web": "vitest run --coverage --config vitest.web-coverage.config.ts",
     "scan:smoke:fallbacks": "vitest run src/lib/__tests__/scraperFallbackSmoke.test.ts",
     "extension:validate": "node scripts/validate-browser-extension.mjs",
     "extension:smoke": "node scripts/extension-browser-smoke.mjs",
@@ -97,6 +98,7 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@vitest/browser-playwright": "4.1.12",
     "@vitest/coverage-v8": "^4.1.12",
     "acorn": "^8.17.0",
     "ast-v8-to-istanbul": "^1.0.4",

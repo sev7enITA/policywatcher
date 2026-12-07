@@ -7,7 +7,7 @@
   "main": "agent.mjs",
   "scripts": {
     "start": "node agent.mjs",
-    "test": "node --test agent.test.mjs package-staging.test.mjs"
+    "test": "node --test agent.test.mjs package-staging.test.mjs release-lifecycle.test.mjs"
   },
   "engines": {
     "node": ">=20"

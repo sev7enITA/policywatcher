@@ -59,8 +59,14 @@ jobs:
       - name: Run coverage for Sonar
         run: npm run test:coverage
 
+      - name: Install Chromium for web interaction tests
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Measure extension and service runtime statements
+        run: npm run test:coverage:runtimes
+
       - name: Measure all web application sources for Sonar
-        run: npx --no-install vitest run --coverage --config vitest.web-coverage.config.ts
+        run: npm run test:coverage:web
 
       - name: Exercise local renderer fixtures and record coverage
         run: |
@@ -81,6 +87,13 @@ jobs:
             --test-reporter=lcov --test-reporter-destination=coverage/native-flags.lcov \
             mobile/android-companion/tests/nativeBuildFlags.test.cjs
 
+      - name: Report combined statement coverage for the measured JS/TS sources
+        run: |
+          node scripts/test-runtime-coverage.mjs --bootstrap
+          npm run test:coverage --prefix mobile/android-companion
+          node scripts/report-statement-coverage.mjs --require-80 > coverage/statement-coverage.md
+          cat coverage/statement-coverage.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload LCOV reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -88,8 +101,11 @@ jobs:
           path: |
             coverage/lcov.info
             coverage/web-source/lcov.info
+            coverage/runtimes/lcov.info
             coverage/renderer.lcov
             coverage/native-flags.lcov
+            coverage/bootstrap/coverage-summary.json
+            coverage/statement-coverage.md
           if-no-files-found: error
 
   sonar:

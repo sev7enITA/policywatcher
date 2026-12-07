@@ -1,3 +1,5 @@
+import { gzipSync } from 'node:zlib';
+import { collectionEndpoint, readArchiveRecord } from '../commonCrawlIndex';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   scrapePolicyText,
@@ -102,5 +104,63 @@ describe('controlled fallback rescue smoke tests', () => {
     expect(consoleOutput).toContain('[Scraper] [1/5] Transport failure recorded.');
     expect(consoleOutput).toContain('[Scraper] [ERROR] All 5 strategies exhausted.');
     expect(consoleOutput).not.toContain('[Admin] forged');
+  });
+});
+
+describe('public archive index and document record contracts', () => {
+  const id = 'CC-MAIN-2026-47';
+  const index = 'https://index.commoncrawl.org/' + id + '-index';
+  const filename = 'crawl-data/' + id + '/segments/fixture/warc/part.warc.gz';
+  const record = { url: URL, filename, length: '25', offset: '10', timestamp: '20261201000000' };
+
+  it('accepts canonical collection endpoints, numeric ranges and ordinary public captures', () => {
+    expect(collectionEndpoint({ id, 'cdx-api': index })).toBe(index);
+    expect(collectionEndpoint({ id, 'cdx-api': 'https://index.example/catalog' })).toBeNull();
+    expect(collectionEndpoint(null)).toBeNull();
+    expect(collectionEndpoint({ id: 2, 'cdx-api': index })).toBeNull();
+    expect(readArchiveRecord(record, 50)).toMatchObject({ offset: 10, length: 25, filename });
+    for (const fields of [{ filename: '/record.warc.gz' }, { url: 'missing' }, { offset: -1 }, { length: '25 bytes' },
+      { length: 51 }, { offset: Number.MAX_SAFE_INTEGER }, { timestamp: 'unknown' }]) {
+      expect(readArchiveRecord({ ...record, ...fields }, 50)).toBeNull();
+    }
+  });
+
+  it('performs the complete archive fallback against bounded index, CDX and WARC fixtures', async () => {
+    const bytes = gzipSync(Buffer.from('WARC/1.0\r\n\r\n' + POLICY_HTML.trimStart()));
+    const fixtureFetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (target, options) => {
+      const url = String(target);
+      if (url === 'https://index.commoncrawl.org/collinfo.json') return Response.json([{ id, 'cdx-api': index }]);
+      if (url.startsWith(index + '?')) return Response.json({ ...record, length: String(bytes.length) });
+      expect(url).toBe('https://data.commoncrawl.org/' + filename);
+      expect(new Headers(options?.headers).get('range')).toBe('bytes=10-' + (9 + bytes.length));
+      return new Response(new Uint8Array(bytes), { status: 206 });
+    });
+    try {
+      const result = await scrapePolicyText(URL, { controlledFallbacks: controlled({ commoncrawl: undefined }) });
+      expect(result).toMatchObject({ source: 'commoncrawl', status: 'ok', archiveTimestamp: '2026-12-01T00:00:00.000Z' });
+      expect(fixtureFetch).toHaveBeenCalledTimes(3);
+    } finally { fixtureFetch.mockRestore(); }
+  });
+});
+
+describe('Wayback capture selection from the two public index formats', () => {
+  it.each(['availability', 'cdx'] as const)('retrieves a validated timestamp for the requested policy via %s', async index => {
+    const timestamp = '20261123102345';
+    const calls: string[] = [];
+    const read = vi.spyOn(globalThis, 'fetch').mockImplementation(async target => {
+      const url = String(target);
+      calls.push(url);
+      if (url.startsWith('https://archive.org/wayback/available?')) return Response.json({ archived_snapshots: {
+        closest: { available: true, timestamp: index === 'availability' ? timestamp : '20260230000000' },
+      } });
+      if (url.startsWith('https://web.archive.org/cdx/search/')) return Response.json([['timestamp'], [timestamp], [false]]);
+      expect(url).toBe('https://web.archive.org/web/' + timestamp + 'id_/' + URL);
+      return new Response(POLICY_HTML);
+    });
+    try {
+      const result = await scrapePolicyText(URL, { controlledFallbacks: controlled({ wayback: undefined }) });
+      expect(result).toMatchObject({ status: 'ok', source: 'wayback', archiveTimestamp: '2026-11-23T10:23:45.000Z' });
+      expect(calls).toHaveLength(index === 'availability' ? 2 : 3);
+    } finally { read.mockRestore(); }
   });
 });

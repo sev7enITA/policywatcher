@@ -1,0 +1,22 @@
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, expect, it } from 'vitest';
+import { backfillReportDestination, writeBackfillReport } from '../../../scripts/lib/backfillReport';
+const roots: string[] = [];
+const directory = () => { const root = mkdtempSync(join(tmpdir(), 'pw-report-')); roots.push(root); return root; };
+afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { force: true, recursive: true }); });
+it('creates an exclusive report under a designated directory and refuses unapproved output locations', () => {
+  const root = directory(), operator = directory();
+  const report = backfillReportDestination('artifacts/document-evidence/dry-run.json', root);
+  writeBackfillReport(report, { status: 'ready' });
+  expect(JSON.parse(readFileSync(report, 'utf8'))).toEqual({ status: 'ready' });
+  expect(() => writeBackfillReport(report, {})).toThrow();
+  expect(() => backfillReportDestination('artifacts/document-evidence/dry-run.json', root)).toThrow();
+  expect(() => backfillReportDestination(join(operator, 'other.json'), root)).toThrow();
+  expect(backfillReportDestination(join(operator, 'other.json'), root, operator)).toContain('other.json');
+  expect(() => backfillReportDestination('../outside.json', root)).toThrow();
+  const linked = directory();
+  symlinkSync(operator, join(linked, 'artifacts'), 'dir');
+  expect(() => backfillReportDestination('artifacts/document-evidence/other.json', linked)).toThrow();
+});

@@ -1,3 +1,4 @@
+import { hasOnlySingleQueryFields, parsePublicApiLocale } from '@/lib/queryFields';
 /**
  * PolicyWatcher - Executive PDF Report API
  *
@@ -12,7 +13,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, publicPolicyWhere } from '@/lib/publicDataGate';
 
 import { rateLimit } from '@/lib/rateLimit';
 
@@ -42,14 +43,17 @@ export async function GET(
   try {
     const { policyId } = await params;
     const { searchParams } = new URL(request.url);
-    const lang = (searchParams.get('lang') as 'en' | 'it') || 'en';
+    const lang = parsePublicApiLocale(searchParams.get('lang'));
+    if (!hasOnlySingleQueryFields(searchParams, ['lang']) || !lang) {
+      return NextResponse.json({ error: 'Provide at most one supported report language.' }, { status: 400 });
+    }
 
     const policy = await db.policy.findFirst({
       where: publicPolicyWhere({ id: policyId }),
       include: {
         company: true,
         changes: {
-          where: { publicEvidence: true },
+          where: publishedAssessmentFilter(new Date()),
           orderBy: { createdAt: 'desc' },
           take: 1,
           include: { regionImpacts: true },

@@ -119,3 +119,18 @@ Set `CC` and `CXX` to NDK-compatible compiler drivers to override the selected C
 For Android `Release` and `RelWithDebInfo`, Clang writes checkout-relative source references under `/policywatcher/mobile/android-companion` and CMake-generated references under `/policywatcher/.build/android-native`. This keeps machine paths out of compiled C/C++ objects. To step through the source with LLDB, use `settings set target.source-map /policywatcher/mobile/android-companion /absolute/path/to/mobile/android-companion`. Custom CMake project hooks take precedence when no caller toolchain flags are set.
 
 With the Android project generated, run the native task from its `android` directory. For example, `./gradlew ':app:buildCMakeDebug[arm64-v8a]' -PreactNativeArchitectures=arm64-v8a` exercises the application and its native dependencies. The [native toolchain receipt](../../docs/reports/openssf-native-toolchains-2026-12-06.md) gives marker values and verification steps.
+
+## Repeating a release-variant APK build
+
+Use the same macOS toolchain, JDK, Android SDK/NDK installation, Gradle user home and absolute working directory for each run. This direct-distribution profile uses the development signing certificate shipped by the Expo template. It exports Android Gradle Plugin’s dependency inventory alongside the APK and records the readable dependency graph in `gradle.log`. For Play submissions, use the standard Gradle configuration with its embedded encrypted dependency metadata. Run them from the repository root with `JAVA_HOME` and `ANDROID_HOME` set. Set `WORK` to a dedicated absolute build path and `EVIDENCE` to an existing absolute directory outside `WORK/source`.
+
+```sh
+revision=$(git rev-parse HEAD)
+scripts/build-android-release-repeatable.sh "$WORK" "$EVIDENCE/run-a" "$revision"
+scripts/build-android-release-repeatable.sh "$WORK" "$EVIDENCE/run-b" "$revision"
+cmp "$EVIDENCE/run-a/app-release.apk" "$EVIDENCE/run-b/app-release.apk"
+cmp "$EVIDENCE/run-a/native-debug-symbols.zip" "$EVIDENCE/run-b/native-debug-symbols.zip"
+cmp "$EVIDENCE/run-a/sdk-dependencies.pb" "$EVIDENCE/run-b/sdk-dependencies.pb"
+```
+
+Each invocation extracts the full committed tree, installs locked npm dependencies, runs Expo prebuild and assembles all four ABIs with the Gradle build cache disabled. It saves the APK, native symbols, SHA-256 digests, signing certificate details and logs in the new evidence directory. A successful build removes the extracted tree. If a build fails, inspect the logs and move or remove its `WORK/source` directory before retrying. [Measured toolchain and comparison results](../../docs/reports/android-release-repeatability-2026-12-07.md)

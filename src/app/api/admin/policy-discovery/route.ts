@@ -1,4 +1,6 @@
+import { hasValidRecordQuery } from '@/lib/queryFields';
 import { after, NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { createConfiguredPolicy } from '@/lib/configuredPolicy';
 import { db } from '@/lib/db';
@@ -9,7 +11,6 @@ import {
   runPolicyDiscoveryJob,
   startPolicyDiscovery,
 } from '@/lib/policyDiscoveryWorkflow';
-import { readJsonObject } from '@/lib/requestBody';
 
 // Discovery can legitimately take a few minutes when the fallback retrieval
 // layers are needed. Hosts that enforce route limits can use this hint.
@@ -29,8 +30,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  if (!hasValidRecordQuery(request.nextUrl.searchParams, ['companyId'])) return NextResponse.json({ error: 'Invalid record query.' }, { status: 400 });
   const companyId = request.nextUrl.searchParams.get('companyId')?.trim();
-  if (!companyId) {
+  if (!companyId || companyId.length > 128) {
     return NextResponse.json({ error: 'companyId is required.' }, { status: 400 });
   }
 
@@ -67,9 +69,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
-  const body = await readJsonObject(request);
+  const input = await readAdminFields(request, ['companyId']);
+  if (!input.ok) return input.response;
+  const body = input.value;
   const companyId = typeof body?.companyId === 'string' ? body.companyId.trim() : '';
-  if (!companyId) {
+  if (!companyId || companyId.length > 128) {
     return NextResponse.json({ error: 'companyId is required.' }, { status: 400 });
   }
 
@@ -124,12 +128,14 @@ export async function PATCH(request: NextRequest) {
   }
   const actorRole = session.role || 'admin';
 
-  const body = await readJsonObject(request);
+  const input = await readAdminFields(request, ['candidateId', 'decision']);
+  if (!input.ok) return input.response;
+  const body = input.value;
   const candidateId = typeof body?.candidateId === 'string' ? body.candidateId.trim() : '';
   const decision = body?.decision === 'approve' || body?.decision === 'reject'
     ? body.decision
     : null;
-  if (!candidateId || !decision) {
+  if (!candidateId || candidateId.length > 128 || !decision) {
     return NextResponse.json(
       { error: 'candidateId and decision (approve or reject) are required.' },
       { status: 400 }
@@ -144,16 +150,20 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Discovery candidate not found.' }, { status: 404 });
   }
 
+  const conflict = () => NextResponse.json({ error: 'This candidate has already been reviewed.' }, { status: 409 });
+  if (candidate.status !== 'Proposed') return conflict();
+
   if (decision === 'reject') {
     const rejected = await db.$transaction(async (tx) => {
-      const updated = await tx.policyDiscoveryCandidate.update({
-        where: { id: candidate.id },
+      const claimed = await tx.policyDiscoveryCandidate.updateMany({
+        where: { id: candidate.id, status: 'Proposed' },
         data: {
           status: 'Rejected',
           reviewedAt: new Date(),
           reviewedByRole: actorRole,
         },
       });
+      if (claimed.count !== 1) return null;
       await tx.adminReviewLog.create({
         data: {
           actorRole,
@@ -166,9 +176,9 @@ export async function PATCH(request: NextRequest) {
           metadataJson: JSON.stringify({ url: candidate.url, confidence: candidate.confidence }),
         },
       });
-      return updated;
+      return tx.policyDiscoveryCandidate.findUniqueOrThrow({ where: { id: candidate.id } });
     });
-    return NextResponse.json({ success: true, candidate: rejected });
+    return rejected ? NextResponse.json({ success: true, candidate: rejected }) : conflict();
   }
 
   const existingPolicy = await db.policy.findUnique({
@@ -192,6 +202,11 @@ export async function PATCH(request: NextRequest) {
   }
 
   const result = await db.$transaction(async (tx) => {
+    const claimed = await tx.policyDiscoveryCandidate.updateMany({
+      where: { id: candidate.id, status: 'Proposed' },
+      data: { status: 'Approved', reviewedAt: new Date(), reviewedByRole: actorRole },
+    });
+    if (claimed.count !== 1) return null;
     const policy = await createConfiguredPolicy(tx, {
       companyId: candidate.companyId,
       name: candidate.name,
@@ -202,9 +217,6 @@ export async function PATCH(request: NextRequest) {
     const approved = await tx.policyDiscoveryCandidate.update({
       where: { id: candidate.id },
       data: {
-        status: 'Approved',
-        reviewedAt: new Date(),
-        reviewedByRole: actorRole,
         createdPolicyId: policy.id,
       },
     });
@@ -227,5 +239,5 @@ export async function PATCH(request: NextRequest) {
     return { policy, candidate: approved };
   });
 
-  return NextResponse.json({ success: true, ...result });
+  return result ? NextResponse.json({ success: true, ...result }) : conflict();
 }

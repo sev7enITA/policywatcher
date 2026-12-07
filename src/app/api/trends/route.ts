@@ -1,3 +1,5 @@
+import { isBoundedQueryText } from '@/lib/queryFields';
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * PolicyWatcher - Risk Trends API
  *
@@ -30,12 +32,20 @@ import { buildRiskTrendResponse } from '@/lib/riskTrends';
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-trends' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('riskTrends', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const { searchParams } = new URL(request.url);
     const companyId = searchParams.get('companyId');
     const industry = searchParams.get('industry');
 
+    if ((companyId !== null && industry !== null)
+      || (companyId !== null && !isBoundedQueryText(companyId, 128))
+      || (industry !== null && !isBoundedQueryText(industry, 120))) {
+      return NextResponse.json({ error: 'Provide one valid company ID or industry, or omit both filters.' }, { status: 400 });
+    }
     const whereClause: Prisma.PolicyChangeWhereInput = {};
     if (companyId) {
       whereClause.policy = { companyId };

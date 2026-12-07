@@ -68,7 +68,7 @@ beforeAll(async () => {
   vi.doMock('../db', () => ({ db: database }));
   store = await import('../engine/store'); pipeline = await import('../engine/pipeline');
   acquisition = await import('../engine/acquisition'); outbox = await import('../engine/outbox');
-});
+}, 60_000);
 beforeEach(async () => {
   vi.stubEnv('POLICYWATCHER_SCANS_PAUSED', '0'); vi.stubEnv('POLICYWATCHER_ENGINE_PUBLICATION', '1'); vi.stubEnv('POLICYWATCHER_ENGINE_NOTIFICATIONS', '0');
   await database.engineRun.deleteMany(); await database.engineReview.deleteMany(); await database.engineOutbox.deleteMany();
@@ -491,6 +491,22 @@ describe('V6 persistence, fencing and publication', () => {
     const claimed = await store.claimTask();
     expect(JSON.parse(claimed!.inputJson).origin).toBe('https://example.org');
   });
+  it('retires a malformed recovered fetch without calling transport and continues other work', async () => {
+    await seed('one');
+    await seed('two', 'https://example.org/other');
+    const batch = await run('invalid-input-then-healthy');
+    const fetches = await database.engineTask.findMany({ where: { runId: batch.id, kind: 'fetch' }, orderBy: { id: 'asc' } });
+    expect(fetches).toHaveLength(2);
+    await database.engineTask.update({ where: { id: fetches[0].id }, data: { inputJson: '{"forceFresh":"yes"}' } });
+    const acquire = vi.fn(async () => capture());
+    await drain({ acquire });
+    expect(acquire).toHaveBeenCalledOnce();
+    expect(await database.engineTask.findUniqueOrThrow({ where: { id: fetches[0].id } })).toMatchObject({
+      status: 'failed', lastError: 'invalid_engine_task_input', activePolicyId: null,
+    });
+    expect(await database.engineRun.findUniqueOrThrow({ where: { id: batch.id } })).toMatchObject({ status: 'completed_with_errors' });
+  });
+
   it('rejects late completion after another client reclaims the expired lease', async () => {
     await seed(); await run('lease-test');
     const first = await store.claimTask(); expect(first).not.toBeNull();

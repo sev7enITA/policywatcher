@@ -203,7 +203,9 @@ Il Team MioDottore`,
   it('rejects unknown and raw-content fields before the network layer', () => {
     const context = workerContext();
     expect(() => vm.runInContext(`sanitizePayload({companyName: 'Waze', rawText: 'private'})`, context)).toThrow(/INVALID_PAYLOAD/);
-    const sanitized = vm.runInContext(`sanitizePayload({companyName: ' Waze ', policyTypes: ['privacy', 'privacy', 'invalid'], lang: 'en', honeypot: 'must be cleared'})`, context) as Record<string, unknown>;
+    expect(() => vm.runInContext(`sanitizePayload({companyName: 'Waze', policyTypes: ['invalid']})`, context)).toThrow(/INVALID_PAYLOAD/);
+    expect(() => vm.runInContext(`sanitizePayload({companyName: 'Waze', honeypot: 'filled'})`, context)).toThrow(/INVALID_PAYLOAD/);
+    const sanitized = vm.runInContext(`sanitizePayload({companyName: ' Waze ', policyTypes: ['privacy', 'privacy'], lang: 'en', honeypot: ''})`, context) as Record<string, unknown>;
     expect(sanitized).toMatchObject({ companyName: 'Waze', policyTypes: ['privacy'], lang: 'en', honeypot: '' });
     expect(Object.keys(sanitized).sort()).toEqual([
       'companyName', 'effectiveDate', 'honeypot', 'lang', 'noticeDate',

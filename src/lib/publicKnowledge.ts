@@ -1,3 +1,4 @@
+import { PUBLIC_RECORD_ID } from '../../shared/publicRecordId';
 import { classifyPolicyChange, classificationSnapshotSelect } from '@/lib/changeClassification';
 import { changeClassificationDescription } from '@/lib/changeClassificationCopy';
 import { cache } from 'react';
@@ -9,7 +10,7 @@ import { POLICYWATCHER_CANONICAL_ORIGIN } from './siteOrigin';
 
 export const POLICYWATCHER_ORIGIN = POLICYWATCHER_CANONICAL_ORIGIN;
 
-export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const UUID_PATTERN = PUBLIC_RECORD_ID;
 
 export type KnowledgeAvailability = 'available' | 'empty';
 

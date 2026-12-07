@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/rateLimit';
 import {
@@ -30,6 +31,9 @@ export async function GET(request: NextRequest) {
     return limited;
   }
 
+  if (!hasValidSourceQuery('publicationReadiness', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400, headers: { ...PUBLIC_HEADERS, 'Cache-Control': 'no-store' } });
+  }
   const result = await getAuthoritativePublicationReadiness();
   return NextResponse.json(serializePublicPublicationReadiness(result), {
     status: result.available ? 200 : 503,

@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { db } from './db';
+import { publishedAssessmentFilter } from './publicAssessment';
 import { publicChangeWhere } from './publicDataGate';
 import { buildPublicChangeEventFeed, type PublicChangeEventRow } from './publicChangeEvents';
 import {
@@ -82,10 +83,11 @@ async function recordDeliveryAttempt(input: {
   ]);
 }
 
-async function enqueueEndpoint(endpoint: WebhookDeliveryEndpoint): Promise<number> {
+async function enqueueEndpoint(endpoint: WebhookDeliveryEndpoint, now: Date): Promise<number> {
   const changes = await db.policyChange.findMany({
     where: publicChangeWhere({
-      publicPublishedAt: { not: null, gte: new Date(endpoint.startAt) },
+      ...publishedAssessmentFilter(now),
+      AND: { publicPublishedAt: { gte: new Date(endpoint.startAt) } },
       webhookDeliveries: { none: { endpointId: endpoint.id } },
     }) as never,
     select: eventSelect,
@@ -104,7 +106,7 @@ async function enqueueEndpoint(endpoint: WebhookDeliveryEndpoint): Promise<numbe
           changeId: change.id,
           occurredAt: new Date(event.occurredAt),
           status: 'pending',
-          nextAttemptAt: new Date(),
+          nextAttemptAt: now,
         },
       });
       created += 1;
@@ -129,7 +131,7 @@ export async function runWebhookDeliveryCycle(now = new Date()) {
   });
 
   let enqueued = 0;
-  for (const endpoint of activeEndpoints) enqueued += await enqueueEndpoint(endpoint);
+  for (const endpoint of activeEndpoints) enqueued += await enqueueEndpoint(endpoint, now);
 
   const due = await db.webhookDelivery.findMany({
     where: {
@@ -156,7 +158,7 @@ export async function runWebhookDeliveryCycle(now = new Date()) {
     const attemptCount = delivery.attemptCount + 1;
 
     const change = await db.policyChange.findFirst({
-      where: publicChangeWhere({ id: delivery.changeId, publicPublishedAt: { not: null } }) as never,
+      where: publicChangeWhere({ ...publishedAssessmentFilter(now), id: delivery.changeId }) as never,
       select: eventSelect,
     }) as unknown as PublicChangeEventRow | null;
     if (!change) {

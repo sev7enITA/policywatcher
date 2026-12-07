@@ -1,3 +1,4 @@
+import { pulseStories } from '../editorialPulse';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -25,6 +26,16 @@ describe('privacy-minimized press metrics', () => {
     mocks.create.mockResolvedValue({});
     mocks.executeRawUnsafe.mockReset();
     mocks.executeRawUnsafe.mockResolvedValue(0);
+  });
+
+  it('records each published story only under its enumerated action and identifier', () => {
+    for (const story of pulseStories) {
+      for (const eventType of ['pulse_story_view', 'story_pack_download', 'embed_copy']) {
+        const payload = { eventType, target: story.slug, locale: 'it' };
+        expect(parsePressMetricPayload(payload)).toEqual(payload);
+        expect(parsePressMetricPayload({ ...payload, target: '/unlisted/private' })).toBeNull();
+      }
+    }
   });
 
   it('accepts only the documented event and target combinations', () => {
@@ -138,4 +149,14 @@ describe('privacy-minimized press metrics', () => {
     expect(privacy).toContain('Automated traffic can affect all counts');
     expect(privacy).toContain('does not retain an IP address, user agent, referrer, URL query');
   });
+});
+
+it('accepts complete newsroom counters and rejects partial or malformed service data', async () => {
+  const { emptyPressMetricCounts, parseOutreachMetrics } = await import('../pressMetrics');
+  const counts = emptyPressMetricCounts();
+  const response = { data: { pressNewsroom: { available: true, allTime: counts, trailing30Days: counts, boundary: 'Aggregate only' } } };
+  expect(parseOutreachMetrics(response)).toEqual(response);
+  expect(parseOutreachMetrics({ data: {} })).toBeNull();
+  counts.outreachOperations.byCampaign['beta27-press-fr'].reply_received = -1;
+  expect(parseOutreachMetrics(response)).toBeNull();
 });

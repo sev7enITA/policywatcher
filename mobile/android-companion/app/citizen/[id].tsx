@@ -11,14 +11,16 @@ import { useAppState } from '@/state/AppState';
 import { useCitizenState } from '@/state/CitizenState';
 import { CITIZEN_MAX_CHOICES, CITIZEN_MAX_SAVED, citizenFreshness, type CitizenChoiceStatus } from '../../../../shared/citizen';
 import { citizenGuideFreshness, citizenGuidesForService } from '../../../../shared/citizenGuides';
+import { PUBLIC_RECORD_ID } from '../../../../shared/publicRecordId';
 import { POLICYWATCHER_ORIGIN } from '@/services/origin';
 
 export default function CitizenDetail() {
   const t = useCitizenCopy();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const { citizen, setCitizen, locale } = useAppState();
   const { feed } = useCitizenState();
   const [notice, setNotice] = useState('');
+  const publicId = typeof id === 'string' && PUBLIC_RECORD_ID.test(id) ? id : null;
   const change = feed?.changes.find(item => item.id === id);
   const service = feed?.services.find(item => item.id === change?.serviceId);
   const policy = service?.policies.find(item => item.id === change?.policyId);
@@ -31,7 +33,7 @@ export default function CitizenDetail() {
     setNotice(t('Scelta registrata sul dispositivo. Effetto sul servizio non verificato.', 'Choice recorded on this device. Effect on the service is unverified.'));
   };
   return <Screen><Masthead /><View style={[cs.section, { marginTop: 18 }]}><ActionButton label={t('Torna alle modifiche', 'Back to changes')} onPress={() => router.navigate('/')} /></View>
-    {!change || !service || !policy ? <View style={cs.section}><Text style={cs.title}>{t('Record fuori dalla finestra disponibile', 'Record outside the available window')}</Text><Text style={cs.body}>{t('Aggiorna o carica lo storico. Le tue scelte non sono state cancellate.', 'Refresh or load earlier records. Your choices have not been deleted.')}</Text><ExternalAction label={t('Apri il record pubblico sul sito', 'Open the public record on the website')} url={`${POLICYWATCHER_ORIGIN}/change/${encodeURIComponent(id ?? '')}`} /></View> : <>
+    {!change || !service || !policy ? <View style={cs.section}><Text style={cs.title}>{t('Record fuori dalla finestra disponibile', 'Record outside the available window')}</Text><Text style={cs.body}>{t('Aggiorna o carica lo storico. Le tue scelte non sono state cancellate.', 'Refresh or load earlier records. Your choices have not been deleted.')}</Text>{publicId ? <ExternalAction label={t('Apri il record pubblico sul sito', 'Open the public record on the website')} url={`${POLICYWATCHER_ORIGIN}/change/${publicId}`} /> : null}</View> : <>
       <PageIntro eyebrow={service.name} title={policy.name} body={t('Comprendi la modifica e scegli il prossimo passo.', 'Understand the change and choose your next step.')} />
       <CitizenStatus />
       <View style={cs.section}><Text style={cs.body}>{change.summary[locale]}</Text><Text style={cs.small}>{t('Sintesi automatica da verificare. Applicabilità al tuo account e piano non confermata.', 'Automatic summary to review. Applicability to your account and plan is unconfirmed.')}</Text><Text style={cs.small}>{t('Pubblicato', 'Published')} {localDate(change.publishedAt, locale)} · {t('Acquisizione della fonte', 'Source retrieval')} {localDate(policy.lastRetrievedAt, locale)} · {policy.jurisdiction}</Text>

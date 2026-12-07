@@ -1,3 +1,5 @@
+import { hasOnlySingleQueryFields } from './queryFields';
+
 export type PublicDataSourceId =
   | 'dashboardCompanies'
   | 'companyComparison'
@@ -194,6 +196,10 @@ export const PUBLIC_DATA_SOURCES: Readonly<Record<PublicDataSourceId, PublicData
       description: 'Cross-company KPI aggregation over public policy evidence.',
     }),
   });
+
+export function hasValidSourceQuery(source: PublicDataSourceId, params: URLSearchParams): boolean {
+  return hasOnlySingleQueryFields(params, PUBLIC_DATA_SOURCES[source].allowedQueryParams);
+}
 
 export function validatePublicDataSourceRegistry(
   registry: Readonly<Record<PublicDataSourceId, PublicDataSourceSpec>>
