@@ -4,6 +4,8 @@ import { cleanTextForSpeech, MAX_TTS_INPUT_CHARS } from '@/lib/ttsText';
 import { readBoundedJsonObject } from '@/lib/requestBody';
 
 export const TTS_MAX_BODY_BYTES = 32 * 1024;
+// The speech request contains at most 5,000 spoken characters. Bound the encoded provider response.
+const MAX_PROVIDER_AUDIO_JSON_BYTES = 32 * 1024 * 1024;
 
 /**
  * PolicyWatcher - Text-to-Speech API
@@ -30,7 +32,7 @@ export async function POST(request: NextRequest) {
   if (limited) return limited;
 
   try {
-    const parsedBody = await readBoundedJsonObject(request, TTS_MAX_BODY_BYTES);
+    const parsedBody = await readBoundedJsonObject(request, TTS_MAX_BODY_BYTES, { allowedFields: ['text', 'lang'] });
     if (!parsedBody.ok) {
       return NextResponse.json(
         { error: parsedBody.reason === 'body_too_large' ? 'Payload too large.' : 'Invalid JSON body.' },
@@ -93,8 +95,7 @@ export async function POST(request: NextRequest) {
     );
 
     if (!ttsResponse.ok) {
-      const errBody = await ttsResponse.text();
-      console.error('Google TTS API error:', ttsResponse.status, errBody);
+      console.error('Google TTS API error:', ttsResponse.status);
 
       // If TTS API is not enabled or key doesn't have permission, return a clear message
       if (ttsResponse.status === 403 || ttsResponse.status === 401) {
@@ -113,14 +114,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const data = await ttsResponse.json();
-
-    if (!data.audioContent) {
-      return NextResponse.json({ error: 'No audio content returned.' }, { status: 500 });
+    const data = await readBoundedJsonObject(ttsResponse, MAX_PROVIDER_AUDIO_JSON_BYTES);
+    const audio = data.ok ? data.value.audioContent : null;
+    if (typeof audio !== 'string' || !audio.length || audio.length % 4 !== 0) {
+      return NextResponse.json({ error: 'Invalid audio response.' }, { status: 502 });
     }
-
-    // Convert base64 audio to binary
-    const audioBuffer = Buffer.from(data.audioContent, 'base64');
+    const audioBuffer = Buffer.from(audio, 'base64');
+    if (!audioBuffer.length || audioBuffer.toString('base64') !== audio) {
+      return NextResponse.json({ error: 'Invalid audio response.' }, { status: 502 });
+    }
 
     return new Response(audioBuffer, {
       status: 200,

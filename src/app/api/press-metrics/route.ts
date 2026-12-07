@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { createPressMetricRecord, parsePressMetricPayload } from '@/lib/pressMetrics';
@@ -28,15 +29,10 @@ export async function POST(request: Request) {
     return limited;
   }
 
-  const rawBody = await request.text().catch(() => '');
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-    return noStoreJson({ error: 'Payload too large.' }, 413);
-  }
-
-  const parsedJson = (() => {
-    try { return JSON.parse(rawBody) as unknown; } catch { return null; }
-  })();
-  const payload = parsePressMetricPayload(parsedJson);
+  const parsed = await readBoundedJsonObject(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return parsed.reason === 'body_too_large'
+    ? noStoreJson({ error: 'Payload too large.' }, 413) : noStoreJson({ error: 'Invalid event payload.' }, 400);
+  const payload = parsePressMetricPayload(parsed.value);
   if (!payload) return noStoreJson({ error: 'Invalid event payload.' }, 400);
 
   try {

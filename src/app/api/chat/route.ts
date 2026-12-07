@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
   if (limited) return limited;
 
   try {
-    const parsedBody = await readBoundedJsonObject(request, CHAT_MAX_BODY_BYTES);
+    const parsedBody = await readBoundedJsonObject(request, CHAT_MAX_BODY_BYTES, { allowedFields: ['question', 'documentTypes', 'companyIds', 'policyIds'] });
     if (!parsedBody.ok) {
       return NextResponse.json(
         { error: parsedBody.reason === 'body_too_large' ? 'Payload too large.' : 'Invalid JSON body.' },
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     const body = parsedBody.value;
     if (body.documentTypes !== undefined && !isDocumentTypes(body.documentTypes)) return NextResponse.json({ error: 'Invalid document types.' }, { status: 400 });
     const types = body.documentTypes === undefined ? [...DOCUMENT_TYPES] : body.documentTypes as Array<typeof DOCUMENT_TYPES[number]>;
-    if (body.companyIds !== undefined && (!Array.isArray(body.companyIds) || body.companyIds.length > 100 || !body.companyIds.every(id => typeof id === 'string' && id.length <= 128))) return NextResponse.json({ error: 'Invalid company scope.' }, { status: 400 });
+    if (body.companyIds !== undefined && (!Array.isArray(body.companyIds) || body.companyIds.length > 100 || !body.companyIds.every(id => typeof id === 'string' && id.trim().length > 0 && id.length <= 128))) return NextResponse.json({ error: 'Invalid company scope.' }, { status: 400 });
     const scopeWhere = { ...documentTypeWhere(types), ...(Array.isArray(body.companyIds) ? { companyId: { in: body.companyIds as string[] } } : {}) };
 
     const question = typeof body.question === 'string' ? body.question.trim() : '';

@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from '@/lib/requestBody';
 /**
  * PolicyWatcher v2.0 - Subscriber API
  *
@@ -29,17 +30,11 @@ function normalizeList(
   allowed: Set<string>,
   fallback: string[]
 ): string | null {
-  const raw = Array.isArray(value)
-    ? value
-    : typeof value === 'string'
-      ? value.split(',')
-      : fallback;
-
-  const normalized = raw
-    .map((item) => normalizePreferenceValue(String(item)))
-    .filter((item) => allowed.has(item));
-
-  if (normalized.length === 0) return null;
+  if (value === undefined || value === null) return fallback.join(',');
+  const raw = typeof value === 'string' ? value.split(',') : value;
+  if (!Array.isArray(raw) || !raw.length || !raw.every((item): item is string => typeof item === 'string')) return null;
+  const normalized = raw.map(normalizePreferenceValue);
+  if (!normalized.every(item => allowed.has(item))) return null;
   return Array.from(new Set(normalized)).join(',');
 }
 
@@ -77,8 +72,10 @@ export async function POST(request: NextRequest) {
   if (limited) return limited;
 
   try {
-    const body = await request.json();
-    const { email, name, regions, industries, frequency } = body;
+    const body = await readBoundedJsonObject(request, 8192, { allowedFields: ['email', 'name', 'regions', 'industries', 'frequency'] });
+    if (!body.ok) return NextResponse.json({ error: 'Invalid subscription request.' }, { status: body.reason === 'body_too_large' ? 413 : 400 });
+    const { email, name, regions, industries, frequency } = body.value;
+    if (name != null && typeof name !== 'string') return NextResponse.json({ error: 'Invalid subscriber name.' }, { status: 400 });
 
     // Validate email
     if (!email || typeof email !== 'string') {
@@ -236,8 +233,9 @@ export async function DELETE(request: NextRequest) {
   if (limited) return limited;
 
   try {
-    const body = await request.json();
-    const { email, token } = body;
+    const body = await readBoundedJsonObject(request, 4096, { allowedFields: ['email', 'token'] });
+    if (!body.ok) return NextResponse.json({ error: 'Invalid unsubscribe request.' }, { status: body.reason === 'body_too_large' ? 413 : 400 });
+    const { email, token } = body.value;
 
     if (!email || typeof email !== 'string') {
       return NextResponse.json(
@@ -254,6 +252,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+    if (!isValidSubscriberEmail(normalizedEmail) || token.length > 128) return NextResponse.json({ error: 'Invalid unsubscribe request.' }, { status: 400 });
     const subscriber = await db.subscriber.findUnique({
       where: { email: normalizedEmail },
     });
