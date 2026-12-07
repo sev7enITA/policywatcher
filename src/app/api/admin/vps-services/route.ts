@@ -42,6 +42,26 @@ interface RendererHealthPayload {
   userAgentMode?: string;
 }
 
+function readRendererReadiness(value: Record<string, unknown>): RendererHealthPayload | null {
+  const numeric = ['active', 'uptimeSeconds', 'capacity', 'maxConcurrency', 'navTimeoutMs',
+    'targetAllowlistCount', 'subresourceAllowlistCount'];
+  const options: Record<string, readonly string[]> = {
+    service: ['policywatcher-renderer'], state: ['ready', 'draining', 'browser_unavailable'],
+    secretRotation: ['single-active', 'overlap-active'], userAgentMode: ['operator-override', 'browser-default'],
+  };
+  if (typeof value.ok !== 'boolean') return null;
+  for (const [field, data] of Object.entries(value)) {
+    if (field === 'ok') continue;
+    if (numeric.includes(field) && typeof data === 'number' && Number.isSafeInteger(data) && data >= 0) continue;
+    if (Object.hasOwn(options, field) && typeof data === 'string' && options[field].includes(data)) continue;
+    if (field === 'version' && isValidRendererVersion(data)) continue;
+    if (field === 'browserVersionMajor' && typeof data === 'string' && /^(?:[0-9]{1,4}|unknown)$/.test(data)) continue;
+    return null;
+  }
+  if (value.ok && (value.state !== undefined ? value.state !== 'ready' : value.active === undefined)) return null;
+  return value as RendererHealthPayload;
+}
+
 interface AgentStatusPayload {
   ok?: boolean;
   service?: string;
@@ -146,19 +166,9 @@ async function timedFetch(
   init: RequestInit,
   timeoutMs: number
 ): Promise<{ response: Response; latencyMs: number }> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const started = Date.now();
-  try {
-    const response = await fetch(url, {
-      ...init,
-      cache: 'no-store',
-      signal: controller.signal,
-    });
-    return { response, latencyMs: Date.now() - started };
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) });
+  return { response, latencyMs: Date.now() - started };
 }
 
 function confirmedAgentResult(path: string, receipt: Record<string, unknown>, request?: Record<string, unknown>) {
@@ -278,13 +288,8 @@ async function checkRendererHealth() {
       { method: 'GET', headers: { Authorization: `Bearer ${secret}` } },
       HEALTH_TIMEOUT_MS
     );
-    const text = await response.text();
-    let health: RendererHealthPayload | null = null;
-    try {
-      health = JSON.parse(text) as RendererHealthPayload;
-    } catch {
-      health = null;
-    }
+    const decoded = await readBoundedJsonObject(response, 16 * 1024);
+    const health = decoded.ok ? readRendererReadiness(decoded.value) : null;
 
     const ok = response.ok && health?.ok === true;
     return {
@@ -398,26 +403,25 @@ async function runRendererSmoke() {
       SMOKE_TIMEOUT_MS
     );
 
-    const body = await response.text();
-    let parsed: { html?: string; finalUrl?: string; status?: number; error?: string } = {};
-    try {
-      parsed = JSON.parse(body);
-    } catch {
-      parsed = {};
-    }
-
-    const htmlLength = parsed.html?.length ?? 0;
-    const ok = response.ok && htmlLength > 100;
+    const decoded = await readBoundedJsonObject(response, 16 * 1024 * 1024);
+    const payload = decoded.ok ? decoded.value : {};
+    const htmlLength = typeof payload.html === 'string' ? payload.html.length : 0;
+    const url = typeof payload.finalUrl === 'string' && URL.canParse(payload.finalUrl) ? new URL(payload.finalUrl) : null;
+    const finalUrl = url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+    const renderedStatus = typeof payload.status === 'number' && Number.isInteger(payload.status)
+      && payload.status >= 100 && payload.status <= 599 ? payload.status : null;
+    const ok = response.ok && htmlLength > 100 && finalUrl !== null && renderedStatus !== null
+      && renderedStatus >= 200 && renderedStatus < 300;
     return {
       ok,
       status: (ok ? 'online' : 'degraded') as ServiceStatus,
       latencyMs,
       httpStatus: response.status,
       sourceUrl: smokeUrl,
-      finalUrl: parsed.finalUrl || null,
-      renderedStatus: parsed.status ?? null,
+      finalUrl,
+      renderedStatus,
       htmlLength,
-      error: ok ? null : parsed.error || `Unexpected render response: HTTP ${response.status}`,
+      error: ok ? null : `Unexpected render response: HTTP ${response.status}`,
       testedAt: new Date().toISOString(),
     };
   } catch (error) {

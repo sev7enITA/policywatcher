@@ -88,3 +88,28 @@ it('requires matching staging and update receipts in order before announcing acc
   expect(result.status).toBe(202);
   expect(await result.json()).toMatchObject({ accepted: true, bytes: content.length, result: accepted });
 });
+
+it('rejects malformed or oversized readiness receipts before showing administrative health', async () => {
+  for (const bad of [{ ok: true }, { ok: true, active: 'two' }, { ok: true, state: 'draining' },
+    { ok: true, state: 'ready', notes: 'unverified' }, { ok: true, service: 'x'.repeat(20_000) }]) {
+    transport.mockImplementation(async url => Response.json(String(url).endsWith('/readyz') ? bad
+      : { ok: true, state: 'idle', agentVersion: '0.2.0' }));
+    const payload = await (await GET(new NextRequest(path))).json();
+    expect(payload.services[0]).toMatchObject({ status: 'degraded', health: null });
+  }
+});
+it('accepts a complete readiness receipt and checks the rendered page status in smoke results', async () => {
+  const ready = { ok: true, state: 'ready', active: 0, capacity: 4, uptimeSeconds: 100,
+    service: 'policywatcher-renderer', version: '1.2.1', secretRotation: 'single-active',
+    targetAllowlistCount: 1, subresourceAllowlistCount: 1, browserVersionMajor: '146', userAgentMode: 'browser-default' };
+  transport.mockImplementation(async url => Response.json(String(url).endsWith('/readyz') ? ready
+    : { ok: true, state: 'idle', agentVersion: '0.2.0' }));
+  expect((await (await GET(new NextRequest(path))).json()).services[0]).toMatchObject({ status: 'online', health: ready });
+  const reply = { html: '<p>Published privacy notice</p>'.repeat(10), finalUrl: 'https://catalog.example/', status: 200 };
+  for (const code of [503, 200]) {
+    transport.mockResolvedValueOnce(Response.json({ ...reply, status: code }));
+    const response = await (await action('renderer', 'smoke-render')).json();
+    expect(response.result).toMatchObject({ ok: code === 200, renderedStatus: code, finalUrl: reply.finalUrl });
+    expect(response.result).not.toHaveProperty('html');
+  }
+});
