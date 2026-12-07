@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import CompanyManagerPage from '@/app/admin/companies/page';
 import { renderPage } from './render';
@@ -119,4 +119,82 @@ it('lets the operator retry the same source edit after a network interruption', 
   await save.click();
   await expect.element(page.getByText('No source changes detected.')).toBeVisible();
   expect(writes).toBe(2);
+});
+
+it('filters the company map by region with the keyboard and restores the registry', async () => {
+  const other = { ...company, id: 'museum', name: 'Museum', slug: 'museum', policies: [{ ...policy, id: 'museum-us', jurisdiction: 'US' }] };
+  vi.spyOn(window, 'fetch').mockResolvedValueOnce(Response.json({ role: 'auditor', companies: [company, other] }));
+  mountRegistry();
+  const eu = page.getByRole('button', { name: 'Filter by European Union' });
+  await expect.element(eu).toBeVisible();
+  (eu.element() as SVGElement).focus();
+  await userEvent.keyboard('{Enter}');
+  const archive = page.getByRole('button', { name: 'Expand Example Archive policies' });
+  const museum = page.getByRole('button', { name: 'Expand Museum policies' });
+  await expect.element(archive).toBeVisible();
+  await expect.element(museum).not.toBeInTheDocument();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(museum).toBeVisible();
+  const uk = page.getByRole('button', { name: 'Filter by United Kingdom' });
+  (uk.element() as SVGElement).focus();
+  await userEvent.keyboard(' ');
+  await expect.element(page.getByText('No companies match the selected region filter (UK).')).toBeVisible();
+  await page.getByRole('button', { name: /Clear Filter/ }).click();
+  await expect.element(archive).toBeVisible();
+});
+
+it('rechecks the stored company baseline after the worker finishes and releases onboarding only on verified evidence', async () => {
+  let starts = 0;
+  let polls = 0;
+  const submissions: unknown[] = [];
+  vi.spyOn(window, 'fetch').mockImplementation(async (url, opts) => {
+    if (url === '/api/admin/cron-status') {
+      if (opts?.method === 'POST') {
+        starts++;
+        submissions.push(JSON.parse(String(opts.body)));
+        return Response.json({ accepted: true });
+      }
+      polls++;
+      return Response.json({ isRunning: false, lastResult: { errors: 0, partial: starts === 1 ? 1 : 0 } });
+    }
+    if (String(url).startsWith('/api/admin/policy-discovery?')) return Response.json({ job: { status: 'completed', candidateCount: 1, error: null }, candidates: [] });
+    const pending = { ...policy, currentHash: null, snapshots: [], lastSuccessfulCheckDate: null };
+    return Response.json({ role: 'admin', companies: [{ ...company, policies: [polls === 2 ? policy : pending] }] });
+  });
+  mountRegistry();
+  await page.getByRole('button', { name: 'Expand Example Archive policies' }).click();
+  const run = page.getByRole('button', { name: 'Run first monitoring scan' });
+  await run.click();
+  await expect.element(page.getByRole('alert'), { timeout: 6000 }).toHaveTextContent('0 errors, 1 partial');
+  await run.click();
+  await expect.poll(() => polls, { timeout: 6000 }).toBe(2);
+  await expect.element(page.getByText('Baseline: Available', { exact: true })).toBeVisible();
+  await expect.element(run).not.toBeInTheDocument();
+  expect(submissions).toEqual(Array(2).fill({ companySlug: 'archive', limit: 1 }));
+});
+
+it('sends a deletion only for an exact policy name and keeps the selected record after a rejected request', async () => {
+  let removed = false;
+  const writes: unknown[] = [];
+  vi.spyOn(window, 'fetch').mockImplementation(async (url, opts) => {
+    if (String(url).startsWith('/api/admin/policy-discovery?')) return Response.json({ job: null, candidates: [] });
+    if (opts?.method === 'DELETE') {
+      writes.push({ url, body: JSON.parse(String(opts.body)) });
+      removed = writes.length === 2;
+      return removed ? Response.json({ ok: true }) : Response.json({ error: 'Policy was updated. Retry deletion.' }, { status: 409 });
+    }
+    return Response.json({ role: 'admin', companies: [{ ...company, policies: removed ? [] : [policy] }] });
+  });
+  vi.spyOn(window, 'prompt').mockReturnValueOnce('terms').mockReturnValue(policy.name);
+  mountRegistry();
+  await page.getByRole('button', { name: 'Expand Example Archive policies' }).click();
+  const remove = page.getByTitle('Delete policy');
+  await remove.click();
+  expect(writes).toEqual([]);
+  await remove.click();
+  await expect.element(page.getByText('Policy was updated. Retry deletion.')).toBeVisible();
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+  await remove.click();
+  await expect.element(page.getByText('No policies tracked for this company yet.')).toBeVisible();
+  expect(writes).toEqual(Array(2).fill({ url: '/api/admin/policies?id=terms', body: { confirmName: 'Terms', confirmToken: 'DELETE_POLICY' } }));
 });
