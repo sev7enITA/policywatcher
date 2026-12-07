@@ -487,3 +487,24 @@ it('imports two archived versions exactly once and keeps retrospective evidence 
   expect(JSON.stringify(audit)).not.toContain(draft.older.text);
   expect(await client.policyChange.count()).toBe(0);
 });
+
+it('builds a localized agent briefing with citations only to the matching published evidence', async () => {
+  const changeBrief = await import('../../app/api/v1/agent/change-brief/route');
+  const observatory = await import('../../app/api/v1/agent/observatory-brief/route');
+  const policy = await createPolicy('Subscriber notice', 'Direct Scrape', 'Reviewed', true);
+  const template = publicChangeFixture(policy);
+  const published = await client.policyChange.create({ data: template });
+  await client.policyChange.create({ data: { ...template, publicPublishedAt: null, tldrIt: 'In revisione' } });
+  const base = 'https://catalog.example/api/v1/agent/';
+  const get = (query: string) => changeBrief.GET(new NextRequest(base + 'change-brief?' + query));
+  const result = await (await get('companySlug=' + slug + '&lang=it&limit=2')).json();
+  expect(result.resultCount).toBe(1);
+  expect(result.answerContext).toContain(template.aiSummaryIt);
+  expect(result.citations.split('\n')).toEqual(['https://policywatcher.online/change/' + published.id, policy.url]);
+  const empty = await (await get('topic=unlistedtopic')).json();
+  expect(empty).toMatchObject({ resultCount: 0, citations: '' });
+  expect(await (await get('limit=invalid')).json()).toHaveProperty('error');
+  const external = await (await observatory.GET(new NextRequest(base + 'observatory-brief?lang=en&limit=1'))).json();
+  expect(external).toMatchObject({ resultCount: 1, citations: expect.stringMatching(/^https:/) });
+  expect(external.boundary).toContain('manually curated');
+});

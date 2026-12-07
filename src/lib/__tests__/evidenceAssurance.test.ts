@@ -162,6 +162,23 @@ describe('extraction guard with real isolated SQLite', () => {
     const third = await scrapeApi.POST(request({ policyId: policy.id }));
     expect(third.status).toBe(200); expect(analyze).toHaveBeenCalledOnce();
   });
+  it.each(['invalid', 'unavailable', 'partial'] as const)('records a %s manual observation without replacing the public baseline', async outcome => {
+    const { policy, result } = await setup();
+    const partial = outcome === 'partial';
+    vi.spyOn(scraper, 'scrapePolicyText').mockResolvedValue({
+      ...result, status: partial ? 'ok' : outcome === 'invalid' ? 'invalid' : 'unavailable',
+      httpStatus: partial ? 200 : outcome === 'invalid' ? 404 : 503,
+      reason: 'Observation incomplete', partial, partialReason: 'partial_retrieval',
+    });
+    const response = await scrapeApi.POST(request({ policyId: policy.id }));
+    expect(response.status).toBe(partial ? 202 : outcome === 'invalid' ? 422 : 503);
+    expect(await response.json()).toMatchObject({ changed: false, officialUrl: policy.url });
+    const after = await db.policy.findUniqueOrThrow({ where: { id: policy.id }, include: { checkLogs: true, changes: true } });
+    expect(after.currentHash).toBe(policy.currentHash);
+    expect(after.changes).toHaveLength(0);
+    expect(after.checkLogs).toContainEqual(expect.objectContaining({ httpStatus: partial ? 200 : outcome === 'invalid' ? 404 : 503 }));
+    expect(analyze).not.toHaveBeenCalled();
+  });
   it('requires the same profile and live source for consecutive confirmation', () => {
     const log = { status: 'Needs Review', reason: confirmationReason('profile'), textHash: 'hash', source: 'direct' };
     expect(isConsecutiveChangeConfirmation(log, 'hash', 'profile')).toBe(true);
