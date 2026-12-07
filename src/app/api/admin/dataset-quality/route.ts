@@ -20,6 +20,7 @@ import {
   SUBSCRIBER_INDUSTRIES,
   SUBSCRIBER_REGIONS,
   normalizePreferenceValue,
+  isValidSubscriberEmail,
 } from '@/lib/subscriberPreferences';
 import { DATA_STATUSES, isDataStatus, normalizeDataStatus } from '@/lib/policyConfidence';
 import { isSeededIngestionMethod } from '@/lib/publicDataGate';
@@ -897,9 +898,8 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     for (const subscriber of subscribers) {
-      if (!emailRe.test(subscriber.email)) {
+      if (!isValidSubscriberEmail(subscriber.email)) {
         addIssue('warning', {
           area: 'Subscribers',
           entityType: 'subscriber',

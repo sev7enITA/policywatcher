@@ -8,6 +8,7 @@
  * masked endpoint data and non-sensitive diagnostics.
  */
 
+import { stripTrailingCharacters } from '@/lib/stringBoundaries.mjs';
 import { createHash, createHmac, randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
@@ -91,7 +92,7 @@ function normalizeHttpServiceUrl(rawValue: string | undefined): string | null {
     const parsed = new URL(raw);
     if (!['http:', 'https:'].includes(parsed.protocol)) return null;
     if (parsed.username || parsed.password || parsed.search || parsed.hash) return null;
-    return raw.replace(/\/+$/, '');
+    return stripTrailingCharacters(raw, '/');
   } catch {
     return null;
   }

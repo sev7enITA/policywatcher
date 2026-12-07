@@ -6,6 +6,7 @@
  * Falls back to console logging when SMTP is not configured.
  */
 
+import { stripTrailingCharacters } from './stringBoundaries.mjs';
 import nodemailer from 'nodemailer';
 import { smtpConfiguration } from '@/lib/smtpConfiguration';
 import { shouldNotifyChange, type ChangeClassification } from './changeClassificationTypes';
@@ -292,7 +293,7 @@ export async function sendSourceSuspensionAdminAlert(
     .join('');
 
   const hiddenCount = Math.max(0, groupedAlerts.length - 25);
-  const dashboardUrl = `${appUrl.replace(/\/+$/, '')}/admin/dataset-quality`;
+  const dashboardUrl = `${stripTrailingCharacters(appUrl, '/')}/admin/dataset-quality`;
 
   const bodyContent = `
     <p style="margin: 0 0 18px; font-size: 15px; color: #f3f4f6; line-height: 1.6;">
@@ -337,7 +338,7 @@ export async function sendPolicyInquiryAdminAlert(
   }
 
   const appUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const dashboardUrl = `${appUrl.replace(/\/+$/, '')}/admin/inquiries`;
+  const dashboardUrl = `${stripTrailingCharacters(appUrl, '/')}/admin/inquiries`;
   const company = (inquiry.companyHint || inquiry.normalizedDomain || 'Company not identified')
     .replace(/[\r\n]+/g, ' ')
     .slice(0, 160);

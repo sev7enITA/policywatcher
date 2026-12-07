@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /** Read-only Hostinger inventory audit. Never mutates the SQLite database. */
+import { stripTrailingCharacters } from '../src/lib/stringBoundaries.mjs';
 import fs from 'fs';
 import path from 'path';
 import { DatabaseSync } from 'node:sqlite';
@@ -15,7 +16,7 @@ function acquisitionKey(value) {
   try {
     const url = new URL(value);
     url.hostname = url.hostname.toLowerCase().replace(/^www\./, '');
-    if (url.pathname !== '/') url.pathname = url.pathname.replace(/\/+$/, '');
+    if (url.pathname !== '/') url.pathname = stripTrailingCharacters(url.pathname, '/');
     const sorted = [...url.searchParams.entries()].sort(([a], [b]) => a.localeCompare(b));
     url.search = '';
     for (const [key, item] of sorted) url.searchParams.append(key, item);

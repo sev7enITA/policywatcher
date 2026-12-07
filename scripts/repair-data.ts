@@ -16,6 +16,7 @@
  *   npx tsx scripts/repair-data.ts
  */
 
+import { inventoryUrlKey } from '../src/lib/datasetQuality';
 import { PrismaClient } from '@prisma/client';
 import { createHash } from 'crypto';
 
@@ -356,7 +357,7 @@ async function main() {
   });
   const urlMap = new Map<string, { company: string; name: string; id: string }[]>();
   for (const p of allPolicies) {
-    const norm = p.url.trim().replace(/#.*$/, '').replace(/\/+$/, '');
+    const norm = inventoryUrlKey(p.url);
     if (!urlMap.has(norm)) urlMap.set(norm, []);
     urlMap.get(norm)!.push({ company: p.company.name, name: p.name, id: p.id });
   }

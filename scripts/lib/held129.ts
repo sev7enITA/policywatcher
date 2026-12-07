@@ -1,3 +1,4 @@
+import { stripTrailingCharacters } from '../../src/lib/stringBoundaries.mjs';
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import { getDomain } from 'tldts';
@@ -37,7 +38,7 @@ export function bodyReceiptMatches(body: Buffer, receipt: PriorAttempt, windowSt
 
 export function scopeReasons(source: string, final: string, html: string) {
   const before = new URL(source), after = new URL(final), reasons: string[] = [];
-  if (before.pathname.replace(/\/+$/, '') !== after.pathname.replace(/\/+$/, '')) reasons.push('path_identity_unreviewed');
+  if (stripTrailingCharacters(before.pathname, '/') !== stripTrailingCharacters(after.pathname, '/')) reasons.push('path_identity_unreviewed');
   for (const [key, value] of before.searchParams) {
     if (/^(?:utm_.+|ref|source)$/i.test(key)) continue;
     if (after.searchParams.get(key) !== value) reasons.push('source_selector_drift');

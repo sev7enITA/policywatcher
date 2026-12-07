@@ -21,7 +21,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, Send, Loader2 } from 'lucide-react';
 import { IconSubscribe } from '@/components/icons/PolicyWatcherIcons';
 import type { Lang } from '@/types';
-import { SUBSCRIBER_INDUSTRIES, SUBSCRIBER_REGIONS } from '@/lib/subscriberPreferences';
+import { SUBSCRIBER_INDUSTRIES, SUBSCRIBER_REGIONS, isValidSubscriberEmail } from '@/lib/subscriberPreferences';
 import styles from './SubscribeModal.module.css';
 
 /** Props for the {@link SubscribeModal} component. */
@@ -154,7 +154,7 @@ export default function SubscribeModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isValidSubscriberEmail(email)) {
       setErrorMessage(t.emailRequired);
       setStatus('error');
       return;
