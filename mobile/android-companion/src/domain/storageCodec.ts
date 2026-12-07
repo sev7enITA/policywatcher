@@ -42,11 +42,12 @@ const stringArray = (value: unknown, max: number) => Array.isArray(value)
 function migratedCollectionDate(value: unknown): string {
   const unknownDate = '1970-01-01T00:00:00.000Z';
   if (typeof value !== 'string' || value.length > 35) return unknownDate;
-  const iso = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  const iso = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(value);
   if (!iso) return unknownDate;
-  const day = Date.parse(iso[1]);
+  const calendarDate = value.slice(0, 10);
+  const day = Date.parse(calendarDate);
   const time = Date.parse(value);
-  if (!Number.isFinite(day) || !Number.isFinite(time) || new Date(day).toISOString().slice(0, 10) !== iso[1]) return unknownDate;
+  if (!Number.isFinite(day) || !Number.isFinite(time) || new Date(day).toISOString().slice(0, 10) !== calendarDate) return unknownDate;
   return new Date(time).toISOString();
 }
 
