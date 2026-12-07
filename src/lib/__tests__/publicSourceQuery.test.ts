@@ -1,3 +1,7 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import EditorialImageCard from '@/components/pulse/EditorialImageCard';
+import { GET as changeCard } from '@/app/api/og/change/[id]/route';
 import { NextRequest } from 'next/server';
 import { expect, it, vi } from 'vitest';
 import { GET as trends } from '@/app/api/trends/route';
@@ -62,4 +66,14 @@ it.each(['', 'companyId=historical-company-1', 'industry=New%20sector'])(
 it('rejects duplicates for scalar enterprise filters', () => {
   expect(hasOnlyQueryParameters(new URLSearchParams('page=1&page=2'), ['page'])).toBe(false);
   expect(hasOnlyQueryParameters(new URLSearchParams('page=1'), ['page'])).toBe(true);
+});
+
+it('checks the public record UUID before creating a social card', async () => {
+  const unknown = await changeCard(request(''), { params: Promise.resolve({ id: 'a'.repeat(36) }) });
+  expect(unknown.status).toBe(404);
+});
+
+it('renders the editorial logo from the configured public brand origin', () => {
+  const card = createElement(EditorialImageCard, { eyebrow: '', title: '', fact: '', asOf: '', boundary: '', footer: '' });
+  expect(renderToStaticMarkup(card)).toContain('src="https://policywatcher.online/logo-mark.png"');
 });

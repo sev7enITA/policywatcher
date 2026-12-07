@@ -1,3 +1,4 @@
+import { PUBLIC_RECORD_ID } from '../../../../shared/publicRecordId';
 import { PUBLIC_PUBLISHER, serializeJsonLd } from '@/lib/structuredData';
 import PublicBreadcrumbs from '@/components/PublicBreadcrumbs';
 import { recordIdentity, withSocialMetadata } from '@/lib/seo';
@@ -26,7 +27,6 @@ import { KPI_METRICS, type KpiField } from '@/lib/metricsCatalog';
 import { POLICYWATCHER_CANONICAL_ORIGIN } from '@/lib/siteOrigin';
 import styles from '../evidence.module.css';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const dynamic = 'force-dynamic';
 
@@ -67,7 +67,7 @@ function kpiLabel(value: KpiField | null): string {
 
 export async function generateMetadata({ params }: EvidenceDetailPageProps): Promise<Metadata> {
   const { changeId } = await params;
-  if (!UUID_RE.test(changeId)) return { title: 'Evidence Packet not found | PolicyWatcher', robots: { index: false } };
+  if (!PUBLIC_RECORD_ID.test(changeId)) return { title: 'Evidence Packet not found | PolicyWatcher', robots: { index: false } };
 
   try {
     const packet = await getPublicEvidencePacket(changeId);
@@ -95,7 +95,7 @@ export async function generateMetadata({ params }: EvidenceDetailPageProps): Pro
 
 export default async function EvidenceDetailPage({ params }: EvidenceDetailPageProps) {
   const { changeId } = await params;
-  if (!UUID_RE.test(changeId)) notFound();
+  if (!PUBLIC_RECORD_ID.test(changeId)) notFound();
 
   let packet: Awaited<ReturnType<typeof getPublicEvidencePacket>>;
   try {

@@ -1,3 +1,4 @@
+import { policyWatcherUrl } from '@/lib/siteOrigin';
 import type { ReactNode } from 'react';
 
 interface EditorialImageCardProps {
@@ -7,13 +8,12 @@ interface EditorialImageCardProps {
   asOf: string;
   boundary: string;
   footer: string;
-  logoUrl: string;
   tall?: boolean;
   compact?: boolean;
   children?: ReactNode;
 }
 
-export default function EditorialImageCard({ eyebrow, title, fact, asOf, boundary, footer, logoUrl, tall = false, compact = false, children }: EditorialImageCardProps) {
+export default function EditorialImageCard({ eyebrow, title, fact, asOf, boundary, footer, tall = false, compact = false, children }: EditorialImageCardProps) {
   const titleSize = compact ? 48 : tall ? 62 : 56;
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', padding: compact ? 54 : tall ? 82 : 66, color: '#10213d', background: 'linear-gradient(145deg, #f8fbff 0%, #eef5ff 52%, #e9f8f5 100%)', fontFamily: 'sans-serif', position: 'relative', overflow: 'hidden' }}>
@@ -22,7 +22,7 @@ export default function EditorialImageCard({ eyebrow, title, fact, asOf, boundar
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logoUrl} width={compact ? 48 : 58} height={compact ? 48 : 58} alt="" />
+          <img src={policyWatcherUrl('/logo-mark.png')} width={compact ? 48 : 58} height={compact ? 48 : 58} alt="" />
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <strong style={{ fontSize: compact ? 24 : 30, letterSpacing: '-0.03em' }}>PolicyWatcher</strong>
             <span style={{ fontSize: compact ? 12 : 15, color: '#536783', letterSpacing: '.12em', textTransform: 'uppercase' }}>Public evidence laboratory</span>

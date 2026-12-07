@@ -16,6 +16,7 @@
  * The CSP headers in next.config.ts allow /embed/* to be framed through
  * frame-ancestors. X-Frame-Options is not used on embed responses.
  */
+import { PUBLIC_RECORD_ID } from '../../../../../shared/publicRecordId';
 import { notFound } from 'next/navigation';
 import { classifyPolicyChange, classificationSnapshotSelect } from '@/lib/changeClassification';
 import { CHANGE_KIND_LABELS, changeClassificationDescription } from '@/lib/changeClassificationCopy';
@@ -26,7 +27,6 @@ import type { Metadata } from 'next';
 import { publicChangeWhere } from '@/lib/publicDataGate';
 import { POLICYWATCHER_CANONICAL_ORIGIN } from '@/lib/siteOrigin';
 
-const UUID_RE = /^[a-f0-9-]{36}$/i;
 
 interface EmbedPageProps {
   params: Promise<{ id: string }>;
@@ -35,7 +35,7 @@ interface EmbedPageProps {
 /* Metadata: noindex, canonical is /change/[id]. */
 export async function generateMetadata({ params }: EmbedPageProps): Promise<Metadata> {
   const { id } = await params;
-  if (!UUID_RE.test(id)) return { title: 'PolicyWatcher Embed' };
+  if (!PUBLIC_RECORD_ID.test(id)) return { title: 'PolicyWatcher Embed' };
 
   const change = await db.policyChange.findFirst({
     where: publicChangeWhere({ id }),
@@ -58,7 +58,7 @@ export default async function EmbedPage({ params }: EmbedPageProps) {
   const { id } = await params;
 
   // UUID guard
-  if (!UUID_RE.test(id)) {
+  if (!PUBLIC_RECORD_ID.test(id)) {
     notFound();
   }
 

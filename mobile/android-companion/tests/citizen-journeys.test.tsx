@@ -26,7 +26,7 @@ import { loadCitizenCache, loadPreferences, readRawPreferences, saveCitizenCache
 
 const navigation = vi.hoisted(() => ({ push: vi.fn(), back: vi.fn(), navigate: vi.fn() }));
 const speech = vi.hoisted(() => ({ speak: vi.fn(), stop: vi.fn(), getAvailableVoicesAsync: vi.fn() }));
-const params: Record<string, string> = {};
+const params: Record<string, string | string[]> = {};
 vi.mock('expo-router', async () => {
   const { useEffect } = await import('react');
   return {
@@ -112,6 +112,16 @@ afterEach(async () => {
 });
 
 describe('citizen journeys on the companion web surface', () => {
+  it.each([
+    ['12345678-1234-4123-8123-123456789abc', true],
+    ['out-of-window', false], [['ambiguous', 'record'], false], [undefined, false],
+  ] as const)('shows a website fallback only for IDs the public page can resolve', async (value, visible) => {
+    if (typeof value === 'string') params.id = value;
+    else if (value) params.id = [...value];
+    await display(<CitizenDetail />);
+    expect(container.textContent?.includes('Open the public record on the website')).toBe(visible);
+  });
+
   it('keeps voluntary follows and country on device and requires confirmation to erase them', async () => {
     await display(<Services />);
     await press('Follow OpenAI');

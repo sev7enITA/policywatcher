@@ -1,3 +1,4 @@
+import { PUBLIC_RECORD_ID } from '../../../../shared/publicRecordId';
 import { PUBLIC_PUBLISHER, serializeJsonLd } from '@/lib/structuredData';
 import RelatedPolicyGuides from '@/components/RelatedPolicyGuides';
 import { changeClassificationDescription } from '@/lib/changeClassificationCopy';
@@ -50,7 +51,6 @@ import { publicChangeWhere } from '@/lib/publicDataGate';
 import { PUBLIC_ANALYSIS_DISCLAIMER_COMPACT } from '@/lib/publicAnalysisDisclaimer';
 import { POLICYWATCHER_CANONICAL_ORIGIN } from '@/lib/siteOrigin';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
 interface ChangePageProps {
@@ -63,7 +63,7 @@ interface ChangePageProps {
 /* ------------------------------------------------------------------ */
 
 const getChangeRecord = cache(async (id: string) => {
-  if (!UUID_RE.test(id)) return null;
+  if (!PUBLIC_RECORD_ID.test(id)) return null;
   return db.policyChange.findFirst({
     where: publicChangeWhere({ id }),
     include: {
@@ -102,7 +102,7 @@ export async function generateMetadata({
   const lang = query.lang === 'it' ? 'it' : 'en';
 
   // UUID guard: don't even hit the DB on junk
-  if (!UUID_RE.test(id)) return { title: 'PolicyWatcher - Not found', robots: { index: false } };
+  if (!PUBLIC_RECORD_ID.test(id)) return { title: 'PolicyWatcher - Not found', robots: { index: false } };
 
   const change = await getChangeRecord(id);
 
@@ -137,7 +137,7 @@ export default async function ChangePage({
   const isIt = lang === 'it';
 
   // UUID guard: fast 404 on junk with no DB hit or log noise.
-  if (!UUID_RE.test(id)) {
+  if (!PUBLIC_RECORD_ID.test(id)) {
     notFound();
   }
 

@@ -45,6 +45,16 @@ The [scheduler](../../src/app/api/cron/check-all/route.ts) GET is a read-only au
 
 The public dashboard, versioned feeds and document downloads are separate entry points. The registry-backed observatory, publication-readiness, webhook kit and conformance routes enforce their declared scalar query fields. Agent change/observatory briefs and enterprise v2 routes reject duplicate scalar filters. Existing v1 parsers already validate public change-event cursors, citizen-feed cursors, evidence collections, incidents, and PALO batch or single-signal requests. PDF report language and story pack/card language are limited to the supported English and Italian values. The editorial card format must be a key in the shipped format registry. These transport checks preserve the editorial records and the existing default language. [Versioned/read route cases](../../src/lib/__tests__/publicSourceQuery.test.ts) · [Citizen feed parsing](../../src/lib/citizenData.ts) · [PALO signal parsing](../../src/lib/paloPolicyWatcherSignal.ts)
 
+The remaining public GET families consume different inputs:
+
+| Route family | Input actually consumed |
+| --- | --- |
+| Public change HTML, embed, social card, evidence HTML and packet | The [shared UUID grammar](../../shared/publicRecordId.ts) covers the versions accepted by canonical change pages. Embed and social card reject malformed IDs before lookup. The packet also checks its optional JSON/PDF format. |
+| Android citizen deep link | A matching locally validated feed item can use its opaque ID. A missing item can link to the public change page only for one canonical record UUID; repeated or missing navigation parameters do not expose a broken external link. [Component-level journey tests](../../mobile/android-companion/tests/citizen-journeys.test.tsx) |
+| Editorial Open Graph images | Release and story slugs must resolve to a catalog entry. All editorial cards resolve the mark against the project's [configured brand origin](../../src/components/pulse/EditorialImageCard.tsx). Home, pulse and data-room images consume no request metadata. [Card tests](../../src/lib/__tests__/publicSourceQuery.test.ts) |
+| Leaderboard, liveness and fixed contracts | Leaderboard uses rate-limiter metadata, liveness returns its fixed status, and agent capabilities/OpenAPI, release/residency evidence and manifests select no user query fields. Release evidence compares the optional conditional HTTP header literally with its representation ETag. V2 manifest also requires the enterprise credentials and request context. [Release evidence](../../src/app/api/v1/release-evidence/route.ts), [enterprise manifest](../../src/app/api/v2/manifest/route.ts) |
+| Authenticated health and periodic jobs | Health authorizes before reading internal diagnostics. Weekly and monthly jobs authorize the request and do not accept scan options. The check-all GET handshake is described above. [Health](../../src/app/api/health/route.ts), [weekly](../../src/app/api/cron/weekly/route.ts), [monthly](../../src/app/api/cron/monthly/route.ts) |
+
 ## Evidence still needed for a project-wide answer
 
 1. Reconcile all public query/path inputs and scheduled operations against accepted domains. The [registered dashboard sources](../../src/lib/dataSourceRegistry.ts) now use their scalar parameter contracts at nine routes. Trends accepts no filter, an opaque company ID, or an operator-defined industry label. It rejects conflicting selectors, duplicates, blank values, control characters and values beyond the corresponding creation-field limits. Comparison keeps its industry benchmark selector. The [route tests](../../src/lib/__tests__/publicSourceQuery.test.ts) exercise rejection before storage and successful permitted Trends scopes. Apply the remaining review to remaining routes using the [full inventory](openssf-input-validation-2026-12-06.md).
@@ -54,7 +64,7 @@ The public dashboard, versioned feeds and document downloads are separate entry 
 
 ## Local verification
 
-The full web run passed 1,907 tests, with 14 environment-gated tests skipped. The standalone renderer passed 24 cases, the VPS agent passed eight, the Android companion passed 43 Vitest cases and its separate router compatibility check, and the Safari native suite passed four. The worker and Safari JavaScript messaging checks used mocked transport. No production service, account, database or credentials were used for the request/rejection tests.
+The full web run passed 1,957 tests, with 14 environment-gated tests skipped. The standalone renderer passed 24 cases, the VPS agent passed eight, the Android companion passed 47 Vitest cases and its separate router compatibility check, and the Safari native suite passed four. The worker and Safari JavaScript messaging checks used mocked transport. No production service, account, database or credentials were used for the request/rejection tests.
 
 ```sh
 npm run typecheck
@@ -63,6 +73,8 @@ npm exec -- vitest run --maxWorkers=3
 node --test scripts/test-extension-worker.mjs scripts/test-safari-runtime-contract.mjs
 npm --prefix renderer test
 npm --prefix vps-agent test
+npm --prefix mobile/android-companion run typecheck
+npm --prefix mobile/android-companion run lint
 npm --prefix mobile/android-companion test
 python3 scripts/apple_native.py test --scratch-path /tmp/policywatcher-native-input-check
 ```

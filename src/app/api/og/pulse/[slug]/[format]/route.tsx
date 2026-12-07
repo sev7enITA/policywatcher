@@ -17,7 +17,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return new Response('Unsupported or repeated query parameter.', { status: 400 });
   }
   const dimensions = pulseCardDimensions[format];
-  const logoUrl = new URL('/logo-mark.png', request.url).toString();
   return new ImageResponse(
     <EditorialImageCard
       eyebrow={`${pulseBeatLabels[story.beat][lang]} · Verified story lead`}
@@ -26,7 +25,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       asOf={story.asOf}
       boundary={story.boundary[lang]}
       footer={`policywatcher.online/pulse/${story.slug} · Story Pack v${story.version}`}
-      logoUrl={logoUrl}
       tall={format === 'feed' || format === 'story' || format === 'square'}
       compact={format === 'og'}
     />,
