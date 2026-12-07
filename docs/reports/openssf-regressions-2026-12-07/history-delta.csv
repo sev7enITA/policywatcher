@@ -1,0 +1,38 @@
+group,classification,test,defect,support
+June,confirmed,follow-up,Public companies GET did not apply its quota,GET /api/companies
+June,confirmed,follow-up,Public comparison GET did not apply its quota,GET /api/compare
+June,confirmed,follow-up,Public matrix GET did not apply its quota,GET /api/matrix
+June,confirmed,follow-up,Public trends GET did not apply its quota,GET /api/trends
+June,confirmed,follow-up,Public policy detail GET did not apply its quota,GET /api/policies/[id]
+June,confirmed,follow-up,Public PDF GET did not apply its quota,GET /api/report/[policyId]
+June,confirmed,follow-up,Subscription creation had no request quota,POST /api/subscribers
+June,confirmed,follow-up,Chat had no request quota,POST /api/chat
+June,confirmed,follow-up,Health diagnostics disclosed the prefix of a configured key,health
+June,confirmed,follow-up,The chat API accepted overly long questions,question lengths
+June,possible,open,Subscription addresses lacked formal validation in the audit description,"The first public snapshot already rejected bad syntax. Count a possible independent fix, with no numerator credit."
+June,possible,open,June chat accepted a non-array policy ID selection,"An intermediate version avoided the ORM error by treating it as absent. Include this as a possible historical fix, with no credit. Strict rejection was introduced on 7 December."
+June,confirmed,follow-up,Chat prompt did not distinguish imported policy evidence from the user question,provider request
+Beta 27,confirmed,historical,A long soft-404 page could pass the short-page-only error check,long soft-404
+Beta 27,confirmed,historical,A same-host redirect to a 404 path could pass the root-only drift check,redirect to error path
+PR 126,confirmed,historical,Dataset review did not consistently reject non-object JSON before processing,missing JSON object
+PR 126,confirmed,historical,Dataset review accepted an oversized payload,oversized body
+PR 126,confirmed,historical,Dataset review silently clipped an overlong issue key,overlong issue key
+PR 126,confirmed,historical,Dataset review accepted an array as issue details,invalid issue details
+PR 126,confirmed,open,Android builds ignored a caller-selected C driver,NDK C build
+PR 126,confirmed,open,Android builds ignored a caller-selected C++ driver,NDK C++ build
+PR 126,confirmed,open,Safari build entry points ignored caller-selected compiler or linker drivers,Apple driver
+PR 126,confirmed,open,Generated Safari sources retained per-build author and calendar-date text,Xcode source generation
+PR 126,confirmed,open,Compiler and debug paths varied between Safari build directories,Xcode module paths
+PR 126,possible,open,Plaintext deployment values could previously be required for named admin accounts,The change introduced per-account verifier support. Reserve a fix even if treated as a new deployment capability.
+PR 126,possible,open,The signed-bundle instructions needed correction,Allow a documentation/tooling fix in the wider operational scope.
+PR 126,possible,open,The new dataset review tests were missing from critical typechecking,An intermediate configuration within the integration.
+PR 126,possible,open,Node worker fixtures needed native isolated loading,Intermediate test-harness adjustment.
+PR 126,possible,open,The preview manifest temporarily referenced the old dependency lock identity,Regeneration in the same integration.
+PR 126,possible,open,Mobile test fixtures were classified as product code by Sonar,Quality-measurement configuration.
+PR 126,possible,open,Native Node suites were classified as product code by Sonar,Reserve separate from mobile fixtures.
+PR 126,possible,open,Nested CMake compiler probes initially lost the NDK selection,Within the same integration that introduced the override.
+PR 126,possible,open,The Swift wrapper initially forwarded undocumented CLI arguments,Fixed before the combined change reached main. Do not credit its new tests in the conservative ratio.
+PR 126,possible,open,Simulator release output retained build-only data before install processing,Intermediate native build qualification.
+PR 126,possible,open,Xcode path remapping initially used a noncanonical spelling,Intermediate flag correction.
+PR 126,possible,open,Source normalization initially used an unnecessarily broad line match,Intermediate generator correction.
+PR 126,possible,open,An intermediate Swift module linker adapter was unsuitable for the canonical build,Final package uses Xcode native module paths.
