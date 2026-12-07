@@ -1,3 +1,4 @@
+import { stripTrailingCharacters } from '../src/lib/stringBoundaries.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,7 +71,7 @@ function gatewayParts(rawValue) {
     throw new Error('--api-url must be a credential-free HTTPS URL without query or fragment.');
   }
 
-  const suppliedPath = url.pathname.replace(/\/+$/, '');
+  const suppliedPath = stripTrailingCharacters(url.pathname, '/');
   const basePath = suppliedPath.endsWith('/api/v2')
     ? suppliedPath
     : `${suppliedPath}/api/v2`;

@@ -1,3 +1,5 @@
+import { stripTrailingCharacters } from './stringBoundaries.mjs';
+
 export const POLICY_INQUIRY_MAX_LOCAL_INPUT_BYTES = 20 * 1024;
 
 export type InquiryPolicyType = 'privacy' | 'terms' | 'ai' | 'cookies' | 'acceptable-use';
@@ -38,7 +40,8 @@ const NOTIFY_LOCALPART = /^(?:no-?reply|do-?not-?reply|noreply|privacy|dpo|legal
 
 function senderDomainFromText(input: string, headerFromEmail: string | null): string | null {
   const bare = (email: string): string | null => {
-    const domain = email.split('@')[1]?.toLowerCase().replace(/^www\./, '').replace(/[.,;:!?)]+$/, '');
+    const host = email.split('@')[1]?.toLowerCase().replace(/^www\./, '') || '';
+    const domain = stripTrailingCharacters(host, '.,;:!?)');
     return domain && domain.includes('.') && !FREEMAIL_DOMAINS.has(domain) ? domain : null;
   };
   // A From: header, when the user pasted the raw source, is the most reliable.
@@ -68,7 +71,7 @@ function normalizeText(value: string): string {
 
 function normalizeLocalUrl(value: string): string | null {
   try {
-    const url = new URL(value.replace(/[),.;!?]+$/, ''));
+    const url = new URL(stripTrailingCharacters(value, '),.;!?'));
     if (!['http:', 'https:'].includes(url.protocol)) return null;
     url.username = '';
     url.password = '';
@@ -101,7 +104,7 @@ function strictUtcDate(year: number, month: number, day: number): string | null 
 function parseDateHint(value: string | undefined): string | null {
   if (!value) return null;
   const normalized = value
-    .replace(/\s+at\s+/gi, ' ')
+    .replace(/\s+/g, ' ').replace(/ at /gi, ' ')
     .replace(/(\d)(am|pm)\b/gi, '$1 $2')
     .replace(/\bgen(?:naio)?\b/gi, 'January')
     .replace(/\bfeb(?:braio)?\b/gi, 'February')
@@ -172,7 +175,7 @@ function inferPolicyTypes(input: string): InquiryPolicyType[] {
 }
 
 function inferredOrganizationHint(value: string | undefined): string | null {
-  const hint = explicitOrganizationHint(value)?.replace(/[.!,:;]+$/, '').trim() || null;
+  const hint = stripTrailingCharacters(explicitOrganizationHint(value) || '', '.!,:;').trim();
   if (!hint) return null;
 
   // Greetings, recipients and generic signatures are not organization names.
@@ -193,7 +196,7 @@ function inferCompanyFromBody(input: string): string | null {
     /\b([\p{Lu}][\p{L}\p{N}&.'’\-]*(?:\s+[\p{Lu}][\p{L}\p{N}&.'’\-]*){0,3})\s+(?:si\s+evolve|ha\s+aggiornato|aggiorner[aà]|is\s+updating|has\s+updated|will\s+update)\b/u,
   ];
   for (const pattern of candidatePatterns) {
-    const candidate = input.match(pattern)?.[1]?.trim().replace(/[.!,:;]+$/, '');
+    const candidate = stripTrailingCharacters(input.match(pattern)?.[1]?.trim() || '', '.!,:;');
     const explicit = inferredOrganizationHint(candidate);
     if (explicit) return explicit;
   }

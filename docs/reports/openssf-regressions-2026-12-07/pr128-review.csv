@@ -1,0 +1,35 @@
+commit,new_regression_check,defect_or_conservative_reserve
+5594d1b,open,Extension message caller could be left waiting on an unexpected promise rejection.
+5594d1b,open,A malformed status value could bypass a shell HTTP status comparison.
+5594d1b,open,Five inputs in the shared company policy form lacked programmatically associated labels.
+5594d1b,matched,"Comma-joining object keys could accept unequal key sets. One common failure across cursor, recipe and webhook guards. structuralComparisons.test.ts"
+5594d1b,open,A failed clipboard write still reported success for policy and snapshot copy.
+5594d1b,open,Reserve possible chart reduction defect even though the nonempty list guard precedes reduction.
+c5dcda8,open,An invalid font shorthand discarded the key hint styling.
+c5dcda8,open,The deployment configuration normalizer could unlink an existing temporary file following a failed exclusive open.
+c5dcda8,open,A cleanup exception could obscure the original normalization failure.
+c5dcda8,matched,Extension origin packaging fixtures omitted required distribution notices. scripts/test-browser-extension-origins.mjs now checks both archive entries.
+c5dcda8,open,Reserve the scan rehearsal assuming a progress observer exception aborts a scan.
+c5dcda8,open,"Reserve numeric response status ordering in the renderer fixture, although the two original statuses sorted identically."
+65a19b7,matched,The company creation endpoint accepted malformed field values or extra fields. companyCreationInput.test.ts
+65a19b7,matched,The admin company endpoint read an unbounded JSON body. companyCreationInput.test.ts
+65a19b7,matched,Onboarding retained credentials embedded in a website URL. companyCreationInput.test.ts
+65a19b7,matched,"Official archive capture fields could be missing, wrongly typed or unknown. officialArchive.test.ts"
+65a19b7,matched,Invalid binary digest text was accepted in official captures. officialArchive.test.ts
+65a19b7,matched,A manifest could exceed the importer's maximum number of comparisons. officialArchiveCli.test.ts
+65a19b7,matched,An import could consume an arbitrarily large file. officialArchiveCli.test.ts
+65a19b7,matched,The importer accepted replacement characters from an invalid UTF-8 byte stream. officialArchiveCli.test.ts
+65a19b7,matched,A later failing pair left earlier pairs committed. officialArchiveCli.test.ts
+65a19b7,matched,An invalid policy selection widened the chat query. chatInputRejection.test.ts (keeps the separate conservative historic reserve).
+1b50702,open,Sonar lacked the full web application coverage report.
+579bdab,open,The generated integrity documents could become stale after the first patch.
+579bdab,open,CI fixture startup could exceed the integration test timeout.
+1014f1d,open,The company confirmation overlay lacked native modal semantics and keyboard behavior.
+1014f1d,open,The typed company confirmation did not have an associated label.
+1014f1d,open,Article semantics conflicted with the declared table row in two public ledgers.
+1014f1d,open,"Reserve interaction changes in the three modal panels, even though removing a redundant handler can preserve behavior."
+d693630,open,Android native outputs retained the source and build directory path.
+c0b0449,open,Potential backtracking in inventory URL normalization; audit and repair now share one bounded implementation. datasetQuality.test.ts covers expected keys.
+c0b0449,matched,The subscriber audit accepted an address that the subscription endpoint rejected. datasetQualityReport.test.ts
+c0b0449,open,Reserve separate suffix-normalization resource bounds on other public URLs and company name hints. Functional URL tests do not establish the running-time bound.
+c0b0449,open,Reserve the equivalent ambiguity in stripping whitespace around an inquiry hint.

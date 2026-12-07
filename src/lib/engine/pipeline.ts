@@ -178,7 +178,7 @@ async function evaluate(lease: Lease, input: TaskInput) {
   const key = assessmentKey(input, policy.id, body.document.hash, observation);
   if (state?.assessedKey === key && state.assessedTaskId) {
     const previous = await db.engineTask.findUnique({ where: { id: state.assessedTaskId } });
-    const assessedAt = previous?.checkpointJson ? Date.parse((JSON.parse(previous.checkpointJson) as Checkpoint).observation.observedAt) : NaN;
+    const assessedAt = previous?.checkpointJson ? Date.parse((JSON.parse(previous.checkpointJson) as Checkpoint).observation.observedAt) : Number.NaN;
     if (previous?.status === 'completed' && previous.policyId === policy.id && previous.resultJson
       && Number.isFinite(assessedAt) && assessedAt <= Date.now() && Date.now() - assessedAt < 2 * DAILY_MS) {
       // Refresh acquisition accounting, not semantic approval or the original evidence age.

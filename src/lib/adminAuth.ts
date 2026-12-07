@@ -157,8 +157,8 @@ export function verifySessionToken(token: string | null | undefined): SessionRes
   if (!safeCompare(providedSig, expectedSig)) return { valid: false };
 
   // Verify TTL
-  const ts = parseInt(timestamp, 10);
-  if (isNaN(ts) || Date.now() - ts > SESSION_TTL_MS) return { valid: false };
+  const ts = Number.parseInt(timestamp, 10);
+  if (Number.isNaN(ts) || Date.now() - ts > SESSION_TTL_MS) return { valid: false };
 
   return { valid: true, role: role as AdminRole };
 }

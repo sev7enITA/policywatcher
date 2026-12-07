@@ -622,7 +622,6 @@ export default function CommandPalette({
     <ModalDialog className={styles.overlay} label={isIt ? 'Ricerca rapida' : 'Quick search'} onRequestClose={onClose}>
       <div
         className={styles.palette}
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Search input */}
         <div className={styles.searchBar}>

@@ -17,6 +17,7 @@ import {
   Globe,
 } from 'lucide-react';
 import styles from '../admin.module.css';
+import ModalDialog from '@/components/ModalDialog';
 import { PolicyDiscoveryWorkspace } from '@/components/admin/PolicyDiscoveryWorkspace';
 import { hasEstablishedCompanyBaseline } from '@/lib/adminDiscoveryState';
 
@@ -834,33 +835,39 @@ export default function CompanyManagerPage() {
 
       {/* Delete Company Confirmation Modal */}
       {deleteTarget && (
-        <div className={styles.modalOverlay} onClick={() => { setDeleteTarget(null); setDeleteConfirmName(''); }}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h2 className={styles.modalTitle}>
+        <ModalDialog
+          className={styles.deleteCompanyDialog}
+          label="Delete company"
+          onRequestClose={() => {
+            if (deleteLoading) return;
+            setDeleteTarget(null);
+            setDeleteConfirmName('');
+          }}
+        >
+          <div className={styles.deleteCompanyContent}>
+            <h2>
               <AlertTriangle size={20} color="var(--risk-high)" />
               Delete Company
             </h2>
-            <p className={styles.modalText}>
+            <p>
               This will permanently delete <strong>{deleteTarget.name}</strong> and
               all {deleteTarget._count.policies} associated{' '}
               {deleteTarget._count.policies === 1 ? 'policy' : 'policies'},
               including their snapshots and change history.
             </p>
-            <p className={styles.modalText}>
-              To confirm, type the company name below:
-            </p>
+            <label htmlFor="delete-company-name">Type the company name to confirm deletion.</label>
             <div className={styles.formGroup}>
               <input
                 className={styles.input}
                 type="text"
+                id="delete-company-name"
                 value={deleteConfirmName}
                 onChange={(e) => setDeleteConfirmName(e.target.value)}
                 placeholder={deleteTarget.name}
                 disabled={deleteLoading}
-                autoFocus
               />
             </div>
-            <div className={styles.modalActions}>
+            <div className={styles.deleteCompanyActions}>
               <button
                 className={`${styles.btn} ${styles.btnGhost}`}
                 onClick={() => {
@@ -881,7 +888,7 @@ export default function CompanyManagerPage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalDialog>
       )}
     </>
   );
@@ -1084,8 +1091,9 @@ function CompanyTableRow({
                   )}
                   <div className={styles.formRow}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Policy Name</label>
+                      <label className={styles.label} htmlFor={`new-policy-name-${company.id}`}>Policy Name</label>
                       <input
+                        id={`new-policy-name-${company.id}`}
                         className={styles.input}
                         type="text"
                         value={policyForm.name}
@@ -1097,8 +1105,9 @@ function CompanyTableRow({
                       />
                     </div>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Type</label>
+                      <label className={styles.label} htmlFor={`new-policy-type-${company.id}`}>Type</label>
                       <select
+                        id={`new-policy-type-${company.id}`}
                         className={styles.select}
                         value={policyForm.type}
                         onChange={(e) =>
@@ -1116,8 +1125,9 @@ function CompanyTableRow({
                   </div>
                   <div className={styles.formRow}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Official Retrieval URL (optional)</label>
+                      <label className={styles.label} htmlFor={`new-policy-retrieval-url-${company.id}`}>Official Retrieval URL (optional)</label>
                       <input
+                        id={`new-policy-retrieval-url-${company.id}`}
                         className={styles.input}
                         type="url"
                         value={policyForm.retrievalUrl}
@@ -1132,8 +1142,9 @@ function CompanyTableRow({
                   </div>
                   <div className={styles.formRow}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>URL</label>
+                      <label className={styles.label} htmlFor={`new-policy-url-${company.id}`}>URL</label>
                       <input
+                        id={`new-policy-url-${company.id}`}
                         className={styles.input}
                         type="text"
                         value={policyForm.url}
@@ -1145,8 +1156,9 @@ function CompanyTableRow({
                       />
                     </div>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Jurisdiction</label>
+                      <label className={styles.label} htmlFor={`new-policy-jurisdiction-${company.id}`}>Jurisdiction</label>
                       <select
+                        id={`new-policy-jurisdiction-${company.id}`}
                         className={styles.select}
                         value={policyForm.jurisdiction}
                         onChange={(e) =>

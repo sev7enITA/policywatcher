@@ -13,6 +13,7 @@
     "src/lib/__tests__/engineAuditRegression.test.ts",
     "src/lib/__tests__/adminAuth.test.ts",
     "src/lib/__tests__/investorAccessService.integration.test.ts",
+    "src/lib/__tests__/publicKnowledge.integration.test.tsx",
     "src/lib/__tests__/policyDiscoveryOrchestration.test.ts",
     "src/lib/__tests__/databaseReadiness.test.ts",
     "src/lib/__tests__/datasetQualityReport.test.ts",
@@ -26,6 +27,14 @@
     "src/lib/__tests__/scraper.test.ts",
     "src/lib/__tests__/scraperFallbackSmoke.test.ts",
     "src/lib/__tests__/subscriberDoubleOptIn.test.ts",
+    "src/lib/__tests__/chatInputRejection.test.ts",
+    "src/lib/__tests__/companyCreationInput.test.ts",
+    "src/lib/__tests__/distributionRegression.test.ts",
+    "src/lib/__tests__/geminiStructuredOutput.test.ts",
+    "src/lib/__tests__/junePublicRateLimits.test.ts",
+    "src/lib/__tests__/officialArchive.test.ts",
+    "src/lib/__tests__/officialArchiveCli.test.ts",
+    "src/lib/__tests__/releaseSecurityHardening.test.ts",
     "src/lib/__tests__/evidenceAssurance.test.ts"
   ],
   "exclude": ["node_modules", ".next", "mobile", "coverage", "test-results"]

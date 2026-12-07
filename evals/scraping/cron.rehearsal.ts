@@ -171,7 +171,7 @@ describe('cron shadow rehearsal with a disposable SQLite database', () => {
     transport.calls.length = 0;
     const result = await runFullScan(undefined, { notificationMode: 'silent' });
     expect(result).toMatchObject({ checked: 3, changed: 0, confirmationPending: 1, partial: 1, invalid: 1, errors: 0 });
-    expect(result.details.map((detail) => detail.status).sort()).toEqual(['confirmation_pending', 'invalid', 'partial']);
+    expect(result.details.map((detail) => detail.status).sort((left, right) => left.localeCompare(right))).toEqual(['confirmation_pending', 'invalid', 'partial']);
     const { run, metrics } = await latestRun();
     expect(metrics.scrapingShadow).toMatchObject({ attempted: 3, persisted: 3, errors: 0 });
     const logs = await database.policyCheckLog.findMany({ where: { scanRunId: run.id } });
@@ -208,10 +208,16 @@ describe('cron shadow rehearsal with a disposable SQLite database', () => {
   it('persists completed observations and releases the lease after a fatal scan error', async () => {
     const original = await seed(urls[0], 'fatal');
     const output = await configure([urls[0]]);
-    const failure = new Error('rehearsal_progress_failure');
-    await expect(runFullScan((progress) => {
-      if (progress.phase === 'policy_done') throw failure;
-    }, { notificationMode: 'silent' })).rejects.toBe(failure);
+    const failure = new Error('rehearsal_completion_write_failure');
+    const write = vi.spyOn(database.scanRun, 'update');
+    try {
+      await expect(runFullScan((progress) => {
+        // Observers are isolated. Inject a real scan failure after the observation is complete.
+        if (progress.phase === 'policy_done') write.mockRejectedValueOnce(failure);
+      }, { notificationMode: 'silent' })).rejects.toBe(failure);
+    } finally {
+      write.mockRestore();
+    }
     const run = await database.scanRun.findFirstOrThrow({ orderBy: { startedAt: 'desc' } });
     expect(run).toMatchObject({ status: 'failed', leaseKey: null, leaseExpiresAt: null });
     expect(run.completedAt).not.toBeNull();

@@ -1,5 +1,6 @@
 'use client';
 
+import { compareCodeUnits } from '@/lib/stringOrder';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -73,7 +74,7 @@ function formatDate(value: string): string {
 }
 
 function canonicalIds(ids: readonly string[]): string[] {
-  return [...new Set(ids.map((id) => id.toLowerCase()))].sort();
+  return [...new Set(ids.map((id) => id.toLowerCase()))].sort(compareCodeUnits);
 }
 
 export default function CollectionsClient({

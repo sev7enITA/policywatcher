@@ -246,7 +246,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.08; letter-spacing: -.035em; }
 .back-button svg { width: 17px; }
 
 .selection-tip { display: grid; margin: 19px 0 11px; grid-template-columns: 31px 1fr; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
-.selection-tip kbd { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid var(--border); border-bottom-width: 3px; background: var(--surface); color: var(--navy); font: 750 12px inherit; }
+.selection-tip kbd { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid var(--border); border-bottom-width: 3px; background: var(--surface); color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 750; }
 .scan-button { min-height: 58px; }
 .status-line { min-height: 20px; margin: 8px 0 0; color: var(--muted); font-size: 11.5px; }
 .status-line.error { color: var(--error); }

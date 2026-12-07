@@ -1,3 +1,5 @@
+import { stripTrailingCharacters } from './stringBoundaries.mjs';
+
 export interface TimestampedRecord {
   checkedAt: Date;
 }
@@ -53,4 +55,17 @@ export function hasFreshLiveCheck(
 export function isCompleteRegionalImpact(impact: { riskLevel: string; impactAnalysisEn: string; impactAnalysisIt: string }): boolean {
   return ['Low', 'Medium', 'High'].includes(impact.riskLevel)
     && Boolean(impact.impactAnalysisEn.trim()) && Boolean(impact.impactAnalysisIt.trim());
+}
+
+/** Comparison key used by both the dataset audit and its repair tool. */
+export function inventoryUrlKey(raw: string): string {
+  const value = raw.trim();
+  let end = value.length;
+  // Legacy multiline values discard a fragment only on the final line.
+  for (let index = value.length - 1; index >= 0; index--) {
+    const character = value[index];
+    if ('\r\n\u2028\u2029'.includes(character)) break;
+    if (character === '#') end = index;
+  }
+  return stripTrailingCharacters(value.slice(0, end), '/');
 }

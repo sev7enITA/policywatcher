@@ -57,11 +57,11 @@ check_root() {
 }
 
 check_distro() {
-    if [ -f /etc/os-release ]; then
+    if [[ -f /etc/os-release ]]; then
         . /etc/os-release
         DISTRO=$NAME
         VERSION=$VERSION_ID
-    elif [ -f /etc/debian_version ]; then
+    elif [[ -f /etc/debian_version ]]; then
         DISTRO="Debian"
         VERSION=$(cat /etc/debian_version)
     else
@@ -1039,7 +1039,7 @@ setup_cron_and_validate() {
     fi
 
     # Controllo file di log
-    if [ -f "$DEPLOY_DIR/logs/orchestrator.log" ]; then
+    if [[ -f "$DEPLOY_DIR/logs/orchestrator.log" ]]; then
         success "Log files creati"
     else
         warning "Log files non ancora generati"

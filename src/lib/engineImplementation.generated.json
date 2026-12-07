@@ -151,7 +151,7 @@
     ],
     [
       "scripts/engine-implementation-manifest.mjs",
-      "414024268d7c662a2f6805faa81f0a4dddc143af7f5e2ea35095d461fad64794"
+      "7105c24eef4a2d6fdcc7b9f837976d32ad00cef16f9f443195165e6dc9700fbb"
     ],
     [
       "scripts/engine-worker.ts",
@@ -179,7 +179,7 @@
     ],
     [
       "scripts/hostinger-normalize-next-config.mjs",
-      "96e30d696d93718f39b4c76efcb752348e8e8007aefe9c8e2875d88f3db8a677"
+      "814f085ad88681ac524a093d691d1edc8838eba33935ffe6b60a95655890df75"
     ],
     [
       "src/app/api/admin/cron-status/route.ts",
@@ -191,7 +191,7 @@
     ],
     [
       "src/app/api/cron/check-all/route.ts",
-      "6e5677573378852d5a6fa9a4d9c4a71566fdb65871dabf609e66ae18d86c5d79"
+      "e93cb87e66bc1efffb46c699ef7a252f7bb1a8c5d3f5e5e2cf50b591c4935f8f"
     ],
     [
       "src/instrumentation.ts",
@@ -203,7 +203,7 @@
     ],
     [
       "src/lib/adaptiveAcquisition/evidence.ts",
-      "3d9750beaa201901934e14cda98e9a8258e253058a25902c91a28ca7408bb36f"
+      "e483d41e5bf7707b8a3019a882d5ab91b260e98dc734ef2eb727c5d591e8d999"
     ],
     [
       "src/lib/adaptiveAcquisition/outcome.ts",
@@ -211,7 +211,7 @@
     ],
     [
       "src/lib/adaptiveAcquisition/recipe.ts",
-      "ed4c66088615e1a43589f8f8db256fbf5700cf52102c47c5779482c08b2a322a"
+      "f15bda7de15a9192c078d223fcbe62604dc90d1f31c42ff3bd4731d0112b935a"
     ],
     [
       "src/lib/adaptiveAcquisition/replay.ts",
@@ -231,7 +231,7 @@
     ],
     [
       "src/lib/adminAuth.ts",
-      "4ca1ec6714558ad030ece4fe4221f713543b847fcb3830428c8a1adb6109fd1b"
+      "827de7582e5c48ad947eca45c9a69945c325520e5a9e482581a7e328ea1d398e"
     ],
     [
       "src/lib/adminMutationBoundary.ts",
@@ -243,7 +243,7 @@
     ],
     [
       "src/lib/aiTelemetry.ts",
-      "172fa29517324e49edae0237f4a1632da6f7a56f7cc20d4adacc5286d1c8dd94"
+      "ce932cf320527edce14233558c737fb1d88cdf818a630629cf02b20e9ee4575a"
     ],
     [
       "src/lib/analysisProvenance.ts",
@@ -335,7 +335,7 @@
     ],
     [
       "src/lib/engine/pipeline.ts",
-      "a79154289a2fb97137cb570ef898ec4c4d856ef68be6f49bf64dfa8e9793e075"
+      "e94845806959a398d85b5f37adb3cbc979f8d756b1588e84dc5eb89bbe90943c"
     ],
     [
       "src/lib/engine/qualification.ts",
@@ -351,7 +351,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "ed817c4e29d7d67b08f7e7c0bfa082dc1d88c94cf45ab48dfdc1c0b7ee432538"
+      "f62321f28e96724f64bdad2fc75c2bdcb84ccac1ba35cedfed1a81dfc6f413c9"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -387,11 +387,15 @@
     ],
     [
       "src/lib/mailer.ts",
-      "9a7297b6b681cc082b7292192bb0b47d3b7f0dfd1d2159bca19cf47d9055130f"
+      "05f766977b1dc02affadbd8c90fffe2a1a152d777b4a6c8ba29090572c419b54"
     ],
     [
       "src/lib/metricsCatalog.ts",
       "febd17d3f7a29ae115a68c32879363f16f22ab744e44945cf451411244c74bb7"
+    ],
+    [
+      "src/lib/objectKeys.ts",
+      "d20b13138a52e09f96fbb255b494e8236b51f6d6ecd7b2216c2cc92464c5ebce"
     ],
     [
       "src/lib/passwordVerifier.mjs",
@@ -459,7 +463,7 @@
     ],
     [
       "src/lib/scraper.ts",
-      "74ea02d0e563307105110c2b595ecb4635855103e0bd69f3aca9d5fbf47f8a45"
+      "7f7c5b9051fe668fcac18720403d86a4068b5f13fe1fa52ae56cbebff43efb9e"
     ],
     [
       "src/lib/seo.ts",
@@ -475,7 +479,15 @@
     ],
     [
       "src/lib/sourceReliability.ts",
-      "df343b432dfd7d1934d96fefe87a26328693b8f8dfae165524b0fdc9685c8ded"
+      "3921a082a8fc4215bff7909f0942fa4bc2e65c5d9cd20939cbafa67a0e1f5702"
+    ],
+    [
+      "src/lib/stringBoundaries.mjs",
+      "40e82d612c132b4bed2c89ab8b798651d18e563ddd2bedab7fc4526c1a49c32a"
+    ],
+    [
+      "src/lib/stringOrder.ts",
+      "20bf95bfeba481636b9cc5817ddc0f466dc6122713cb19c74a793fdfcef664d9"
     ],
     [
       "src/lib/structuredData.ts",
@@ -498,5 +510,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "bfe2086c794daa2d1020be220ade65a7199803935d65ce9cd73a2cf938ab7bda"
+  "hash": "83548c945c34ad1df22122e329da0cdda566d35515b047ac7f0114120c54149f"
 }

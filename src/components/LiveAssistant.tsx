@@ -426,14 +426,13 @@ export default function LiveAssistant({ onClose, lang, companies, documentTypes 
   return (
     <div 
       className={styles.overlay} 
-      onClick={handleClose}
+      onClick={(event) => { if (event.target === event.currentTarget) handleClose(); }}
       role="dialog"
       aria-modal="true"
       aria-label="Policy Live Assistant"
     >
       <div 
         className={`${styles.modal} ${closing ? styles.modalClosing : ''}`} 
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className={styles.header}>

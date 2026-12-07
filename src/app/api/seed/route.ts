@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Run the seeding logic in the background to prevent Hostinger reverse proxy timeouts (503 Service Unavailable)
-  Promise.resolve().then(() => {
+  queueMicrotask(() => {
     try {
       console.log('[Seed API] Starting background database setup...');
       

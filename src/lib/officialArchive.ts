@@ -12,22 +12,52 @@ export interface OfficialComparison {
   companySlug: string; title: string; documentType: string; jurisdiction: string;
   archiveIndexUrl: string; older: OfficialCapture; newer: OfficialCapture;
 }
-export function validateOfficialComparison(input: OfficialComparison, now = new Date()) {
-  if (!input.companySlug || !input.title || !input.documentType || !input.jurisdiction) throw new Error('Missing document identity');
-  for (const source of [input.archiveIndexUrl, input.older.sourceUrl, input.newer.sourceUrl]) {
-    const url = new URL(source);
-    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid public source URL');
+const comparisonKeys = new Set(['companySlug', 'title', 'documentType', 'jurisdiction', 'archiveIndexUrl', 'older', 'newer']);
+const captureKeys = new Set(['sourceUrl', 'text', 'hash', 'capturedAt', 'effectiveAt', 'label', 'httpStatus', 'binaryHash']);
+
+function hasOnlyKeys(value: unknown, keys: Set<string>): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    && Object.keys(value).every(key => keys.has(key));
+}
+
+function requiredText(value: unknown, maximum: number): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= maximum;
+}
+
+function checkPublicUrl(value: unknown) {
+  if (!requiredText(value, 2048)) throw new Error('Invalid public source URL');
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid public source URL');
+}
+
+function checkCapture(value: unknown, now: Date): asserts value is OfficialCapture {
+  if (!hasOnlyKeys(value, captureKeys)) throw new Error('Invalid capture fields');
+  checkPublicUrl(value.sourceUrl);
+  if (!requiredText(value.label, 256) || typeof value.text !== 'string'
+    || value.text.length < 500 || value.text.length > 1_000_000) throw new Error('Invalid capture text or label');
+  if (typeof value.httpStatus !== 'number' || !Number.isInteger(value.httpStatus)
+    || value.httpStatus < 200 || value.httpStatus >= 300) throw new Error('Unsuccessful capture');
+  if (createHash('sha256').update(value.text).digest('hex') !== value.hash) throw new Error('Capture hash mismatch');
+  if (value.binaryHash !== undefined && (typeof value.binaryHash !== 'string' || !/^[0-9a-f]{64}$/i.test(value.binaryHash))) {
+    throw new Error('Invalid binary hash');
   }
-  for (const capture of [input.older, input.newer]) {
-    if (!capture.label || capture.text.length < 500 || capture.text.length > 1_000_000) throw new Error('Invalid capture text or label');
-    if (capture.httpStatus < 200 || capture.httpStatus >= 300) throw new Error('Unsuccessful capture');
-    if (createHash('sha256').update(capture.text).digest('hex') !== capture.hash) throw new Error('Capture hash mismatch');
-    const captured = new Date(capture.capturedAt).getTime();
-    if (!Number.isFinite(captured) || captured > now.getTime()) throw new Error('Invalid observation timestamp');
-    if (capture.effectiveAt && !Number.isFinite(new Date(capture.effectiveAt).getTime())) throw new Error('Invalid effective date');
+  if (!requiredText(value.capturedAt, 64) || !Number.isFinite(Date.parse(value.capturedAt))
+    || Date.parse(value.capturedAt) > now.getTime()) throw new Error('Invalid observation timestamp');
+  if (value.effectiveAt != null && (!requiredText(value.effectiveAt, 64) || !Number.isFinite(Date.parse(value.effectiveAt)))) {
+    throw new Error('Invalid effective date');
   }
+}
+
+export function validateOfficialComparison(input: unknown, now = new Date()): asserts input is OfficialComparison {
+  if (!hasOnlyKeys(input, comparisonKeys)) throw new Error('Invalid comparison fields');
+  if (!requiredText(input.companySlug, 160) || !requiredText(input.title, 500)
+    || !requiredText(input.documentType, 120) || !requiredText(input.jurisdiction, 120)) throw new Error('Missing document identity');
+  checkPublicUrl(input.archiveIndexUrl);
+  checkCapture(input.older, now);
+  checkCapture(input.newer, now);
   if (input.older.hash === input.newer.hash) throw new Error('Identical versions do not establish a comparison');
 }
+
 /** Audited retrospective evidence, separate from monitored current policy/KPI rows. */
 export async function importOfficialComparison(tx: Prisma.TransactionClient, input: OfficialComparison) {
   validateOfficialComparison(input);

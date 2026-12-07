@@ -177,7 +177,7 @@ function canonicalJson(value) {
   if (Array.isArray(value)) return value.map(canonicalJson);
   if (value && typeof value === 'object') {
     return Object.fromEntries(
-      Object.keys(value).sort().map((key) => [key, canonicalJson(value[key])]),
+      Object.keys(value).sort((left, right) => Number(left > right) - Number(left < right)).map((key) => [key, canonicalJson(value[key])]),
     );
   }
   return value;

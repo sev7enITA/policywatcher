@@ -121,6 +121,15 @@ describe('dataset QA report', () => {
     expect(issues.filter((issue: { label: string }) => issue.label === 'Missing regional impact')).toHaveLength(4);
   });
 
+  it('flags a stored subscriber address that the subscription endpoint rejects', async () => {
+    store.subscribers.mockResolvedValue([{
+      id: 'legacy-address', email: 'legacy@.example.test', frequency: 'WEEKLY', unsubscribeToken: null,
+      isActive: true, regions: 'EU', industries: 'Other',
+    }]);
+    const { issues } = await report();
+    expect(issues).toContainEqual(expect.objectContaining({ label: 'Invalid subscriber email', entityId: 'legacy-address' }));
+  });
+
   it('caps the review list while preserving totals and masking subscriber addresses', async () => {
     store.subscribers.mockResolvedValue(Array.from({ length: 260 }, (_, index) => ({
       id: String(index), email: 'alice' + index + '@example.test', frequency: 'WEEKLY', unsubscribeToken: null,

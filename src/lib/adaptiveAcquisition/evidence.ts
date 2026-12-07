@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../stringOrder';
 import { createHash } from 'node:crypto';
 
 export const MAX_CAPTURE_BYTES = 5_000_000;
@@ -26,7 +27,7 @@ export function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
   if (value !== null && typeof value === 'object') {
     const object = value as Record<string, unknown>;
-    return `{${Object.keys(object).filter((key) => object[key] !== undefined).sort()
+    return `{${Object.keys(object).filter((key) => object[key] !== undefined).sort(compareCodeUnits)
       .map((key) => `${JSON.stringify(key)}:${canonicalJson(object[key])}`).join(',')}}`;
   }
   if (value === undefined || (typeof value === 'number' && !Number.isFinite(value))) {

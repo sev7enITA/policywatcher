@@ -1,0 +1,37 @@
+commit,subject,disposition
+ed91a797da2ba8106c1b93f29ff201cb758cab8f,Record the verified public release and support salted admin account verifiers,Deployment credential issue reserved. Also refreshes release evidence.
+30c6fa2bdd3781b3cb3f76b1363749eba5b3f3f7,Cover public discovery and mobile privacy regressions in CI,Two follow-ups already credited in the base ledger.
+424fcb43e7041cb468ca7ff7ea7738a00d57c45b,Trace six months of main integrations to individual regression cases,Census only.
+004f44e7be3797b7a8794dc6b1cfd2df550e95f9,"Exercise dataset quality evidence, triage and audit responses",Tests for existing newly covered code.
+7f7a298393d455110f3d5b19b07ce5ca390ea817,Exercise citizen companion journeys and enforce full-source statement coverage,Coverage gate and tests.
+e7e2bcd362d8a91db3ab332ed9dfec62076d6346,Verify investor access expiry and revocation against the SQLite migration,Tests for existing access grant conditions.
+77af7eb6fec705fb6a5af62b156ffde3c2de7595,Record the three model assessments and their evidence controls,Assessment evidence.
+7c33cf42facc9df29fb887fd2653e97af0ae758f,Validate dataset review payloads before reading or writing review records,Four dataset review corrections and four corresponding tests.
+2d7bcd0d6797c05749423742a6d264a4652e275f,Exercise policy discovery ranking and fallback orchestration offline,Tests only.
+a593edb4323e29245aea6861ed70fd9d1136b0b0,Measure full web-source coverage on every PR and publish the inventory,Coverage measurement.
+237e609ae07ca54ab18469df85393fa191fb8538,Point badge readers to the current signed distribution and evidence,Release documentation.
+42bf4e4db2b95e30acf4f2e516c3b029b24e3e03,Verify from the public bundle and type-check the dataset review tests,Two reserves for distribution instructions and typecheck inclusion.
+42c52f5eb4e94be6475df37bb3071bb7c33aea0d,Measure extension and service statement coverage from offline runtime tests,Coverage measurement.
+6e7984b642fde067f11916947db4dd0dbb2d0a02,Archive extension and service statement coverage in cross-platform CI,Coverage reporting.
+5aa7939889f0378d6eab2fb58f138ca71c756e35,Load the extension worker natively in its isolated test process,Reserve the isolated fixture loading issue.
+e2699d7fc11b7938407ac9a2d9405e4ed208389e,Refresh the preview source identity for the updated repository lockfile,Reserve the stale dependency identity.
+f2527e01a6a981858ef4dc70a91698f8b78b68ec,Classify mobile fixtures and native Node test suites as tests in Sonar,Two reserves for Sonar test classifications.
+08ece0d7023f8e080e57059811114ff78ad35f12,Honor caller-selected native compiler drivers in Android and Safari builds,Three corrected native driver contracts.
+98cf3c7391bdb372ee8ff178a01590f835d51571,Verify nested Android compiler selection and Apple native build inputs,Reserve the nested compiler probe defect.
+e6c63f2f3af754eca2d21c35f9ee971f71da3cc7,Record the verified compiler and linker criterion in issuer-readable evidence,Evidence only.
+51ca667f0db766633fc3b6d4739673b36e4d6b3d,Inventory untrusted inputs and document route-by-route validation evidence,Evidence only.
+1561cf52c9d374caea91e8c1b8f21d20a5d8319c,Link the complete API inventory and distinguish native line coverage,Evidence only.
+329b54da961c0ad51e339178dcfbedc99e80cbfe,Keep status badges visible and test configuration out of the web build,Two regressions already recorded as IDs 4 and 109.
+9ee4a262f08edfdc26f59a115fd6c5e04daa3cf7,Allow only documented Swift build and test arguments,Reserve the intermediate Swift argument handling.
+e05fdd679d8b6705d50672485ffe315686d3c179,Exercise native Safari handler and argument checks on the macOS CI runner,CI execution of the newly added native test.
+38f3ba4e087827e8bce09f36a3af921829787f3f,Build the Safari simulator Release with Xcode install processing and hash both executables,Reserve simulator release processing.
+59b1c2525e280cee540fd644196d8e834d072490,Remap Swift module and debug paths at compile and link time for the Safari release,Corrected build-directory-dependent Swift output.
+124c59d3c8a69689477903017fe9ba1385890f94,Use Xcode's canonical spelling for build path mappings,Reserve intermediate path spelling.
+0b863b0b176deee4b95f60bd2cbd14913527a6be,Keep generated Safari source independent of the packaging date and local user,Corrected dated/local-author generated source.
+7f38d60847f3222bb10a94ffeba58143871239aa,Update the suite count after replaying the README and typecheck regressions,Evidence only.
+d5a2bb692f688847c90004be8705822411fc3ac9,Reconcile historical release fixes with individual automated regression checks,Census only.
+63e7826bbb90070212bb046f21795dc66fe68a84,Document independent Safari native builds and the explicit linker verification,Evidence only.
+dad4545844fe35c32a09366be330ad6ff207f51b,Record exact native binary matches and the remaining asset catalog difference,Evidence only.
+78ac0e59d7d18d81fed04a4da4a2802e66ac8be1,Normalize the Xcode author comment with a bounded line scan,Reserve intermediate line matcher.
+1b0edd3ba36e19c0f5bf37a2e4e03561e2ffacd0,Use Xcode native Swift module paths without a linker adapter,Reserve the intermediate linker adapter.
+c7ce0b701a3f063fb90d7bb7f3c8c9a06862a444,Verify native Xcode linker builds across two independent checkouts,Verification evidence.

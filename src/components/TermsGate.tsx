@@ -115,7 +115,7 @@ export default function TermsGate({ children, lang, onLangToggle, onAcceptanceCh
       try {
         const stored = localStorage.getItem(TERMS_STORAGE_KEY);
         if (stored) {
-          const timestamp = parseInt(stored, 10);
+          const timestamp = Number.parseInt(stored, 10);
           if (!Number.isNaN(timestamp) && Date.now() - timestamp < ACCEPTANCE_TTL_MS) {
             setAccepted(true);
             onAcceptanceChange?.(true);

@@ -177,6 +177,7 @@ describe('database readiness report', () => {
 
   it('returns a fixed eight-variable presence contract without exposing values', () => {
     const report = buildEnvironmentReadiness({
+      NODE_ENV: 'test',
       GEMINI_API_KEY: 'sensitive-key',
       API_SECRET: '',
       ADMIN_SESSION_HMAC_SECRET: 'sensitive-admin-secret',
@@ -185,7 +186,7 @@ describe('database readiness report', () => {
       DATABASE_URL: 'file:/private/database.db',
       SMTP_HOST: undefined,
       ADMIN_USER: 'admin@example.test',
-    } as NodeJS.ProcessEnv);
+    });
 
     expect(report).toMatchObject({ configuredCount: 6, expectedCount: 8 });
     expect(report.variables.map((variable) => variable.name)).toEqual([

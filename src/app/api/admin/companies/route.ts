@@ -10,8 +10,9 @@ import { newestTimestampedRecord } from '@/lib/datasetQuality';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import {
-  createCompanyAndStartDiscovery,
+  createCompanyAndStartDiscovery, parseCompanyCreation,
 } from '@/lib/companyOnboardingService';
 import { deleteCanonicalEntityForLegacyCompany } from '@/lib/documentEvidenceSync';
 
@@ -68,18 +69,15 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
-    const { name, slug, industry, website, logo } = body;
-
-    if (!name || !slug || !industry || !website) {
-      return NextResponse.json(
-        { error: 'name, slug, industry, and website are required.' },
-        { status: 400 }
-      );
+    const parsed = await readBoundedJsonObject(request, 32 * 1024);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.reason }, { status: parsed.reason === 'body_too_large' ? 413 : 400 });
     }
+    const input = parseCompanyCreation(parsed.value);
+    if (!input) return NextResponse.json({ error: 'Invalid company fields.' }, { status: 400 });
 
     const result = await createCompanyAndStartDiscovery(
-      { name, slug, industry, website, logo },
+      input,
       (task) => after(task)
     );
     return NextResponse.json({ success: true, ...result }, { status: 201 });

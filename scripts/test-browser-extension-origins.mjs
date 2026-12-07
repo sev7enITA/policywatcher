@@ -11,6 +11,7 @@ function fixture() {
   for (const name of ['browser-extension', 'src/lib', 'scripts']) mkdirSync(join(folder,name),{recursive:true});
   cpSync(join(root,'browser-extension'),join(folder,'browser-extension'),{recursive:true});
   cpSync(join(root,'src/lib/release.ts'),join(folder,'src/lib/release.ts'));
+  for (const name of ['LICENSE', 'NOTICE']) cpSync(join(root, name), join(folder, name));
   for(const name of ['validate-browser-extension.mjs','package-browser-extension.sh'])cpSync(join(root,'scripts',name),join(folder,'scripts',name));
   return folder;
 }
@@ -34,6 +35,7 @@ test('packages the canonical apex origin and emits only reviewed runtime resourc
   for(const file of packages){
    const listing=spawnSync('zipinfo',['-1',join(output,file)],{encoding:'utf8'}).stdout;
    assert(!listing.includes('docs/'));assert(listing.includes('manifest.json'));assert(listing.includes('service-worker.js'));
+   for (const name of ['LICENSE', 'NOTICE']) assert(listing.split('\n').includes(name));
   }
  }finally{rmSync(folder,{recursive:true,force:true});}
 });

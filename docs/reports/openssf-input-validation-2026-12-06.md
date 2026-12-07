@@ -173,3 +173,13 @@ for (const path of files) {
 process.stdout.write(JSON.stringify(out));
 
 ```
+
+## 7 December verification
+
+The [company creation handler](../../src/app/api/admin/companies/route.ts) uses a 32 KiB JSON object limit and [field constraints](../../src/lib/companyOnboardingService.ts) on name, normalized slug, industry, website, optional hexadecimal logo and extra properties. Credential-bearing website URLs are rejected before persistence. Historical empty logos remain valid. [Company tests](../../src/lib/__tests__/companyCreationInput.test.ts) check both accepted and rejected inputs.
+
+The [chat API](../../src/app/api/chat/route.ts) rejects invalid selected policy IDs before consulting storage. [Route tests](../../src/lib/__tests__/chatInputRejection.test.ts) cover wrong container and element types, empty and oversized IDs, and question length.
+
+The [official archive importer](../../scripts/import-official-archive.ts) streams a bounded UTF-8 manifest of at most 32 MiB and 100 comparisons. [Capture validation](../../src/lib/officialArchive.ts) checks record structure, types, status fields, dates and digests before comparison. A single database transaction covers each apply operation. [Record cases](../../src/lib/__tests__/officialArchive.test.ts) and [CLI cases](../../src/lib/__tests__/officialArchiveCli.test.ts) exercise rejection, rollback on a later failure, valid input and replay against the actual SQLite migration history.
+
+The project-wide criterion remains open. The inventory above still needs complete allowlist and rejection evidence for the other admin mutations (including policy management), backup restore/import, service input and native/extension messages. Authentication alone supplies no evidence about the accepted values of a payload.

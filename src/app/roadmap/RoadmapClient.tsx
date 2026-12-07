@@ -1,5 +1,6 @@
 'use client';
 
+import { compareCodeUnits } from '@/lib/stringOrder';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -937,7 +938,7 @@ export default function RoadmapClient({ lang = 'en' }: { lang?: PlanningLanguage
   const composerRequestId = useRef(0);
   const selectedGoal = useMemo(() => goals.find((goal) => goal.id === goalId) ?? goals[0], [goalId]);
   const candidateTracks = useMemo(
-    () => Array.from(new Set(candidateFeatures.map((feature) => feature.track))).sort(),
+    () => Array.from(new Set(candidateFeatures.map((feature) => feature.track))).sort(compareCodeUnits),
     [],
   );
   const candidateTrackCount = useMemo(
@@ -1107,7 +1108,7 @@ export default function RoadmapClient({ lang = 'en' }: { lang?: PlanningLanguage
             <span role="columnheader">Technical reference</span>
           </div>
           {technicalBaseline.map((item, index) => (
-            <article className={styles.baselineRow} role="row" key={item.module}>
+            <div className={styles.baselineRow} role="row" key={item.module}>
               <div className={styles.baselineModule} role="cell">
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <strong>{item.module}</strong>
@@ -1118,7 +1119,7 @@ export default function RoadmapClient({ lang = 'en' }: { lang?: PlanningLanguage
                 <span className={styles.baselineStatus} data-state={item.state}>{baselineStateLabels[item.state]}</span>
               </div>
               <code role="cell" data-label="Technical reference">{item.reference}</code>
-            </article>
+            </div>
           ))}
         </div>
 

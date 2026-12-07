@@ -1,3 +1,4 @@
+import { hasExactKeys } from '@/lib/objectKeys';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import {
@@ -49,7 +50,7 @@ export async function PATCH(request: NextRequest) {
   if (contentLength > 2_048) return NextResponse.json({ error: 'Request body is too large' }, { status: 413, headers: NO_STORE_HEADERS });
   try {
     const body = await request.json() as Record<string, unknown>;
-    if (Object.keys(body).sort().join(',') !== 'action,deliveryId' || body.action !== 'retry' || typeof body.deliveryId !== 'string') {
+    if (!hasExactKeys(body, ['action', 'deliveryId']) || body.action !== 'retry' || typeof body.deliveryId !== 'string') {
       return NextResponse.json({ error: 'deliveryId and action=retry are required' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     const result = await scheduleWebhookDeliveryRetry(body.deliveryId);

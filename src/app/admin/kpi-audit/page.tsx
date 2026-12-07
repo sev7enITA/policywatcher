@@ -105,7 +105,7 @@ export default function KpiAuditPage() {
       }
     };
 
-    load();
+    void load();
     return () => { current = false; };
   }, [router, documents, jurisdiction]);
 

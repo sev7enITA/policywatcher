@@ -50,7 +50,7 @@ function include(file) {
   }
 }
 files.forEach(include);
-const entries = [...closure].sort().map(file => [file, hash(readFileSync(join(root, file)))]);
+const entries = [...closure].sort((left, right) => Number(left > right) - Number(left < right)).map(file => [file, hash(readFileSync(join(root, file)))]);
 const manifest = { schema: 'pw-engine-implementation-1', files: entries, hash: hash(JSON.stringify(entries)) };
 const rendered = `${JSON.stringify(manifest, null, 2)}\n`;
 if (process.argv.includes('--check')) {

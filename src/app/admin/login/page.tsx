@@ -62,7 +62,7 @@ export default function AdminLoginPage() {
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !loading) {
-      handleSubmit();
+      void handleSubmit();
     }
   };
 

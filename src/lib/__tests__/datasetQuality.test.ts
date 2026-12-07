@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateDatasetQualityScore,
+  inventoryUrlKey,
   newestTimestampedRecord,
 } from '../datasetQuality';
 
 describe('Dataset QA evidence reduction', () => {
+  it.each([
+    [' https://publisher.example/privacy///#effective ', 'https://publisher.example/privacy'],
+    ['https://publisher.example/a/?tier=1#n', 'https://publisher.example/a/?tier=1'],
+    ['https://publisher.example/a#first#second', 'https://publisher.example/a'],
+    ['historical#note\nhttps://publisher.example/a//#archived', 'historical#note\nhttps://publisher.example/a'],
+    ['   ', ''],
+  ])('uses the same comparison key for audit and repair of %j', (input, expected) => {
+    expect(inventoryUrlKey(input)).toBe(expected);
+  });
+
   it('selects the chronologically latest parsed record regardless of database storage order', () => {
     const seededTextDate = { id: 'seeded', checkedAt: new Date('2026-07-21T00:00:00.000Z') };
     const currentPrismaDate = { id: 'scan', checkedAt: new Date('2026-08-01T04:38:00.000Z') };

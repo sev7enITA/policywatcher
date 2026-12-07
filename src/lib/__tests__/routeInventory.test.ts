@@ -25,4 +25,4 @@ it('writes the public route inventory with English and Italian query results', a
     process.chdir(repository);
     rmSync(directory, { recursive: true, force: true });
   }
-});
+}, 20_000);

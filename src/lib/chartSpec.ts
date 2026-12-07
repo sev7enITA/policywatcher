@@ -683,7 +683,7 @@ export function summarizeRiskProfileChart(
 ): string {
   const assessed = data.filter((point) => Number.isFinite(point.value));
   if (assessed.length === 0) return localizedChartText(RISK_PROFILE_CHART_SPEC.copy.noData, lang);
-  const highest = assessed.reduce((current, point) => point.value > current.value ? point : current);
+  const highest = assessed.reduce((current, point) => point.value > current.value ? point : current, assessed[0]);
   const label = lang === 'it' ? highest.labelIt : highest.labelEn;
   return lang === 'it'
     ? `${assessed.length} vettori valutati. La criticità più alta è ${label} al ${highest.value}%.`

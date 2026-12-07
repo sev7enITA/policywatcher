@@ -1,3 +1,4 @@
+import { compareCodeUnits } from './stringOrder';
 import { db } from '@/lib/db';
 
 export const AI_TELEMETRY_RETENTION_DAYS = 90;
@@ -169,7 +170,7 @@ export function buildAiTelemetrySummary(
   const successes = eligible.filter((row) => row.outcome === 'success').length;
   const fallbacks = eligible.filter((row) => row.fallbackUsed).length;
   const structuredFailures = eligible.filter((row) => row.outcome === 'structured-output-error').length;
-  const models = [...new Set(eligible.map((row) => row.modelId))].sort().map((modelId) => {
+  const models = [...new Set(eligible.map((row) => row.modelId))].sort(compareCodeUnits).map((modelId) => {
     const attempts = eligible.filter((row) => row.modelId === modelId);
     const modelSuccesses = attempts.filter((row) => row.outcome === 'success').length;
     const tokenValues = attempts

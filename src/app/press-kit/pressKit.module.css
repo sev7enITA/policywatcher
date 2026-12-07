@@ -644,7 +644,7 @@
   background: #fff;
 }
 
-.ledgerRow:first-of-type {
+.ledgerHead + .ledgerRow {
   border-top: 0;
 }
 

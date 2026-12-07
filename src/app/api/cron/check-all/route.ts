@@ -598,7 +598,7 @@ export async function runFullScan(
   const hostLastRequestAt = new Map<string, number>();
 
   console.log(`[Cron] Starting check of ${policies.length} policies${optionLabel ? ` (${optionLabel})` : ''}.`);
-  onProgress?.({
+  onProgress({
     phase: 'start',
     total: policies.length,
     current: 0,
@@ -622,7 +622,7 @@ export async function runFullScan(
     };
 
     try {
-      onProgress?.({
+      onProgress({
         phase: 'policy_start',
         total: policies.length,
         current: checked,
@@ -652,7 +652,7 @@ export async function runFullScan(
       const acquisitionMode = cacheHit ? 'deduplicated' : 'network';
       const acquisitionMarker = `[${cacheHit ? 'cached/deduplicated' : 'network'}] [acq:${retrievalKeyId}]`;
 
-      onProgress?.({
+      onProgress({
         phase: 'policy_start',
         total: policies.length,
         current: checked,
@@ -678,7 +678,7 @@ export async function runFullScan(
           if (currentHost && lastRequestAt) {
             const remainingDelay = Math.max(0, 1500 - (Date.now() - lastRequestAt));
             if (remainingDelay > 0) {
-              onProgress?.({
+              onProgress({
                 phase: 'policy_start',
                 total: policies.length,
                 current: checked,
@@ -789,7 +789,7 @@ export async function runFullScan(
         console.warn(
           `[Cron] ${policy.company.name} - ${policy.name} -> ${scrapeResult.status} (${scrapeResult.reason}). Skipped, no snapshot written.`
         );
-        onProgress?.({
+        onProgress({
           phase: 'policy_done',
           total: policies.length,
           current: checked,
@@ -860,7 +860,7 @@ export async function runFullScan(
         console.warn(
           `[Cron] ${policy.company.name} - ${policy.name} -> partial (${partialReason}). Skipped, no snapshot written.`
         );
-        onProgress?.({
+        onProgress({
           phase: 'policy_done',
           total: policies.length,
           current: checked,
@@ -879,7 +879,7 @@ export async function runFullScan(
       if (extractionGuardEnabled() && !['direct', 'http2', 'rendered'].includes(scrapeResult.source)) {
         const decision = await guardExtraction(policy, scrapeResult, extractionContext);
         detail.status = 'needs_review'; detail.error = decision.reason; details.push(detail);
-        onProgress?.({ phase: 'policy_done', total: policies.length, current: checked,
+        onProgress({ phase: 'policy_done', total: policies.length, current: checked,
           company: policy.company.name, policy: policy.name, status: 'needs_review',
           source, runtime, transportLabel, diagnostics,
           message: `${policyProgressLabel}: ${decision.reason} [ATTENTION] [${formatSourceMarker(source)}]` });
@@ -915,7 +915,7 @@ export async function runFullScan(
           details.push(detail);
           rebaselined++;
           await anchorCommittedExtraction(policy.id, scrapeResult);
-          onProgress?.({
+          onProgress({
             phase: 'policy_done',
             total: policies.length,
             current: checked,
@@ -984,7 +984,7 @@ export async function runFullScan(
               detail.runtime = runtime;
               detail.transportLabel = transportLabel;
               details.push(detail);
-              onProgress?.({
+              onProgress({
                 phase: 'policy_done',
                 total: policies.length,
                 current: checked,
@@ -1014,7 +1014,7 @@ export async function runFullScan(
         console.log(
           `[Cron] Re-baselined ${policy.company.name} - ${policy.name} from seeded evidence. Removed ${rebaseline.removedChangeCount} seeded changes and ${rebaseline.removedSnapshotCount} seeded snapshots.`
         );
-        onProgress?.({
+        onProgress({
           phase: 'policy_done',
           total: policies.length,
           current: checked,
@@ -1064,7 +1064,7 @@ export async function runFullScan(
         if (baseline.publicEvidence) rebaselined++;
         await anchorCommittedExtraction(policy.id, scrapeResult);
 
-        onProgress?.({
+        onProgress({
           phase: 'policy_done',
           total: policies.length,
           current: checked,
@@ -1087,7 +1087,7 @@ export async function runFullScan(
         detail.status = 'needs_review';
         detail.error = extractionDecision.reason;
         details.push(detail);
-        onProgress?.({ phase: 'policy_done', total: policies.length, current: checked,
+        onProgress({ phase: 'policy_done', total: policies.length, current: checked,
           company: policy.company.name, policy: policy.name, status: 'needs_review',
           source, runtime, transportLabel, diagnostics,
           message: `${policyProgressLabel}: ${extractionDecision.reason}` });
@@ -1131,7 +1131,7 @@ export async function runFullScan(
           }),
         ]);
         details.push(detail);
-        onProgress?.({ phase: 'policy_done', total: policies.length, current: checked,
+        onProgress({ phase: 'policy_done', total: policies.length, current: checked,
           company: policy.company.name, policy: policy.name, status: 'unchanged',
           source, runtime, transportLabel, diagnostics,
           message: `${policyProgressLabel}: unchanged [OK] [${formatSourceMarker(source)}]` });
@@ -1194,7 +1194,7 @@ export async function runFullScan(
           officialUrl: policy.url,
           checkedAt,
         });
-        onProgress?.({
+        onProgress({
           phase: 'policy_done',
           total: policies.length,
           current: checked,
@@ -1248,7 +1248,7 @@ export async function runFullScan(
         detail.error = CHANGE_CONFIRMATION_PENDING_REASON;
         confirmationPending++;
         details.push(detail);
-        onProgress?.({
+        onProgress({
           phase: 'policy_done',
           total: policies.length,
           current: checked,
@@ -1417,7 +1417,7 @@ export async function runFullScan(
       console.log(
         `[Cron] Change detected: ${policy.company.name} - ${policy.name} (Risk: ${analysis.overallRisk}, Score: ${analysis.overallScore})`
       );
-      onProgress?.({
+      onProgress({
         phase: 'policy_done',
         total: policies.length,
         current: checked,
@@ -1484,7 +1484,7 @@ export async function runFullScan(
         `[Cron] Error processing ${policy.company.name} - ${policy.name}:`,
         policyError
       );
-      onProgress?.({
+      onProgress({
         phase: 'policy_done',
         total: policies.length,
         current: checked,

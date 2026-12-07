@@ -322,7 +322,7 @@ export default function AdminLayout({
       }
     }
 
-    verifySession();
+    void verifySession();
     return () => {
       cancelled = true;
     };

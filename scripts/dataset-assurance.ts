@@ -1,3 +1,4 @@
+import { inventoryUrlKey } from '../src/lib/datasetQuality';
 import { createHash } from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import { DATA_STATUSES, isDataStatus } from '../src/lib/policyConfidence';
@@ -25,10 +26,6 @@ function sourceEvidenceSeverity(): Severity {
 
 function hashText(text: string): string {
   return createHash('sha256').update(text).digest('hex');
-}
-
-function normalizeUrl(url: string): string {
-  return url.trim().replace(/#.*$/, '').replace(/\/+$/, '');
 }
 
 function addFinding(
@@ -256,7 +253,7 @@ async function main() {
 
   const urlGroups = new Map<string, string[]>();
   for (const policy of policies) {
-    const normalizedUrl = normalizeUrl(policy.url);
+    const normalizedUrl = inventoryUrlKey(policy.url);
     const entries = urlGroups.get(normalizedUrl) ?? [];
     entries.push(`${policy.company.name} / ${policy.name} / ${policy.jurisdiction}`);
     urlGroups.set(normalizedUrl, entries);

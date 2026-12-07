@@ -1,3 +1,4 @@
+import { hasExactKeys } from './objectKeys';
 export const ROADMAP_SIGNAL_DRAFT_VERSION = 1 as const;
 export const ROADMAP_SIGNAL_STORAGE_KEY = 'policywatcher_roadmap_signal_v1';
 export const ROADMAP_SIGNAL_MAX_DRAFT_BYTES = 12_000;
@@ -63,12 +64,6 @@ const fieldKeys = [
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function hasExactKeys(value: Record<string, unknown>, expected: readonly string[]) {
-  const actual = Object.keys(value).sort();
-  const wanted = [...expected].sort();
-  return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
 }
 
 function byteLength(value: string) {

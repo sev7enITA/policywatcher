@@ -41,7 +41,7 @@ export async function GET(
       return NextResponse.json({ error: 'Evidence packet not found.' }, { status: 404 });
     }
 
-    const safeCompany = packet.company.name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '');
+    const safeCompany = packet.company.name.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
     const baseFilename = `PolicyWatcher_Evidence_${safeCompany}_${packet.changeId}`;
 
     if (format === 'pdf') {

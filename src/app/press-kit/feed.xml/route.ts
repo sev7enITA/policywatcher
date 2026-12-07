@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '@/lib/stringOrder';
 import { POLICYWATCHER_CANONICAL_ORIGIN, pressKitReleases } from '@/lib/pressKit';
 
 export const dynamic = 'force-static';
@@ -7,7 +8,7 @@ function escapeXml(value: string) {
 }
 
 export function GET() {
-  const latestModified = pressKitReleases.map(release => release.dateModified).sort().at(-1)!;
+  const latestModified = pressKitReleases.map(release => release.dateModified).sort(compareCodeUnits).at(-1)!;
   const items = pressKitReleases.map((release) => {
     const url = `${POLICYWATCHER_CANONICAL_ORIGIN}/press-kit/releases/${release.slug}`;
     const description = `${release.summary.en} ${release.boundaries.map((item) => `Boundary: ${item.en}`).join(' ')}`;

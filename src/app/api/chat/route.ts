@@ -60,17 +60,13 @@ export async function POST(request: NextRequest) {
     const scopeWhere = { ...documentTypeWhere(types), ...(Array.isArray(body.companyIds) ? { companyId: { in: body.companyIds as string[] } } : {}) };
 
     const question = typeof body.question === 'string' ? body.question.trim() : '';
-    const rawPolicyIds = Array.isArray(body.policyIds) ? body.policyIds : [];
-    if (rawPolicyIds.length > CHAT_MAX_POLICY_IDS) {
-      return NextResponse.json(
-        { error: `At most ${CHAT_MAX_POLICY_IDS} policy IDs are allowed.` },
-        { status: 400 },
-      );
+    const rawPolicyIds = body.policyIds === undefined ? [] : body.policyIds;
+    if (!Array.isArray(rawPolicyIds) || rawPolicyIds.length > CHAT_MAX_POLICY_IDS
+      || !rawPolicyIds.every((id): id is string => typeof id === 'string'
+        && id.trim().length > 0 && id.length <= MAX_POLICY_ID_CHARS)) {
+      return NextResponse.json({ error: 'Invalid policy ID selection.' }, { status: 400 });
     }
-    const policyIds = Array.from(new Set(rawPolicyIds
-      .filter((id: unknown): id is string => typeof id === 'string')
-      .map((id) => id.trim())
-      .filter((id) => id.length > 0 && id.length <= MAX_POLICY_ID_CHARS)));
+    const policyIds = Array.from(new Set(rawPolicyIds.map(id => id.trim())));
 
     if (!question) {
       return NextResponse.json(
