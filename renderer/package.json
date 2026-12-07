@@ -7,7 +7,7 @@
   "main": "server.mjs",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test server.test.mjs http.test.mjs",
+    "test": "node --test server.test.mjs http.test.mjs browser.test.mjs",
     "postinstall": "playwright install chromium"
   },
   "dependencies": {
