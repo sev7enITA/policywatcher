@@ -21,3 +21,14 @@ describe('retrospective archive evidence validation', () => {
     expect(() => validateOfficialComparison(same, now)).toThrow('Identical');
   });
 });
+
+it.each([
+  ['missing HTTP status', { httpStatus: undefined }],
+  ['string HTTP status', { httpStatus: '200' }],
+  ['numeric timestamp', { capturedAt: 1 }],
+  ['unknown capture member', { unrecognizedField: true }],
+  ['malformed binary digest', { binaryHash: 'invalid' }],
+])('rejects %s before an official comparison is imported', (_label, patch) => {
+  const pair = fixture();
+  expect(() => validateOfficialComparison({ ...pair, older: { ...pair.older, ...patch } }, now)).toThrow();
+});

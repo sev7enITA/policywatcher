@@ -10,6 +10,21 @@ export interface CreateCompanyForOnboardingInput {
   logo?: string | null;
 }
 
+const companyKeys = new Set(['name', 'slug', 'industry', 'website', 'logo']);
+
+function boundedText(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+}
+
+export function parseCompanyCreation(body: Record<string, unknown>): CreateCompanyForOnboardingInput | null {
+  const { name, slug, industry, website, logo } = body;
+  if (Object.keys(body).some(key => !companyKeys.has(key))) return null;
+  if (!boundedText(name, 160) || !boundedText(slug, 80) || !normalizeCompanySlug(slug)) return null;
+  if (!boundedText(industry, 120) || !boundedText(website, 2048)) return null;
+  if (logo != null && (typeof logo !== 'string' || !/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(logo))) return null;
+  return { name, slug, industry, website, logo };
+}
+
 export type BackgroundScheduler = (task: () => Promise<void>) => void;
 
 export function normalizeCompanySlug(value: string): string {
@@ -29,7 +44,7 @@ export function validateCompanyWebsite(value: string): URL {
   } catch {
     throw new Error('INVALID_WEBSITE');
   }
-  if (!['http:', 'https:'].includes(website.protocol)) throw new Error('INVALID_WEBSITE');
+  if (website.username || website.password || !['http:', 'https:'].includes(website.protocol)) throw new Error('INVALID_WEBSITE');
   website.hash = '';
   return website;
 }
