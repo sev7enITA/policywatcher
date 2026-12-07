@@ -1,3 +1,4 @@
+import { compareCodeUnits } from './stringOrder';
 import type { AcquisitionOutcome } from './adaptiveAcquisition/outcome';
 
 export const RETRIEVAL_CAUSES = [
@@ -270,7 +271,7 @@ export function recordRetrievalDiagnostics(
       metrics.degradedDependencies.push(source);
     }
   }
-  metrics.degradedDependencies = [...new Set(metrics.degradedDependencies)].sort();
+  metrics.degradedDependencies = [...new Set(metrics.degradedDependencies)].sort(compareCodeUnits);
 }
 
 export function suggestedSourceAction(cause: RetrievalCause): string {

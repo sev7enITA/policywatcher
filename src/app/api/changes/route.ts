@@ -118,13 +118,13 @@ export async function GET(request: NextRequest) {
     // Date range filter (ISO format: YYYY-MM-DD)
     if (fromDate && ISO_DATE_RE.test(fromDate)) {
       const d = new Date(fromDate);
-      if (!isNaN(d.getTime())) {
+      if (!Number.isNaN(d.getTime())) {
         where.createdAt = { ...(where.createdAt as object), gte: d };
       }
     }
     if (toDate && ISO_DATE_RE.test(toDate)) {
       const d = new Date(toDate + 'T23:59:59.999Z');
-      if (!isNaN(d.getTime())) {
+      if (!Number.isNaN(d.getTime())) {
         where.createdAt = { ...(where.createdAt as object), lte: d };
       }
     }

@@ -209,7 +209,7 @@ export default function AdminDashboardPage() {
       }
     }
 
-    fetchMetrics();
+    void fetchMetrics();
     return () => {
       cancelled = true;
     };

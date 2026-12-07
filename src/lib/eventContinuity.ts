@@ -1,3 +1,4 @@
+import { hasExactKeys } from './objectKeys';
 import type { PublicChangeEventFeed } from './publicChangeEvents';
 
 export const EVENT_CONTINUITY_CHECKPOINT_SCHEMA =
@@ -75,11 +76,6 @@ const CHECKPOINT_KEYS = [
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  const actual = Object.keys(value).sort();
-  return actual.length === keys.length && actual.every((key, index) => key === [...keys].sort()[index]);
 }
 
 function isCanonicalTimestamp(value: unknown): value is string {

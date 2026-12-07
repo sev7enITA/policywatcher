@@ -1,3 +1,4 @@
+import { hasExactKeys } from '../objectKeys';
 import * as cheerio from 'cheerio';
 
 export interface RecipeScope {
@@ -18,11 +19,11 @@ export interface ExtractionRecipe {
 export function validateRecipe(value: unknown): asserts value is ExtractionRecipe {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid_recipe');
   const recipe = value as ExtractionRecipe;
-  if (Object.keys(recipe).sort().join(',') !== 'id,revision,rootSelector,schemaVersion,scope'
+  if (!hasExactKeys(recipe, ['id', 'revision', 'rootSelector', 'schemaVersion', 'scope'])
     || recipe.schemaVersion !== 1 || typeof recipe.id !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,79}$/.test(recipe.id)
     || !Number.isSafeInteger(recipe.revision) || recipe.revision < 1
     || typeof recipe.rootSelector !== 'string' || !recipe.rootSelector.trim() || recipe.rootSelector.length > 256
-    || !recipe.scope || Object.keys(recipe.scope).sort().join(',') !== 'jurisdiction,language,origin,pathPrefix') {
+    || !recipe.scope || !hasExactKeys(recipe.scope, ['jurisdiction', 'language', 'origin', 'pathPrefix'])) {
     throw new Error('invalid_recipe');
   }
   const scope = recipe.scope;

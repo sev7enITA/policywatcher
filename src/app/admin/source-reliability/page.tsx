@@ -1,5 +1,6 @@
 'use client';
 
+import { compareCodeUnits } from '@/lib/stringOrder';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -191,7 +192,7 @@ export default function SourceReliabilityPage() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  const reasons = useMemo(() => [...new Set((data?.remediationIssues || []).map((issue) => issue.reasonCode || 'not_recorded'))].sort(), [data]);
+  const reasons = useMemo(() => [...new Set((data?.remediationIssues || []).map((issue) => issue.reasonCode || 'not_recorded'))].sort(compareCodeUnits), [data]);
   const filtersActive = Boolean(search.trim()) || statusFilter !== 'all' || reasonFilter !== 'all';
   const visibleIssues = useMemo(() => {
     const query = search.trim().toLowerCase();

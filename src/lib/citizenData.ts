@@ -1,3 +1,4 @@
+import { hasExactKeys } from './objectKeys';
 import { comparisonPair } from './publicComparison';
 import { editedSentences } from '../../shared/clauseAudience';
 import { confirmedCaptureDate, latestCaptureCheck } from './confirmedCapture';
@@ -20,7 +21,7 @@ export function parseCitizenFeedQuery(params: URLSearchParams): CitizenFeedQuery
     const value: unknown = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     const v = value as Record<string, unknown>;
-    if (Object.keys(v).sort().join(',') !== 'at,id' || typeof v.at !== 'string' || !Number.isFinite(Date.parse(v.at))
+    if (!hasExactKeys(v, ['at', 'id']) || typeof v.at !== 'string' || !Number.isFinite(Date.parse(v.at))
       || new Date(v.at).toISOString() !== v.at || typeof v.id !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(v.id)) throw new Error();
     return { ok: true, cursor: { at: v.at, id: v.id } };
   } catch { return { ok: false, error: 'Invalid history cursor.' }; }

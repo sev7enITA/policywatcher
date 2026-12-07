@@ -180,8 +180,8 @@ function isPrivateIpv6(address) {
   const parts = expandIpv6(n);
   if (!parts) return true;
 
-  const first = parseInt(parts[0], 16);
-  const second = parseInt(parts[1], 16);
+  const first = Number.parseInt(parts[0], 16);
+  const second = Number.parseInt(parts[1], 16);
   const isUnspecified = parts.every((part) => part === '0000');
   const isLoopback = parts.slice(0, 7).every((part) => part === '0000') && parts[7] === '0001';
 

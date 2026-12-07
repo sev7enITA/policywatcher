@@ -52,6 +52,6 @@ async function postInquiry(input) {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || message?.type !== 'POLICYWATCHER_QUERY') return false;
-  postInquiry(message.payload).then(sendResponse);
+  postInquiry(message.payload).then(sendResponse, () => sendResponse({ ok: false, status: 0, payload: null, networkError: true }));
   return true;
 });

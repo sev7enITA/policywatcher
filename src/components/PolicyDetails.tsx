@@ -144,6 +144,15 @@ type TabType = 'changes' | 'aiGov' | 'trends' | 'remediations' | 'archive' | 'so
  * @param props - {@link PolicyDetailsProps}
  * @returns The panel overlay with tabbed content.
  */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default function PolicyDetails({ 
   policyId, 
   onClose, 
@@ -218,9 +227,8 @@ export default function PolicyDetails({
     if (loading) closeButton.current?.focus({ preventScroll: true });
   }, [loading]);
 
-  const copyToClipboard = () => {
-    if (!policy) return;
-    navigator.clipboard.writeText(policy.url);
+  const copyToClipboard = async () => {
+    if (!policy || !await copyText(policy.url)) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -775,8 +783,8 @@ export default function PolicyDetails({
                   { day: 'numeric', month: 'long', year: 'numeric' }
                 );
 
-                const handleCopySnapshot = () => {
-                  navigator.clipboard.writeText(snapshot.text);
+                const handleCopySnapshot = async () => {
+                  if (!await copyText(snapshot.text)) return;
                   setCopiedSnapshotId(snapshot.id);
                   setTimeout(() => setCopiedSnapshotId(null), 2000);
                 };

@@ -1,3 +1,4 @@
+import { compareCodeUnits } from './stringOrder';
 import { createHash, randomBytes } from 'node:crypto';
 import { getDomain } from 'tldts';
 import { isDatabaseStorageUnavailable } from './databaseErrors';
@@ -134,7 +135,7 @@ export function buildInquiryDedupeKey(parsed: ParsedPolicyInquiry, matchedCompan
       parsed.noticeDate?.toISOString().slice(0, 10) || '',
       parsed.effectiveDate?.toISOString().slice(0, 10) || '',
       parsed.sourceUrl || '',
-      [...parsed.policyTypes].sort().join(','),
+      [...parsed.policyTypes].sort(compareCodeUnits).join(','),
     ].join('|'))
     .digest('hex');
 }

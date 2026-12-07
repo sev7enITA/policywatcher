@@ -88,7 +88,7 @@ export function emptyCitizenPreferences(): CitizenPreferences {
   return { version: 1, country: 'all', followed: [], choices: [], savedChangeIds: [] };
 }
 export function citizenFreshness(value: string | null, now = new Date()): CitizenFreshness {
-  const timestamp = value ? Date.parse(value) : NaN;
+  const timestamp = value ? Date.parse(value) : Number.NaN;
   const age = now.getTime() - timestamp;
   return !Number.isFinite(age) || age < 0 ? 'unavailable' : age > 7 * 86400000 ? 'dated' : 'recent';
 }

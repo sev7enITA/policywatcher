@@ -564,7 +564,7 @@ export default function CrossCompanyMatrix({ isOpen, onClose, lang, documentType
                 : 'Cross-company comparison of 15 KPIs on Privacy, AI Governance, and Corporate Ethics.'}
               <span className={styles.dateTag}>
                 <Calendar size={12} />
-                {lang === 'it' ? `Screening: ${SCREENING_DATE}` : `Screening: ${SCREENING_DATE}`}
+                {`Screening: ${SCREENING_DATE}`}
               </span>
             </p>
             <div className={`${styles.disclaimer} ${disclaimerExpanded ? '' : styles.disclaimerCollapsed}`}>

@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '@/lib/stringOrder';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
@@ -167,7 +168,7 @@ export async function POST(request: NextRequest) {
 
       if (changes.length > 0) {
         const prioritized = prioritizePortfolioEvidence(changes, parsed.policyTypes);
-        const policyTypesReviewed = [...new Set(match.company.policies?.map((policy) => policy.type) || [])].sort();
+        const policyTypesReviewed = [...new Set(match.company.policies?.map((policy) => policy.type) || [])].sort(compareCodeUnits);
         return NextResponse.json({
           state: 'matched',
           relationship: match.reason === 'exact_policy_url' ? 'direct_policy_source' : 'related_policy_type',
@@ -238,7 +239,7 @@ export async function POST(request: NextRequest) {
         monitoredSources: company.policies.map((policy) => ({ id: policy.id, url: policy.url, type: policy.type })),
         portfolio: {
           totalMonitoredSources: company.policies.length,
-          policyTypesReviewed: [...new Set(company.policies.map((policy) => policy.type))].sort(),
+          policyTypesReviewed: [...new Set(company.policies.map((policy) => policy.type))].sort(compareCodeUnits),
           startingPolicyTypes: parsed.policyTypes,
           startingEvidenceCount: 0,
           otherEvidenceCount: 0,

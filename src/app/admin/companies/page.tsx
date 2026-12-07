@@ -1084,8 +1084,9 @@ function CompanyTableRow({
                   )}
                   <div className={styles.formRow}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Policy Name</label>
+                      <label className={styles.label} htmlFor={`new-policy-name-${company.id}`}>Policy Name</label>
                       <input
+                        id={`new-policy-name-${company.id}`}
                         className={styles.input}
                         type="text"
                         value={policyForm.name}
@@ -1097,8 +1098,9 @@ function CompanyTableRow({
                       />
                     </div>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Type</label>
+                      <label className={styles.label} htmlFor={`new-policy-type-${company.id}`}>Type</label>
                       <select
+                        id={`new-policy-type-${company.id}`}
                         className={styles.select}
                         value={policyForm.type}
                         onChange={(e) =>
@@ -1116,8 +1118,9 @@ function CompanyTableRow({
                   </div>
                   <div className={styles.formRow}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Official Retrieval URL (optional)</label>
+                      <label className={styles.label} htmlFor={`new-policy-retrieval-url-${company.id}`}>Official Retrieval URL (optional)</label>
                       <input
+                        id={`new-policy-retrieval-url-${company.id}`}
                         className={styles.input}
                         type="url"
                         value={policyForm.retrievalUrl}
@@ -1132,8 +1135,9 @@ function CompanyTableRow({
                   </div>
                   <div className={styles.formRow}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>URL</label>
+                      <label className={styles.label} htmlFor={`new-policy-url-${company.id}`}>URL</label>
                       <input
+                        id={`new-policy-url-${company.id}`}
                         className={styles.input}
                         type="text"
                         value={policyForm.url}
@@ -1145,8 +1149,9 @@ function CompanyTableRow({
                       />
                     </div>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>Jurisdiction</label>
+                      <label className={styles.label} htmlFor={`new-policy-jurisdiction-${company.id}`}>Jurisdiction</label>
                       <select
+                        id={`new-policy-jurisdiction-${company.id}`}
                         className={styles.select}
                         value={policyForm.jurisdiction}
                         onChange={(e) =>

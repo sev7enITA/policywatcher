@@ -214,7 +214,7 @@ export default function EngineWorkspace() {
           <p id="reviewed-exclusions-help">Use [] for none. Every exclusion must identify a specific reviewed node with selector and htmlSha256, purpose &quot;non_document_ui&quot;, and a reviewNote of at least 20 characters. Optional dialogHeadings records reviewed dialog headings. Exclude only non-document interface content, never policy provisions. Each exclusion is pinned to the reviewed HTML hash; new or changed nodes remain held for review.</p>
           <p id="reviewed-exclusions-error" role={exclusionsError ? 'alert' : undefined}>{exclusionsError}</p>
           <label>What did you verify?<textarea required minLength={10} style={fieldStyle} value={note} onChange={e => setNote(e.target.value)} /></label>
-          <button style={buttonStyle} disabled={busy || !selected || contractLoading || loadedPolicyId !== policyId}>Save reviewed contract</button>
+          <button type="submit" style={buttonStyle} disabled={busy || !selected || contractLoading || loadedPolicyId !== policyId}>Save reviewed contract</button>
           </fieldset>
         </form>
       </section>

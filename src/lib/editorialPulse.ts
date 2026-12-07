@@ -1,3 +1,4 @@
+import { compareCodeUnits } from './stringOrder';
 import { POLICYWATCHER_CANONICAL_ORIGIN, PRESS_KIT_LICENSE_URL } from './pressKit';
 import { RELEASE_EVIDENCE_LEDGER, getReleaseEvidencePulse } from './releasePulse';
 
@@ -298,8 +299,8 @@ export function buildPulseManifest(story: PulseStory, locale: PulseLocale) {
     asOf: story.asOf,
     locale,
     canonicalUrl: getPulseStoryUrl(story),
-    claimIds: [...new Set(story.facts.map((fact) => fact.claimId))].sort(),
-    sourceHrefs: story.sourceLinks.map((source) => source.href).sort(),
+    claimIds: [...new Set(story.facts.map((fact) => fact.claimId))].sort(compareCodeUnits),
+    sourceHrefs: story.sourceLinks.map((source) => source.href).sort(compareCodeUnits),
     files: [...files],
     boundary: story.boundary[locale],
   };

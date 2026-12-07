@@ -368,8 +368,8 @@ function isPrivateIpv6(address: string): boolean {
   const parts = expandIpv6(normalized);
   if (!parts) return true;
 
-  const first = parseInt(parts[0], 16);
-  const second = parseInt(parts[1], 16);
+  const first = Number.parseInt(parts[0], 16);
+  const second = Number.parseInt(parts[1], 16);
   const isUnspecified = parts.every((part) => part === '0000');
   const isLoopback = parts.slice(0, 7).every((part) => part === '0000') && parts[7] === '0001';
 
@@ -657,7 +657,7 @@ function requestPinnedHttp(
 
     const requestOptions: https.RequestOptions = {
       hostname: pinnedIp,
-      port: parsedUrl.port ? parseInt(parsedUrl.port, 10) : (isHttps ? 443 : 80),
+      port: parsedUrl.port ? Number.parseInt(parsedUrl.port, 10) : (isHttps ? 443 : 80),
       path: parsedUrl.pathname + parsedUrl.search,
       method: 'GET',
       headers: reqHeaders,
@@ -1387,8 +1387,8 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
 
     // 3. Fetch the actual page from Common Crawl S3
     const warc_url = `https://data.commoncrawl.org/${record.filename}`;
-    const offset = parseInt(record.offset);
-    const length = parseInt(record.length);
+    const offset = Number.parseInt(record.offset);
+    const length = Number.parseInt(record.length);
 
     const controller3 = new AbortController();
     const timeout3 = setTimeout(() => controller3.abort(), 20_000);
@@ -1745,7 +1745,7 @@ export function extractPolicyText(html: string, sourceUrl?: string, contract: Po
     const text = orderedText ?? $el.text().trim().replace(/\s+/g, ' ');
     if (!text) return;
     if (tag.startsWith('h')) {
-      const level = parseInt(tag.substring(1));
+      const level = Number.parseInt(tag.substring(1));
       blocks.push(`\n${'#'.repeat(level)} ${text}\n`);
       if (listItem) emittedListItems.add(listItem);
     } else if (listItem && !emittedListItems.has(listItem)) {

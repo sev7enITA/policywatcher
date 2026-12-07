@@ -1,3 +1,4 @@
+import { compareCodeUnits } from './stringOrder';
 import { createHash } from 'node:crypto';
 import type { EvidencePacket } from './evidencePacket';
 
@@ -52,7 +53,7 @@ export function parseEvidenceCollectionQuery(searchParams: URLSearchParams): Evi
 
   return {
     ok: true,
-    changeIds: [...new Set(rawIds.map((value) => value.toLowerCase()))].sort(),
+    changeIds: [...new Set(rawIds.map((value) => value.toLowerCase()))].sort(compareCodeUnits),
     format,
   };
 }
@@ -110,7 +111,7 @@ export function buildEvidenceCollection(packets: readonly EvidencePacket[]) {
     boundary: packet.boundary,
   }));
 
-  const asOf = records.map((record) => record.screeningDate).sort().at(-1) as string;
+  const asOf = records.map((record) => record.screeningDate).sort(compareCodeUnits).at(-1) as string;
   const companyCount = new Set(records.map((record) => record.company.id)).size;
   const jurisdictionCount = new Set(records.map((record) => record.policy.jurisdiction)).size;
   const core = {

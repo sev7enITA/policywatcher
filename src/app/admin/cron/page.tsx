@@ -418,7 +418,7 @@ export default function CronManagerPage() {
       if (!cancelled) setLoading(false);
     }
 
-    init();
+    void init();
     return () => {
       cancelled = true;
       if (pollingRef.current) {

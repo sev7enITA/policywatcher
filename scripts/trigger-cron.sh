@@ -7,7 +7,7 @@
 APP_URL="${1:-${APP_URL:-https://policywatcher.online}}"
 API_SECRET="${2:-${API_SECRET:-}}"
 
-if [ -z "$API_SECRET" ]; then
+if [[ -z "$API_SECRET" ]]; then
   echo "Error: API_SECRET must be provided as the second argument or API_SECRET environment variable."
   exit 1
 fi
@@ -29,7 +29,7 @@ BODY_CHECK=$(echo "$RESPONSE_CHECK" | head -n -1)
 echo "Response Body: ${BODY_CHECK}"
 echo "HTTP Status: ${STATUS_CHECK}"
 
-if [ "$STATUS_CHECK" -ne 200 ]; then
+if [[ "$STATUS_CHECK" != 200 ]]; then
   echo "[ATTENTION] Error: Database check failed with status ${STATUS_CHECK}!"
   exit 1
 fi
@@ -45,7 +45,7 @@ BODY_DIGEST=$(echo "$RESPONSE_DIGEST" | head -n -1)
 echo "Response Body: ${BODY_DIGEST}"
 echo "HTTP Status: ${STATUS_DIGEST}"
 
-if [ "$STATUS_DIGEST" -ne 200 ]; then
+if [[ "$STATUS_DIGEST" != 200 ]]; then
   echo "[ATTENTION] Error: Weekly digest trigger failed with status ${STATUS_DIGEST}!"
   exit 1
 fi
