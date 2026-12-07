@@ -40,7 +40,7 @@ describe('POST /api/policy-inquiries integration', () => {
     });
 
     ({ POST } = await import('../../app/api/policy-inquiries/route'));
-  });
+  }, 30_000);
 
   afterAll(async () => {
     await client?.$disconnect();

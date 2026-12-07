@@ -1,7 +1,7 @@
 {
   "version": 2,
   "files": {
-    "scraper:transform": "26cb3c6ac604975b4e2d48ff4c0e65804d69e40a6e52018dcb40e5119badbf66",
+    "scraper:transform": "6446b5c3c76e2e88f6536a2009e44f1220481f967e54051a62284503d9a0040e",
     "engine:document": "fc05f8a2bf24de454014ecec6963296f2e2337dc127b3b5064e5a5d4a80332b4",
     "engine:transform": "005aba090db7caa7d1107d125a39021be068fe7496deef5d608ad01f578d79e9",
     "sourceReliability:identity": "116ee89de41eedb80dac797c4d7d96397a3f011c1a1398f5e1432cd15750d70a",
@@ -106,5 +106,5 @@
       "integrity": "sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg=="
     }
   },
-  "hash": "b8cb7d0f0cb1e9ba17e6e1abf8cd6f5b75204c63a4f4ac08391bf376d15161ab"
+  "hash": "284148bb3652258c1838be60eba7b7a5aa8f8d73cb67deef1c62638b6ad2c835"
 }
