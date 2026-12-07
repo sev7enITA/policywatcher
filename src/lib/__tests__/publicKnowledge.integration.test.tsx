@@ -360,3 +360,51 @@ describe('operator workflows over an isolated catalog', () => {
     expect((await GET(await operatorRequest(path + '?status=unknown', 'GET'))).status).toBe(400);
   });
 });
+
+vi.mock('../mailer', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../mailer')>(),
+  sendWeeklyDigest: vi.fn().mockResolvedValue(true),
+  sendMonthlyDigest: vi.fn().mockResolvedValue(true),
+}));
+
+describe('subscriber digest publication window', () => {
+  it.each(['weekly', 'monthly'] as const)('limits the %s digest to evidence published during the period', async frequency => {
+    const { sendMonthlyDigest, sendWeeklyDigest } = await import('../mailer');
+    const { GET } = frequency === 'weekly'
+      ? await import('../../app/api/cron/weekly/route')
+      : await import('../../app/api/cron/monthly/route');
+    const send = vi.mocked(frequency === 'weekly' ? sendWeeklyDigest : sendMonthlyDigest);
+    send.mockClear();
+    const policy = await createPolicy('Digest publication', 'Direct Scrape', 'Reviewed', true);
+    const privateSnapshot = await client.policySnapshot.create({ data: {
+      policyId: policy.id, version: 2, hash: digest, text: raw, publicEvidence: false,
+    } });
+    const recent = new Date(Date.now() - 3_600_000);
+    const candidate = {
+      policyId: policy.id, newSnapshotId: policy.snapshots[0].id, diff: '[]', aiSummaryEn: raw, aiSummaryIt: raw,
+      aiTrainingOptOut: 'Not assessed', aiDataScrapingRestricted: 'Not assessed', aiIpLicensing: 'Not assessed',
+      aiPromptRetention: 'Not assessed', overallScore: 2, overallRisk: 'Low', remediationsJson: '[]',
+      publicEvidence: true, publicPublishedAt: recent,
+    };
+    const published = await client.policyChange.create({ data: { ...candidate, createdAt: archiveDate } });
+    await client.policyChange.createMany({ data: [
+      { ...candidate, publicPublishedAt: null },
+      { ...candidate, publicPublishedAt: new Date(Date.now() + 86_400_000) },
+      { ...candidate, publicPublishedAt: archiveDate },
+      { ...candidate, newSnapshotId: privateSnapshot.id },
+      { ...candidate, publicEvidence: false },
+    ] });
+    await client.subscriber.deleteMany();
+    const subscriber = await client.subscriber.create({ data: { email: frequency + '@example.invalid',
+      frequency: 'WEEKLY', industries: 'E-Commerce', regions: 'EU',
+    } });
+    const token = randomUUID();
+    vi.stubEnv('API_SECRET', token);
+    const response = await GET(new NextRequest('https://catalog.example/api/cron/' + frequency, {
+      headers: { authorization: 'Bearer ' + token },
+    }));
+    expect(response.status).toBe(200);
+    expect(send).toHaveBeenCalledExactlyOnceWith(subscriber.email, undefined,
+      [expect.objectContaining({ changeId: published.id })], subscriber.unsubscribeToken);
+  });
+});
