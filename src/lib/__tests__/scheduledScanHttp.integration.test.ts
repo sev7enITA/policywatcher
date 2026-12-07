@@ -145,3 +145,63 @@ it('recovers a failed source with invalid historical policy references and keeps
     .toMatchObject({ status: 'Recovered', recoveredAt: expect.any(Date), consecutiveFailures: 0, affectedPolicyIdsJson: JSON.stringify([policy.id]) });
   expect((await read()).remediationIssues).toContainEqual(expect.objectContaining({ id: issue.id, affectedPolicies: [expect.objectContaining({ id: policy.id })] }));
 });
+
+it('accepts a parallel operator baseline as unchanged only after the resulting digest matches', async () => {
+  const { establishSourceMigrationBaseline, replaceSeededPolicyBaseline } = await import('../policyBaseline');
+  const db = catalog.client;
+  const slug = 'overlapping-baselines';
+  const company = await db.company.create({ data: { name: 'Overlapping baselines', slug, industry: 'Technology', website: 'https://baseline.example' } });
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  const sources = new Map<string, { id: string; seeded: boolean; matching: boolean }>();
+  for (const [label, seeded, matching] of [['seeded', true, true], ['migrated', false, true], ['different', false, false]] as const) {
+    const url = 'https://' + label + '.example/terms';
+    const policy = await db.policy.create({ data: { companyId: company.id, name: label, url, type: 'terms', jurisdiction: 'EU',
+      currentText: 'Initial version', currentHash: sha('Initial version'), ingestionMethod: seeded ? 'Seeded' : 'Direct scrape', sourceMigrationPending: !seeded } });
+    sources.set(url, { id: policy.id, seeded, matching });
+  }
+  const text = 'The official retention period is six months. '.repeat(24);
+  vi.mocked(scrapePolicyText).mockImplementation(async url => {
+    const selected = sources.get(url)!;
+    const concurrentText = selected.matching ? text : 'An independently observed version.';
+    const params = { policyId: selected.id, text: concurrentText, hash: sha(concurrentText), checkedAt: new Date(),
+      ingestionMethod: 'Direct scrape', source: 'direct', httpStatus: 200, finalUrl: url, requestedUrl: url, sourceUrl: url };
+    await db.$transaction(async tx => {
+      if (selected.seeded) await replaceSeededPolicyBaseline(tx, params);
+      else await establishSourceMigrationBaseline(tx, params);
+    });
+    return { status: 'ok', source: 'direct', reason: 'Captured', finalUrl: url, attempts: 1, httpStatus: 200, text, hash: sha(text) };
+  });
+  const response = await POST(request('POST', true, { companySlug: slug, notificationMode: 'silent' }));
+  const result = await response.json();
+  expect(result).toMatchObject({ checked: 3, changed: 0, rebaselined: 0, errors: 1 });
+  expect(result.details.map((item: { status: string }) => item.status).sort()).toEqual(['error', 'unchanged', 'unchanged']);
+  for (const source of sources.values()) {
+    expect(await db.policySnapshot.count({ where: { policyId: source.id } })).toBe(1);
+    expect(await db.policyChange.count({ where: { policyId: source.id } })).toBe(0);
+  }
+});
+
+it('links a repeated historical archive observation to each affected policy without promoting it as current', async () => {
+  const db = catalog.client;
+  const slug = 'archive-tracking';
+  const url = 'https://archive.example/policies';
+  const company = await db.company.create({ data: { name: 'Historical evidence', slug, industry: 'Technology', website: url } });
+  const ids = [];
+  for (const type of ['privacy', 'terms']) {
+    const policy = await db.policy.create({ data: { companyId: company.id, type, name: type, url, jurisdiction: 'EU', currentText: '', currentHash: '' } });
+    ids.push(policy.id);
+  }
+  const capturedAt = '2024-01-02T03:04:05.000Z';
+  vi.mocked(scrapePolicyText).mockResolvedValue({ status: 'unavailable', text: '', hash: '', source: 'none', reason: 'stale_archive',
+    finalUrl: url, attempts: 1, httpStatus: 404, historicalReference: { source: 'wayback', referenceUrl: url, capturedAt } });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = await POST(request('POST', true, { companySlug: slug, notificationMode: 'silent' }));
+    expect(await result.json()).toMatchObject({ checked: 2, unavailable: 2, changed: 0, errors: 0,
+      retrievalMetrics: { uniqueSources: 1, deduplicatedRetrievals: 1 } });
+  }
+  const references = await db.historicalSourceReference.findMany({ where: { policyId: { in: ids } } });
+  expect(references).toHaveLength(2);
+  for (const item of references) expect(item).toMatchObject({ capturedAt: new Date(capturedAt), eligibleForChangeDetection: false });
+  expect(await db.policySnapshot.count({ where: { policyId: { in: ids } } })).toBe(0);
+  expect(scrapePolicyText).toHaveBeenCalledTimes(2);
+});
