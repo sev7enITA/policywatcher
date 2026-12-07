@@ -9,6 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse } from 'acorn';
 import { convert } from 'ast-v8-to-istanbul';
 import istanbul from 'istanbul-lib-coverage';
+import report from 'istanbul-lib-report';
+import reports from 'istanbul-reports';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const scopes = ['browser-extension', 'renderer', 'vps-agent'];
@@ -37,7 +39,9 @@ function run(args, env) {
 try {
   const raw = join(temp, 'v8');
   await mkdir(raw);
-  await rm(join(output, 'coverage-summary.json'), { force: true });
+  for (const artifact of ['coverage-summary.json', 'lcov.info']) {
+    await rm(join(output, artifact), { force: true });
+  }
   const files = (await Promise.all(scopes.map(scope => sources(join(root, scope))))).flat();
   const scripts = new Map(files.map(file => [resolve(file), []]));
   const serviceTests = (await Promise.all(['renderer', 'vps-agent'].map(async scope =>
@@ -78,6 +82,7 @@ try {
     console.log(relative(root, file), summary[relative(root, file)].statements);
   }
   await mkdir(output, { recursive: true });
+  reports.create('lcovonly', { projectRoot: root }).execute(report.createContext({ dir: output, coverageMap: coverage }));
   await writeFile(join(output, 'coverage-summary.json'), JSON.stringify(summary, null, 2) + '\n');
 } finally {
   await rm(temp, { recursive: true, force: true });
