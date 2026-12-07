@@ -1,3 +1,4 @@
+import { parseAffectedPolicyIds } from '@/lib/retiredSource';
 import { NextRequest, NextResponse } from 'next/server';
 import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
@@ -80,12 +81,7 @@ export async function GET(request: NextRequest) {
 
     const policyById = new Map(policies.map((policy) => [policy.id, policy]));
     const issues = sortRemediationIssues(remediationIssues).map((issue) => {
-      let affectedPolicyIds: string[] = [];
-      try {
-        affectedPolicyIds = JSON.parse(issue.affectedPolicyIdsJson) as string[];
-      } catch {
-        affectedPolicyIds = [];
-      }
+      const affectedPolicyIds = parseAffectedPolicyIds(issue.affectedPolicyIdsJson);
       const affectedPolicies = affectedPolicyIds
         .map((id) => policyById.get(id))
         .filter(Boolean);

@@ -1,3 +1,4 @@
+import { parseAffectedPolicyIds } from '@/lib/retiredSource';
 import { hasOnlySingleQueryFields } from '@/lib/queryFields';
 import { readBoundedJsonObject } from '@/lib/requestBody';
 import { extractionGuardEnabled } from '@/lib/extractionProfile';
@@ -397,13 +398,7 @@ async function persistUniqueRetrieval(params: {
   });
   const affectedPolicyIds = [...new Set([
     ...params.affectedPolicyIds,
-    ...(() => {
-      try {
-        return JSON.parse(existingIssue?.affectedPolicyIdsJson || '[]') as string[];
-      } catch {
-        return [];
-      }
-    })(),
+    ...parseAffectedPolicyIds(existingIssue?.affectedPolicyIdsJson || '[]'),
   ])];
 
   if (liveAvailable) {

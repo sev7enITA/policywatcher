@@ -115,3 +115,33 @@ it('establishes migrated, seeded and previously unverified baselines before publ
   expect(await db.policy.count({ where: { companyId: company.id, currentHash: sha(current) } })).toBe(3);
   expect(scrapePolicyText).toHaveBeenCalledTimes(12);
 });
+
+it('recovers a failed source with invalid historical policy references and keeps unrelated operator data readable', async () => {
+  const { buildAcquisitionKey } = await import('../sourceReliability');
+  const { GET: readRemediation } = await import('../../app/api/admin/source-reliability/route');
+  const { operatorRequest } = await import('./fixtures/migratedCatalog');
+  const db = catalog.client;
+  const url = 'https://restored.example/privacy';
+  const retrievalKey = buildAcquisitionKey(url);
+  const slug = 'restored-source';
+  const text = 'Privacy statement about optional records. '.repeat(20);
+  const hash = createHash('sha256').update(text).digest('hex');
+  const company = await db.company.create({ data: { name: 'Restored source', slug, industry: 'Technology', website: url } });
+  const policy = await db.policy.create({ data: { companyId: company.id, type: 'privacy', jurisdiction: 'EU',
+    name: 'Privacy', url, currentHash: hash, currentText: text, snapshots: { create: { text, hash, version: 1, publicEvidence: true } } } });
+  const issue = await db.sourceRemediationIssue.create({ data: { sourceUrl: url, retrievalKey, status: 'Open',
+    reasonCode: 'source_unavailable', consecutiveFailures: 2, totalFailures: 2, affectedPolicyIdsJson: '{"legacy":true}' } });
+  const read = async () => {
+    const response = await readRemediation(await operatorRequest('/api/admin/source-reliability', 'GET'));
+    expect(response.status).toBe(200);
+    return response.json();
+  };
+  expect((await read()).remediationIssues).toContainEqual(expect.objectContaining({ id: issue.id, affectedPolicies: [] }));
+  vi.mocked(scrapePolicyText).mockResolvedValue({ status: 'ok', source: 'direct', reason: 'Captured', finalUrl: url,
+    attempts: 1, httpStatus: 200, text, hash });
+  const scan = await POST(request('POST', true, { companySlug: slug, notificationMode: 'silent' }));
+  expect(await scan.json()).toMatchObject({ checked: 1, errors: 0, changed: 0 });
+  expect(await db.sourceRemediationIssue.findUniqueOrThrow({ where: { id: issue.id } }))
+    .toMatchObject({ status: 'Recovered', recoveredAt: expect.any(Date), consecutiveFailures: 0, affectedPolicyIdsJson: JSON.stringify([policy.id]) });
+  expect((await read()).remediationIssues).toContainEqual(expect.objectContaining({ id: issue.id, affectedPolicies: [expect.objectContaining({ id: policy.id })] }));
+});
