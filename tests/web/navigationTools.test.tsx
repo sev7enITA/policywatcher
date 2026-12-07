@@ -37,3 +37,23 @@ it('navigates the workspace tour and records a skipped session', async () => {
   await expect.poll(() => close.mock.calls).toHaveLength(1);
   expect(sessionStorage.getItem('policywatcher_onboarding_session_seen')).toBe('true');
 });
+
+it.each([
+  { label: 'Region: EU', action: 'region', value: 'EU' },
+  { label: 'Risk: High', action: 'risk', value: 'High' },
+  { label: 'Audience: Enterprise', action: 'audience', value: 'Enterprise' },
+  { label: 'Clear all filters', action: 'reset', value: undefined },
+])('applies the selected palette command "$label" to the active dashboard', async ({ label, action, value }) => {
+  const close = vi.fn();
+  const dispatch = vi.fn();
+  const unused = () => undefined;
+  renderPage(<CommandPalette isOpen lang="en" companies={[]} onClose={close}
+    onSelectCompany={unused} onSelectPolicy={unused} onClearFilters={() => dispatch('reset', undefined)}
+    onSetIndustry={unused} onSetRisk={risk => dispatch('risk', risk)} onSetRegion={region => dispatch('region', region)}
+    onSetPerspective={audience => dispatch('audience', audience)} onOpenAssistant={unused} onOpenExport={unused}
+    onOpenHowTo={unused} onToggleLanguage={unused} onOpenMatrix={unused} onOpenMethodology={unused} onOpenSubscribe={unused} onCopyView={unused} />);
+  await page.getByRole('combobox').fill(label);
+  await page.getByRole('option').filter({ hasText: label }).click();
+  expect(dispatch).toHaveBeenCalledWith(action, value);
+  expect(close).toHaveBeenCalledOnce();
+});
