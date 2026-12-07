@@ -1,3 +1,4 @@
+import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -30,7 +31,7 @@ describe('public publication readiness endpoint', () => {
 
   it('publishes only the serialized authoritative metric without caching', async () => {
     const response = await GET(
-      new Request('https://policywatcher.online/api/v1/publication-readiness') as never,
+      new NextRequest('https://policywatcher.online/api/v1/publication-readiness'),
     );
 
     expect(response.status).toBe(200);
@@ -48,7 +49,7 @@ describe('public publication readiness endpoint', () => {
   it('returns the explicit unavailable payload with a 503 status', async () => {
     mocks.getReadiness.mockResolvedValue({ available: false });
     const response = await GET(
-      new Request('https://policywatcher.online/api/v1/publication-readiness') as never,
+      new NextRequest('https://policywatcher.online/api/v1/publication-readiness'),
     );
     expect(response.status).toBe(503);
     expect(response.headers.get('cache-control')).toBe('no-store');
