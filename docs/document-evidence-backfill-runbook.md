@@ -16,6 +16,8 @@ Status: implementation complete; production execution requires an approved maint
 
 Create a consistent, sanitized database copy using the existing staging-copy procedure. Apply all migrations to that copy, then run:
 
+Use a new JSON filename in `artifacts/document-evidence` or the system temporary directory. For another existing report directory, set `POLICYWATCHER_REPORT_DIR` to its absolute path before running the command. The CLI validates the output location before starting the database operation.
+
 ```bash
 export DATABASE_URL='file:/absolute/path/policywatcher-rehearsal.db'
 npm run db:document-evidence:backfill -- --report artifacts/document-evidence/dry-run.json
