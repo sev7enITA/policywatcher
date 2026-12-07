@@ -11,6 +11,7 @@
 import { stripTrailingCharacters } from '@/lib/stringBoundaries.mjs';
 import { createHash, createHmac, randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { hasExactKeys } from '@/lib/objectKeys';
 import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
@@ -124,14 +125,8 @@ function getAgentSecret(): string | null {
   return raw && raw.length >= 32 ? raw : null;
 }
 
-function publicEndpoint(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return `${parsed.protocol}//${parsed.host}`;
-  } catch {
-    return url;
-  }
+function publicEndpoint(validatedUrl: string) {
+  return new URL(validatedUrl).origin;
 }
 
 function sha256Text(value: string): string {
@@ -201,20 +196,13 @@ async function callAgent(
       },
       options.timeoutMs ?? AGENT_TIMEOUT_MS
     );
-    const text = await response.text();
-    let payload: unknown = {};
-    try {
-      payload = JSON.parse(text);
-    } catch {
-      payload = { error: 'invalid_agent_json' };
-    }
-    return {
-      ok: response.ok,
-      httpStatus: response.status,
-      latencyMs,
-      payload,
-      error: response.ok ? null : (payload as { error?: string }).error || `agent_http_${response.status}`,
-    };
+    // The agent caps logs at 64 KiB before JSON encoding.
+    const decoded = await readBoundedJsonObject(response, 1024 * 1024);
+    const payload = decoded.ok ? decoded.value : { error: 'invalid_agent_response' };
+    const ok = response.ok && payload.ok === true;
+    const failure = typeof payload.error === 'string' ? payload.error
+      : response.ok ? 'invalid_agent_response' : `agent_http_${response.status}`;
+    return { ok, httpStatus: response.status, latencyMs, payload, error: ok ? null : failure };
   } catch (error) {
     return {
       ok: false,
@@ -235,7 +223,7 @@ async function checkRendererHealth() {
       id: 'renderer',
       name: 'Renderer VPS',
       status: 'misconfigured' as ServiceStatus,
-      endpoint: publicEndpoint(process.env.RENDERER_URL?.trim() || null),
+      endpoint: null,
       configured: false,
       secretConfigured: Boolean(secret),
       latencyMs: null,
@@ -314,7 +302,7 @@ async function checkAgentStatus() {
       id: 'agent',
       name: 'VPS Operations Agent',
       status: 'misconfigured' as ServiceStatus,
-      endpoint: publicEndpoint(process.env.VPS_AGENT_URL?.trim() || null),
+      endpoint: null,
       configured: false,
       secretConfigured: Boolean(secret),
       latencyMs: null,
