@@ -124,5 +124,7 @@
   "installation_standard_variables_status": "Met",
   "installation_standard_variables_justification": "The POSIX installer honors DESTDIR and prefix for both services. A staged installation verified twelve byte-identical source files under a custom root. Web, browser and mobile use host- or platform-selected locations. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver-required.md",
   "build_standard_variables_status": "Met",
-  "build_standard_variables_justification": "Android Gradle built the app with caller-selected compiler drivers and a linker marker verified in its ELF. C and C++ probes passed for all four Android ABIs. Xcode built the Safari simulator and archived the device app with the selected Swift toolchain and linker flags. https://github.com/sev7enITA/policywatcher/blob/main/docs/reports/openssf-native-toolchains-2026-12-06.md"
+  "build_standard_variables_justification": "Android Gradle built the app with caller-selected compiler drivers and a linker marker verified in its ELF. C and C++ probes passed for all four Android ABIs. Xcode built the Safari simulator and archived the device app with the selected Swift toolchain and linker flags. https://github.com/sev7enITA/policywatcher/blob/main/docs/reports/openssf-native-toolchains-2026-12-06.md",
+  "sites_password_security_status": "N/A",
+  "sites_password_security_justification": "Public readers browse anonymously and investors sign in with expiring links. Admin and auditor password accounts are issued only to internal operators, as confirmed by the project owner on 7 December 2026. https://github.com/sev7enITA/policywatcher/blob/main/docs/openssf-silver-required.md"
 }

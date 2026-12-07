@@ -59,6 +59,9 @@ jobs:
       - name: Run coverage for Sonar
         run: npm run test:coverage
 
+      - name: Measure all web application sources for Sonar
+        run: npx --no-install vitest run --coverage --config vitest.web-coverage.config.ts
+
       - name: Exercise local renderer fixtures and record coverage
         run: |
           node --test --experimental-test-coverage \
@@ -84,6 +87,7 @@ jobs:
           name: sonar-lcov
           path: |
             coverage/lcov.info
+            coverage/web-source/lcov.info
             coverage/renderer.lcov
             coverage/native-flags.lcov
           if-no-files-found: error

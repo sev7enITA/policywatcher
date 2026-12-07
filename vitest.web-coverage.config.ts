@@ -8,7 +8,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       thresholds: { statements: 45.5 },
-      reporter: ['text-summary', 'json-summary'],
+      reporter: ['text-summary', 'json-summary', 'lcovonly'],
       reportsDirectory: 'coverage/web-source',
       include: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
       exclude: ['**/*.test.*', '**/__tests__/**', '**/*.d.ts'],
