@@ -27,8 +27,8 @@ it('derives a public evidence query from a Word selection and sends it only afte
   };
   vi.stubGlobal('Office', office);
   const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json({
-    generatedAt: '2026-10-12T10:00:00Z', resultCount: 1, answerContext: 'Publication with a traceable source.',
-    citations: 'Public source #1', filterSummary: 'Privacy', boundary: 'Public evidence only',
+    schemaVersion: '2026-08-26', release: '5.6.0', generatedAt: '2026-10-12T10:00:00.000Z', resultCount: 1, answerContext: 'Publication with a traceable source.',
+    citations: 'https://magnolia.example/privacy', filterSummary: 'Privacy', boundary: 'Public evidence only',
   }));
   try {
     renderPage(<ContractReview />);
@@ -42,6 +42,7 @@ it('derives a public evidence query from a Word selection and sends it only afte
     await page.getByRole('checkbox').click();
     await lookup.click();
     await expect.element(page.getByText('1 public evidence record returned.')).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'Source 1' })).toHaveAttribute('href', 'https://magnolia.example/privacy');
     const [url, options] = request.mock.calls[0];
     const query = new URL(String(url), location.origin);
     expect(query.pathname).toBe('/api/v1/agent/change-brief');
