@@ -466,13 +466,13 @@ export default function PressKitClient({ lang }: { lang: PressKitLocale }) {
           <div className={styles.sectionIntro}><span>05 / {t.ledgerLabel}</span><h2 id="ledger-title">{t.ledgerTitle}</h2><p>{t.ledgerLead}</p></div>
           <div className={styles.ledgerTable} role="table" aria-label={t.ledgerLabel}>
             <div className={styles.ledgerHead} role="row"><span role="columnheader">{t.claim}</span><span role="columnheader">{t.status}</span><span role="columnheader">{t.verified}</span><span role="columnheader">{t.proof}</span><span role="columnheader">{t.boundary}</span></div>
-            {pressKitClaims.map((claim, index) => <article id={`claim-${claim.id}`} key={claim.id} className={styles.ledgerRow} role="row">
+            {pressKitClaims.map((claim, index) => <div id={`claim-${claim.id}`} key={claim.id} className={styles.ledgerRow} role="row">
               <div role="cell"><small>{String(index + 1).padStart(2, '0')}</small><strong>{claim.claim[lang]}</strong><a className={styles.claimId} href={claim.permalink}><Tags size={11} />{claim.id}</a></div>
               <div role="cell" data-label={t.status}><span className={styles.recordStatus} data-status={claim.recordStatus}>{claim.recordStatus}</span><dl className={styles.statusRecord}><div><dt>{t.statementStatus}</dt><dd>{claim.status[lang]}</dd></div><div><dt>{t.claimType}</dt><dd>{claim.type}</dd></div></dl></div>
               <dl className={styles.registryRecord} role="cell"><div><dt>{t.asOf}</dt><dd>{claim.asOf}</dd></div><div><dt>{t.lastVerified}</dt><dd>{claim.verifiedAt}</dd></div><div><dt>{t.reviewCadence}</dt><dd>{claim.reviewCadence[lang]}</dd></div></dl>
               <div role="cell" data-label={t.proof}>{claim.proofHref.startsWith('http') ? <a href={claim.proofHref} target="_blank" rel="noopener noreferrer">{claim.proofLabel[lang]}<ExternalLink size={13} /></a> : <Link href={claim.proofHref}>{claim.proofLabel[lang]}<ArrowRight size={13} /></Link>}</div>
               <p role="cell" data-label={t.boundary}>{claim.boundary[lang]}</p>
-            </article>)}
+            </div>)}
           </div>
         </section>
 

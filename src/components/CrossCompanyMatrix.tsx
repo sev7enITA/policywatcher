@@ -540,14 +540,13 @@ export default function CrossCompanyMatrix({ isOpen, onClose, lang, documentType
   return (
     <div
       className={styles.overlay}
-      onClick={handleClose}
+      onClick={(event) => { if (event.target === event.currentTarget) handleClose(); }}
       role="dialog"
       aria-modal="true"
       aria-label="KPI Matrix"
     >
       <div
         className={`${styles.panel} ${closing ? styles.panelClosing : ''}`}
-        onClick={(e) => e.stopPropagation()}
       >
         {/* ---- HEADER ---- */}
         <div className={styles.header}>

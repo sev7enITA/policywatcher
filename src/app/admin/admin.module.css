@@ -5412,6 +5412,32 @@ thead .kpiMatrixStickyCol {
   outline-offset: 2px;
 }
 
+.deleteCompanyDialog {
+  width: min(30rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 0;
+  color: inherit;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.deleteCompanyDialog::backdrop {
+  background: rgba(15, 23, 42, 0.48);
+}
+
+.deleteCompanyContent {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.deleteCompanyActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
 .guideBackdrop {
   position: fixed;
   inset: 0;

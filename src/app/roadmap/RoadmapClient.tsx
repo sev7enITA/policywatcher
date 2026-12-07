@@ -1108,7 +1108,7 @@ export default function RoadmapClient({ lang = 'en' }: { lang?: PlanningLanguage
             <span role="columnheader">Technical reference</span>
           </div>
           {technicalBaseline.map((item, index) => (
-            <article className={styles.baselineRow} role="row" key={item.module}>
+            <div className={styles.baselineRow} role="row" key={item.module}>
               <div className={styles.baselineModule} role="cell">
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <strong>{item.module}</strong>
@@ -1119,7 +1119,7 @@ export default function RoadmapClient({ lang = 'en' }: { lang?: PlanningLanguage
                 <span className={styles.baselineStatus} data-state={item.state}>{baselineStateLabels[item.state]}</span>
               </div>
               <code role="cell" data-label="Technical reference">{item.reference}</code>
-            </article>
+            </div>
           ))}
         </div>
 
