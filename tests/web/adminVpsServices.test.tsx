@@ -76,3 +76,51 @@ it('shows the bounded operation ledger only after the administrator requests it'
   await expect.element(page.getByText(/Local job started/)).toHaveTextContent('Local job finished.');
   expect(calls).toEqual([{ serviceId: 'agent', action: 'logs' }]);
 });
+
+it('separates smoke failures from status reads and reruns the same authenticated renderer check', async () => {
+  const writes: unknown[] = [];
+  vi.spyOn(window, 'fetch').mockImplementation(async (url, options) => {
+    expect(url).toBe('/api/admin/vps-services');
+    if (!options?.method) return Response.json(services('admin'));
+    writes.push(JSON.parse(String(options.body)));
+    expect(options.credentials).toBe('include');
+    if (writes.length === 1) return Response.json({ error: 'Renderer temporarily unavailable', result: { ok: false, error: 'Local render timed out.' } }, { status: 503 });
+    return Response.json({ result: { ok: true, sourceUrl: 'https://source.example', finalUrl: 'https://source.example/policy', latencyMs: 125, htmlLength: 728 } });
+  });
+  renderPage(<VpsServicesPage />);
+  const run = page.getByRole('button', { name: 'Run render smoke test' });
+  await run.click();
+  await expect.element(page.getByText('Smoke failed', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('Local render timed out.')).toBeVisible();
+  await run.click();
+  await expect.element(page.getByText('Smoke passed', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('https://source.example/policy', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('125 ms', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('Local render timed out.')).not.toBeInTheDocument();
+  expect(writes).toEqual(Array(2).fill({ serviceId: 'renderer', action: 'smoke-render' }));
+});
+
+it('follows the accepted operation through its lock to a verified successful release', async () => {
+  const version = '1.4.0';
+  const operationId = 'local-deploy';
+  let accepted = false;
+  let completed = false;
+  const last = { type: 'update', status: 'ok', operationId, version };
+  vi.spyOn(window, 'fetch').mockImplementation(async (_url, options) => {
+    if (options?.method === 'POST') {
+      accepted = true;
+      return Response.json({ ok: true, result: { operationId } });
+    }
+    const payload = services('admin', completed ? last : null);
+    if (accepted && !completed) Object.assign(payload.services[1].health, { locked: { operation: 'update', startedAt: date, operationId } });
+    return Response.json(payload);
+  });
+  renderPage(<VpsServicesPage />);
+  await page.getByLabelText(/Choose Renderer package/).upload(new File([Uint8Array.of(0x50, 0x4b, 5, 6, ...Array(18).fill(0))], 'PolicyWatcher-renderer-1.4.0-vps.zip'));
+  await page.getByRole('button', { name: 'Upload, verify and deploy' }).click();
+  await expect.element(page.getByText('Agent is installing Renderer 1.4.0, switching the active release and running the smoke test.'), { timeout: 8000 }).toBeVisible();
+  completed = true;
+  await expect.element(page.getByText('Renderer 1.4.0 is active and the post-deploy smoke test passed.'), { timeout: 8000 }).toBeVisible();
+  const steps = page.getByRole('list', { name: 'Managed release progress' }).getByRole('listitem');
+  expect(steps.elements().every(item => item.getAttribute('data-state') === 'complete')).toBe(true);
+}, 15_000);
