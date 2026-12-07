@@ -19,7 +19,7 @@ def simulator():
                   (device['name'].startswith('iPhone') or device['name'].startswith('PolicyWatcher Safari iPhone'))]
         if phones:
             chosen = next((phone for phone in phones if phone['name'].startswith('PolicyWatcher Safari iPhone')), phones[0])
-            return str(UUID(chosen['udid']))
+            return str(UUID(chosen['udid'])).upper()
     raise RuntimeError('No available iPhone simulator')
 
 
