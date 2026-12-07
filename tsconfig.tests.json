@@ -13,6 +13,7 @@
     "src/lib/__tests__/engineAuditRegression.test.ts",
     "src/lib/__tests__/adminAuth.test.ts",
     "src/lib/__tests__/investorAccessService.integration.test.ts",
+    "src/lib/__tests__/publicKnowledge.integration.test.tsx",
     "src/lib/__tests__/policyDiscoveryOrchestration.test.ts",
     "src/lib/__tests__/databaseReadiness.test.ts",
     "src/lib/__tests__/datasetQualityReport.test.ts",
