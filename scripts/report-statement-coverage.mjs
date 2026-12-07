@@ -26,6 +26,6 @@ for (const [scope, path] of inventories) {
 const gap = Math.max(0, Math.ceil(total * 4 / 5) - covered);
 table.push(row('Combined JS/TS inventory', covered, total), '',
   `Additional covered statements needed for 80% with this inventory: ${gap}.`,
-  'Native sources and packaging tools are outside these JS/TS inventories.');
+  'Swift simulator region and line coverage are in the separate safari-native-coverage artifact. Release-engineering tools are outside this application inventory.');
 console.log(table.join('\n'));
 if (process.argv.includes('--require-80') && gap > 0) process.exitCode = 1;

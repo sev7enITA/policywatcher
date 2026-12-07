@@ -30,7 +30,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      thresholds: { statements: 63 },
+      thresholds: { statements: 80 },
       reporter: ['text-summary', 'json-summary', 'lcovonly'],
       reportsDirectory: 'coverage/web-source',
       include: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}', 'shared/**/*.ts', 'next.config.ts',

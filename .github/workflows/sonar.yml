@@ -91,7 +91,8 @@ jobs:
         run: |
           node scripts/test-runtime-coverage.mjs --bootstrap
           npm run test:coverage --prefix mobile/android-companion
-          node scripts/report-statement-coverage.mjs | tee coverage/statement-coverage.md >> "$GITHUB_STEP_SUMMARY"
+          node scripts/report-statement-coverage.mjs --require-80 > coverage/statement-coverage.md
+          cat coverage/statement-coverage.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload LCOV reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -52,7 +52,7 @@ try {
   const scripts = new Map(files.map(file => [resolve(file), []]));
   if (bootstrap) {
     const env = { NODE_V8_COVERAGE: raw, DATABASE_URL: 'file:' + join(temp, 'bootstrap.db'), NODE_ENV: 'test' };
-    run(['--test', 'mobile/android-companion/tests/nativeBuildFlags.test.cjs'], env);
+    run(['--test', 'mobile/android-companion/tests/nativeBuildFlags.test.cjs', 'scripts/test-hostinger-runtime.mjs'], env);
     run(['scripts/prisma-active-schema.mjs', 'schema-path'], env);
     run(['scripts/hostinger-init-db.mjs'], env);
     run(['scripts/hostinger-init-db.mjs'], env);
