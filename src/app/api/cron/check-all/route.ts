@@ -1,3 +1,5 @@
+import { hasOnlySingleQueryFields } from '@/lib/queryFields';
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { extractionGuardEnabled } from '@/lib/extractionProfile';
 import { engineEnabled, enqueueRun } from '@/lib/engine/store';
 import { isHostedPreview } from '@/lib/hostedPreview';
@@ -303,38 +305,48 @@ function archiveTimestampFromScrape(value: string | undefined): Date | null {
 
 class InvalidScanOptionsError extends Error {}
 
-function normalizeScanOptions(input: unknown): ScanOptions {
-  if (!input || typeof input !== 'object') return {};
-  const source = input as Record<string, unknown>;
-  if (source.notificationMode != null && !['silent', 'subscribers'].includes(String(source.notificationMode))) {
-    throw new InvalidScanOptionsError('Invalid notification mode');
-  }
-  const limitValue = Number(source.limit);
-  const companySlug =
-    typeof source.companySlug === 'string' ? source.companySlug.trim().toLowerCase() : '';
+const SCAN_FIELDS = ['limit', 'companySlug', 'notificationMode'];
 
-  return {
-    ...(Number.isFinite(limitValue) && limitValue > 0
-      ? { limit: Math.min(Math.floor(limitValue), engineEnabled() ? 500 : 50) }
-      : {}),
-    ...(companySlug ? { companySlug } : {}),
-    ...(source.notificationMode === 'silent' || source.notificationMode === 'subscribers'
-      ? { notificationMode: source.notificationMode } : {}),
-  };
+function scanLimit(value: unknown): number {
+  const numeric = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+  if (typeof numeric !== 'number' || !Number.isSafeInteger(numeric) || numeric < 1) {
+    throw new InvalidScanOptionsError('Invalid scan limit');
+  }
+  return Math.min(numeric, engineEnabled() ? 500 : 50);
+}
+
+function normalizeScanOptions(source: Record<string, unknown>): ScanOptions {
+  const options: ScanOptions = {};
+  if (Object.keys(source).some(key => !SCAN_FIELDS.includes(key))) throw new InvalidScanOptionsError('Unknown scan option');
+  if (source.limit !== undefined) options.limit = scanLimit(source.limit);
+  if (source.companySlug !== undefined) {
+    const slug = typeof source.companySlug === 'string' ? source.companySlug.trim().toLowerCase() : '';
+    if (!/^[a-z0-9-]{1,120}$/.test(slug)) throw new InvalidScanOptionsError('Invalid company scope');
+    options.companySlug = slug;
+  }
+  if (source.notificationMode !== undefined) {
+    if (source.notificationMode !== 'silent' && source.notificationMode !== 'subscribers') {
+      throw new InvalidScanOptionsError('Invalid notification mode');
+    }
+    options.notificationMode = source.notificationMode;
+  }
+  return options;
 }
 
 export async function readScanOptions(request: NextRequest): Promise<ScanOptions> {
-  const queryOptions = normalizeScanOptions({
-    limit: request.nextUrl.searchParams.get('limit'),
-    companySlug: request.nextUrl.searchParams.get('companySlug') || request.nextUrl.searchParams.get('company'),
-    notificationMode: request.nextUrl.searchParams.get('notificationMode'),
-  });
-
-  let body: unknown;
-  try { body = await request.json(); } catch { body = {}; }
-  const bodyOptions = normalizeScanOptions(body);
-
-  return { ...queryOptions, ...bodyOptions };
+  const query = request.nextUrl.searchParams;
+  if (!hasOnlySingleQueryFields(query, [...SCAN_FIELDS, 'company']) || (query.has('company') && query.has('companySlug'))) {
+    throw new InvalidScanOptionsError('Invalid scan query');
+  }
+  const fields = Object.fromEntries(query);
+  if (query.has('company')) {
+    fields.companySlug = fields.company;
+    delete fields.company;
+  }
+  const queryOptions = normalizeScanOptions(fields);
+  const body = await readBoundedJsonObject(request, 4096, { allowEmpty: true });
+  if (!body.ok) throw new InvalidScanOptionsError('Invalid scan request body');
+  return { ...queryOptions, ...normalizeScanOptions(body.value) };
 }
 
 interface PersistedRetrieval {

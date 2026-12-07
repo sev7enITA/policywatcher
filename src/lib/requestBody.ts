@@ -22,13 +22,14 @@ export async function readBoundedJsonObject(
     body: ReadableStream<Uint8Array> | null;
   },
   maxBytes: number,
+  options: { allowEmpty?: boolean } = {},
 ): Promise<BoundedJsonObjectResult> {
   const declaredLength = Number(request.headers.get('content-length') || '0');
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
     return { ok: false, reason: 'body_too_large' };
   }
 
-  if (!request.body) return { ok: false, reason: 'invalid_json' };
+  if (!request.body) return options.allowEmpty ? { ok: true, value: {} } : { ok: false, reason: 'invalid_json' };
 
   const reader = request.body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -54,6 +55,7 @@ export async function readBoundedJsonObject(
   }
 
   try {
+    if (options.allowEmpty && observedBytes === 0) return { ok: true, value: {} };
     const value: unknown = JSON.parse(text);
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       return { ok: false, reason: 'invalid_json' };
