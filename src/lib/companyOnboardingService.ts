@@ -21,7 +21,7 @@ export function parseCompanyCreation(body: Record<string, unknown>): CreateCompa
   if (Object.keys(body).some(key => !companyKeys.has(key))) return null;
   if (!boundedText(name, 160) || !boundedText(slug, 80) || !normalizeCompanySlug(slug)) return null;
   if (!boundedText(industry, 120) || !boundedText(website, 2048)) return null;
-  if (logo != null && (typeof logo !== 'string' || !/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(logo))) return null;
+  if (logo != null && logo !== '' && (typeof logo !== 'string' || !/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(logo))) return null;
   return { name, slug, industry, website, logo };
 }
 
