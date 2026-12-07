@@ -45,7 +45,11 @@ test('renders a hydrated public notice in Chromium through an offline fixture tr
   });
   const lookup = dns.lookup.bind(dns);
   t.mock.method(dns, 'lookup', (name, ...args) =>
-    name === host ? Promise.resolve([{ address: '93.184.216.34', family: 4 }]) : lookup(name, ...args));
+    name === host ? Promise.resolve([
+      { address: '93.184.216.34', family: 4 },
+      { address: '2606:4700:4700::1111', family: 6 },
+      { address: '2606:4700:4700:0000:0000:0000:0000:1111', family: 6 },
+    ]) : lookup(name, ...args));
   syncBuiltinESMExports();
   t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
   const secret = randomUUID();
@@ -56,6 +60,11 @@ test('renders a hydrated public notice in Chromium through an offline fixture tr
   const service = createRendererServer();
   const origin = await listen(service);
   t.after(() => stop(service));
+  const health = await (await fetch(origin + '/healthz')).json();
+  assert.equal(health.ok, true);
+  const ready = await (await fetch(origin + '/readyz', { headers: { authorization: 'Bearer ' + secret } })).json();
+  assert.equal(ready.ok, true);
+  assert.match(ready.browserVersionMajor, /^\d+$/);
   const response = await fetch(origin + '/render', { method: 'POST',
     headers: { authorization: 'Bearer ' + secret, 'content-type': 'application/json' },
     body: JSON.stringify({ url: notice }) });
