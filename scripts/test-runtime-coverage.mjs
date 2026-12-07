@@ -84,6 +84,9 @@ try {
   await mkdir(output, { recursive: true });
   reports.create('lcovonly', { projectRoot: root }).execute(report.createContext({ dir: output, coverageMap: coverage }));
   await writeFile(join(output, 'coverage-summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  const { covered, total } = summary.total.statements;
+  assert.ok(total > 0 && covered * 5 >= total * 4,
+    `Extension and service coverage is below 80%: ${covered}/${total} statements`);
 } finally {
   await rm(temp, { recursive: true, force: true });
 }
