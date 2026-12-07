@@ -39,3 +39,36 @@ it('rejects invalid lookup keys before reading persisted data', async () => {
   await expect(readDocumentArtifact('unknown-id', entry.reader)).rejects.toThrow('artifact_integrity_failure');
   expect(entry.lookup).not.toHaveBeenCalled();
 });
+
+it('accepts completed stored observations and rejects an invalid observation field', async () => {
+  const { isStoredObservation } = await import('../engine/storedObservation');
+  const sample = { observedAt: '2026-10-01T10:00:00.000Z', artifactId: digest('sample'), source: 'direct',
+    httpStatus: 200, finalUrl: 'https://example.test/terms', notModified: false, eligible: true, reasons: [], diagnostics: [] };
+  expect(isStoredObservation(sample)).toBe(true);
+  for (const change of [{ observedAt: 'tomorrow' }, { httpStatus: 800 }, { eligible: 'yes' }, { artifactId: null },
+    { reasons: [false] }, { cache: { key: 'missing' } }, { diagnostics: [null] }]) {
+    expect(isStoredObservation({ ...sample, ...change })).toBe(false);
+  }
+  expect(isStoredObservation({ ...sample, source: 'none', eligible: false, httpStatus: 0, artifactId: null })).toBe(true);
+});
+
+it('treats a timestamp as fresh only inside the actual past review window', async () => {
+  const { evidenceIsFresh } = await import('../engine/storedObservation');
+  const now = Date.parse('2026-12-01T10:00:00.000Z');
+  expect(evidenceIsFresh(new Date(now - 1000).toISOString(), 1000, now)).toBe(true);
+  for (const value of ['invalid', '2026-11-31T10:00:00.000Z', new Date(now + 1).toISOString(), new Date(now - 1001).toISOString()]) {
+    expect(evidenceIsFresh(value, 1000, now)).toBe(false);
+  }
+});
+
+it('validates optional checkpoint provenance and model receipts when present', async () => {
+  const { validCheckpointEnvelope } = await import('../engine/storedObservation');
+  const observation = { observedAt: '2026-10-01T10:00:00.000Z', artifactId: digest('sample'), source: 'direct',
+    httpStatus: 200, finalUrl: 'https://example.test/terms', notModified: false, eligible: true, reasons: [], diagnostics: [] };
+  const entry = { oldArtifactId: digest('old'), observation };
+  expect(validCheckpointEnvelope(entry)).toBe(true);
+  for (const extra of [{ confirmation: {} }, { assessmentKey: 'not-a-digest' },
+    { verification: { value: {}, receipt: { model: 'missing-fields' } } }]) {
+    expect(validCheckpointEnvelope({ ...entry, ...extra })).toBe(false);
+  }
+});

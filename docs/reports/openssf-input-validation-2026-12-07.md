@@ -80,6 +80,8 @@ Tests for these paths include [public mutation cases](../../src/lib/__tests__/pu
 
 The experimental engine [checks persisted artifact IDs, byte counts, size and digest](../../src/lib/engine/store.ts). Its [typed read paths](../../src/lib/engine/storedArtifacts.ts) validate the capture envelope, extraction metadata and frozen document. Each block must have a unique ID, a supported kind and ordered spans that match the actual stored source. Only whitespace may fall outside the spans. Existing captures can omit optional metadata introduced after their creation. Capture evaluation, conditional HTTP cache reuse, replay, human review and publication all use these readers. [Stored artifact fixtures](../../src/lib/__tests__/engineStoredArtifacts.test.ts), [engine lifecycle tests](../../src/lib/__tests__/engineV6.test.ts)
 
+The [stored observation and checkpoint validator](../../src/lib/engine/storedObservation.ts) checks persisted times, HTTP status, flags, evidence references, optional confirmation pairs, cache fields, diagnostic entries and model receipts. Expired, malformed or future timestamps cannot establish freshness when committing or approving a record. Historical memo entries with an unreadable checkpoint fall back to fresh analysis. Missing optional provenance in older checkpoints remains supported. [Checkpoint cases](../../src/lib/__tests__/engineStoredArtifacts.test.ts)
+
 ## Evidence still needed for a project-wide answer
 
 1. Reconcile validation beyond the HTTP route files, particularly service-to-service results and database JSON decoded from saved engine checkpoints or artifacts. Record provenance at the first decoder, field restrictions and the failure behavior before the user or a background job consumes the data.
@@ -88,7 +90,7 @@ The experimental engine [checks persisted artifact IDs, byte counts, size and di
 
 ## Local verification
 
-The full web run passed 1,995 tests, with 14 environment-gated tests skipped. The standalone renderer passed 24 cases, the VPS agent passed eight, the Android companion passed 47 Vitest cases and its separate router compatibility check, and the Safari native suite passed four. The worker and Safari JavaScript messaging checks used mocked transport. No production service, account, database or credentials were used for the request/rejection tests.
+The full web run passed 1,998 tests, with 14 environment-gated tests skipped. The standalone renderer passed 24 cases, the VPS agent passed eight, the Android companion passed 47 Vitest cases and its separate router compatibility check, and the Safari native suite passed four. The worker and Safari JavaScript messaging checks used mocked transport. No production service, account, database or credentials were used for the request/rejection tests.
 
 ```sh
 npm run typecheck

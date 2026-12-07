@@ -339,7 +339,7 @@
     ],
     [
       "src/lib/engine/pipeline.ts",
-      "af3add9352698a8ceedbf659c0ea96663669ea4e1fe6f926c77ffd68c027f5ec"
+      "995697fa45390ec2e12e91f46d531d81f6e589fdd23b90d78c21d8f6dba63786"
     ],
     [
       "src/lib/engine/qualification.ts",
@@ -352,6 +352,10 @@
     [
       "src/lib/engine/storedArtifacts.ts",
       "2eab6d1612f5c391b16d4a1a03321fa166056292dbec6a51ae3540c0055acc53"
+    ],
+    [
+      "src/lib/engine/storedObservation.ts",
+      "e7b5263f1b75b393e77289816caccae116873aa18c11f8c59b017143995d2c11"
     ],
     [
       "src/lib/extractionGuard.ts",
@@ -522,5 +526,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "8f827337cf1ae86482f160ab0145dd5bc2855ff46725f16cf77b6b11aabb652b"
+  "hash": "3ba51a420135b9730ed2b67bffa726057bfabae3c1d442bfcd6ae5621a3abb68"
 }

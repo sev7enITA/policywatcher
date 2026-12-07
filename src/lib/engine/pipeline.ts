@@ -1,3 +1,4 @@
+import { evidenceIsFresh, isStoredObservation, validCheckpointEnvelope } from './storedObservation';
 import { readCaptureArtifact, readDocumentArtifact } from './storedArtifacts';
 import implementation from '../engineImplementation.generated.json';
 import { EngineModelError, REVIEW_FAILURES, REASSESSABLE_FAILURES } from './failures';
@@ -25,6 +26,12 @@ interface Checkpoint {
   analysis?: ModelOutput<ClaimSet>;
   verification?: ModelOutput<Verification>;
 }
+function parseCheckpoint(json: string): Checkpoint {
+  const value: unknown = JSON.parse(json);
+  if (!validCheckpointEnvelope(value)) throw new Error('invalid_engine_checkpoint');
+  return value as Checkpoint;
+}
+
 export interface EngineDependencies {
   acquire: typeof acquire;
   analysis: AnalysisProvider;
@@ -137,6 +144,7 @@ async function evaluate(lease: Lease, input: TaskInput) {
   const observation: Observation = dependency.status === 'completed' && dependency.resultJson ? JSON.parse(dependency.resultJson) : {
     artifactId: null, observedAt: new Date().toISOString(), source: 'none', httpStatus: 0, finalUrl: input.sourceUrl,
     notModified: false, eligible: false, reasons: ['acquisition_failed'], diagnostics: [] };
+  if (!isStoredObservation(observation)) throw new Error('invalid_stored_observation');
   if (!observation.eligible || !observation.artifactId) return hold(lease, observation, observation.reasons);
   const body = await readCaptureArtifact(observation.artifactId);
   const policy = await db.policy.findUniqueOrThrow({ where: { id: lease.policyId! } });
@@ -179,7 +187,11 @@ async function evaluate(lease: Lease, input: TaskInput) {
   const key = assessmentKey(input, policy.id, body.document.hash, observation);
   if (state?.assessedKey === key && state.assessedTaskId) {
     const previous = await db.engineTask.findUnique({ where: { id: state.assessedTaskId } });
-    const assessedAt = previous?.checkpointJson ? Date.parse((JSON.parse(previous.checkpointJson) as Checkpoint).observation.observedAt) : Number.NaN;
+    let assessedAt = Number.NaN;
+    if (previous?.checkpointJson) {
+      try { assessedAt = Date.parse(parseCheckpoint(previous.checkpointJson).observation.observedAt); }
+      catch { /* An unreadable historical assessment requires fresh analysis. */ }
+    }
     if (previous?.status === 'completed' && previous.policyId === policy.id && previous.resultJson
       && Number.isFinite(assessedAt) && assessedAt <= Date.now() && Date.now() - assessedAt < 2 * DAILY_MS) {
       // Refresh acquisition accounting, not semantic approval or the original evidence age.
@@ -306,7 +318,7 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
     return;
   }
   if (lease.stage === 'evaluate') return evaluate(lease, input);
-  const checkpoint = JSON.parse(lease.checkpointJson!) as Checkpoint;
+  const checkpoint = parseCheckpoint(lease.checkpointJson!);
   const evidence = await analysisInput(checkpoint);
   if (lease.stage === 'analyze') {
     checkpoint.analysis = await dependencies.analysis.analyze(evidence);
@@ -324,7 +336,7 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
   const reasons = [...validateVerification(checkpoint.verification?.value, validation.claims),
     ...validateModelPair(checkpoint.analysis?.receipt, checkpoint.verification?.receipt)];
   if (validation.highImpact) reasons.push('high_impact_review_required');
-  if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS) reasons.push('evidence_stale');
+  if (!evidenceIsFresh(checkpoint.observation.observedAt, 2 * DAILY_MS)) reasons.push('evidence_stale');
   if (reasons.length) return hold(lease, checkpoint.observation, reasons, checkpoint, true);
   const body = await readCaptureArtifact(checkpoint.observation.artifactId!);
   await fenced(lease, async tx => {
@@ -352,7 +364,7 @@ export async function workerStep(dependencies: EngineDependencies = defaults): P
   } catch (error) {
     const code = error instanceof Error ? error.message : 'engine_processing_error';
     if (REVIEW_FAILURES.has(code) && lease.kind === 'policy' && lease.checkpointJson) {
-      const checkpoint = JSON.parse(lease.checkpointJson) as Checkpoint;
+      const checkpoint = parseCheckpoint(lease.checkpointJson);
       try { await hold(lease, checkpoint.observation, [code], checkpoint); } catch { /* Fencing still applies. */ }
     } else if (!lost && code !== 'engine_lease_lost') {
       try { await failTask(lease, code, error instanceof EngineModelError ? error.retryAfterMs : 0); } catch { /* Another lease owner now decides the outcome. */ }
@@ -374,8 +386,8 @@ export async function requestConfirmedRebaseline(id: string, note: string, actor
     if (review.status !== 'pending' || review.mode !== 'publish'
       || JSON.stringify(JSON.parse(review.reasonsJson)) !== JSON.stringify(['parser_upgrade_rebaseline_required'])) throw new Error('rebaseline_review_required');
     const payload = JSON.parse(review.payloadJson) as { input: TaskInput; runId: string; observation?: Observation };
-    if (!payload.observation?.eligible || !payload.observation.artifactId
-      || Date.now() - Date.parse(payload.observation.observedAt) > 2 * DAILY_MS) throw new Error('review_hard_gate_unresolved');
+    if (!isStoredObservation(payload.observation) || !payload.observation.eligible || !payload.observation.artifactId
+      || !evidenceIsFresh(payload.observation.observedAt, 2 * DAILY_MS)) throw new Error('review_hard_gate_unresolved');
     const captured = await readCaptureArtifact(payload.observation.artifactId, tx);
     if (!assessCapture(captured, payload.input.contract, payload.input.sourceUrl).eligible) throw new Error('review_hard_gate_unresolved');
     if (await tx.engineTask.count({ where: { activePolicyId: review.policyId } })) throw new Error('policy_active_cancel_first');
@@ -399,7 +411,9 @@ export async function approveReview(id: string, note: string, actor: string) {
   if (review.status === 'approved') return review.changeId;
   if (review.status !== 'pending') throw new Error('review_not_pending');
   const payload = JSON.parse(review.payloadJson) as { checkpoint?: Checkpoint; input: TaskInput; runId: string };
-  const reasons = JSON.parse(review.reasonsJson) as string[];
+  const reasons: unknown = JSON.parse(review.reasonsJson);
+  if (!Array.isArray(reasons) || !reasons.length || !reasons.every(r => typeof r === 'string')
+    || (payload?.checkpoint && !validCheckpointEnvelope(payload.checkpoint))) throw new Error('review_hard_gate_unresolved');
   if (reasons.length === 1 && ['parser_upgrade_requires_baseline_review', 'formatting_requires_baseline_review'].includes(reasons[0])) return approveBaselineReview(review, payload, note, actor);
   // Human approval resolves impact, not missing/invalid evidence or an observe-only run.
   if (!payload.checkpoint || reasons.some(r => r !== 'high_impact_review_required')) throw new Error('review_hard_gate_unresolved');
@@ -408,7 +422,7 @@ export async function approveReview(id: string, note: string, actor: string) {
   const validated = validateClaims(payload.checkpoint.analysis?.value, evidence);
   if (!validated.claims || validated.reasons.length || validateVerification(payload.checkpoint.verification?.value, validated.claims).length
     || validateModelPair(payload.checkpoint.analysis?.receipt, payload.checkpoint.verification?.receipt).length
-    || Date.now() - Date.parse(payload.checkpoint.observation.observedAt) > 2 * DAILY_MS) throw new Error('review_hard_gate_unresolved');
+    || !evidenceIsFresh(payload.checkpoint.observation.observedAt, 2 * DAILY_MS)) throw new Error('review_hard_gate_unresolved');
   return db.$transaction(async tx => {
     const task = await tx.engineTask.findUniqueOrThrow({ where: { id: review.taskId } });
     const policy = await currentPolicy(tx, task as Lease, payload.input);
@@ -435,7 +449,7 @@ async function approveBaselineReview(review: { id: string; taskId: string }, pay
   const body = await readCaptureArtifact(checkpoint.baselineCandidateArtifactId || checkpoint.observation.artifactId!);
   if (body.document.hash !== digest(body.document.text)) throw new Error('artifact_integrity_failure');
   if (!assessCapture(body, payload.input.contract, payload.input.sourceUrl).eligible) throw new Error('review_hard_gate_unresolved');
-  if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS || (!replay && !checkpoint.confirmation)) throw new Error('review_hard_gate_unresolved');
+  if (!evidenceIsFresh(checkpoint.observation.observedAt, 2 * DAILY_MS) || (!replay && !checkpoint.confirmation)) throw new Error('review_hard_gate_unresolved');
   return db.$transaction(async tx => {
     const task = await tx.engineTask.findUniqueOrThrow({ where: { id: review.taskId } });
     const policy = await currentPolicy(tx, task as Lease, payload.input);
