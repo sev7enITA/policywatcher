@@ -2,9 +2,12 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
+import { publishedAssessmentFilter } from '@/lib/publicAssessment';
+import { hasOnlySingleQueryFields } from '@/lib/queryFields';
 import { publicChangeWhere } from '@/lib/publicDataGate';
 import { createCompanyAndStartDiscovery, normalizeCompanySlug } from '@/lib/companyOnboardingService';
 
+const STATUSES = new Set(['all', 'Proposed', 'Approved', 'Onboarding', 'Rejected', 'Duplicate', 'Resolved']);
 const ACTIONS = new Set(['link_company', 'approve_new_company', 'reject', 'duplicate', 'resolve_change']);
 
 function text(value: unknown, max = 500): string {
@@ -16,7 +19,11 @@ export async function GET(request: NextRequest) {
   if (!session.valid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
-    const status = new URL(request.url).searchParams.get('status');
+    const params = request.nextUrl.searchParams;
+    const status = params.get('status');
+    if (!hasOnlySingleQueryFields(params, ['status']) || (status !== null && !STATUSES.has(status))) {
+      return NextResponse.json({ error: 'Invalid inquiry filter.' }, { status: 400 });
+    }
     const inquiries = await db.policyInquiry.findMany({
       where: status && status !== 'all' ? { status } : undefined,
       orderBy: { createdAt: 'desc' },
@@ -125,7 +132,7 @@ export async function PATCH(request: NextRequest) {
     if (action === 'resolve_change') {
       const changeId = text(body?.changeId, 80);
       const change = await db.policyChange.findFirst({
-        where: publicChangeWhere({ id: changeId }) as never,
+        where: publicChangeWhere({ id: changeId, ...publishedAssessmentFilter(new Date()) }) as never,
         select: { id: true, policyId: true, policy: { select: { companyId: true } } },
       });
       if (!change) return NextResponse.json({ error: 'A public verified change is required.' }, { status: 400 });

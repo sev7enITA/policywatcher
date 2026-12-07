@@ -337,3 +337,54 @@ it('reconciles an actual SQLite backfill, preserves stable identities on retry a
   expect(inspected.issues).toContainEqual(expect.objectContaining({ code: 'entity_projection_mismatch', legacyId: policy.companyId }));
   expect(JSON.stringify(inspected)).not.toContain(raw);
 });
+
+describe('operator workflows over an isolated catalog', () => {
+  async function operatorRequest(path: string, method: string, body?: Record<string, unknown>) {
+    const { createSessionToken } = await import('../adminAuth');
+    vi.stubEnv('ADMIN_SESSION_HMAC_SECRET', randomUUID());
+    vi.stubEnv('ADMIN_SESSION_VERSION', 'integration');
+    const req = new NextRequest('https://catalog.example' + path, { method, body: body && JSON.stringify(body) });
+    req.cookies.set('pw_admin_session', createSessionToken('admin')!);
+    return req;
+  }
+  it('audits a changed source, preserves its public baseline and recognizes a repeated operator edit', async () => {
+    const { POST, PATCH } = await import('../../app/api/admin/policies/route');
+    const path = '/api/admin/policies';
+    const old = await createPolicy('Migrating source', 'Direct Scrape', 'Reviewed', true);
+    const update = { id: old.id, retrievalUrl: 'https://catalog.example/updated-source', note: 'New official document endpoint' };
+    const accepted = await PATCH(await operatorRequest(path, 'PATCH', update));
+    expect(await accepted.json()).toMatchObject({ success: true, changed: true, requiresRebaseline: true });
+    const retry = await PATCH(await operatorRequest(path, 'PATCH', update));
+    expect(await retry.json()).toMatchObject({ success: true, changed: false, requiresRebaseline: true });
+    expect(await client.adminReviewLog.count({ where: { targetId: old.id, action: 'policy_source_migration_requested' } })).toBe(1);
+    expect(await client.policySnapshot.count({ where: { policyId: old.id, publicEvidence: true } })).toBe(1);
+    const requested = { companyId: old.companyId, name: 'Terms of service', type: 'terms', jurisdiction: 'EU', url: 'https://catalog.example/terms' };
+    const configured = await POST(await operatorRequest(path, 'POST', requested));
+    expect(configured.status).toBe(201);
+    expect(await configured.json()).toMatchObject({ policy: { dataStatus: 'Configured', ingestionMethod: 'Seeded' } });
+    expect((await POST(await operatorRequest(path, 'POST', requested))).status).toBe(409);
+  });
+  it('allows inquiry resolution only against published evidence and records the operator decision atomically', async () => {
+    const { GET, PATCH } = await import('../../app/api/admin/inquiries/route');
+    const path = '/api/admin/inquiries';
+    const policy = await createPolicy('Review source', 'Direct Scrape', 'Reviewed', true);
+    const fixture = publicChangeFixture(policy);
+    const later = await client.policyChange.create({ data: { ...fixture, publicPublishedAt: new Date('2100-01-01') } });
+    const published = await client.policyChange.create({ data: fixture });
+    const inquiry = await client.policyInquiry.create({ data: {
+      publicToken: randomUUID(), activeDedupeKey: randomUUID(), dedupeKey: randomUUID(), kind: 'verify_existing',
+    } });
+    const resolve = async (changeId: string) => PATCH(await operatorRequest(path, 'PATCH', {
+      inquiryId: inquiry.id, action: 'resolve_change', changeId, adminNote: 'Checked source publication',
+    }));
+    expect((await resolve(later.id)).status).toBe(400);
+    expect(await client.adminReviewLog.count({ where: { targetId: inquiry.id } })).toBe(0);
+    expect(await (await resolve(published.id)).json()).toMatchObject({
+      success: true, inquiry: { status: 'Resolved', resolvedChangeId: published.id, matchedCompanyId: policy.companyId, activeDedupeKey: null },
+    });
+    expect(await client.adminReviewLog.count({ where: { targetId: inquiry.id, policyChangeId: published.id } })).toBe(1);
+    expect((await GET(await operatorRequest(path + '?status=Resolved', 'GET'))).status).toBe(200);
+    expect((await GET(await operatorRequest(path + '?status=Resolved&status=Proposed', 'GET'))).status).toBe(400);
+    expect((await GET(await operatorRequest(path + '?status=unknown', 'GET'))).status).toBe(400);
+  });
+});
