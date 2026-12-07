@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const inventories = [
-  ['Web application', 'coverage/web-source/coverage-summary.json'],
+  ['Web, shared modules and worker entry points', 'coverage/web-source/coverage-summary.json'],
+  ['Startup, database provisioning and native build plugin', 'coverage/bootstrap/coverage-summary.json'],
   ['Android companion JS/TS', 'mobile/android-companion/coverage/coverage-summary.json'],
   ['Browser extension, renderer and VPS agent', 'coverage/runtimes/coverage-summary.json'],
 ];
