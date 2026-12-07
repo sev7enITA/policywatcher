@@ -13,7 +13,7 @@ import { hasOnlySingleQueryFields, parsePublicApiLocale } from '@/lib/queryField
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, publicPolicyWhere } from '@/lib/publicDataGate';
 
 import { rateLimit } from '@/lib/rateLimit';
 
@@ -53,7 +53,7 @@ export async function GET(
       include: {
         company: true,
         changes: {
-          where: { publicEvidence: true },
+          where: publishedAssessmentFilter(new Date()),
           orderBy: { createdAt: 'desc' },
           take: 1,
           include: { regionImpacts: true },

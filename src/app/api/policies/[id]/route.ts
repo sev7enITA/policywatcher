@@ -18,7 +18,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { classifyPolicyChange } from '@/lib/changeClassification';
 import { rateLimit } from '@/lib/rateLimit';
-import { publicPolicyWhere, publicSnapshotWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, publicPolicyWhere, publicSnapshotWhere } from '@/lib/publicDataGate';
 
 /**
  * Fetches a single policy by its dynamic `[id]` route parameter.
@@ -55,7 +55,7 @@ export async function GET(
           },
         },
         changes: {
-          where: { publicEvidence: true },
+          where: publishedAssessmentFilter(new Date()),
           orderBy: {
             createdAt: 'desc',
           },

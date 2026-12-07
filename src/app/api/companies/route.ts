@@ -17,7 +17,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { classificationSnapshotSelect, withChangeClassification } from '@/lib/changeClassification';
 import { rateLimit } from '@/lib/rateLimit';
-import { allowSeededPublicData, publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, allowSeededPublicData, publicPolicyWhere } from '@/lib/publicDataGate';
 
 /**
  * Retrieves all companies with their policies and the latest change per policy.
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
           where: policyWhere,
           include: {
             changes: {
-              where: { publicEvidence: true },
+              where: publishedAssessmentFilter(new Date()),
               orderBy: {
                 createdAt: 'desc',
               },

@@ -12,7 +12,7 @@ import { parseDocumentTypes, documentTypeWhere, documentCoverage, typeBalancedSc
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
-import { publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, publicPolicyWhere } from '@/lib/publicDataGate';
 import {
   KPI_FIELD_KEYS,
   KPI_METRICS,
@@ -76,7 +76,7 @@ async function getCompanyProfile(companyId: string, documentTypes: DocumentType[
         where: publicPolicyWhere(documentTypeWhere(documentTypes)),
         include: {
           changes: {
-            where: { publicEvidence: true },
+            where: publishedAssessmentFilter(new Date()),
             orderBy: { createdAt: 'desc' },
             take: 1,
           },
@@ -128,7 +128,7 @@ async function getIndustryBenchmarkProfile(industry: string, documentTypes: Docu
         where: publicPolicyWhere(documentTypeWhere(documentTypes)),
         include: {
           changes: {
-            where: { publicEvidence: true },
+            where: publishedAssessmentFilter(new Date()),
             orderBy: { createdAt: 'desc' },
             take: 1,
           },

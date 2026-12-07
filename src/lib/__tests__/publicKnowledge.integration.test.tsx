@@ -408,3 +408,36 @@ describe('subscriber digest publication window', () => {
       [expect.objectContaining({ changeId: published.id })], subscriber.unsubscribeToken);
   });
 });
+
+describe('public detail links and social cards', () => {
+  it('shows the published assessment on all four detail surfaces and withholds scheduled records', async () => {
+    const changePage = await import('../../app/change/[id]/page');
+    const embedPage = await import('../../app/embed/change/[id]/page');
+    const evidencePage = await import('../../app/evidence/[changeId]/page');
+    const sharePage = await import('../../app/share/[id]/page');
+    const policy = await createPolicy('Distribution notice', 'Direct Scrape', 'Reviewed', true);
+    const candidate = publicChangeFixture(policy);
+    const published = await client.policyChange.create({ data: { ...candidate, createdAt: checkedAt } });
+    const future = await client.policyChange.create({ data: {
+      ...candidate, publicPublishedAt: new Date('2100-01-01'), tldrEn: 'Unreleased preview assessment',
+    } });
+    const props = (id: string, lang = 'en') => ({ params: Promise.resolve({ id }), searchParams: Promise.resolve({ lang }) });
+    const evidenceProps = (id: string) => ({ params: Promise.resolve({ changeId: id }) });
+    for (const page of [changePage, embedPage]) {
+      await expect(page.default(props(future.id))).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
+      const html = renderToStaticMarkup(await page.default(props(published.id)));
+      expect(html).toContain(policy.name);
+      const metadata = await page.generateMetadata(props(published.id));
+      expect(JSON.stringify(metadata)).toContain(published.id);
+    }
+    await expect(evidencePage.default(evidenceProps(future.id))).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
+    expect(renderToStaticMarkup(await evidencePage.default(evidenceProps(published.id)))).toContain(policy.name);
+    expect(await evidencePage.generateMetadata(evidenceProps(future.id))).toMatchObject({ robots: { index: false } });
+    const social = await sharePage.generateMetadata(props(policy.id, 'en'));
+    expect(social.description).toBe(candidate.aiSummaryEn);
+    expect(JSON.stringify(social.alternates)).toContain(published.id);
+    const shared = renderToStaticMarkup(await sharePage.default(props(policy.id, 'it')));
+    expect(shared).toContain(candidate.aiSummaryIt);
+    expect(shared).not.toContain('Unreleased preview assessment');
+  });
+});

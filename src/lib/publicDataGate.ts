@@ -20,13 +20,20 @@ export function publicPolicyWhere<T extends WhereObject>(base?: T): T {
   } as unknown as T;
 }
 
-export function publicChangeWhere<T extends WhereObject>(base?: T): T {
+export function publishedAssessmentFilter(asOf: Date) {
+  return { publicEvidence: true, publicPublishedAt: { not: null, lte: asOf }, newSnapshot: { publicEvidence: true } } as const;
+}
+
+export function publicChangeWhere<T extends WhereObject>(base?: T, asOf = new Date()): T {
   if (allowSeededPublicData()) return ({ ...(base || {}) } as T);
 
   const baseObject = (base || {}) as WhereObject;
+  const existing = baseObject.AND;
+  const conditions = Array.isArray(existing) ? existing : existing ? [existing] : [];
   const policy = (baseObject.policy || {}) as WhereObject;
   return {
     ...baseObject,
+    AND: [...conditions, publishedAssessmentFilter(asOf)],
     publicEvidence: true,
     policy: {
       ...policy,

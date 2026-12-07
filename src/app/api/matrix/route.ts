@@ -17,7 +17,7 @@ import { parseDocumentTypes, documentTypeWhere, documentCoverage } from '@/lib/d
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
-import { allowSeededPublicData, publicPolicyWhere } from '@/lib/publicDataGate';
+import { publishedAssessmentFilter, allowSeededPublicData, publicPolicyWhere } from '@/lib/publicDataGate';
 import {
   KPI_FIELD_KEYS,
   NOT_ASSESSED_KPI_VALUE,
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
           where: policyWhere,
           include: {
             changes: {
-              where: { publicEvidence: true },
+              where: publishedAssessmentFilter(new Date()),
               orderBy: {
                 createdAt: 'desc',
               },
