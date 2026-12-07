@@ -1,9 +1,9 @@
 """Measure both shipped Swift files on an iPhone simulator with LLVM coverage."""
-import argparse
 import json
 from pathlib import Path
 import subprocess
 import tempfile
+from uuid import UUID
 
 
 def output(*args):
@@ -13,21 +13,21 @@ def output(*args):
 def simulator():
     runtimes = json.loads(output('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices']
     for runtime, devices in reversed(list(runtimes.items())):
-        if '.iOS-' in runtime:
-            for device in devices:
-                if device['name'].startswith('iPhone') and device['isAvailable']:
-                    return device['udid']
+        if '.iOS-' not in runtime:
+            continue
+        phones = [device for device in devices if device['isAvailable'] and
+                  (device['name'].startswith('iPhone') or device['name'].startswith('PolicyWatcher Safari iPhone'))]
+        if phones:
+            chosen = next((phone for phone in phones if phone['name'].startswith('PolicyWatcher Safari iPhone')), phones[0])
+            return str(UUID(chosen['udid']))
     raise RuntimeError('No available iPhone simulator')
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--device', help='Available iPhone simulator UUID')
-    parser.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args()
-    package = Path(__file__).resolve().parents[1] / 'browser-extension/apple'
+    root = Path(__file__).resolve().parents[1]
+    package = root / 'browser-extension/apple'
     sources = sorted((package / 'native').glob('*.swift'))
-    device = args.device or simulator()
+    device = simulator()
     with tempfile.TemporaryDirectory(prefix='safari-simulator-coverage-') as scratch:
         derived = Path(scratch)
         subprocess.run(['xcodebuild', '-scheme', 'PolicyWatcherNative', '-destination',
@@ -41,8 +41,9 @@ if __name__ == '__main__':
     files = {Path(item['filename']).name: item['summary'] for item in report['data'][0]['files']}
     if set(files) != {source.name for source in sources}:
         raise RuntimeError('Incomplete native Swift coverage inventory')
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(files, indent=2) + '\n')
+    destination = root / 'coverage/safari-native/summary.json'
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(files, indent=2) + '\n')
     regions = sum(item['regions']['count'] for item in files.values())
     covered = sum(item['regions']['covered'] for item in files.values())
     print(f'Swift native code regions: {covered}/{regions}')

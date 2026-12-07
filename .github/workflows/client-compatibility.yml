@@ -73,13 +73,13 @@ jobs:
           python3 scripts/apple_native.py test --scratch-path "$RUNNER_TEMP/safari-handler" --enable-code-coverage
       - name: Measure both native Swift sources on an iPhone simulator
         if: runner.os == 'macOS'
-        run: python3 scripts/safari-simulator-coverage.py --output "$RUNNER_TEMP/safari-native-coverage.json"
+        run: python3 scripts/safari-simulator-coverage.py
       - name: Upload Swift region and line coverage
         if: runner.os == 'macOS' && always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: safari-native-coverage
-          path: ${{ runner.temp }}/safari-native-coverage.json
+          path: coverage/safari-native/summary.json
           if-no-files-found: error
           retention-days: 14
       - run: npm run extension:validate
