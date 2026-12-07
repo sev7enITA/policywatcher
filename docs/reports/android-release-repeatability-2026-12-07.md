@@ -1,0 +1,47 @@
+# Android release build comparison, 7 December 2026
+
+Two independent checkouts, installed and prebuilt at different absolute paths on one Apple Silicon Mac, built the companion `online.policywatcher.companion` 0.1.0, version code 1. Both started with the Android sources and lockfile from [de4693e](https://github.com/sev7enITA/policywatcher/tree/de4693e861f4ca1aea6fe13147c2723aa60334a2). The build used Node 22.22.3, npm 10.9.8, JDK 17.0.17, Gradle 9.3.1, Android SDK 36, Build Tools 36.0.0, NDK 27.1.12297006 and CMake 3.22.1. Every APK contained arm64-v8a, armeabi-v7a, x86 and x86_64. Gradle used the Expo template's development signing certificate. All four APKs passed `apksigner verify` with APK Signature Scheme v2 and certificate SHA-256 `fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c`. These were unpublished release-variant builds.
+
+| Configuration | SHA-256 of first APK | SHA-256 of second APK | Byte-identical entries |
+| --- | --- | --- | ---: |
+| Baseline | `cd2d7ec7695f6c95ed65b11c19eca9178ba4b82f5430eb8b24a3826763d2e04f` | `66d4f3110b3d070c756982929d6fcca635824f910f893dab7940dc867534dd62` | 1,240 / 1,276 |
+| With native path mapping | `2f35a923e80f8e4827a55f218c9355e828a0b22071f03f11cbdff5d60d78323a` | `4cfdccf7d7c8b60b6ea7c41baba22a09402801a8a05d0dbf106e047cc3475324` | 1,272 / 1,276 |
+
+Each baseline executed 531 Gradle tasks. After applying the same native configuration in both trees, 95 tasks ran and 436 were up to date in each. The native graphs used fresh CMake build directories. Each checkout retained only its own previous build outputs. The two APKs in the second pair have the same size (106,680,109 bytes), ZIP entry order, timestamps, file attributes and compression methods. The manifest, resources, all four DEX files and Hermes bytecode match. The Hermes bundle has SHA-256 `ab7c9257bbbe59c93c255d050adf269f7355fd68be23457caff5422ba44fbf9d`.
+
+Before the change, 32 packaged native libraries differed only in their GNU build IDs. Four more, the `libreact_codegen_rnscreens.so` binaries, also differed in code and data sections. Clang now maps both the absolute and canonical checkout paths and the CMake build directory during compilation. As one check on the symbol-bearing outputs, the two unstripped arm64 `libworklets.so` libraries matched at SHA-256 `318f03ff9353cf75a8af73faf794c300b43fd81b0df40cdc9ec3bad7efbb0eed`. The compiler and linker override probe also passed on all four ABIs with distinct C and C++ compile-time markers and a linker-defined symbol.
+
+**Four entries still differ.** Each architecture's `libreanimated.so` differs in the packaged ELF's `.note.gnu.build-id`. Its unstripped arm64 binaries also differ in `.symtab` and `.strtab`, where LLVM assigned different `.llvm.<hash>` suffixes to local symbols. The locked `react-native-reanimated` 4.5.1 compiles with ThinLTO. Inspecting its `cubicBezier.cpp.o` with LLVM revealed the original absolute checkout path in the bitcode `source_filename`, even though the DWARF source references were mapped. The separate native debug-symbol ZIPs have 48 of 52 entries identical. The four differing entries belong to this same library. Both APKs retain their generated build IDs, debug companions and valid signatures. Whole-APK byte repeatability across different checkout paths remains open.
+
+## Repeating the check
+
+In each checkout, from `mobile/android-companion`, use the same compatible JDK, SDK, NDK and locked dependencies. Compare the signed outputs before extracting entries for diagnosis.
+
+```sh
+npm ci --include=dev --ignore-scripts --no-audit --no-fund
+npm run prebuild:android
+cd android
+NODE_ENV=production ./gradlew --no-build-cache --max-workers=3 :app:assembleRelease
+APK=app/build/outputs/apk/release/app-release.apk
+shasum -a 256 "$APK"
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+```
+
+Pass both APK paths as arguments to this read-only comparison. The same command works on the two `app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip` files.
+
+```sh
+python3 - "$FIRST_APK" "$SECOND_APK" <<'PY'
+import sys
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as first, ZipFile(sys.argv[2]) as second:
+    left, right = set(first.namelist()), set(second.namelist())
+    print('Paths present in only one archive:', sorted(left ^ right))
+    different = [name for name in sorted(left & right) if first.read(name) != second.read(name)]
+    print('Identical entries:', len(left & right) - len(different), '/', len(left | right))
+    for name in different:
+        print(name)
+PY
+```
+
+The tested [CMake hook](../../mobile/android-companion/plugins/native-flags.cmake) had SHA-256 `74f5d1773da2ee15ff5863d34d16e7dde44c027d46b5d98d2da4aecee1c6a9d7`. Its [Gradle integration](../../mobile/android-companion/plugins/native-flags.gradle) had SHA-256 `5770951067812ecbeeceb08ead349a1dfa0c4b65a0900d0ec575327b36d4a06d`.
