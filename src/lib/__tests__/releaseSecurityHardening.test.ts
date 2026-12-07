@@ -82,6 +82,8 @@ describe('Beta 7 release security hardening', () => {
   });
 
   it('keeps authenticated health diagnostics free of physical filesystem paths', async () => {
+    const apiKey = `PWQA-${crypto.randomUUID()}`;
+    vi.stubEnv('GEMINI_API_KEY', apiKey);
     vi.stubEnv('API_SECRET', 'health-secret');
     mocks.databaseDiagnostics.mockResolvedValue({
       configured: true,
@@ -102,6 +104,7 @@ describe('Beta 7 release security hardening', () => {
 
     expect(response.status).toBe(200);
     expect(serialized).not.toContain('/var/www/private');
+    expect(serialized).not.toContain(apiKey.slice(0, 4));
     expect(payload).toMatchObject({ status: 'ok', database: { configured: true, exists: true, companyCount: 16 } });
   });
 

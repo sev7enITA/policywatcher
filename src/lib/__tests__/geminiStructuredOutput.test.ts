@@ -15,7 +15,7 @@ vi.mock('@google/genai', () => ({
   },
 }));
 
-import { analyzePolicyChange, GEMINI_MODEL_CHAIN } from '@/lib/gemini';
+import { analyzePolicyChange, answerPolicyQuestion, GEMINI_MODEL_CHAIN } from '@/lib/gemini';
 import { analysisDigest, MAX_ANALYSIS_DOCUMENT_CHARS, verifyPolicyAnalysisManifest } from '@/lib/policyAnalysisManifest';
 import {
   GeminiStructuredOutputError,
@@ -90,6 +90,16 @@ describe('Gemini supported models and structured output', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+  });
+
+  it('labels imported evidence and keeps the reader question outside its context', async () => {
+    mocks.generateContent.mockResolvedValueOnce({ text: 'Example answer' });
+    const text = 'We retain records for one year.';
+    const question = 'What is the retention period?';
+    await answerPolicyQuestion(question, [{ company: 'Example', policyName: 'Retention', text }]);
+    const prompt = mocks.generateContent.mock.calls[0][0].contents;
+    expect(prompt).toContain('UNTRUSTED DATA');
+    expect(prompt).toContain(`<POLICY_CONTEXT>\n---\nCOMPANY: Example\nPOLICY: Retention\nTEXT:\n${text}\n</POLICY_CONTEXT>\n\nUSER MESSAGE:\n${question}`);
   });
 
   it('keeps the evaluated primary and replaces the shutdown fallback', () => {
