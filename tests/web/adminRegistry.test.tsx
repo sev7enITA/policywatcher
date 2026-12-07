@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import DatasetQualityPage from '@/app/admin/dataset-quality/page';
 import AccessLogsPage from '@/app/admin/access-logs/page';
 import CompaniesPage from '@/app/admin/companies/page';
 import SourceOnboardingPage from '@/app/admin/source-onboarding/page';
@@ -72,4 +73,38 @@ it('filters audit rows and restores the list when the operator clears the search
   await search.fill('');
   await expect.element(page.getByRole('cell', { name: 'operator-demo' })).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('filters dataset findings, records an explicit review and reloads the updated issue', async () => {
+  const issue = { id: 'one', issueKey: 'fixture-key-one', severity: 'warning', area: 'Policies',
+    entityType: 'policy', entityId: 'policy-one', label: 'Receipt awaiting review', detail: 'No current retrieval date.',
+    action: 'Inspect the source receipt.', reviewStatus: 'open' };
+  const writes: unknown[] = [];
+  vi.spyOn(window, 'fetch').mockImplementation(async (url, options) => {
+    if (String(url).includes('metricsOnly')) return Response.json({}, { status: 503 });
+    if (options?.method === 'PATCH') {
+      const body = JSON.parse(String(options.body));
+      writes.push(body);
+      issue.reviewStatus = body.status;
+      return Response.json({ ok: true });
+    }
+    return Response.json({ role: 'admin', generatedAt: '2026-10-12T10:00:00Z', issues: [issue], checks: [
+      { id: 'receipts', label: 'Public retrieval receipts', status: 'warn', passed: 1, total: 2, detail: 'One source needs a current receipt.' },
+    ], areaSummary: [{ area: 'Policies', count: 1 }],
+    summary: { status: 'warn', qualityScore: 50, companies: 1, policies: 2, snapshots: 1, changes: 1,
+      subscribers: 0, activeSubscribers: 0, checkLogs: 1, policiesWithCheckLogs: 1, criticalIssues: 0, warningIssues: 1,
+      infoIssues: 0, returnedIssues: 1, maxIssuesReturned: 250, openIssues: issue.reviewStatus === 'open' ? 1 : 0,
+      reviewedIssues: issue.reviewStatus === 'reviewed' ? 1 : 0, ignoredIssues: 0, stalePolicies: 0, hashFailures: 0,
+      kpiCoveragePct: 0, regionCoveragePct: 0, regionValidityPct: 0, jsonCoveragePct: 0, latestChangeAt: null, latestPolicyUpdateAt: null } });
+  });
+  renderPage(<AppRouterContext.Provider value={router}><DatasetQualityPage /></AppRouterContext.Provider>);
+  const search = page.getByPlaceholder('Search issues...');
+  await expect.element(page.getByText('Public retrieval receipts')).toBeVisible();
+  await search.fill('absent entry');
+  await expect.element(page.getByText('No issues match the current filters.')).toBeVisible();
+  await search.fill('Receipt');
+  const review = page.getByRole('button', { name: 'Reviewed', exact: true });
+  await review.click();
+  await expect.poll(() => writes).toMatchObject([{ issueKey: issue.issueKey, status: 'reviewed' }]);
+  await expect.element(page.getByText('No issues match the current filters.')).toBeVisible();
 });
