@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * PolicyWatcher - Cross-Company KPI Matrix API
  *
@@ -35,6 +36,9 @@ import {
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-matrix' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('kpiMatrix', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const documentTypes = parseDocumentTypes(request.nextUrl.searchParams.get('documents'));

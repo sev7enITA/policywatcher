@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * Public Source Continuity API
  *
@@ -27,6 +28,9 @@ function qualifiedSourceContinuityWhere() {
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-source-continuity' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('sourceContinuity', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const where = qualifiedSourceContinuityWhere();

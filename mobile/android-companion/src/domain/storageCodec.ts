@@ -38,6 +38,18 @@ const stringArray = (value: unknown, max: number) => Array.isArray(value)
   ? value.filter((item): item is string => typeof item === 'string').slice(0, max)
   : [];
 
+// Version 1–3 writers stored UTC ISO timestamps; old items with no date used the epoch.
+function migratedCollectionDate(value: unknown): string {
+  const unknownDate = '1970-01-01T00:00:00.000Z';
+  if (typeof value !== 'string' || value.length > 35) return unknownDate;
+  const iso = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if (!iso) return unknownDate;
+  const day = Date.parse(iso[1]);
+  const time = Date.parse(value);
+  if (!Number.isFinite(day) || !Number.isFinite(time) || new Date(day).toISOString().slice(0, 10) !== iso[1]) return unknownDate;
+  return new Date(time).toISOString();
+}
+
 export function migratePreferences(value: unknown): PersistedPreferences {
   if (!value || typeof value !== 'object') return { ...DEFAULT_PREFERENCES };
   const legacy = value as LegacyPreferences;
@@ -51,7 +63,7 @@ export function migratePreferences(value: unknown): PersistedPreferences {
           title: typeof item.title === 'string' ? item.title.slice(0, 240) : 'Evidence record',
           companyName: typeof item.companyName === 'string' ? item.companyName.slice(0, 160) : 'PolicyWatcher',
           status: reviewStates.has(item.status as ReviewStatus) ? item.status as ReviewStatus : 'unreviewed' as const,
-          addedAt: typeof item.addedAt === 'string' ? item.addedAt : new Date(0).toISOString(),
+          addedAt: migratedCollectionDate(item.addedAt),
         }];
       }).slice(0, 12)
     : [];

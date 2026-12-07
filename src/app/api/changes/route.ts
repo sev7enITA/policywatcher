@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * Public Changes API - paginated list of PolicyChange rows.
  *
@@ -86,6 +87,9 @@ export async function GET(request: NextRequest) {
   // Rate limit: public listing, same bucket as other public GETs.
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-changes' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('marketPulse', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const documentTypes = parseDocumentTypes(request.nextUrl.searchParams.get('documents'));
@@ -102,10 +106,9 @@ export async function GET(request: NextRequest) {
     const query = searchParams.get('q')?.trim();
     const pageSize = positiveInteger(searchParams.get('pageSize'), DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
     const page = positiveInteger(searchParams.get('page'), 1, 2_147_483_647);
-    const filterKeys = ['documents', 'industry', 'risk', 'company', 'kpi', 'from', 'to', 'q', 'page', 'pageSize'];
     const badEnum = (risk !== null && !VALID_RISKS.has(risk)) || (industry !== null && !VALID_INDUSTRIES.has(industry))
       || (kpi !== null && !VALID_KPI_FIELDS.has(kpi));
-    if (filterKeys.some(key => searchParams.getAll(key).length > 1) || badEnum || !page || !pageSize
+    if (badEnum || !page || !pageSize
       || (page - 1) * pageSize > 2_147_483_647 || !validDay(fromDate) || !validDay(toDate)
       || (fromDate && toDate && fromDate > toDate)
       || (query !== undefined && (query.length < 3 || query.length > 200))

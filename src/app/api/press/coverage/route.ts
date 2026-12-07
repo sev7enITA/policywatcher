@@ -1,3 +1,4 @@
+import { hasOnlySingleQueryFields } from '@/lib/queryFields';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   buildPressCoverageCitation,
@@ -45,14 +46,13 @@ export function GET(request: NextRequest) {
   }
 
   const format = request.nextUrl.searchParams.get('format');
-  const hasUnknownParameter = [...request.nextUrl.searchParams.keys()].some((key) => key !== 'format');
-  if (hasUnknownParameter) {
+  if (!hasOnlySingleQueryFields(request.nextUrl.searchParams, ['format'])) {
     return NextResponse.json(
       { error: 'Unsupported query parameter. Only format is accepted.' },
       { status: 400, headers: PUBLIC_HEADERS },
     );
   }
-  if (format && format !== 'json' && format !== 'csv') {
+  if (format !== null && format !== 'json' && format !== 'csv') {
     return NextResponse.json(
       { error: 'Invalid format parameter. Supported values are json and csv.' },
       { status: 400, headers: PUBLIC_HEADERS },

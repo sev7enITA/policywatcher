@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * PolicyWatcher - Companies List API
  *
@@ -30,6 +31,9 @@ import { allowSeededPublicData, publicPolicyWhere } from '@/lib/publicDataGate';
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-companies' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('dashboardCompanies', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const policyWhere = publicPolicyWhere();

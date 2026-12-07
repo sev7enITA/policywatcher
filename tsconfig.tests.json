@@ -26,6 +26,7 @@
     "src/lib/__tests__/adminCompanionHealth.test.ts",
     "src/lib/__tests__/mailDelivery.test.ts",
     "src/lib/__tests__/changeFilterInput.test.ts",
+    "src/lib/__tests__/publicSourceQuery.test.ts",
     "src/lib/__tests__/rateLimit.test.ts",
     "src/lib/__tests__/requestBody.test.ts",
     "src/lib/__tests__/scanRunLifecycle.test.ts",

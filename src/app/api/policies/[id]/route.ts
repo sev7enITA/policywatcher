@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 import { publicChangeFields } from '@/lib/publicChangeFields';
 /**
  * PolicyWatcher - Single Policy Detail API
@@ -36,6 +37,9 @@ export async function GET(
 ) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-policy-detail' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('policyDetails', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const { id } = await params;

@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 import { parseDocumentTypes, documentTypeWhere } from '@/lib/documentScope';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
@@ -12,6 +13,9 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'evidence-status' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('evidenceStatus', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
   try {
     const documentTypes = parseDocumentTypes(request.nextUrl.searchParams.get('documents'));
     if (!documentTypes) return NextResponse.json({ error: 'Invalid document types.' }, { status: 400 });

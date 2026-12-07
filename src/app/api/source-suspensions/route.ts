@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 /**
  * Public Source Suspensions API
  *
@@ -41,6 +42,9 @@ function reasonFromStatus(dataStatus: string, ingestionMethod: string, latestRea
 export async function GET(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-source-suspensions' });
   if (limited) return limited;
+  if (!hasValidSourceQuery('sourceSuspensions', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400 });
+  }
 
   try {
     const documentTypes = parseDocumentTypes(request.nextUrl.searchParams.get('documents'));
