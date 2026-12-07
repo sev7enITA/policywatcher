@@ -4,7 +4,7 @@
  * EmbedModal - shows the embeddable iframe snippet for a change permalink.
  * Renders as a button that opens a modal with copy-to-clipboard functionality.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Share2, Copy, Check, X } from 'lucide-react';
 
 interface EmbedModalProps {
@@ -14,36 +14,46 @@ interface EmbedModalProps {
 
 export default function EmbedModal({ changeId, companyName }: EmbedModalProps) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const copied = copyState === 'copied';
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopyState('idle'), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const baseUrl = typeof window !== 'undefined'
     ? window.location.origin
     : 'https://policywatcher.online';
 
-  const snippet = `<iframe\n  src="${baseUrl}/embed/change/${changeId}"\n  width="100%"\n  height="300"\n  frameborder="0"\n  style="border-radius: 12px; border: 1px solid #e2e8f0; max-width: 600px;"\n  title="PolicyWatcher - ${companyName} policy change"\n></iframe>`;
+  const embedPath = `/embed/change/${encodeURIComponent(changeId)}`;
+  const escapedName = companyName.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const snippet = `<iframe\n  src="${baseUrl}${embedPath}"\n  width="100%"\n  height="300"\n  frameborder="0"\n  style="border-radius: 12px; border: 1px solid #e2e8f0; max-width: 600px;"\n  title="PolicyWatcher - ${escapedName} policy change"\n></iframe>`;
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(snippet);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setCopyState('copied');
     } catch {
       // Fallback for older browsers
       const ta = document.createElement('textarea');
       ta.value = snippet;
       document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      try {
+        ta.select();
+        setCopyState(document.execCommand('copy') ? 'copied' : 'failed');
+      } catch {
+        setCopyState('failed');
+      } finally {
+        ta.remove();
+      }
     }
   };
 
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => { setCopyState('idle'); setOpen(true); }}
         style={{
           display: 'inline-flex',
           alignItems: 'center',
@@ -196,6 +206,8 @@ export default function EmbedModal({ changeId, companyName }: EmbedModalProps) {
                 </button>
               </div>
 
+              {copyState === 'failed' && <p role="status">Clipboard unavailable. Select and copy the snippet manually.</p>}
+
               {/* Preview label */}
               <p
                 style={{
@@ -220,7 +232,7 @@ export default function EmbedModal({ changeId, companyName }: EmbedModalProps) {
                 }}
               >
                 <iframe
-                  src={`/embed/change/${changeId}`}
+                  src={embedPath}
                   width="100%"
                   height="300"
                   style={{ border: 'none', display: 'block' }}
