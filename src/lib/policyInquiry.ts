@@ -1,3 +1,4 @@
+import { validBriefingDate } from '../../shared/policyBriefing';
 import { compareCodeUnits } from './stringOrder';
 import { createHash, randomBytes } from 'node:crypto';
 import { getDomain } from 'tldts';
@@ -94,10 +95,14 @@ function normalizeOrganizationHint(value: unknown): string | null {
 }
 
 function normalizeDate(value: unknown): Date | null {
-  if (typeof value !== 'string' || value.length > 40) return null;
+  if (value == null || value === '') return null;
+  if (typeof value !== 'string' || value.length > 40) throw new Error('INVALID_DATE');
+  const day = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(value)?.[1];
+  if (day && !validBriefingDate(day)) throw new Error('INVALID_DATE');
   const parsed = new Date(value);
   const year = parsed.getUTCFullYear();
-  return Number.isFinite(parsed.getTime()) && year >= 2000 && year <= 2100 ? parsed : null;
+  if (!Number.isFinite(parsed.getTime()) || year < 2000 || year > 2100) throw new Error('INVALID_DATE');
+  return parsed;
 }
 
 export function normalizePolicyInquiryClues(input: LocalPolicyInquiryClues): ParsedPolicyInquiry {

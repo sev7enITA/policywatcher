@@ -441,3 +441,23 @@ describe('public detail links and social cards', () => {
     expect(shared).not.toContain('Unreleased preview assessment');
   });
 });
+
+it('accepts a calendar-checked inquiry and returns only the published portfolio comparison', async () => {
+  const { POST } = await import('../../app/api/policy-inquiries/route');
+  const policy = await createPolicy('Subscriber notice', 'Direct Scrape', 'Reviewed', true);
+  const template = publicChangeFixture(policy);
+  const visible = await client.policyChange.create({ data: template });
+  await client.policyChange.create({ data: { ...template, publicPublishedAt: new Date('2100-01-01'), tldrEn: 'Pending' } });
+  const body = { lang: 'en', companyName: 'Catalog Fixture', sourceUrl: policy.url, policyTypes: ['privacy'],
+    noticeDate: '2024-02-29', effectiveDate: '2024-03-01T00:00:00.000Z' };
+  const submit = (fields: Record<string, unknown>) => POST(new NextRequest('https://catalog.example/api/policy-inquiries', {
+    method: 'POST', body: JSON.stringify({ ...body, ...fields }),
+  }));
+  expect((await submit({ noticeDate: '2025-02-29' })).status).toBe(400);
+  expect((await submit({ policyTypes: ['undocumented'] })).status).toBe(400);
+  expect((await submit({ effectiveDate: { day: 1 } })).status).toBe(400);
+  const receipt = await (await submit({})).json();
+  expect(receipt).toMatchObject({ state: 'matched', portfolio: { startingEvidenceCount: 1 },
+    changes: [expect.objectContaining({ id: visible.id })] });
+  expect(await client.policyInquiry.count({ where: { matchedCompanyId: policy.companyId } })).toBe(0);
+});

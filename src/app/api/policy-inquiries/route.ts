@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { compareCodeUnits } from '@/lib/stringOrder';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
@@ -47,29 +48,18 @@ function inquiryError(lang: 'it' | 'en', key: 'invalid' | 'large' | 'generic' | 
   return messages[lang][key];
 }
 
-async function readBoundedBody(request: NextRequest): Promise<Record<string, unknown> | null> {
-  const declared = Number(request.headers.get('content-length') || '0');
-  if (declared > MAX_BODY_BYTES) throw new Error('BODY_TOO_LARGE');
-  const text = await request.text();
-  if (Buffer.byteLength(text, 'utf8') > MAX_BODY_BYTES) throw new Error('BODY_TOO_LARGE');
-  try {
-    const parsed = JSON.parse(text);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? parsed as Record<string, unknown>
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60 * 60 * 1000, max: 5, name: 'policy-inquiry' });
   if (limited) return limited;
 
   let lang: 'it' | 'en' = 'it';
   try {
-    const body = await readBoundedBody(request);
-    if (!body) return NextResponse.json({ error: inquiryError(lang, 'invalid') }, { status: 400 });
+    const result = await readBoundedJsonObject(request, MAX_BODY_BYTES);
+    if (!result.ok) {
+      const large = result.reason === 'body_too_large';
+      return NextResponse.json({ error: inquiryError(lang, large ? 'large' : 'invalid') }, { status: large ? 413 : 400 });
+    }
+    const body = result.value;
     lang = body.lang === 'en' ? 'en' : 'it';
 
     // The public API intentionally has no raw-content field. Reject unknown
@@ -86,11 +76,14 @@ export async function POST(request: NextRequest) {
     const companyName = safeString(body.companyName, 160);
     const sourceUrl = safeString(body.sourceUrl, 2000);
     const senderDomain = safeString(body.senderDomain, 253);
-    const policyTypes = Array.isArray(body.policyTypes)
-      ? body.policyTypes.filter((value): value is InquiryPolicyType =>
-        typeof value === 'string' && ALLOWED_POLICY_TYPES.has(value as InquiryPolicyType)
-      )
-      : [];
+    const types = body.policyTypes ?? [];
+    const stringFields = ['companyName', 'senderDomain', 'sourceUrl', 'noticeDate', 'effectiveDate', 'honeypot'];
+    if (stringFields.some(field => body[field] != null && typeof body[field] !== 'string')
+      || (body.lang != null && body.lang !== 'en' && body.lang !== 'it')
+      || !Array.isArray(types) || !types.every((value): value is InquiryPolicyType => ALLOWED_POLICY_TYPES.has(value))) {
+      return NextResponse.json({ error: inquiryError(lang, 'invalid') }, { status: 400 });
+    }
+    const policyTypes: InquiryPolicyType[] = types;
     const parsed = normalizePolicyInquiryClues({
       companyHint: companyName || null,
       senderDomain: senderDomain || null,
@@ -259,10 +252,7 @@ export async function POST(request: NextRequest) {
         : 'If the source is approved, the first scan creates a baseline; it does not by itself prove what changed in the past.',
     }, { status: created ? 202 : 200 });
   } catch (error) {
-    if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {
-      return NextResponse.json({ error: inquiryError(lang, 'large') }, { status: 413 });
-    }
-    if (error instanceof Error && ['EMPTY_CLUES', 'INVALID_URL'].includes(error.message)) {
+    if (error instanceof Error && ['EMPTY_CLUES', 'INVALID_URL', 'INVALID_DATE'].includes(error.message)) {
       return NextResponse.json({ error: inquiryError(lang, 'invalid') }, { status: 400 });
     }
     if (isPolicyInquiryStorageUnavailable(error)) {
