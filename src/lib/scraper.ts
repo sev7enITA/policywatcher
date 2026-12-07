@@ -672,6 +672,8 @@ function requestPinnedHttp(
     }
 
     const req = transport.request(requestOptions, (res) => {
+      res.once('error', rejectOnce);
+      res.once('aborted', () => rejectOnce(new Error('response_interrupted')));
       const chunks: Buffer[] = [];
       let receivedBytes = 0;
       const declaredLength = responseLength(res.headers);
