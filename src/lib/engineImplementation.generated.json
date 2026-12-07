@@ -503,12 +503,12 @@
     ],
     [
       "src/lib/vpsPackageContract.ts",
-      "0ca2a6763498a0b5215f979d95e8ff1460ac43fb7ec959619ef36a72fb84504b"
+      "b8e3a35ee5f5f1a3c81ae2163eaf39f686f6bf3beb5ab26f3e6f3e579bff4043"
     ],
     [
       "src/proxy.ts",
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "036032cb28b090f81cbf36259d8db014f81c7f04e87e2f16d88ad3320416ebe5"
+  "hash": "cf58bf1fd6d2b22ab6b76a8a27546f77edb472a47c7ef85e472b3397fb406152"
 }
