@@ -92,3 +92,31 @@ it('limits hosted preview enqueue to five observe-only policies and reports the 
   await expect.element(page.getByRole('button', { name: 'Scan with publication gates' })).not.toBeInTheDocument();
   expect(writes).toEqual([{ action: 'enqueue', mode: 'observe', requestKey: expect.any(String), channel: 'preview', limit: 5 }]);
 });
+
+it('separates shared retrievals from finished policies and cancels outstanding work only after acknowledgement', async () => {
+  const writes: unknown[] = [];
+  const tasks = [
+    { id: 'retrieve', kind: 'retrieval', stage: 'fetch', status: 'completed', attempt: 1, resultJson: '{"eligible":true}', policyId: null },
+    { id: 'assess', kind: 'policy', stage: 'comparison', status: 'failed', attempt: 2, lastError: 'Source temporarily unavailable', policyId: policy.id },
+    { id: 'next', kind: 'policy', stage: 'comparison', status: 'queued', attempt: 0, policyId: 'other' },
+  ];
+  vi.spyOn(window, 'fetch').mockImplementation(async (_url, opts) => {
+    if (opts?.method === 'POST') {
+      writes.push(JSON.parse(String(opts.body)));
+      if (writes.length === 1) return Response.json({ error: 'queue_busy' }, { status: 409 });
+      return Response.json({ ok: true });
+    }
+    return Response.json({ ...status, runs: [{ id: 'local-run', createdAt: date, selected: 2, mode: 'observe', status: writes.length > 1 ? 'cancelled' : 'running', tasks }] });
+  });
+  renderPage(<EngineWorkspace />);
+  await page.getByText(/observe · running · 1\/2 policies/).click();
+  await expect.element(page.getByRole('row').filter({ hasText: 'Shared source retrieval' })).toHaveTextContent('source accepted');
+  await expect.element(page.getByRole('row').filter({ hasText: policy.company.name })).toHaveTextContent('Source temporarily unavailable');
+  const cancel = page.getByRole('button', { name: 'Cancel remaining work' });
+  await cancel.click();
+  await expect.element(page.getByRole('status')).toHaveTextContent('queue busy');
+  await cancel.click();
+  await expect.element(page.getByText(/observe · cancelled · 1\/2 policies/)).toBeVisible();
+  await expect.element(cancel).not.toBeInTheDocument();
+  expect(writes).toEqual(Array(2).fill({ action: 'cancel', runId: 'local-run', note: 'Administrator cancelled remaining work from the Engine 6 workspace.' }));
+});
