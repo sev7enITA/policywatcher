@@ -8,12 +8,14 @@ import { publicChangeWhere } from '@/lib/publicDataGate';
 
 const { findFirst } = vi.hoisted(() => ({ findFirst: vi.fn() }));
 vi.mock('@/lib/db', () => ({ db: { policyChange: { findFirst } } }));
-afterEach(() => findFirst.mockReset());
+afterEach(() => { findFirst.mockReset(); vi.useRealTimers(); });
 
 const id = '11111111-1111-4111-8111-111111111111';
 const params = Promise.resolve({ id });
 
 it('labels the AI policy score separately from revision impact and points readers to the canonical evidence', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-10-13T10:00:00Z'));
   findFirst.mockResolvedValue({
     policyId: 'p', createdAt: new Date('2026-10-12T10:00:00Z'), overallRisk: 'High', overallScore: 8,
     oldSnapshot: { id: 'old', policyId: 'p', text: 'We retain records for 24 months.', publicEvidence: true, version: 1 },

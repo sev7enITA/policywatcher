@@ -461,3 +461,29 @@ it('accepts a calendar-checked inquiry and returns only the published portfolio 
     changes: [expect.objectContaining({ id: visible.id })] });
   expect(await client.policyInquiry.count({ where: { matchedCompanyId: policy.companyId } })).toBe(0);
 });
+
+it('imports two archived versions exactly once and keeps retrospective evidence out of citizen notifications', async () => {
+  const { importOfficialComparison, OFFICIAL_ARCHIVE_KIND } = await import('../officialArchive');
+  await createPolicy('Publisher archive', 'Direct Scrape', 'Reviewed', true);
+  const capture = (label: string, capturedAt: string) => {
+    const text = ('Publisher privacy statement for ' + label + '. ').repeat(21);
+    return { label, capturedAt, effectiveAt: capturedAt.slice(0, 10), sourceUrl: 'https://catalog.example/' + label,
+      text, hash: createHash('sha256').update(text).digest('hex'), httpStatus: 200 };
+  };
+  const draft = { companySlug: slug, title: 'Archived privacy terms', documentType: 'privacy', jurisdiction: 'EU',
+    archiveIndexUrl: 'https://catalog.example/archive', older: capture('january', '2024-01-01T12:00:00Z'),
+    newer: capture('july', '2024-07-01T12:00:00Z') };
+  const run = (input: typeof draft) => client.$transaction(tx => importOfficialComparison(tx, input));
+  await expect(run({ ...draft, newer: { ...draft.newer, hash: draft.older.hash } })).rejects.toThrow('hash mismatch');
+  const first = await run(draft);
+  expect(first.created).toBe(true);
+  expect(await run(draft)).toEqual({ id: first.id, created: false });
+  const change = await client.change.findUniqueOrThrow({ where: { publicId: first.id } });
+  expect(change).toMatchObject({ kind: OFFICIAL_ARCHIVE_KIND, publicEvidence: true });
+  const versions = await client.version.findMany({ where: { documentId: change.documentId }, orderBy: { sequence: 'asc' } });
+  expect(versions.map(row => [row.sequence, row.contentHash])).toEqual([[1, draft.older.hash], [2, draft.newer.hash]]);
+  const audit = await client.adminReviewLog.findMany({ where: { targetId: change.id } });
+  expect(audit).toHaveLength(1);
+  expect(JSON.stringify(audit)).not.toContain(draft.older.text);
+  expect(await client.policyChange.count()).toBe(0);
+});
