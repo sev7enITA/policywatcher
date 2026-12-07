@@ -147,3 +147,30 @@ describe('SQLite to PostgreSQL rehearsal contract', () => {
     expect(dualWriteSmoke).toBeGreaterThan(regenerate);
   });
 });
+
+it('rejects invalid SQLite scalar records before constructing the PostgreSQL transfer batch', () => {
+  const models = parsePrismaModels(readFileSync('prisma/schema.prisma', 'utf8'));
+  const model = models.find(candidate => candidate.name === 'PolicySnapshot');
+  const fields = model.fields.filter(field => ['version', 'publicEvidence'].includes(field.name));
+  expect(fields).toHaveLength(2);
+  const projection = { ...model, fields, idFields: [] };
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec('CREATE TABLE snapshot (version INTEGER, publicEvidence BOOLEAN)');
+    const store = db.prepare('INSERT INTO snapshot VALUES (?, ?)');
+    const rows = () => db.prepare('SELECT * FROM snapshot').all();
+    store.run(1, 0);
+    expect(digestModelRows(projection, rows())).toBe(digestModelRows(projection, [{ version: 1, publicEvidence: false }]));
+    db.exec('DELETE FROM snapshot');
+    store.run(2, 'false');
+    expect(digestModelRows(projection, rows())).toBe(digestModelRows(projection, [{ version: 2, publicEvidence: false }]));
+    for (const [version, publicEvidence, expected] of [
+      [3, 'pending', 'INVALID_BOOLEAN'], [3, 2, 'INVALID_BOOLEAN'], [2.5, 1, 'INVALID_INT'],
+      [2147483648, 1, 'INVALID_INT'], [null, 1, 'MISSING_FIELD'], ['missing', 0, 'INVALID_NUMBER'],
+    ] as const) {
+      db.exec('DELETE FROM snapshot');
+      store.run(version, publicEvidence);
+      expect(() => digestModelRows(projection, rows())).toThrow(expected);
+    }
+  } finally { db.close(); }
+});
