@@ -174,3 +174,24 @@ describe('source onboarding QA and publication', () => {
     expect(canPublishSourceOnboardingItem({ stage: 'Ready', qaStatus: 'Fail' })).toBe(false);
   });
 });
+
+describe('closed CSV and TSV import structure', () => {
+  const values = 'Acme,,FinTech,https://example.test,Privacy,privacy,https://example.test/privacy,Global';
+  it.each([
+    [HEADER + ',extra', values + ',unexpected'],
+    [HEADER + ',companySlug', values + ',another'],
+    [HEADER, values + ',extra'],
+    [HEADER, values.split(',').slice(0, -1).join(',')],
+    [HEADER, '"unfinished'],
+    [HEADER, '"Acme"more,,FinTech,https://example.test,Privacy,privacy,https://example.test/privacy,Global'],
+  ])('rejects invalid import columns or quoting before creating a batch', (headers, row) => {
+    const preview = prepareSourceOnboardingRows(headers + '\n' + row);
+    expect(preview.errors.length).toBeGreaterThan(0);
+    expect(preview.readyCount).toBe(0);
+  });
+  it('retains a quoted comma and escaped quote', () => {
+    const preview = prepareSourceOnboardingRows(HEADER + '\n' + values.replace('Acme', '"Acme, ""Europe"""'));
+    expect(preview.readyCount).toBe(1);
+    expect(preview.rows[0].companyName).toBe('Acme, "Europe"');
+  });
+});

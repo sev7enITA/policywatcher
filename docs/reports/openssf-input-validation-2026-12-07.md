@@ -1,0 +1,62 @@
+# Input validation review, 7 December 2026
+
+**OpenSSF Silver status: open.** This review covers the 26 administrative mutation handlers, file verification and onboarding imports, the public change-list filter, and the extension and service command boundaries. The [OpenSSF criterion](https://www.bestpractices.dev/en/criteria/1#input_validation) applies wherever potentially untrusted data has a restricted domain. An operator login, HMAC, encrypted file or successful CI run alone does not establish that the permitted field values are enforced.
+
+The [previous inventory](openssf-input-validation-2026-12-06.md) records 95 Next route files, including 88 in the API, 129 API method exports, 39 mutation exports and the generator. The administrative subtree at [main 59c2b8b](https://github.com/sev7enITA/policywatcher/tree/59c2b8b) contains 26 mutation handlers across 20 files. Thirteen mutation exports elsewhere, 71 API GET handlers, seven non-API route files and non-HTTP inputs remain within the project-wide assessment.
+
+## Administrative mutation register
+
+The [HTTP route cases](../../src/lib/__tests__/adminMutationContracts.test.ts) send local Web Request objects to the route exports. The [shared reader](../../src/lib/adminMutationInput.ts) enforces the byte limit while reading, uses fatal UTF-8 decoding and accepts only object properties on the route's list. Per-handler checks apply value domains and authorization. The reader defaults to 32 KiB.
+
+| Admin route and method | Contract and evidence |
+| --- | --- |
+| [auth](../../src/app/api/admin/auth/route.ts), POST and DELETE | The login accepts only string username/password, caps the body at 32 KiB and rejects missing credentials. Logout consumes session credentials. [Login rejection](../../src/lib/__tests__/adminLoginInput.test.ts) |
+| [companies](../../src/app/api/admin/companies/route.ts), POST and DELETE | Creation checks company fields, URLs and logo. Deletion requires one bounded ID, the stored name and the operation-specific confirmation token. [Creation](../../src/lib/__tests__/companyCreationInput.test.ts) |
+| [policies](../../src/app/api/admin/policies/route.ts), POST, PATCH and DELETE | Creation checks the company ID and [configured source fields](../../src/lib/configuredPolicy.ts). Updates check allowed fields, URL types and lengths and optional note before storage. Null or empty retrieval URL still explicitly clears it. Deletion requires a bounded ID, exact confirmation fields, matching stored name and operation token. |
+| [policy-discovery](../../src/app/api/admin/policy-discovery/route.ts), POST and PATCH | A bounded company ID starts discovery. Candidate review requires a bounded ID and an explicit approve/reject value. |
+| [source-onboarding](../../src/app/api/admin/source-onboarding/route.ts), POST | A 1 MiB request contains text and an optional bounded label. CSV/TSV input requires the eight declared columns exactly once, correct row widths, well-formed quoting and at most 100 records. Existing per-row validation keeps semantically invalid rows in the failed operator queue. They cannot advance as ready candidates. [CSV/TSV cases](../../src/lib/__tests__/sourceOnboarding.test.ts) |
+| [source-onboarding item](../../src/app/api/admin/source-onboarding/%5BitemId%5D/route.ts), PATCH | Bounded item ID, documented transition action and optional note up to 500 characters. Unknown actions are rejected before looking up the item. |
+| [source-reliability](../../src/app/api/admin/source-reliability/route.ts), PATCH | The issue ID is a bounded string. Only the two supported status transitions are accepted. |
+| [inquiries](../../src/app/api/admin/inquiries/route.ts), PATCH | Closed field list and bounded field-specific strings. The action and affected records are checked before the operational transition. |
+| [investor-access](../../src/app/api/admin/investor-access/route.ts), POST, and [grant](../../src/app/api/admin/investor-access/%5BgrantId%5D/route.ts), DELETE | Issuance accepts one label, subject to the 2–120 character label contract. Revocation checks the path ID before lookup. [SQLite lifecycle](../../src/lib/__tests__/investorAccessService.integration.test.ts) |
+| [export-encrypted](../../src/app/api/admin/export-encrypted/route.ts), POST, and [decrypt-backup](../../src/app/api/admin/decrypt-backup/route.ts), POST | Password-only export requests have a 4 KiB limit. Verification accepts password and encrypted string, with a 64 MiB file limit and bounded JSON framing. The UI checks file size before reading it. |
+| [engine](../../src/app/api/admin/engine/route.ts), POST | Each of seven actions has a permitted field set. Enqueue accepts only supported modes, integer limits, boolean notifications and supported explicit channels. Contract and review operations retain their domain and publication preconditions. |
+| [evidence-quality](../../src/app/api/admin/evidence-quality/route.ts), POST | Separate contracts for baseline review, external-source review, comparison and the ordinary human review. IDs, hashes, booleans and review fields are checked before a disposition can be stored. |
+| [dataset-quality](../../src/app/api/admin/dataset-quality/route.ts), PATCH | Validated review key/status/reason and constrained snapshot fields, including matching snapshot key, enumerated severity/entity type, bounded text and optional prior review metadata. [Report tests](../../src/lib/__tests__/datasetQualityReport.test.ts) |
+| [cron-status](../../src/app/api/admin/cron-status/route.ts), POST | Bounded request with declared [channel options](../../src/lib/scanChannels.ts). Explicit invalid/null channel, limit and idempotency values cannot silently activate a default. [Channel tests](../../src/lib/__tests__/scanChannels.test.ts) |
+| [outreach-events](../../src/app/api/admin/outreach-events/route.ts) and [dashboard-telemetry](../../src/app/api/admin/dashboard-telemetry/route.ts), POST | Content type, measured streaming byte limits of 256/512 and the existing aggregate-event parsers precede storage. Negative tests omit Content-Length. |
+| [webhook-delivery](../../src/app/api/admin/webhook-delivery/route.ts), POST and PATCH | Cycle POST consumes no record arguments and checks origin. Retry PATCH applies an actual streaming limit of 2 KiB, checks exact keys, operation and bounded delivery ID. |
+| [vps-services](../../src/app/api/admin/vps-services/route.ts), POST | Only the requested agent or renderer action's fields are allowed. The 7 MiB request limit covers the 5 MiB compressed upload plus its encoding. [Package checks](../../src/lib/__tests__/vpsPackageUpload.test.ts) validate name, version, base64 and checksum. The next boundary is validation of each companion response before reporting operation success. |
+
+## File and service boundaries
+
+- The [encrypted database export](../../src/lib/encryptedBackup.ts) verifies an authenticated envelope and returns a bounded summary. This web feature has no database restore/import operation. The verifier checks exact cryptographic parameters and field sets, canonical binary encoding, v2 inventories and record/count agreement. Optional provenance must name a supported database and contain valid migration metadata. Legacy summary counts must be nonnegative and equal the lengths of the recognized table arrays. Historical 34-, 35-, 45- and 47-table v2 formats and old partial v1 files have round-trip coverage. [Backup tests](../../src/lib/__tests__/encryptedBackup.test.ts)
+- The [official archive importer](../../scripts/import-official-archive.ts) accepts bounded UTF-8 manifests and validated comparison records. A failing later record rolls back the batch. [SQLite CLI tests](../../src/lib/__tests__/officialArchiveCli.test.ts)
+- The [extension worker](../../browser-extension/service-worker.js) checks sender and message type, exact wrapper, allowed clue fields and types, date validity, source URL scheme/userinfo, allowed language and policy categories before fetch. The fixed API destination and reviewed clue dictionary are preserved. [Worker tests](../../scripts/test-extension-worker.mjs) and [Safari messaging cases](../../scripts/test-safari-runtime-contract.mjs)
+- The [Safari native handler](../../browser-extension/apple/native/SafariWebExtensionHandler.swift) completes with no returned items for input sent to its unused native channel. The manifest does not request native messaging. The four SwiftPM handler tests passed against synthetic inputs. [Native tests](../../browser-extension/apple/tests/native/HandlerTests.swift)
+- The [renderer](../../renderer/server.mjs) permits one URL field in its bounded render request. Malformed structures are rejected before target validation. Its existing destination and egress checks still apply. [Renderer tests](../../renderer/server.test.mjs)
+- The [VPS agent](../../vps-agent/agent.mjs) validates the fields for each authenticated POST. No-argument smoke, backup and rollback operations accept an empty request or empty object. Update and upload require explicit version and digest. Backup/rollback targets must resolve to an installed release directory. Tests use disposable filesystem fixtures without service restarts. [Agent tests](../../vps-agent/agent.test.mjs)
+- The [public timeline](../../src/app/api/changes/route.ts) rejects invalid or duplicate restricted filters, incomplete numeric input, out-of-range pagination, malformed/reversed dates and unsupported KPI, industry or risk values. [Timeline tests](../../src/lib/__tests__/changeFilterInput.test.ts)
+- The Android companion has [event/envelope tests](../../mobile/android-companion/tests/feed-validation.test.ts), [collection path tests](../../mobile/android-companion/tests/collection.test.ts) and [storage migration tests](../../mobile/android-companion/tests/storage-codec.test.ts). Some legacy inputs are intentionally normalized for compatibility.
+
+## Evidence still needed for a project-wide answer
+
+1. Reconcile all public query/path inputs and scheduled operations against accepted domains. For example, [trends](../../src/app/api/trends/route.ts) reads companyId and industry as raw strings and prefers companyId when both occur. Establish valid company identifiers, allowed industry names, combination and duplicate rules, and add acceptance/rejection tests. Apply that review to remaining routes using the [full inventory](openssf-input-validation-2026-12-06.md).
+2. Review remote responses and local restore/readback formats across the Android app, browser pages and services. For example, the [mobile preference migration](../../mobile/android-companion/src/domain/storageCodec.ts) currently accepts any string for a saved item's addedAt. Determine supported historic date formats and demonstrate rejection or documented migration. Cover deep links, cached responses and external links on normal UI paths. Fully trace per-operation VPS response schemas, provider responses, and webhook subscriptions.
+3. For operational SQL/JSON transfer and manual recovery, record what inputs come only from the operator, which can include third-party records and which are already verified by signed manifests or the database. Exercise the accepted portable dump on a disposable target and verify that an invalid record cannot silently become accepted application data. The web backup verification run cannot establish this property.
+4. For every applicable constraint, retain a reference to the runtime validator and to at least one test showing rejection before the data is used. Record explicitly where normalization or ignored metadata is part of the permitted input contract. Only then change the project-wide status.
+
+## Local verification
+
+The full web run passed 1,907 tests, with 14 environment-gated tests skipped. The standalone renderer passed 24 cases, the VPS agent passed eight, the Android companion passed 36 Vitest cases and its separate router compatibility check, and the Safari native suite passed four. The worker and Safari JavaScript messaging checks used mocked transport. No production service, account, database or credentials were used for the request/rejection tests.
+
+```sh
+npm run typecheck
+npm run typecheck:critical-tests
+npm exec -- vitest run --maxWorkers=3
+node --test scripts/test-extension-worker.mjs scripts/test-safari-runtime-contract.mjs
+npm --prefix renderer test
+npm --prefix vps-agent test
+npm --prefix mobile/android-companion test
+python3 scripts/apple_native.py test --scratch-path /tmp/policywatcher-native-input-check
+```

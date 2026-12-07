@@ -130,11 +130,12 @@ const PRIVATE_IPV4_PATTERNS = [
   /^0\./,
 ];
 
-function parseDelimitedRecords(text: string, delimiter: ',' | '\t'): string[][] {
+function parseDelimitedRecords(text: string, delimiter: ',' | '\t'): string[][] | null {
   const records: string[][] = [];
   let record: string[] = [];
   let field = '';
   let quoted = false;
+  let afterQuote = false;
 
   for (let index = 0; index < text.length; index += 1) {
     const character = text[index];
@@ -143,26 +144,32 @@ function parseDelimitedRecords(text: string, delimiter: ',' | '\t'): string[][] 
         field += '"';
         index += 1;
       } else {
+        if (!quoted && (field.length > 0 || afterQuote)) return null;
+        afterQuote = quoted;
         quoted = !quoted;
       }
       continue;
     }
     if (!quoted && character === delimiter) {
       record.push(field.trim());
+      afterQuote = false;
       field = '';
       continue;
     }
     if (!quoted && (character === '\n' || character === '\r')) {
       if (character === '\r' && text[index + 1] === '\n') index += 1;
       record.push(field.trim());
+      afterQuote = false;
       field = '';
       if (record.some(Boolean)) records.push(record);
       record = [];
       continue;
     }
+    if (afterQuote && !quoted && character !== ' ') return null;
     field += character;
   }
 
+  if (quoted) return null;
   record.push(field.trim());
   if (record.some(Boolean)) records.push(record);
   return records;
@@ -230,7 +237,9 @@ function urlValidationError(value: string, label: string): string | null {
 }
 
 export function prepareSourceOnboardingRows(text: string): SourceOnboardingPreview {
+  if (text.length > 1024 * 1024) return { rows: [], errors: ['The pasted batch is too large.'], readyCount: 0, invalidCount: 0 };
   const records = parseDelimitedRecords(text.trim(), detectDelimiter(text));
+  if (!records) return { rows: [], errors: ['Invalid quoted CSV or TSV field.'], readyCount: 0, invalidCount: 0 };
   if (records.length === 0) {
     return { rows: [], errors: ['Paste CSV or TSV data with a header row.'], readyCount: 0, invalidCount: 0 };
   }
@@ -238,11 +247,16 @@ export function prepareSourceOnboardingRows(text: string): SourceOnboardingPrevi
   const headers = records[0].map((header) => header.trim());
   const missingHeaders = SOURCE_ONBOARDING_HEADERS.filter((header) => !headers.includes(header));
   const errors: string[] = [];
+  const permittedHeaders = new Set<string>(SOURCE_ONBOARDING_HEADERS);
+  if (headers.some(header => !permittedHeaders.has(header)) || new Set(headers).size !== headers.length) {
+    errors.push('The header row contains an unknown or duplicate column.');
+  }
   if (missingHeaders.length > 0) errors.push(`Missing required headers: ${missingHeaders.join(', ')}.`);
   if (records.length - 1 > SOURCE_ONBOARDING_MAX_ROWS) {
     errors.push(`A batch may contain at most ${SOURCE_ONBOARDING_MAX_ROWS} rows.`);
   }
 
+  if (records.slice(1).some(row => row.length !== headers.length)) errors.push('Every row must have exactly the declared columns.');
   const seenPolicyKeys = new Set<string>();
   const seenCandidateKeys = new Set<string>();
   const rows = records.slice(1, SOURCE_ONBOARDING_MAX_ROWS + 1).map((values, index): SourceOnboardingPreviewRow => {
