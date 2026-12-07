@@ -96,3 +96,27 @@ it('requires the exact company name after a cancelled deletion before refreshing
   await expect.element(trigger).not.toBeInTheDocument();
   expect(writes).toEqual([{ url: '/api/admin/companies?id=archive', body: { confirmName: company.name, confirmToken: 'DELETE_COMPANY' } }]);
 });
+
+it('lets the operator retry the same source edit after a network interruption', async () => {
+  let writes = 0;
+  vi.spyOn(window, 'fetch').mockImplementation(async (url, opts) => {
+    if (String(url).startsWith('/api/admin/policy-discovery?')) return Response.json({ job: null, candidates: [] });
+    if (opts?.method === 'PATCH') {
+      if (++writes === 1) throw new TypeError('Network interrupted');
+      return Response.json({ changed: false });
+    }
+    return Response.json({ role: 'admin', companies: [company] });
+  });
+  mountRegistry();
+  await page.getByRole('button', { name: 'Expand Example Archive policies' }).click();
+  await page.getByRole('button', { name: 'Edit source' }).click();
+  const note = page.getByLabelText('Operator note');
+  await note.fill('Verified the current source, awaiting confirmation.');
+  const save = page.getByRole('button', { name: 'Save & queue baseline' });
+  await save.click();
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Unable to confirm the source update.');
+  await expect.element(note).toHaveValue('Verified the current source, awaiting confirmation.');
+  await save.click();
+  await expect.element(page.getByText('No source changes detected.')).toBeVisible();
+  expect(writes).toBe(2);
+});

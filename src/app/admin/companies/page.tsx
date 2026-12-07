@@ -960,20 +960,28 @@ function CompanyTableRow({
     setSourceSaveState('saving');
     setSourceSaveMessage('');
     setSourceSaveError('');
-    const response = await fetch('/api/admin/policies', {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: policy.id,
-        url: sourceEditor.url.trim(),
-        retrievalUrl: sourceEditor.retrievalUrl.trim(),
-        note: sourceEditor.note.trim(),
-      }),
-    });
-    const payload = await response.json();
-    if (!response.ok) {
-      setSourceSaveError(payload.error || 'Unable to update the source configuration.');
+    let response: Response;
+    let payload: { changed?: boolean; requiresRebaseline?: boolean; error?: string };
+    try {
+      response = await fetch('/api/admin/policies', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: policy.id,
+          url: sourceEditor.url.trim(),
+          retrievalUrl: sourceEditor.retrievalUrl.trim(),
+          note: sourceEditor.note.trim(),
+        }),
+      });
+      payload = await response.json();
+    } catch {
+      setSourceSaveState('idle');
+      setSourceSaveError('Unable to confirm the source update. Check your connection and retry.');
+      return;
+    }
+    if (!response.ok || !payload || typeof payload.changed !== 'boolean') {
+      setSourceSaveError(payload?.error || 'Unable to update the source configuration.');
       setSourceSaveState('idle');
       return;
     }
