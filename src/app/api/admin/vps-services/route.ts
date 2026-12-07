@@ -161,9 +161,33 @@ async function timedFetch(
   }
 }
 
+function confirmedAgentResult(path: string, receipt: Record<string, unknown>, request?: Record<string, unknown>) {
+  if (receipt.ok !== true) return false;
+  switch (path) {
+    case '/packages/upload':
+      return receipt.staged === true && receipt.filename === request?.filename
+        && receipt.version === request?.version && receipt.sha256 === request?.sha256;
+    case '/update':
+      return receipt.accepted === true && receipt.version === request?.version
+        && typeof receipt.operationId === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(receipt.operationId);
+    case '/logs':
+      return Array.isArray(receipt.lines) && receipt.lines.length <= 200;
+    case '/backup':
+      return typeof receipt.backup === 'string' && isValidRendererVersion(receipt.currentVersion);
+    case '/rollback':
+      return isValidRendererVersion(receipt.version);
+    case '/smoke-test':
+      return typeof receipt.htmlLength === 'number' && receipt.htmlLength > 100;
+    case '/status':
+      return typeof receipt.state === 'string' && typeof receipt.agentVersion === 'string';
+    default:
+      return false;
+  }
+}
+
 async function callAgent(
   path: string,
-  options: { method?: 'GET' | 'POST'; body?: unknown; timeoutMs?: number } = {},
+  options: { method?: 'GET' | 'POST'; body?: Record<string, unknown>; timeoutMs?: number } = {},
 ) {
   const agentUrl = getAgentUrl();
   const secret = getAgentSecret();
@@ -199,7 +223,7 @@ async function callAgent(
     // The agent caps logs at 64 KiB before JSON encoding.
     const decoded = await readBoundedJsonObject(response, 1024 * 1024);
     const payload = decoded.ok ? decoded.value : { error: 'invalid_agent_response' };
-    const ok = response.ok && payload.ok === true;
+    const ok = response.ok && confirmedAgentResult(path, payload, options.body);
     const failure = typeof payload.error === 'string' ? payload.error
       : response.ok ? 'invalid_agent_response' : `agent_http_${response.status}`;
     return { ok, httpStatus: response.status, latencyMs, payload, error: ok ? null : failure };
@@ -548,7 +572,7 @@ export async function POST(request: NextRequest) {
     }, { status: 202 });
   }
 
-  const actionToEndpoint: Record<string, { path: string; method: 'GET' | 'POST'; payload?: unknown }> = {
+  const actionToEndpoint: Record<string, { path: string; method: 'GET' | 'POST'; payload?: Record<string, unknown> }> = {
     'agent-smoke': { path: '/smoke-test', method: 'POST' },
     backup: { path: '/backup', method: 'POST' },
     rollback: { path: '/rollback', method: 'POST' },

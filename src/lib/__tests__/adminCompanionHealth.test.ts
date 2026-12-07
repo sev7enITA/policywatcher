@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { GET, POST } from '../../app/api/admin/vps-services/route';
@@ -34,7 +34,7 @@ it('withholds service commands from readers and signed-out sessions', async () =
 
 it('reports readiness from both companions and limits displayed addresses to their origin', async () => {
   transport.mockImplementation(async url => Response.json(String(url).endsWith('/readyz')
-    ? { ok: true, active: 2 } : { ok: true, state: 'idle' }));
+    ? { ok: true, active: 2 } : { ok: true, state: 'idle', agentVersion: '0.2.0' }));
   const status = await (await GET(new NextRequest(path))).json();
   expect(status.services).toMatchObject([
     { id: 'renderer', status: 'online', endpoint: 'https://renderer.example', health: { active: 2 } },
@@ -66,4 +66,25 @@ it('reports operation locks and acknowledgements to the dashboard', async () => 
   expect((await action('agent', 'rollback')).status).toBe(423);
   transport.mockResolvedValueOnce(Response.json({ ok: true, lines: ['Service ready'] }));
   expect(await (await action('agent', 'logs')).json()).toMatchObject({ ok: true, result: { lines: ['Service ready'] } });
+});
+
+it('requires matching staging and update receipts in order before announcing acceptance', async () => {
+  const content = Buffer.from('Offline receipt fixture');
+  const version = '2.0.0';
+  const filename = 'renderer-2.0.0.zip';
+  const sha256 = createHash('sha256').update(content).digest('hex');
+  const send = () => POST(new NextRequest(path, { method: 'POST', body: JSON.stringify({
+    serviceId: 'agent', action: 'upload-and-update', version, filename, sha256, contentBase64: content.toString('base64'),
+  }) }));
+  const staged = { ok: true, staged: true, filename, version, sha256 };
+  const accepted = { ok: true, accepted: true, version, operationId: randomUUID() };
+  transport.mockResolvedValueOnce(Response.json({ ...staged, version: '1.0.0' }));
+  expect(await (await send()).json()).toMatchObject({ ok: false, stage: 'upload' });
+  expect(transport).toHaveBeenCalledTimes(1);
+  transport.mockResolvedValueOnce(Response.json(staged)).mockResolvedValueOnce(Response.json({ ...accepted, accepted: false }));
+  expect(await (await send()).json()).toMatchObject({ ok: false, stage: 'deployment' });
+  transport.mockResolvedValueOnce(Response.json(staged)).mockResolvedValueOnce(Response.json(accepted));
+  const result = await send();
+  expect(result.status).toBe(202);
+  expect(await result.json()).toMatchObject({ accepted: true, bytes: content.length, result: accepted });
 });
