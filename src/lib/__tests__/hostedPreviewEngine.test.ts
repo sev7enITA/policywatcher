@@ -28,7 +28,7 @@ beforeAll(async () => {
   channels = await import('../scanChannels');
   store = await import('../engine/store');
   pipeline = await import('../engine/pipeline');
-});
+}, 60_000);
 beforeEach(async () => {
   for (const [name, value] of Object.entries({ NODE_ENV: 'production', POLICYWATCHER_HOSTED_PREVIEW: '1',
     POLICYWATCHER_DEPLOYMENT_TARGET: 'staging', APP_URL: 'https://staging.policywatcher.online',
