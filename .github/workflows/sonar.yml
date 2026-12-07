@@ -87,6 +87,11 @@ jobs:
             --test-reporter=lcov --test-reporter-destination=coverage/native-flags.lcov \
             mobile/android-companion/tests/nativeBuildFlags.test.cjs
 
+      - name: Report combined statement coverage for the measured JS/TS sources
+        run: |
+          npm run test:coverage --prefix mobile/android-companion
+          node scripts/report-statement-coverage.mjs | tee coverage/statement-coverage.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload LCOV reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -97,6 +102,7 @@ jobs:
             coverage/runtimes/lcov.info
             coverage/renderer.lcov
             coverage/native-flags.lcov
+            coverage/statement-coverage.md
           if-no-files-found: error
 
   sonar:
