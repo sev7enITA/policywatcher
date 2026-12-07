@@ -45,3 +45,13 @@ PY
 ```
 
 The tested [CMake hook](../../mobile/android-companion/plugins/native-flags.cmake) had SHA-256 `74f5d1773da2ee15ff5863d34d16e7dde44c027d46b5d98d2da4aecee1c6a9d7`. Its [Gradle integration](../../mobile/android-companion/plugins/native-flags.gradle) had SHA-256 `5770951067812ecbeeceb08ead349a1dfa0c4b65a0900d0ec575327b36d4a06d`.
+
+## Fixed-path native and APK signature checks
+
+Two fresh builds of [59c2b8b](https://github.com/sev7enITA/policywatcher/tree/59c2b8b93d700373a53e2aba94dceebc307457e5) used macOS 27.3 (26C5056a), the toolchain versions above, UTC and `/tmp/policywatcher-android-repro-v1/source` for each extraction. Each build started from a new `git archive` of the full tree, including `shared`, and a fresh npm installation. The Android SDK, Gradle user home and downloaded dependencies were reused. The two independent Gradle invocations ran all 531 tasks with the build cache disabled.
+
+All 1,276 APK entries matched, including the four ThinLTO `libreanimated.so` files. The complete 52-entry debug-symbol ZIP also matched with SHA-256 `efb81dd2caf9aee2e423e0e8e4edb03b25e9718f78f858605217f7494ddca9ca`. Every symbol file's GNU build ID matched its corresponding packaged ELF.
+
+The standard signed APKs had different SHA-256 digests, `8c60db44c167817eb5f34419a3b203c704318f743d9712ac943af7d90200b14e` and `aed453b76d365a684afd975cf89ec6c76fa10528e278a33b21f44b250b1d627c`. Their ZIP bytes before and after the signing block matched. Inside it, the full APK v2 signature (`0x7109871a`) and padding were identical. The only differing field was `0x504b4453`, the 10,382-byte encrypted SDK dependency metadata for Google Play. Both APK signatures verified. Android documents the purpose of that metadata and the separate DSL options for direct APKs and Play bundles. [Android dependency information](https://developer.android.com/build/dependencies#dependency_info)
+
+A third clean build confirmed the same result. Its APK had SHA-256 `56b8e13ff6d1e602fca98af530dc99df5b66ade96ffba2e6d162039ef4ba59ca`. Both ZIP byte ranges outside the signing block, the entire v2 signature, padding and the symbol archive matched the first build. Only the encrypted SDK metadata changed again.
