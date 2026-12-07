@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from './requestBody';
 import {
   createPublicKey,
   randomUUID,
@@ -43,8 +44,13 @@ interface EntraJwk extends NodeJsonWebKey {
   alg?: string;
 }
 
-interface EntraJwksResponse {
-  keys?: EntraJwk[];
+function isPublicSigningKey(value: unknown): value is EntraJwk {
+  if (!value || typeof value !== 'object') return false;
+  const key = value as Record<string, unknown>;
+  return key.kty === 'RSA' && typeof key.kid === 'string' && key.kid.length > 0 && key.kid.length <= 256
+    && typeof key.n === 'string' && /^[A-Za-z0-9_-]{1,2048}$/.test(key.n)
+    && typeof key.e === 'string' && /^[A-Za-z0-9_-]{1,16}$/.test(key.e)
+    && (key.use === undefined || key.use === 'sig') && (key.alg === undefined || key.alg === 'RS256');
 }
 
 interface CachedJwks {
@@ -168,15 +174,9 @@ async function fetchSigningKeys(tenantId: string, forceRefresh: boolean): Promis
     );
     if (!response.ok) throw new Error(`Entra JWKS request failed with HTTP ${response.status}.`);
 
-    const body = await response.json() as EntraJwksResponse;
-    const keys = Array.isArray(body.keys)
-      ? body.keys.filter((key) =>
-          key.kty === 'RSA' &&
-          typeof key.kid === 'string' &&
-          (!key.use || key.use === 'sig') &&
-          (!key.alg || key.alg === 'RS256')
-        )
-      : [];
+    const result = await readBoundedJsonObject(response, 512 * 1024);
+    const entries = result.ok ? result.value.keys : undefined;
+    const keys = Array.isArray(entries) ? entries.filter(isPublicSigningKey) : [];
     if (keys.length === 0) throw new Error('Entra JWKS response did not contain RSA signing keys.');
 
     const maxAgeSeconds = parseMaxAge(response.headers.get('cache-control'));
