@@ -139,3 +139,13 @@ describe('privacy-minimized press metrics', () => {
     expect(privacy).toContain('does not retain an IP address, user agent, referrer, URL query');
   });
 });
+
+it('accepts complete newsroom counters and rejects partial or malformed service data', async () => {
+  const { emptyPressMetricCounts, parseOutreachMetrics } = await import('../pressMetrics');
+  const counts = emptyPressMetricCounts();
+  const response = { data: { pressNewsroom: { available: true, allTime: counts, trailing30Days: counts, boundary: 'Aggregate only' } } };
+  expect(parseOutreachMetrics(response)).toEqual(response);
+  expect(parseOutreachMetrics({ data: {} })).toBeNull();
+  counts.outreachOperations.byCampaign['beta27-press-fr'].reply_received = -1;
+  expect(parseOutreachMetrics(response)).toBeNull();
+});

@@ -26,7 +26,7 @@ import {
   type EditorialCampaignId,
   type OutreachOperationType,
 } from '@/lib/editorialCampaigns';
-import { buildEditorialOutreachKpis, type PressMetricCounts } from '@/lib/pressMetrics';
+import { buildEditorialOutreachKpis, parseOutreachMetrics } from '@/lib/pressMetrics';
 import {
   POLICYWATCHER_RELEASE_DATE,
   POLICYWATCHER_RELEASE_NAME,
@@ -34,19 +34,6 @@ import {
 } from '@/lib/release';
 
 type Role = 'admin' | 'auditor';
-
-interface MetricsResponse {
-  role: Role;
-  data: {
-    pressNewsroom: {
-      available: boolean;
-      allTime: PressMetricCounts;
-      trailing30Days: PressMetricCounts;
-      trailingWindowStartedAt: string;
-      boundary: string;
-    };
-  };
-}
 
 const OPERATION_LABELS: Record<OutreachOperationType, string> = {
   pitch_sent: 'Pitch sent',
@@ -61,7 +48,7 @@ function numberPair(allTime: number, trailing: number) {
 }
 
 export default function PressOutreachPage() {
-  const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
+  const [metrics, setMetrics] = useState<ReturnType<typeof parseOutreachMetrics>>(null);
   const [role, setRole] = useState<Role | null>(null);
   const [metricsError, setMetricsError] = useState('');
   const [metricsLoading, setMetricsLoading] = useState(true);
@@ -79,9 +66,10 @@ export default function PressOutreachPage() {
     setMetricsLoading(true);
     try {
       const response = await fetch('/api/admin/metrics', { credentials: 'include', cache: 'no-store' });
-      const body = await response.json().catch(() => null) as MetricsResponse | { error?: string } | null;
-      if (!response.ok || !body || !('data' in body)) throw new Error(body && 'error' in body ? body.error : 'Aggregate metrics are unavailable.');
-      setMetrics(body);
+      const body = await response.json().catch(() => null);
+      const metrics = response.ok ? parseOutreachMetrics(body) : null;
+      if (!metrics) throw new Error(typeof body?.error === 'string' ? body.error : 'Aggregate metrics are unavailable.');
+      setMetrics(metrics);
       setMetricsError('');
     } catch (error) {
       setMetricsError(error instanceof Error ? error.message : 'Aggregate metrics are unavailable.');
@@ -93,7 +81,7 @@ export default function PressOutreachPage() {
   useEffect(() => {
     void fetch('/api/admin/auth', { credentials: 'include', cache: 'no-store' })
       .then((response) => response.ok ? response.json() : null)
-      .then((body: { role?: Role } | null) => setRole(body?.role || null))
+      .then((body: { role?: Role } | null) => setRole(body?.role === 'admin' || body?.role === 'auditor' ? body.role : null))
       .catch(() => setRole(null));
     queueMicrotask(() => { void loadMetrics(); });
   }, [loadMetrics]);

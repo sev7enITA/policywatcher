@@ -134,6 +134,23 @@ export function emptyPressMetricCounts(): PressMetricCounts {
   };
 }
 
+// The local schema bounds recursion, including the registered campaign and operation keys.
+function matchesCounterShape(value: unknown, shape: unknown): boolean {
+  if (typeof shape === 'number') return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  return isRecord(value) && isRecord(shape) && Object.entries(shape).every(([key, child]) => matchesCounterShape(value[key], child));
+}
+
+function validMetricCounts(value: unknown): value is PressMetricCounts {
+  return matchesCounterShape(value, emptyPressMetricCounts());
+}
+
+export function parseOutreachMetrics(value: unknown) {
+  if (!isRecord(value) || !isRecord(value.data) || !isRecord(value.data.pressNewsroom)) return null;
+  const { available, allTime, trailing30Days, boundary } = value.data.pressNewsroom;
+  if (typeof available !== 'boolean' || typeof boundary !== 'string' || !validMetricCounts(allTime) || !validMetricCounts(trailing30Days)) return null;
+  return { data: { pressNewsroom: { available, allTime, trailing30Days, boundary } } };
+}
+
 export function buildPressMetricCounts(groups: PressMetricGroup[]): PressMetricCounts {
   const counts = emptyPressMetricCounts();
 

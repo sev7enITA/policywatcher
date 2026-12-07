@@ -285,6 +285,22 @@ describe('EU metadata-only discovery', () => {
     expect(await db.externalDocumentReference.count()).toBe(1); expect(await db.policyChange.count()).toBe(0);
     expect(Object.keys(result.references[0])).not.toContain('text');
   });
+  it.each([
+    { id: ['a'.repeat(40)], committed_date: '2026-10-02' },
+    { id: 'a'.repeat(40), committed_date: '2026-02-31T12:00:00Z' },
+    { id: 'a'.repeat(40), committed_date: ['2026-10-02'] },
+  ])('stops at malformed revision metadata', async revision => {
+    await expect(discoverEuPilot(async () => [revision])).rejects.toThrow('eu_archive_invalid_commit');
+  });
+  it('rejects duplicate source paths before consulting history', async () => {
+    const row = { path: 'Google/Privacy Policy.md', id: 'b'.repeat(40), type: 'blob' };
+    const license = readFileSync('docs/reports/eu-terms-reuse-2026-10-07/cc-by-4.0.txt', 'base64');
+    await expect(discoverEuPilot(async path => {
+      if (path.startsWith('/files/LICENSE')) return { encoding: 'base64', content: license };
+      if (path.startsWith('/commits')) return [{ id: 'a'.repeat(40), committed_date: '2026-10-02T00:00:00+02:00' }];
+      return [row, row];
+    })).rejects.toThrow('eu_archive_duplicate_path');
+  });
   it('stops if upstream licensing changes', async () => {
     await expect(discoverEuPilot(async path => path.startsWith('/commits')
       ? [{ id: 'a'.repeat(40), committed_date: '2026-01-01' }] : { encoding: 'base64', content: Buffer.from('Different terms').toString('base64') }))

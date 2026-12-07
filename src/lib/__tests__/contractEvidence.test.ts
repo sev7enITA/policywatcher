@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AGENT_GATEWAY_SCHEMA_VERSION, parseContractBrief } from '../agentBriefContract';
 import { readFileSync } from 'node:fs';
 import {
   CONTRACT_SELECTION_MAX_CHARACTERS,
@@ -28,4 +29,13 @@ describe('contract evidence topic derivation', () => {
     expect(result.topics).toEqual([]);
     expect(result.query).toBe('');
   });
+});
+
+it('decodes the Word evidence gateway reply before exposing HTTPS citations', () => {
+  const brief = { schemaVersion: AGENT_GATEWAY_SCHEMA_VERSION, release: '5.6', generatedAt: '2026-12-07T10:00:00.000Z',
+    resultCount: 1, answerContext: 'Context', citations: 'https://example.test/record\nhttp://example.test/source', boundary: 'Public only', filterSummary: '' };
+  expect(parseContractBrief(brief).citations).toEqual(['https://example.test/record']);
+  for (const changes of [{ resultCount: 6 }, { generatedAt: '2026-02-31' }, { citations: 'not a URL' }, { schemaVersion: 'unknown' }]) {
+    expect(() => parseContractBrief({ ...brief, ...changes })).toThrow();
+  }
 });

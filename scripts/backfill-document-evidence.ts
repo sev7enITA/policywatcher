@@ -1,17 +1,13 @@
 #!/usr/bin/env tsx
 
 import fs from 'node:fs';
+import { parseArgs } from 'node:util';
 import path from 'node:path';
 import { db } from '../src/lib/db';
 import {
   DOCUMENT_EVIDENCE_BACKFILL_APPROVAL,
   runDocumentEvidenceBackfill,
 } from '../src/lib/documentEvidenceMigration';
-
-function argument(argv: string[], name: string): string | undefined {
-  const index = argv.indexOf(name);
-  return index >= 0 ? argv[index + 1] : undefined;
-}
 
 function writeReport(reportPath: string | undefined, report: unknown): void {
   if (!reportPath) return;
@@ -21,9 +17,9 @@ function writeReport(reportPath: string | undefined, report: unknown): void {
 }
 
 async function main(): Promise<void> {
-  const argv = process.argv.slice(2);
-  const apply = argv.includes('--apply');
-  const reportPath = argument(argv, '--report');
+  const { values: { apply, report: reportPath } } = parseArgs({ options: {
+    apply: { type: 'boolean', default: false }, report: { type: 'string' },
+  } });
   if (apply && process.env.POLICYWATCHER_DOCUMENT_EVIDENCE_BACKFILL_ACK !== DOCUMENT_EVIDENCE_BACKFILL_APPROVAL) {
     throw new Error(
       `Apply requires POLICYWATCHER_DOCUMENT_EVIDENCE_BACKFILL_ACK=${DOCUMENT_EVIDENCE_BACKFILL_APPROVAL}`,
