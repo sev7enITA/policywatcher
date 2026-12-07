@@ -236,3 +236,49 @@ describe('public API and internal metrics over the migrated catalog', () => {
     expect(italian.history).toContainEqual(expect.objectContaining({ fingerprint: snapshot.fingerprint }));
   });
 });
+
+describe('webhook delivery through the publication gate', () => {
+  it('queues only published evidence, retries temporary failures and rechecks visibility before sending', async () => {
+    const { runWebhookDeliveryCycle, getWebhookDeliveryOperations, scheduleWebhookDeliveryRetry } = await import('../webhookDeliveryData');
+    const transport = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(null, { status: 503 }));
+    vi.stubEnv('POLICYWATCHER_WEBHOOK_ENDPOINTS_JSON', '');
+    expect(await runWebhookDeliveryCycle()).toMatchObject({ configured: false, attempted: 0 });
+    const origin = 'https://receiver.example';
+    vi.stubEnv('POLICYWATCHER_WEBHOOK_ALLOWED_ORIGINS', origin);
+    vi.stubEnv('POLICYWATCHER_WEBHOOK_ENDPOINTS_JSON', JSON.stringify([{
+      id: 'fixture', url: origin + '/notices', secret: randomUUID(), active: true, locale: 'en', startAt: archiveDate.toISOString(),
+    }]));
+    const policy = await createPolicy('Subscriber notice', 'Direct Scrape', 'Reviewed', true);
+    const privateSnapshot = await client.policySnapshot.create({ data: {
+      policyId: policy.id, version: 2, hash: randomUUID(), text: raw, publicEvidence: false,
+    } });
+    const change = {
+      policyId: policy.id, newSnapshotId: policy.snapshots[0].id, diff: '[]', aiSummaryEn: 'Public notice',
+      aiSummaryIt: 'Avviso pubblico', aiTrainingOptOut: 'Not assessed', aiDataScrapingRestricted: 'Not assessed',
+      aiIpLicensing: 'Not assessed', aiPromptRetention: 'Not assessed', overallScore: 2, overallRisk: 'Low',
+      remediationsJson: '[]', publicEvidence: true, publicPublishedAt: checkedAt,
+    };
+    const published = await client.policyChange.create({ data: change });
+    await client.policyChange.createMany({ data: [
+      { ...change, publicPublishedAt: new Date('2100-01-01') },
+      { ...change, newSnapshotId: privateSnapshot.id },
+    ] });
+    const now = new Date();
+    expect(await runWebhookDeliveryCycle(now)).toMatchObject({ enqueued: 1, attempted: 1, retry: 1 });
+    const [queued] = (await getWebhookDeliveryOperations()).recentDeliveries;
+    expect(queued).toMatchObject({ changeId: published.id, status: 'retry', attemptCount: 1 });
+    expect(await scheduleWebhookDeliveryRetry(queued.id)).toBeNull();
+    expect(await runWebhookDeliveryCycle(now)).toMatchObject({ enqueued: 0, attempted: 0 });
+    await client.policyChange.update({ where: { id: published.id }, data: { publicEvidence: false } });
+    expect(await runWebhookDeliveryCycle(queued.nextAttemptAt!)).toMatchObject({ enqueued: 0, attempted: 1, failed: 1 });
+    expect(transport).toHaveBeenCalledTimes(1);
+    await client.policyChange.update({ where: { id: published.id }, data: { publicEvidence: true } });
+    expect(await scheduleWebhookDeliveryRetry(queued.id)).toMatchObject({ status: 'retry' });
+    transport.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    expect(await runWebhookDeliveryCycle(new Date())).toMatchObject({ delivered: 1, retry: 0, failed: 0 });
+    expect((await getWebhookDeliveryOperations()).metrics).toMatchObject({ total: 1, delivered: 1 });
+    expect((await client.webhookDeliveryAttempt.findMany({ orderBy: { attemptNumber: 'asc' } })).map(row => row.outcome))
+      .toEqual(['retry', 'failed', 'delivered']);
+    expect(transport).toHaveBeenCalledTimes(2);
+  });
+});
