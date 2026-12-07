@@ -279,3 +279,17 @@ export const OUTREACH_READINESS_ITEMS = [
 ] as const;
 
 export const EDITORIAL_CAMPAIGN_REGISTRY_VERSION = `beta27-multiregion-1.0.0-${BETA_27_CAMPAIGN_DATE}` as const;
+
+/** Keep only real booleans for checklist items in this release's registry. */
+export function parseOutreachReadiness(raw: string | null): Record<string, boolean> {
+  if (!raw) return {};
+  try {
+    const saved: unknown = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+    const values = saved as Record<string, unknown>;
+    return Object.fromEntries(OUTREACH_READINESS_ITEMS.flatMap(({ id }) =>
+      typeof values[id] === 'boolean' ? [[id, values[id]]] : []));
+  } catch {
+    return {};
+  }
+}

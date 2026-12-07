@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import type { AdminDashboardViewportClass } from '@/lib/adminDashboardTelemetry';
+import { parseAdminDashboardTelemetryInput, type AdminDashboardViewportClass } from '@/lib/adminDashboardTelemetry';
 
 const VISIT_KEY = 'pw.adminDashboard.visit';
 const PENDING_ROUTE_KEY = 'pw.adminDashboard.pendingRoute';
@@ -34,10 +34,27 @@ function createVisit(): VisitState {
   return { id: crypto.randomUUID(), startedAt: Date.now(), firstActionRecorded: false };
 }
 
-function readJson<T>(key: string): T | null {
+export function parsePendingRoute(value: unknown, now = Date.now()): PendingRoute | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const { createdAt, expiresAt, ...fields } = value as Record<string, unknown>;
+  if (typeof createdAt !== 'number' || typeof expiresAt !== 'number'
+    || !Number.isSafeInteger(createdAt) || !Number.isSafeInteger(expiresAt) || createdAt < 0
+    || createdAt > now || expiresAt <= createdAt) return null;
+  const until = Math.min(expiresAt, createdAt + ADMIN_DASHBOARD_PENDING_ROUTE_TTL_MS);
+  if (until < now || Object.hasOwn(fields, 'eventType')) return null;
+  const payload = parseAdminDashboardTelemetryInput({ ...fields, eventType: 'canonical-route-arrival' });
+  if (!payload?.priorityId || !payload.destination) return null;
+  return { visitId: payload.visitId, priorityId: payload.priorityId, destination: payload.destination,
+    viewportClass: payload.viewportClass, createdAt, expiresAt: until };
+}
+
+function readPendingRoute(): PendingRoute | null {
   try {
-    const value = sessionStorage.getItem(key);
-    return value ? JSON.parse(value) as T : null;
+    const raw = sessionStorage.getItem(PENDING_ROUTE_KEY);
+    if (!raw) return null;
+    const pending = parsePendingRoute(JSON.parse(raw));
+    if (!pending) sessionStorage.removeItem(PENDING_ROUTE_KEY);
+    return pending;
   } catch {
     return null;
   }
@@ -129,7 +146,7 @@ export function AdminDashboardTelemetryClient() {
   const visitRef = useRef<VisitState | null>(null);
 
   useEffect(() => {
-    const pending = readJson<PendingRoute>(PENDING_ROUTE_KEY);
+    const pending = readPendingRoute();
     if (!pending) return;
     const removePending = () => {
       try { sessionStorage.removeItem(PENDING_ROUTE_KEY); } catch { /* non-blocking */ }
@@ -184,13 +201,14 @@ export function AdminDashboardTelemetryClient() {
       const priorityId = target.dataset.priorityId;
       const destination = target.dataset.canonicalDestination;
       if (!priorityId || !destination) return;
+      const createdAt = Date.now();
       const pending: PendingRoute = {
         visitId: currentVisit.id,
         priorityId,
         destination,
         viewportClass: currentViewport,
-        createdAt: Date.now(),
-        expiresAt: Date.now() + ADMIN_DASHBOARD_PENDING_ROUTE_TTL_MS,
+        createdAt,
+        expiresAt: createdAt + ADMIN_DASHBOARD_PENDING_ROUTE_TTL_MS,
       };
       writeJson(PENDING_ROUTE_KEY, pending);
       postDashboardTelemetry({

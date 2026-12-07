@@ -18,6 +18,7 @@ import {
   EDITORIAL_CAMPAIGN_REGISTRY_VERSION,
   OUTREACH_OPERATION_TYPES,
   OUTREACH_READINESS_ITEMS,
+  parseOutreachReadiness,
   OUTREACH_READINESS_STORAGE_KEY,
   buildCampaignLandingUrl,
   editorialCampaignById,
@@ -100,7 +101,7 @@ export default function PressOutreachPage() {
     queueMicrotask(() => {
       try {
         const stored = window.localStorage.getItem(OUTREACH_READINESS_STORAGE_KEY);
-        setReadiness(stored ? JSON.parse(stored) as Record<string, boolean> : {});
+        setReadiness(parseOutreachReadiness(stored));
       } catch { setReadiness({}); }
       setReadinessLoaded(true);
     });

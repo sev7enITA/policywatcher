@@ -6,6 +6,7 @@ import { DashboardMeasurement } from '@/app/admin/DashboardMeasurement';
 import {
   ADMIN_DASHBOARD_PENDING_ROUTE_TTL_MS,
   pendingRouteDisposition,
+  parsePendingRoute,
   postDashboardTelemetry,
   processPendingRoute,
   type PendingRoute,
@@ -37,7 +38,7 @@ describe('admin dashboard measurement wiring', () => {
     expect(client).toContain("sessionStorage.setItem");
     expect(client).toContain("eventType: 'canonical-route-arrival'");
     expect(client).toContain("eventType: 'mobile-priority-distance'");
-    expect(client).toContain('expiresAt: Date.now() + ADMIN_DASHBOARD_PENDING_ROUTE_TTL_MS');
+    expect(client).toContain('expiresAt: createdAt + ADMIN_DASHBOARD_PENDING_ROUTE_TTL_MS');
     expect(client).not.toMatch(/userAgent|referrer|email|username|queryString/);
   });
 
@@ -86,4 +87,12 @@ describe('admin dashboard measurement wiring', () => {
     expect(css).toContain('min-width: 0');
     expect(css).toContain('max-width: 100vw');
   });
+});
+
+it('restores a pending arrival only for a valid priority destination and visit window', () => {
+  expect(parsePendingRoute(pending, 2_000)).toEqual(pending);
+  for (const extra of [{ destination: '/outside' }, { visitId: '' }, { viewportClass: 'wide' },
+    { createdAt: 3_000 }, { expiresAt: 1_500 }, { extra: 'unexpected' }]) {
+    expect(parsePendingRoute({ ...pending, ...extra }, 2_000)).toBeNull();
+  }
 });

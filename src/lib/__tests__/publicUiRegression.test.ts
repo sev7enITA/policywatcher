@@ -7,7 +7,7 @@ import PublicHeader from '@/components/PublicHeader';
 import { POLICYWATCHER_VERSION } from '../release';
 import { FEATURE_ATLAS_CURRENT_RELEASE_ID, FEATURE_ATLAS_FEATURES, FEATURE_ATLAS_RELEASES } from '../featureAtlas';
 import { RELEASE_COLUMNS, RELEASE_IMPACT_ITEMS, RELEASE_IMPACT_UPDATED_AT } from '../releaseImpact';
-import { TERMS_OF_USE, TERMS_STORAGE_KEY } from '../termsOfUse';
+import { termsAcceptanceIsCurrent, TERMS_ACCEPTANCE_TTL_DAYS, TERMS_OF_USE, TERMS_STORAGE_KEY } from '../termsOfUse';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 
@@ -327,4 +327,13 @@ describe('public UI regression fixes', () => {
     expect(securityStyles).toContain('--security-teal: #146c6a');
     expect(securityStyles).toContain('grid-template-columns: 1fr');
   });
+});
+
+it('expires local terms acceptance using the exact persisted timestamp', () => {
+  const now = Date.UTC(2026, 11, 7);
+  const cutoff = now - TERMS_ACCEPTANCE_TTL_DAYS * 86_400_000;
+  expect(termsAcceptanceIsCurrent(String(cutoff + 1), now)).toBe(true);
+  for (const raw of [String(cutoff), String(now + 1), String(now) + 'text', '0', 'unavailable']) {
+    expect(termsAcceptanceIsCurrent(raw, now)).toBe(false);
+  }
 });
