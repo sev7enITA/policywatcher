@@ -237,6 +237,15 @@ describe('public API and internal metrics over the migrated catalog', () => {
   });
 });
 
+function publicChangeFixture(policy: Awaited<ReturnType<typeof createPolicy>>) {
+  return {
+    policyId: policy.id, newSnapshotId: policy.snapshots[0].id, diff: '[]', aiSummaryEn: 'Public notice',
+    aiSummaryIt: 'Avviso pubblico', aiTrainingOptOut: 'Not assessed', aiDataScrapingRestricted: 'Not assessed',
+    aiIpLicensing: 'Not assessed', aiPromptRetention: 'Not assessed', overallScore: 2, overallRisk: 'Low',
+    remediationsJson: '[]', publicEvidence: true, publicPublishedAt: checkedAt,
+  };
+}
+
 describe('webhook delivery through the publication gate', () => {
   it('queues only published evidence, retries temporary failures and rechecks visibility before sending', async () => {
     const { runWebhookDeliveryCycle, getWebhookDeliveryOperations, scheduleWebhookDeliveryRetry } = await import('../webhookDeliveryData');
@@ -252,12 +261,7 @@ describe('webhook delivery through the publication gate', () => {
     const privateSnapshot = await client.policySnapshot.create({ data: {
       policyId: policy.id, version: 2, hash: randomUUID(), text: raw, publicEvidence: false,
     } });
-    const change = {
-      policyId: policy.id, newSnapshotId: policy.snapshots[0].id, diff: '[]', aiSummaryEn: 'Public notice',
-      aiSummaryIt: 'Avviso pubblico', aiTrainingOptOut: 'Not assessed', aiDataScrapingRestricted: 'Not assessed',
-      aiIpLicensing: 'Not assessed', aiPromptRetention: 'Not assessed', overallScore: 2, overallRisk: 'Low',
-      remediationsJson: '[]', publicEvidence: true, publicPublishedAt: checkedAt,
-    };
+    const change = publicChangeFixture(policy);
     const published = await client.policyChange.create({ data: change });
     await client.policyChange.createMany({ data: [
       { ...change, publicPublishedAt: new Date('2100-01-01') },
@@ -281,4 +285,29 @@ describe('webhook delivery through the publication gate', () => {
       .toEqual(['retry', 'failed', 'delivered']);
     expect(transport).toHaveBeenCalledTimes(2);
   });
+});
+
+it('uses the same publication date and snapshot across enterprise lists, detail and evidence exports', async () => {
+  const { getEnterpriseChange, listEnterpriseCompanies, listEnterpriseChanges } = await import('../enterpriseApiData');
+  const { getPublicEvidencePacket, listPublicEvidencePacketSummaries } = await import('../evidencePacketData');
+  const { getPublicEvidenceCollection } = await import('../evidenceCollectionData');
+  const policy = await createPolicy('Privacy and retention', 'Direct Scrape', 'Reviewed', true);
+  const fixture = publicChangeFixture(policy);
+  const published = await client.policyChange.create({ data: fixture });
+  const embargoed = await client.policyChange.create({ data: { ...fixture, publicPublishedAt: new Date('2100-01-01') } });
+  const unscheduled = await client.policyChange.create({ data: { ...fixture, publicPublishedAt: null } });
+  const paging = { page: 1, pageSize: 10 };
+  const catalog = await listEnterpriseCompanies({ ...paging, industry: 'Publishing', query: 'Catalog' });
+  expect(catalog.data[0]?.policies[0]?.changes.map(c => c.id)).toEqual([published.id]);
+  const changes = await listEnterpriseChanges({ ...paging, companySlug: slug, risk: 'Low', region: 'EU' });
+  expect(changes.data.map(c => c.id)).toEqual([published.id]);
+  expect(await getEnterpriseChange(published.id)).toMatchObject({ id: published.id, evidence: { publicEvidence: true } });
+  expect((await listPublicEvidencePacketSummaries()).map(row => row.id)).toEqual([published.id]);
+  const evidence = await getPublicEvidenceCollection([published.id]);
+  expect(evidence?.selection).toMatchObject({ count: 1, changeIds: [published.id] });
+  for (const withheld of [embargoed, unscheduled]) {
+    expect(await getEnterpriseChange(withheld.id)).toBeNull();
+    expect(await getPublicEvidencePacket(withheld.id)).toBeNull();
+    expect(await getPublicEvidenceCollection([published.id, withheld.id])).toBeNull();
+  }
 });

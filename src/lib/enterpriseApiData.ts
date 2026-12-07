@@ -1,3 +1,4 @@
+import { publishedAssessmentFilter } from './publicAssessment';
 import { db } from './db';
 import { parseJsonArray, type EnterprisePagination } from './enterpriseApi';
 import { publicChangeWhere, publicPolicyWhere, suspendedPolicyWhere } from './publicDataGate';
@@ -59,7 +60,7 @@ export async function listEnterpriseCompanies(filters: EnterpriseCompanyFilters)
             lastCheckDate: true,
             lastSuccessfulCheckDate: true,
             changes: {
-              where: { publicEvidence: true },
+              where: publishedAssessmentFilter(new Date()),
               orderBy: { createdAt: 'desc' },
               take: 1,
               select: {
@@ -104,7 +105,7 @@ export async function listEnterpriseChanges(filters: EnterpriseChangeFilters) {
     });
   }
 
-  conditions.push({ newSnapshot: { publicEvidence: true } });
+  conditions.push(publishedAssessmentFilter(new Date()));
   const where = publicChangeWhere({ AND: conditions });
   const [total, changes] = await Promise.all([
     db.policyChange.count({ where: where as never }),
@@ -170,7 +171,7 @@ export async function listEnterpriseChanges(filters: EnterpriseChangeFilters) {
 
 export async function getEnterpriseChange(changeId: string) {
   const change = await db.policyChange.findFirst({
-    where: publicChangeWhere({ id: changeId, newSnapshot: { publicEvidence: true } }),
+    where: publicChangeWhere({ id: changeId, ...publishedAssessmentFilter(new Date()) }),
     select: {
       id: true,
       createdAt: true,
