@@ -1,5 +1,19 @@
 # OpenSSF Silver mandatory criteria
 
+## Current Silver work, 7 December 2026
+
+OpenSSF records 85% after accepting the regression-test evidence and the external-password applicability answer. Five mandatory criteria remain open. The [issuer's project record](https://www.bestpractices.dev/en/projects/13465/silver) carries the official percentage.
+
+| Criterion | Evidence and outstanding work |
+| --- | --- |
+| Repeatable builds | Two independent clean builds on the same Mac produced byte-identical [direct Android APKs, symbols and dependency inventories](reports/android-release-repeatability-2026-12-07.md#direct-distribution-apk-profile). The signed APK used the development certificate. The standard Play profile retains randomized encrypted SDK metadata. Across 72 additional [Apple asset-catalog trials](reports/safari-native-repeatability-2026-12-06.md#fixed-path-and-equivalent-source-trials), the Xcode catalog remained variable when all nine shipped icon renditions were retained. |
+| 80% statement coverage | The [web inventory](../vitest.web-coverage.config.ts) counts unexecuted application files and combines Node, Chromium and isolated scheduler tests. The Android JS/TS suite and the [extension and service suite](../scripts/test-runtime-coverage.mjs) each enforce an 80% floor for their scope. The Sonar preparation job now publishes a weighted statement table and the number still needed for the combined measured source. [Report calculation](../scripts/report-statement-coverage.mjs) |
+| Input validation | The [input register](reports/openssf-input-validation-2026-12-07.md) records accepted fields, rejected inputs and the remaining inspection work. Additional checks cover [VPS command receipts](../src/lib/__tests__/adminCompanionHealth.test.ts), [renderer responses](../src/lib/__tests__/rendererTransportContract.test.ts), [archive index and byte ranges](../src/lib/__tests__/scraperFallbackSmoke.test.ts) and [SQLite transfer values](../src/lib/__tests__/postgresqlRehearsal.test.ts). |
+| Independent maintenance | A deputy has been designated. Complete the delegated access and perform the [issue, merge and release exercise](repository-governance.md#maintainer-continuity-exercise). Record elapsed time and links. |
+| Credit for resolved reports | Reconcile the preceding twelve months across the [private reporting channels](../SECURITY.md). Record the number of resolved cases, public credits and requests for anonymity. |
+
+## Earlier review history
+
 On 6 December 2026 OpenSSF saved the 24 responses from the [initial review](openssf-silver.md). The [public Silver assessment](https://www.bestpractices.dev/en/projects/13465/silver) then showed 75%, with 37 Met, five Unmet and 13 unanswered. The following eleven mandatory criteria still needed evidence at that point.
 
 On 7 December 2026 the public OpenSSF form saved four further Met answers for the year-ahead roadmap, staged installation, signed releases and caller-selected native toolchains. Silver rose from 75% to 82%. All 55 answers were compared with the submitted form.
