@@ -11,8 +11,8 @@
     "postinstall": "playwright install chromium"
   },
   "dependencies": {
-    "playwright": "^1.50.0",
-    "tldts": "^7.4.6"
+    "playwright": "^1.65.2",
+    "tldts": "^7.6.4"
   },
   "engines": {
     "node": ">=20"
