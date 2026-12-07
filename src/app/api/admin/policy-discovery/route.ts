@@ -150,16 +150,20 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Discovery candidate not found.' }, { status: 404 });
   }
 
+  const conflict = () => NextResponse.json({ error: 'This candidate has already been reviewed.' }, { status: 409 });
+  if (candidate.status !== 'Proposed') return conflict();
+
   if (decision === 'reject') {
     const rejected = await db.$transaction(async (tx) => {
-      const updated = await tx.policyDiscoveryCandidate.update({
-        where: { id: candidate.id },
+      const claimed = await tx.policyDiscoveryCandidate.updateMany({
+        where: { id: candidate.id, status: 'Proposed' },
         data: {
           status: 'Rejected',
           reviewedAt: new Date(),
           reviewedByRole: actorRole,
         },
       });
+      if (claimed.count !== 1) return null;
       await tx.adminReviewLog.create({
         data: {
           actorRole,
@@ -172,9 +176,9 @@ export async function PATCH(request: NextRequest) {
           metadataJson: JSON.stringify({ url: candidate.url, confidence: candidate.confidence }),
         },
       });
-      return updated;
+      return tx.policyDiscoveryCandidate.findUniqueOrThrow({ where: { id: candidate.id } });
     });
-    return NextResponse.json({ success: true, candidate: rejected });
+    return rejected ? NextResponse.json({ success: true, candidate: rejected }) : conflict();
   }
 
   const existingPolicy = await db.policy.findUnique({
@@ -198,6 +202,11 @@ export async function PATCH(request: NextRequest) {
   }
 
   const result = await db.$transaction(async (tx) => {
+    const claimed = await tx.policyDiscoveryCandidate.updateMany({
+      where: { id: candidate.id, status: 'Proposed' },
+      data: { status: 'Approved', reviewedAt: new Date(), reviewedByRole: actorRole },
+    });
+    if (claimed.count !== 1) return null;
     const policy = await createConfiguredPolicy(tx, {
       companyId: candidate.companyId,
       name: candidate.name,
@@ -208,9 +217,6 @@ export async function PATCH(request: NextRequest) {
     const approved = await tx.policyDiscoveryCandidate.update({
       where: { id: candidate.id },
       data: {
-        status: 'Approved',
-        reviewedAt: new Date(),
-        reviewedByRole: actorRole,
         createdPolicyId: policy.id,
       },
     });
@@ -233,5 +239,5 @@ export async function PATCH(request: NextRequest) {
     return { policy, candidate: approved };
   });
 
-  return NextResponse.json({ success: true, ...result });
+  return result ? NextResponse.json({ success: true, ...result }) : conflict();
 }

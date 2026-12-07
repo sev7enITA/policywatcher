@@ -1,3 +1,4 @@
+import { NextRequest } from 'next/server';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { GET, POST } from '../../app/api/admin/source-onboarding/route';
 import { PATCH } from '../../app/api/admin/source-onboarding/[itemId]/route';
@@ -38,4 +39,55 @@ it('registers a batch, reviews sources independently and keeps the initial inven
   expect(await catalog.client.policySnapshot.count({ where: { publicEvidence: true } })).toBe(0);
   expect(await catalog.client.adminReviewLog.count({ where: { targetId: items[0].id } })).toBeGreaterThanOrEqual(2);
   expect((await change(items[1].id, 'approve-source')).status).toBe(409);
+});
+
+it('records each discovery decision once, including when two reviewers act on the same proposal', async () => {
+  const { PATCH: review } = await import('../../app/api/admin/policy-discovery/route');
+  const company = await catalog.client.company.create({ data: {
+    slug: 'review-team', name: 'Review Team', website: 'https://review.example', industry: 'FinTech',
+  } });
+  const candidate = await catalog.client.policyDiscoveryCandidate.create({ data: { companyId: company.id, name: 'Terms',
+    type: 'terms', url: 'https://review.example/terms', jurisdiction: 'EU', confidence: 90,
+    discoverySource: 'manual', retrievalSource: 'direct', reason: 'Official navigation', } });
+  const request = async (decision: string) => review(await operatorRequest('/api/admin/policy-discovery', 'PATCH', {
+    candidateId: candidate.id, decision,
+  }));
+  const approved = await request('approve');
+  expect(approved.status).toBe(200);
+  expect((await request('reject')).status).toBe(409);
+  expect(await catalog.client.policyDiscoveryCandidate.findUniqueOrThrow({ where: { id: candidate.id } }))
+    .toMatchObject({ status: 'Approved', createdPolicyId: expect.any(String) });
+  expect(await catalog.client.adminReviewLog.count({ where: { targetId: candidate.id } })).toBe(1);
+
+  const stillOpen = await catalog.client.policyDiscoveryCandidate.create({ data: { companyId: company.id, name: 'Cookies',
+    type: 'cookie', url: 'https://review.example/cookies', jurisdiction: 'EU', confidence: 80,
+    discoverySource: 'manual', retrievalSource: 'direct', reason: 'Official contact', } });
+  const path = '/api/admin/policy-discovery';
+  const reviewRequest = () => operatorRequest(path, 'PATCH', { candidateId: stillOpen.id, decision: 'reject' });
+  // Both requests must share a valid session key, as they do within a deployment.
+  const incoming = await reviewRequest();
+  const duplicate = new NextRequest(incoming.clone());
+  const responses = await Promise.all([review(incoming), review(duplicate)]);
+  expect(responses.map(res => res.status).sort()).toEqual([200, 409]);
+  expect(await catalog.client.adminReviewLog.count({ where: { targetId: stillOpen.id } })).toBe(1);
+});
+
+it('reports shared source URLs and enforces the operator remediation lifecycle', async () => {
+  const { GET: view, PATCH: edit } = await import('../../app/api/admin/source-reliability/route');
+  const path = '/api/admin/source-reliability';
+  const company = await catalog.client.company.create({ data: { slug: 'source-inventory', name: 'Inventory', website: 'https://sources.example', industry: 'FinTech' } });
+  const sourceUrl = 'https://sources.example/terms';
+  const first = await catalog.client.policy.create({ data: { companyId: company.id, currentText: '', currentHash: '', name: 'Terms EU', type: 'terms', url: sourceUrl, jurisdiction: 'EU' } });
+  await catalog.client.policy.create({ data: { companyId: company.id, currentText: '', currentHash: '', name: 'Terms UK', type: 'terms', url: sourceUrl, jurisdiction: 'UK' } });
+  const issue = await catalog.client.sourceRemediationIssue.create({ data: { sourceUrl, retrievalKey: sourceUrl, status: 'Open',
+    affectedPolicyIdsJson: JSON.stringify([first.id]), reasonCode: 'source_unavailable' } });
+  const report = await (await view(await operatorRequest(path, 'GET'))).json();
+  expect(report.inventory.duplicateGroups).toContainEqual(expect.objectContaining({ records: expect.arrayContaining([expect.objectContaining({ policyId: first.id })]) }));
+  expect(report.remediationIssues).toContainEqual(expect.objectContaining({ id: issue.id, affectedPolicies: [expect.objectContaining({ id: first.id })] }));
+  const transition = async (status: string) => edit(await operatorRequest(path, 'PATCH', { issueId: issue.id, status }));
+  expect((await transition('Open')).status).toBe(409);
+  expect((await transition('Resolved')).status).toBe(409);
+  await catalog.client.sourceRemediationIssue.update({ where: { id: issue.id }, data: { status: 'Recovered', recoveredAt: new Date() } });
+  expect(await (await transition('Resolved')).json()).toMatchObject({ issue: { status: 'Resolved', resolvedAt: expect.any(String) } });
+  expect(await (await transition('Open')).json()).toMatchObject({ issue: { status: 'Open', resolvedAt: null } });
 });
