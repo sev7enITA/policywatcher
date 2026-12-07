@@ -55,3 +55,17 @@ All 1,276 APK entries matched, including the four ThinLTO `libreanimated.so` fil
 The standard signed APKs had different SHA-256 digests, `8c60db44c167817eb5f34419a3b203c704318f743d9712ac943af7d90200b14e` and `aed453b76d365a684afd975cf89ec6c76fa10528e278a33b21f44b250b1d627c`. Their ZIP bytes before and after the signing block matched. Inside it, the full APK v2 signature (`0x7109871a`) and padding were identical. The only differing field was `0x504b4453`, the 10,382-byte encrypted SDK dependency metadata for Google Play. Both APK signatures verified. Android documents the purpose of that metadata and the separate DSL options for direct APKs and Play bundles. [Android dependency information](https://developer.android.com/build/dependencies#dependency_info)
 
 A third clean build confirmed the same result. Its APK had SHA-256 `56b8e13ff6d1e602fca98af530dc99df5b66ade96ffba2e6d162039ef4ba59ca`. Both ZIP byte ranges outside the signing block, the entire v2 signature, padding and the symbol archive matched the first build. Only the encrypted SDK metadata changed again.
+
+## Direct-distribution APK profile
+
+The [build script](../../scripts/build-android-release-repeatable.sh) accepts a source revision, a stable working directory and a fresh evidence directory. Its [Gradle profile](../../scripts/android-direct-apk.init.gradle) uses the Android Gradle Plugin's documented `includeInApk` setting before assembly. The script archives the unencrypted SDK dependency inventory (`sdk-dependencies.pb`) and captures the readable `releaseRuntimeClasspath` dependency graph, recipe checksums and signing certificate details. A separate Gradle configuration probe observed `includeInApk=true, includeInBundle=true` for a standard build and `includeInApk=false, includeInBundle=true` when the direct profile was explicitly requested. Play bundles continue to use their normal metadata configuration.
+
+Two clean invocations of the direct build script against the same `59c2b8b` source each executed all 531 Gradle tasks. `cmp` confirmed exact agreement of the three files below. Both APKs passed v2 signature verification with the Expo development certificate. Comparing the direct APK with the standard APK from the same commit also confirmed identical contents for all 1,276 ZIP entries and the v2 signature field itself.
+
+| Direct-distribution output | Size (bytes) | SHA-256 from both builds |
+| --- | ---: | --- |
+| Complete signed APK | 106,671,941 | `152d3ee0af2b6f1515891d0fe97149cf30357618c9ef08928ed2126ed800afc4` |
+| Complete native debug-symbol ZIP | 24,212,207 | `efb81dd2caf9aee2e423e0e8e4edb03b25e9718f78f858605217f7494ddca9ca` |
+| Android Gradle Plugin SDK dependency inventory | 18,373 | `1bb1d96a46028a734d8ee91a343ca64a3b62101fa7bed4c9525ca6a17d02889d` |
+
+The tested script had SHA-256 `8a55725c2f17a2667e900a748b36c2a695fea906eaeee430973b9f18a4ca7c40`. The Gradle profile had SHA-256 `8e816e5834afe8fccb22376ba285093c2d344df0b30408c927220584b289a5e0`. The comparison covers one host, the fixed build path, four ABIs and the development signer. See the [companion instructions](../../mobile/android-companion/README.md#repeating-a-release-variant-apk-build) to run the pair.
