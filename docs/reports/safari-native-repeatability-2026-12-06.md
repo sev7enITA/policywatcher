@@ -53,3 +53,20 @@ The simulator and device `actool` commands from the two build logs were repeated
 | Device, `--optimization space`, alternating the two source locations | 12 | 6 |
 
 For one simulator `space` pair, the two 3,186,792-byte catalogs differed at 52 byte positions. The BOMStore stored the `ISAppearanceTintable` and `UIAppearanceDark` records in a different order with corresponding differences in their indices and offsets. `assetutil --info` returned the same complete inventory for the pair. A further control copied one catalog unchanged and adjusted the copy's filesystem modification time. The timestamp shown by `assetutil` followed that filesystem change. The timestamp alone therefore does not identify a difference in the compiled bytes. The two example SHA-256 digests are `336ecb0e711bfd2113b00581bead72fcd6cee2c125ef5bda836c4578e1670938` and `5e8bcc4979e209f676f5c804729d0be464088d637fcacd19bf7d070fed712dd9`.
+
+## Fixed-path and equivalent-source trials
+
+On macOS 27.3 (26C5056a), Xcode 27.2 (27B52) compiled the same source and destination paths repeatedly. Each trial started with an empty product directory. The environment used a fixed locale, UTC, `ZERO_AR_DATE=1` and `SOURCE_DATE_EPOCH=1796500000`. Each row includes six simulator and six device compiles. The two middle columns count distinct SHA-256 values of the complete catalog.
+
+| Configuration | Simulator digests / 6 | Device digests / 6 | Renditions per catalog |
+| --- | ---: | ---: | ---: |
+| Original catalog, default settings | 4 | 5 | 9 |
+| Lightweight asset runtime disabled | 4 | 3 | 9 |
+| Lightweight asset runtime enabled | 3 | 4 | 9 |
+| Separate, byte-identical PNGs for dark and tinted icons | 6 | 5 | 9 |
+| Incremental distill enabled, fresh outputs | 5 | 5 | 9 |
+| Universal appearance alone, experimental control | 1 | 1 | 5 |
+
+Across the first five rows, `assetutil --info` identified the standard, dark and tinted icons for both iPhone and iPad. The universal-only control omitted the four explicit dark and tinted renditions. The app retains the original nine renditions. Apple documents automatic and explicitly supplied appearances in its [app icon guide](https://developer.apple.com/documentation/xcode/configuring-your-app-icon).
+
+These 72 compiles found no whole-catalog match that could be reproduced consistently while preserving the explicit appearance inventory. Updating the bitmap index using Apple's `assetutil --update-bitmap` on four temporary copies with different digests also produced four different outputs.
