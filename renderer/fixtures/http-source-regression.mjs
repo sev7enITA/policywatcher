@@ -23,6 +23,13 @@ const origin='http://127.0.0.1:'+server.address().port;
 const headers={'Authorization':`Bearer ${process.env.RENDERER_SECRET}`,'Content-Type':'application/json'};
 const results={scope:'Real renderer HTTP admission flow; DNS and Chromium stubbed, listener forced onto isolated loopback ephemeral port; no external target request.'};
 results.sourceRef=sourceRef||'working-tree-candidate';
+async function waitForGate(reached) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (reached()) return;
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+}
+
 let requests=[];
 try{
  if(recovery){
@@ -34,15 +41,15 @@ try{
  }else{
   requests=[fetch(origin+'/render',{method:'POST',headers,body:JSON.stringify({url:'https://example.com/policy-one'})}),fetch(origin+'/render',{method:'POST',headers,body:JSON.stringify({url:'https://example.com/policy-two'})})];
   const expected=sourceRef?2:1;
-  for(let i=0;i<100&&lookupCount<expected;i++)await new Promise(resolve=>setTimeout(resolve,5));
+  await waitForGate(() => lookupCount >= expected);
   assert.equal(lookupCount,expected,'Requests did not reach the controlled DNS gate.');
   releaseLookups();
-  for(let i=0;i<100&&contexts<expected;i++)await new Promise(resolve=>setTimeout(resolve,5));
+  await waitForGate(() => contexts >= expected);
   const ready=await fetch(origin+'/readyz',{headers}).then(r=>r.json());
   results.capacity=ready.capacity;results.active=ready.active;results.startedContexts=contexts;
   releaseRender();results.responses=await Promise.all(requests.map(async promise=>{const response=await promise;await response.text();return response.status}));
   assert.equal(results.active<=results.capacity,true,'Active reservations must not exceed capacity.');
-  assert.deepEqual([...results.responses].sort(),[200,429]);
+  assert.deepEqual([...results.responses].sort((left, right) => left - right),[200,429]);
  }
 }finally{
  releaseLookups();releaseRender();await Promise.allSettled(requests);await new Promise(resolve=>server.close(resolve));

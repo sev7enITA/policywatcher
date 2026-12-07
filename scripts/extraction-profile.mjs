@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
+// Module and declaration names are serialized into content identities in UTF-16 code-unit order.
+const compareCodeUnits = (left, right) => Number(left > right) - Number(left < right);
 // Scope the transform to its declaration dependency closure. Transport/metrics/UI
 // edits and unrelated lockfile changes must not invalidate every source baseline.
 function declarations(file, roots) {
@@ -22,7 +24,7 @@ function declarations(file, roots) {
     visit(nodes.get(name));
   }
   roots.forEach(name => { if (!nodes.has(name)) throw new Error(`Missing extraction root ${name}`); visitName(name); });
-  return [...selected].sort().map(name => `${name}:${nodes.get(name).getText(source)}`).join('\n');
+  return [...selected].sort(compareCodeUnits).map(name => `${name}:${nodes.get(name).getText(source)}`).join('\n');
 }
 const files = {
   'scraper:transform': hash(declarations('src/lib/scraper.ts', ['validateContent', 'decodeBoundedDocumentBody'])),
@@ -41,7 +43,7 @@ function dependency(name, parent = '') {
   if (!pkg) throw new Error(`Missing extraction dependency ${name}`);
   if (dependencies[path]) return;
   dependencies[path] = { version: pkg.version, integrity: pkg.integrity };
-  for (const child of Object.keys(pkg.dependencies || {}).sort()) dependency(child, path);
+  for (const child of Object.keys(pkg.dependencies || {}).sort(compareCodeUnits)) dependency(child, path);
 }
 ['cheerio', 'unpdf'].forEach(name => dependency(name));
 const orderedDependencies = Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b)));

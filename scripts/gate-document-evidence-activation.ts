@@ -12,7 +12,7 @@ async function main(): Promise<void> {
 
   const report = await verifyDocumentEvidenceActivation(db);
   if (report.status !== 'reconciled' || report.errorCount !== 0 || report.warningCount !== 0) {
-    const issueCodes = [...new Set(report.issues.map((issue) => issue.code))].sort();
+    const issueCodes = [...new Set(report.issues.map((issue) => issue.code))].sort((left, right) => left.localeCompare(right));
     console.error(
       `Canonical evidence activation gate blocked: errors=${report.errorCount}; warnings=${report.warningCount}; codes=${issueCodes.join(',') || 'unknown'}.`,
     );

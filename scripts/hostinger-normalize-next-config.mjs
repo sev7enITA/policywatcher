@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { createHash, randomUUID } from 'node:crypto';
-import { closeSync, constants, fstatSync, fsyncSync, openSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, fsyncSync, openSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -72,18 +72,24 @@ export function normalizeHostingerNextConfig(appDirectory) {
   assertCanonicalStandalone(base.bytes);
 
   const temporary = join(root, `.pw-next-config-${randomUUID()}.tmp`);
-  let descriptor;
+  const descriptor = openSync(temporary, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, current.mode);
   try {
-    descriptor = openSync(temporary, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, current.mode);
-    writeFileSync(descriptor, base.bytes);
-    fsyncSync(descriptor);
-    closeSync(descriptor); descriptor = undefined;
+    try {
+      writeFileSync(descriptor, base.bytes);
+      fsyncSync(descriptor);
+    } finally {
+      closeSync(descriptor);
+    }
     // Recheck the known wrapper before the one authorized replacement.
     if (hash(readRegularFile(configPath).bytes) !== beforeHash) throw new Error('hostinger_next_config_changed_during_normalization');
     renameSync(temporary, configPath);
-  } finally {
-    if (descriptor !== undefined) closeSync(descriptor);
-    try { unlinkSync(temporary); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  } catch (error) {
+    try {
+      rmSync(temporary, { force: true });
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'hostinger_next_config_normalization_and_cleanup_failed', { cause: error });
+    }
+    throw error;
   }
   if (hash(readRegularFile(configPath).bytes) !== expected) throw new Error('hostinger_next_config_restore_verification_failed');
   return { status: 'restored-known-wrapper', configHash: expected, wrapperHash: beforeHash, retainedBase: baseName };

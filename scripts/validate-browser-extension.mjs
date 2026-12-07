@@ -23,7 +23,7 @@ function read(name) {
 function sameMembers(actual, expected) {
   return Array.isArray(actual)
     && actual.length === expected.length
-    && [...actual].sort().every((value, index) => value === [...expected].sort()[index]);
+    && expected.every(permission => actual.includes(permission));
 }
 
 const runtimeFiles = [

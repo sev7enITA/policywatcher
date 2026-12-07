@@ -151,7 +151,7 @@
     ],
     [
       "scripts/engine-implementation-manifest.mjs",
-      "414024268d7c662a2f6805faa81f0a4dddc143af7f5e2ea35095d461fad64794"
+      "7105c24eef4a2d6fdcc7b9f837976d32ad00cef16f9f443195165e6dc9700fbb"
     ],
     [
       "scripts/engine-worker.ts",
@@ -179,7 +179,7 @@
     ],
     [
       "scripts/hostinger-normalize-next-config.mjs",
-      "96e30d696d93718f39b4c76efcb752348e8e8007aefe9c8e2875d88f3db8a677"
+      "814f085ad88681ac524a093d691d1edc8838eba33935ffe6b60a95655890df75"
     ],
     [
       "src/app/api/admin/cron-status/route.ts",
@@ -506,5 +506,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "f20a2c170aad962f32525b39b7cda7e8acd20a9a34c46bd65737528c62f18aca"
+  "hash": "88518af14ebf5d997493850b2c5f847b3e29a2f71b4ec6cbf61be264e1a3df61"
 }

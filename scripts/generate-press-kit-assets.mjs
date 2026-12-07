@@ -384,7 +384,7 @@ function createPackages(assetManifest) {
       const packageFilename = `policywatcher-press-package-${locale}-${RELEASE_DATE}.zip`;
       const packagePath = path.join(PRESS_DIR, packageFilename);
       if (existsSync(packagePath)) rmSync(packagePath);
-      const ordered = [...filenames, 'asset-manifest.json', 'media-metadata.json', 'LICENSE-ASSETS.md', 'README.md'].sort();
+      const ordered = [...filenames, 'asset-manifest.json', 'media-metadata.json', 'LICENSE-ASSETS.md', 'README.md'].sort((left, right) => Number(left > right) - Number(left < right));
       run('zip', ['-q', '-X', packagePath, ...ordered], { cwd: stage });
       packages.push({ locale, filename: packageFilename, href: `${GITHUB_PRESS_DOWNLOAD_BASE_URL}/${packageFilename}`, distribution: 'github-repository', bytes: statSync(packagePath).size, sha256: sha256(packagePath), generatedAt: RELEASE_DATE, version: CAMPAIGN_VERSION });
     } finally {

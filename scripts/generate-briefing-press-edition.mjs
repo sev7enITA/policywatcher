@@ -245,7 +245,7 @@ for (const [lang, copy] of Object.entries(edition)) {
     const filename =
       'policywatcher-press-package-' + lang + '-' + date + '.zip';
     rmSync(file(filename), { force: true });
-    execFileSync('zip', ['-X', '-q', file(filename), ...names.sort()], {
+    execFileSync('zip', ['-X', '-q', file(filename), ...names.sort((left, right) => Number(left > right) - Number(left < right))], {
       cwd: stage,
       env: { ...process.env, TZ: 'UTC' },
     });
