@@ -198,3 +198,35 @@ it('sends a deletion only for an exact policy name and keeps the selected record
   await expect.element(page.getByText('No policies tracked for this company yet.')).toBeVisible();
   expect(writes).toEqual(Array(2).fill({ url: '/api/admin/policies?id=terms', body: { confirmName: 'Terms', confirmToken: 'DELETE_POLICY' } }));
 });
+
+it('keeps new company fields on transport failure and opens the stored registry entry despite a discovery outage', async () => {
+  const writes: unknown[] = [];
+  const created = { ...company, slug: 'archive-monitor', logo: '#123456', policies: [], _count: { policies: 0 } };
+  const fetch = vi.spyOn(window, 'fetch').mockImplementation(async (url, opts) => {
+    if (String(url).startsWith('/api/admin/policy-discovery?')) return Response.json({ job: null, candidates: [] });
+    if (opts?.method === 'POST') {
+      writes.push(JSON.parse(String(opts.body)));
+      if (writes.length === 1) throw new Error('Temporary interruption');
+      return Response.json({ company: created, discoveryError: 'Company saved; discovery queue temporarily offline.' });
+    }
+    return Response.json({ role: 'admin', companies: writes.length > 1 ? [created] : [] });
+  });
+  mountRegistry();
+  await page.getByRole('button', { name: 'Add Company', exact: true }).click();
+  await page.getByPlaceholder('e.g. OpenAI').fill(created.name);
+  await page.getByPlaceholder('auto-generated').fill(created.slug);
+  await page.getByLabelText('Industry').selectOptions(created.industry);
+  await page.getByLabelText('Website', { exact: true }).fill(created.website);
+  await page.getByPlaceholder('#6366f1').fill(created.logo);
+  const save = page.getByRole('button', { name: 'Create Company + Discover Policies' });
+  await save.click();
+  await expect.element(page.getByText('Network error. Please try again.')).toBeVisible();
+  await expect.element(page.getByPlaceholder('auto-generated')).toHaveValue(created.slug);
+  await save.click();
+  await expect.element(page.getByRole('heading', { name: 'Example Archive policy onboarding' })).toBeVisible();
+  await expect.element(save).not.toBeInTheDocument();
+  await expect.element(page.getByText('Company saved; discovery queue temporarily offline.')).toBeVisible();
+  const body = { name: created.name, slug: created.slug, industry: created.industry, website: created.website, logo: created.logo };
+  expect(writes).toEqual([body, body]);
+  expect(fetch.mock.calls.filter(([url, opts]) => url === '/api/admin/companies' && !opts?.method)).toHaveLength(2);
+});
