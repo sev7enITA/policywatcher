@@ -50,12 +50,29 @@ export async function GET(request: NextRequest) {
     publicationEnabled: process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1' });
 }
 
+function validEngineCommand(body: Record<string, unknown>): boolean {
+  const commands: Record<string, string[]> = {
+    enqueue: ['mode', 'requestKey', 'limit', 'notifications', 'channel'],
+    cancel: ['runId', 'note'], contract: ['policyId', 'contract'],
+    rebaseline: ['reviewId', 'note'], reject: ['reviewId', 'note'], refresh: ['reviewId', 'note'], approve: ['reviewId', 'note'],
+  };
+  if (typeof body.action !== 'string' || !Object.hasOwn(commands, body.action)) return false;
+  if (Object.keys(body).some(key => key !== 'action' && !commands[body.action as string].includes(key))) return false;
+  if (['runId', 'policyId', 'reviewId'].some(key => body[key] !== undefined &&
+    (typeof body[key] !== 'string' || !body[key].trim() || body[key].length > 128))) return false;
+  if (body.action !== 'enqueue') return true;
+  return (body.limit === undefined || (typeof body.limit === 'number' && Number.isInteger(body.limit) && body.limit >= 1 && body.limit <= 500))
+    && (body.notifications === undefined || typeof body.notifications === 'boolean')
+    && (body.channel === undefined || body.channel === 'preview' || body.channel === 'compare');
+}
+
 export async function POST(request: NextRequest) {
   if (!authorized(request)) return json({ error: 'Admin access required' }, 403);
   if (!engineEnabled()) return json({ error: 'engine_disabled' }, 409);
   const parsed = await readBoundedJsonObject(request, 64 * 1024);
   if (!parsed.ok) return json({ error: parsed.reason }, 400);
   const body = parsed.value;
+  if (!validEngineCommand(body)) return json({ error: 'invalid_engine_command' }, 400);
   try {
     if (isHostedPreview()) assertHostedPreviewContext();
     if (body.action === 'cancel') {

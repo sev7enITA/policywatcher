@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
@@ -63,11 +64,9 @@ export async function POST(request: NextRequest) {
     return limited;
   }
 
-  const rawBody = await request.text().catch(() => '');
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) return json({ error: 'Payload too large.' }, 413);
-  let decoded: unknown = null;
-  try { decoded = JSON.parse(rawBody); } catch { /* strict parser returns null */ }
-  const payload = parseAdminDashboardTelemetryInput(decoded);
+  const parsed = await readBoundedJsonObject(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return json({ error: parsed.reason }, parsed.reason === 'body_too_large' ? 413 : 400);
+  const payload = parseAdminDashboardTelemetryInput(parsed.value);
   if (!payload) return json({ error: 'Invalid dashboard telemetry payload.' }, 400);
 
   try {

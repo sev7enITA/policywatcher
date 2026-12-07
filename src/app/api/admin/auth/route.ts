@@ -1,3 +1,4 @@
+import { hasExactKeys } from '@/lib/objectKeys';
 /**
  * Admin Authentication API
  *
@@ -63,6 +64,9 @@ export async function POST(request: NextRequest) {
     if (!parsed.ok) {
       const status = parsed.reason === 'body_too_large' ? 413 : 400;
       return NextResponse.json({ error: 'Invalid login request.' }, { status });
+    }
+    if (!hasExactKeys(parsed.value, ['username', 'password'])) {
+      return NextResponse.json({ error: 'Invalid login request.' }, { status: 400 });
     }
     const { username, password } = parsed.value;
     if (typeof username !== 'string' || typeof password !== 'string' ||

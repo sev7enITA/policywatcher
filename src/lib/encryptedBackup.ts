@@ -213,6 +213,19 @@ function decodeExactBase64(value: unknown, expectedBytes?: number): Buffer {
   return buffer;
 }
 
+function validProvenance(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!hasExactKeys(value, ['implementationHash', 'provider', 'consistency', 'migrations'])) return false;
+  const metadata = value as Record<string, unknown>;
+  return typeof metadata.implementationHash === 'string' && /^[a-f0-9]{64}$/.test(metadata.implementationHash)
+    && (metadata.provider === 'sqlite' || metadata.provider === 'postgresql')
+    && metadata.consistency === 'serializable-transaction'
+    && (metadata.migrations === null || (Array.isArray(metadata.migrations) && metadata.migrations.every(entry =>
+      hasExactKeys(entry, ['migration_name', 'checksum']) && typeof entry.migration_name === 'string'
+      && entry.migration_name.length > 0 && entry.migration_name.length <= 255
+      && typeof entry.checksum === 'string' && /^[a-f0-9]{64}$/i.test(entry.checksum))));
+}
+
 function validateCompleteBackupPayload(payload: unknown): CompleteBackupPayload {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new Error('invalid_backup_payload');
@@ -221,7 +234,9 @@ function validateCompleteBackupPayload(payload: unknown): CompleteBackupPayload 
   const summary = value.summary;
   const data = value.data;
   if (
-    value.formatVersion !== ENCRYPTED_BACKUP_FORMAT_VERSION
+    Object.keys(value).some(key => !['formatVersion', 'applicationVersion', 'inventoryVersion', 'exportedAt', 'scope', 'restoreMode', 'provenance', 'summary', 'data'].includes(key))
+    || !validProvenance(value.provenance)
+    || value.formatVersion !== ENCRYPTED_BACKUP_FORMAT_VERSION
     || typeof value.applicationVersion !== 'string'
     || !value.applicationVersion.trim() || value.applicationVersion.length > 128
     || typeof value.exportedAt !== 'string' || value.exportedAt.length > 40
@@ -259,7 +274,7 @@ function validateCompleteBackupPayload(payload: unknown): CompleteBackupPayload 
   for (const tableName of expectedTables) {
     const records = dataValues[tableName];
     const count = countValues[tableName];
-    if (!Array.isArray(records) || !Number.isSafeInteger(count) || count !== records.length) {
+    if (!Array.isArray(records) || !records.every(record => record !== null && typeof record === 'object' && !Array.isArray(record)) || !Number.isSafeInteger(count) || count !== records.length) {
       throw new Error('invalid_backup_payload');
     }
     totalRecords += records.length;
@@ -320,7 +335,9 @@ async function decryptLegacyV1(input: string, password: string): Promise<unknown
   const decipher = createDecipheriv('aes-256-gcm', key, iv);
   decipher.setAuthTag(authTag);
   const plaintext = decipher.update(encryptedHex, 'hex', 'utf8') + decipher.final('utf8');
-  return JSON.parse(plaintext) as unknown;
+  const payload: unknown = JSON.parse(plaintext);
+  summarizeLegacyBackup(payload);
+  return payload;
 }
 
 export async function decryptBackupFile(input: string, password: string): Promise<unknown> {
@@ -332,26 +349,33 @@ export async function decryptBackupFile(input: string, password: string): Promis
   return decryptLegacyV1(normalized, password);
 }
 
-export function summarizeDecryptedBackup(payload: unknown) {
-  if (!payload || typeof payload !== 'object') throw new Error('invalid_backup_payload');
+function summarizeLegacyBackup(payload: unknown) {
+  if (!payload || !hasExactKeys(payload, ['version', 'exportedAt', 'summary', 'data'])) throw new Error('invalid_backup_payload');
   const value = payload as Record<string, unknown>;
-  if (value.formatVersion === ENCRYPTED_BACKUP_FORMAT_VERSION) {
-    validateCompleteBackupPayload(value);
+  if (typeof value.version !== 'string' || !value.version.trim() || value.version.length > 128
+    || typeof value.exportedAt !== 'string' || value.exportedAt.length > 40 || !Number.isFinite(Date.parse(value.exportedAt))) {
+    throw new Error('invalid_backup_payload');
   }
-  const summary = value.summary;
-  if (!summary || typeof summary !== 'object' || Array.isArray(summary)) throw new Error('invalid_backup_payload');
-  if (value.formatVersion !== 2) {
-    const fields = ['companies', 'policies', 'snapshots', 'changes', 'subscribers'];
-    const entries = Object.entries(summary);
-    const data = value.data;
-    if (value.formatVersion !== undefined || typeof value.version !== 'string' || !value.version.trim() || value.version.length > 128
-      || typeof value.exportedAt !== 'string' || value.exportedAt.length > 40 || !Number.isFinite(Date.parse(value.exportedAt))
-      || !entries.length || !data || typeof data !== 'object' || Array.isArray(data)) throw new Error('invalid_backup_payload');
-    for (const [field, count] of entries) {
-      const records = (data as Record<string, unknown>)[field];
-      if (!fields.includes(field) || !Array.isArray(records) || count !== records.length) throw new Error('invalid_backup_payload');
-    }
-    return { version: value.version, exportedAt: value.exportedAt, formatVersion: 1, scope: 'legacy-partial-export', summary };
+  const { summary, data } = value;
+  if (!summary || typeof summary !== 'object' || Array.isArray(summary) || !data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('invalid_backup_payload');
   }
-  return { version: value.applicationVersion, exportedAt: value.exportedAt, formatVersion: 2, scope: value.scope, summary };
+  const fields = ['companies', 'policies', 'snapshots', 'changes', 'subscribers'];
+  const entries = Object.entries(summary);
+  if (!entries.length || Object.keys(data).some(key => !fields.includes(key) && key !== 'impacts')) throw new Error('invalid_backup_payload');
+  for (const [field, records] of Object.entries(data)) {
+    if (!Array.isArray(records) || !records.every(record => record !== null && typeof record === 'object' && !Array.isArray(record))
+      || (field !== 'impacts' && !Object.hasOwn(summary, field))) throw new Error('invalid_backup_payload');
+  }
+  for (const [field, count] of entries) {
+    const records = (data as Record<string, unknown>)[field];
+    if (!fields.includes(field) || !Array.isArray(records) || count !== records.length) throw new Error('invalid_backup_payload');
+  }
+  return { version: value.version, exportedAt: value.exportedAt, formatVersion: 1, scope: 'legacy-partial-export', summary };
+}
+
+export function summarizeDecryptedBackup(payload: unknown) {
+  if (!payload || typeof payload !== 'object' || !('formatVersion' in payload)) return summarizeLegacyBackup(payload);
+  const value = validateCompleteBackupPayload(payload);
+  return { version: value.applicationVersion, exportedAt: value.exportedAt, formatVersion: 2, scope: value.scope, summary: value.summary };
 }

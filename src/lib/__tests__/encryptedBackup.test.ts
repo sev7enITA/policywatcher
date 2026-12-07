@@ -178,3 +178,11 @@ describe('backup field contracts', () => {
       .rejects.toThrow('invalid_backup_encoding');
   });
 });
+
+it('checks v2 provenance and row shape before describing a verified backup', async () => {
+  const valid = await buildCompleteBackupPayload(completeClient());
+  expect(() => summarizeDecryptedBackup({ ...valid, provenance: { ...valid.provenance, provider: 'unrecognised' } })).toThrow();
+  expect(() => summarizeDecryptedBackup({ ...valid, provenance: { ...valid.provenance, migrations: [null] } })).toThrow();
+  expect(() => summarizeDecryptedBackup({ ...valid, data: { ...valid.data, Company: [null] } })).toThrow();
+  expect(() => summarizeDecryptedBackup({ ...valid, unexpected: [] })).toThrow();
+});

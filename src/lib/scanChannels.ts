@@ -57,11 +57,13 @@ export function scanChannelCapabilities() {
 }
 
 export function parseChannelRequest(body: Record<string, unknown>): ChannelRequest {
-  const channel = body.channel ?? (isHostedPreview() ? 'preview' : 'stable');
-  if (!['stable', 'preview', 'compare'].includes(String(channel))) throw new Error('invalid_scan_channel');
-  const limit = body.limit ?? 5;
+  const allowed = ['channel', 'limit', 'requestKey', 'notificationMode', 'mode', 'companySlug'];
+  if (Object.keys(body).some(key => !allowed.includes(key))) throw new Error('invalid_channel_fields');
+  const channel = body.channel === undefined ? (isHostedPreview() ? 'preview' : 'stable') : body.channel;
+  if (channel !== 'stable' && channel !== 'preview' && channel !== 'compare') throw new Error('invalid_scan_channel');
+  const limit = body.limit === undefined ? 5 : body.limit;
   if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 50) throw new Error('invalid_batch_limit');
-  const requestKey = body.requestKey ?? randomUUID();
+  const requestKey = body.requestKey === undefined ? randomUUID() : body.requestKey;
   if (typeof requestKey !== 'string' || !/^[\w:.\-]{8,150}$/.test(requestKey)) throw new Error('invalid_request_key');
   if (body.notificationMode !== undefined && body.notificationMode !== 'silent') throw new Error('manual_channels_are_silent');
   if (body.mode !== undefined && body.mode !== 'observe') throw new Error('channel_cannot_enable_publication');

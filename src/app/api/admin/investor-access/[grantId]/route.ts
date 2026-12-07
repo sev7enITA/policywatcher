@@ -13,6 +13,7 @@ export async function DELETE(
   const limited = rateLimit(request, { intervalMs: 60_000, max: 20, name: 'investor-grant-admin', logClientIp: false });
   if (limited) return limited;
   const { grantId } = await params;
+  if (!grantId.trim() || grantId.length > 128) return NextResponse.json({ error: 'Invalid grant identifier.' }, { status: 400 });
   const grant = await revokeInvestorAccessGrant(grantId);
   if (!grant) {
     return NextResponse.json({ error: 'This access grant is no longer active.' }, { status: 409 });

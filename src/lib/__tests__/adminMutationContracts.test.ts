@@ -12,6 +12,13 @@ import { PATCH as inquiry } from '@/app/api/admin/inquiries/route';
 import { POST as candidates } from '@/app/api/admin/source-onboarding/route';
 import { PATCH as candidate } from '@/app/api/admin/source-onboarding/[itemId]/route';
 import { POST as service } from '@/app/api/admin/vps-services/route';
+import { POST as engine } from '@/app/api/admin/engine/route';
+import { POST as evidence } from '@/app/api/admin/evidence-quality/route';
+import { PATCH as dataset } from '@/app/api/admin/dataset-quality/route';
+import { PATCH as retry } from '@/app/api/admin/webhook-delivery/route';
+import { POST as outreach } from '@/app/api/admin/outreach-events/route';
+import { POST as telemetry } from '@/app/api/admin/dashboard-telemetry/route';
+import { parseChannelRequest } from '../scanChannels';
 import { MAX_VERIFY_BACKUP_BYTES } from '../backupTransport';
 
 vi.mock('@/lib/adminAuth', () => ({ getSession: () => ({ valid: true, role: 'admin' }) }));
@@ -21,12 +28,20 @@ vi.mock('@/lib/rateLimit', async original => ({
 
 function request(body: string, method = 'POST', length?: number) {
   return new NextRequest('https://example.test/api/admin/fixture?id=fixture', { method, body,
-    headers: length === undefined ? {} : { 'content-length': String(length) } });
+    headers: { 'content-type': 'application/json', ...(length === undefined ? {} : { 'content-length': String(length) }) } });
 }
 type Handler = (req: NextRequest) => Promise<Response>;
 const attempt: Handler = req => candidate(req, { params: Promise.resolve({ itemId: 'item' }) });
 
 const cases: [string, Handler, string, string, number][] = [
+  ['webhook unannounced oversized body', retry, 'PATCH', ' '.repeat(2049), 413],
+  ['outreach unannounced oversized body', outreach, 'POST', ' '.repeat(257), 413],
+  ['dashboard unannounced oversized body', telemetry, 'POST', ' '.repeat(513), 413],
+  ['dataset invalid snapshot type', dataset, 'PATCH', JSON.stringify({ issueKey: 'a'.repeat(24), status: 'open', issue: { severity: 7 } }), 400],
+  ['dataset unknown envelope property', dataset, 'PATCH', JSON.stringify({ issueKey: 'a'.repeat(24), status: 'open', extra: 7 }), 400],
+  ['dataset inconsistent issue key', dataset, 'PATCH', JSON.stringify({ issueKey: 'a'.repeat(24), status: 'open', issue: { issueKey: 'b'.repeat(24) } }), 400],
+  ['unknown evidence action', evidence, 'POST', '{"action":"future","changeId":"item"}', 400],
+  ['incorrect scope acknowledgement', evidence, 'POST', '{"action":"compare","changeId":"item","scopeConfirmed":"yes"}', 400],
   ['backup malformed JSON', backup, 'POST', '{', 400],
   ['backup extra property', backup, 'POST', JSON.stringify({ password: randomBytes(16).toString('hex'), alias: 1 }), 400],
   ['verification missing envelope', verify, 'POST', '{}', 400],
@@ -58,3 +73,15 @@ it('bounds an encrypted verification upload before reading the body', async () =
 it('measures bytes while reading policy metadata without a content-length header', async () => {
   expect((await createPolicy(request(' '.repeat(32 * 1024 + 1)))).status).toBe(413);
 });
+
+it.each([{ limit: '1' }, { channel: 'other' }, { mode: 'observe', unused: 1 }, { notifications: 'no' }])(
+  'rejects invalid engine controls before enqueueing', async patch => {
+    vi.stubEnv('POLICYWATCHER_ENGINE_V6', '1');
+    try {
+      expect((await engine(request(JSON.stringify({ action: 'enqueue', mode: 'observe', requestKey: 'sample-key', ...patch })))).status).toBe(400);
+    } finally { vi.unstubAllEnvs(); }
+  },
+);
+it.each([{ channel: ['stable'] }, { limit: null }, { requestKey: null }, { extra: 'unused' }])(
+  'rejects an invalid manual scan channel field', body => { expect(() => parseChannelRequest(body)).toThrow(); },
+);

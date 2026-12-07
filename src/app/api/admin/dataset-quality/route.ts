@@ -1171,6 +1171,24 @@ export async function GET(request: NextRequest) {
   }
 }
 
+function validIssueSnapshot(fields: Record<string, unknown>, issueKey: string): boolean {
+  const limits: Record<string, number> = {
+    id: 256, issueKey: 64, severity: 24, area: 120, entityType: 40, entityId: 120,
+    companyName: 160, policyName: 160, label: 240, detail: 1000, action: 1000,
+    reviewStatus: 24, reviewReason: 500, reviewedByRole: 24, reviewedAt: 40,
+  };
+  return Object.entries(fields).every(([key, value]) => {
+    if (!Object.hasOwn(limits, key)) return false;
+    if (value === null) return ['reviewReason', 'reviewedByRole', 'reviewedAt'].includes(key);
+    if (typeof value !== 'string' || value.length > limits[key]) return false;
+    if (key === 'issueKey') return value === issueKey;
+    if (key === 'reviewStatus') return isIssueReviewStatus(value);
+    if (key === 'severity') return ['critical', 'warning', 'info'].includes(value);
+    if (key === 'entityType') return ['company', 'policy', 'snapshot', 'change', 'subscriber', 'system'].includes(value);
+    return true;
+  });
+}
+
 export async function PATCH(request: NextRequest) {
   const session = getSession(request);
   if (!session.valid || !session.role) {
@@ -1193,6 +1211,11 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid issue review payload.' }, { status: 400 });
     }
 
+    if (Object.keys(parsed.value).some(key => !['issueKey', 'status', 'reason', 'issue'].includes(key))
+      || (parsed.value.reason !== undefined && (typeof parsed.value.reason !== 'string' || parsed.value.reason.length > 500))
+      || !validIssueSnapshot(issue as Record<string, unknown>, issueKey)) {
+      return NextResponse.json({ error: 'Invalid issue review fields.' }, { status: 400 });
+    }
     const reason = cleanText(parsed.value.reason, 500);
     if (status === 'ignored' && !reason) {
       return NextResponse.json({ error: 'Ignoring an issue requires a reason.' }, { status: 400 });

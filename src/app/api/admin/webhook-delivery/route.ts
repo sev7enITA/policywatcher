@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from '@/lib/requestBody';
 import { hasExactKeys } from '@/lib/objectKeys';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
@@ -49,8 +50,10 @@ export async function PATCH(request: NextRequest) {
   const contentLength = Number(request.headers.get('content-length') || 0);
   if (contentLength > 2_048) return NextResponse.json({ error: 'Request body is too large' }, { status: 413, headers: NO_STORE_HEADERS });
   try {
-    const body = await request.json() as Record<string, unknown>;
-    if (!hasExactKeys(body, ['action', 'deliveryId']) || body.action !== 'retry' || typeof body.deliveryId !== 'string') {
+    const parsed = await readBoundedJsonObject(request, 2048);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.reason }, { status: parsed.reason === 'body_too_large' ? 413 : 400, headers: NO_STORE_HEADERS });
+    const body = parsed.value;
+    if (!hasExactKeys(body, ['action', 'deliveryId']) || body.action !== 'retry' || typeof body.deliveryId !== 'string' || !body.deliveryId.trim() || body.deliveryId.length > 128) {
       return NextResponse.json({ error: 'deliveryId and action=retry are required' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     const result = await scheduleWebhookDeliveryRetry(body.deliveryId);
