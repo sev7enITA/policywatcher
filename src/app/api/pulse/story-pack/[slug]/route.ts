@@ -1,5 +1,6 @@
+import { hasOnlySingleQueryFields, parsePublicApiLocale } from '@/lib/queryFields';
 import { NextRequest } from 'next/server';
-import { getPulseStory, type PulseLocale } from '@/lib/editorialPulse';
+import { getPulseStory } from '@/lib/editorialPulse';
 import { buildDeterministicStoryZip } from '@/lib/storyPack';
 
 export const revalidate = 86400;
@@ -8,7 +9,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { slug } = await params;
   const story = getPulseStory(slug);
   if (!story) return new Response('Story not found.', { status: 404 });
-  const lang: PulseLocale = request.nextUrl.searchParams.get('lang') === 'it' ? 'it' : 'en';
+  const lang = parsePublicApiLocale(request.nextUrl.searchParams.get('lang'));
+  if (!lang || !hasOnlySingleQueryFields(request.nextUrl.searchParams, ['lang', 'version'])) {
+    return new Response('Unsupported or repeated query parameter.', { status: 400 });
+  }
   const version = request.nextUrl.searchParams.get('version');
   if (version && version !== story.version) return new Response('Story Pack version not found.', { status: 404 });
   const bytes = buildDeterministicStoryZip(story, lang);

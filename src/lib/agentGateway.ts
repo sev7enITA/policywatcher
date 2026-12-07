@@ -1,3 +1,4 @@
+import { hasOnlySingleQueryFields } from './queryFields';
 import { listEnterpriseChanges, ENTERPRISE_RISKS } from './enterpriseApiData';
 import { getPublicObservatoryPayload, type PublicApiLocale } from './publicApi';
 import { POLICYWATCHER_VERSION } from './release';
@@ -31,8 +32,7 @@ function boundedValue(value: string | null, name: string, maxLength: number, pat
 }
 
 export function parseAgentBriefQuery(searchParams: URLSearchParams): AgentQueryResult {
-  const allowed = new Set(['companySlug', 'region', 'risk', 'topic', 'lang', 'limit']);
-  if ([...searchParams.keys()].some((key) => !allowed.has(key))) {
+  if (!hasOnlySingleQueryFields(searchParams, ['companySlug', 'region', 'risk', 'topic', 'lang', 'limit'])) {
     return { ok: false, error: 'Unsupported query parameter.' };
   }
 

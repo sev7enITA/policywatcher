@@ -1,3 +1,4 @@
+import { hasOnlySingleQueryFields, parsePublicApiLocale } from '@/lib/queryFields';
 /**
  * PolicyWatcher - Executive PDF Report API
  *
@@ -42,7 +43,10 @@ export async function GET(
   try {
     const { policyId } = await params;
     const { searchParams } = new URL(request.url);
-    const lang = (searchParams.get('lang') as 'en' | 'it') || 'en';
+    const lang = parsePublicApiLocale(searchParams.get('lang'));
+    if (!hasOnlySingleQueryFields(searchParams, ['lang']) || !lang) {
+      return NextResponse.json({ error: 'Provide at most one supported report language.' }, { status: 400 });
+    }
 
     const policy = await db.policy.findFirst({
       where: publicPolicyWhere({ id: policyId }),

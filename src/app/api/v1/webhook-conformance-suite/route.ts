@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/rateLimit';
 import { getWebhookConformanceSuite } from '@/lib/webhookVerification';
@@ -24,6 +25,9 @@ export function GET(request: NextRequest) {
     return limited;
   }
 
+  if (!hasValidSourceQuery('webhookConformanceSuite', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400, headers: { ...PUBLIC_HEADERS, 'Cache-Control': 'no-store' } });
+  }
   return NextResponse.json(getWebhookConformanceSuite(), { headers: PUBLIC_HEADERS });
 }
 

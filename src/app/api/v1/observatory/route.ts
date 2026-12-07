@@ -1,3 +1,4 @@
+import { hasValidSourceQuery } from '@/lib/dataSourceRegistry';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getPublicObservatoryPayload,
@@ -26,6 +27,9 @@ export function GET(request: NextRequest) {
     return limited;
   }
 
+  if (!hasValidSourceQuery('observatoryRegistry', request.nextUrl.searchParams)) {
+    return NextResponse.json({ error: 'Unknown or repeated query parameter.' }, { status: 400, headers: { ...PUBLIC_API_HEADERS, 'Cache-Control': 'no-store' } });
+  }
   const locale = parsePublicApiLocale(request.nextUrl.searchParams.get('lang'));
   if (!locale) {
     return NextResponse.json(
