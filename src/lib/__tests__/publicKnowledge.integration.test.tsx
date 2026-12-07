@@ -7,10 +7,7 @@ import { loadCompetitiveAnalysis, persistCompetitiveSnapshot } from '../competit
 import { load } from 'cheerio';
 import { PrismaClient } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { createCatalogFixture, operatorRequest } from './fixtures/migratedCatalog';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import GuidesIndex, { generateMetadata as guideIndexMetadata } from '../../app/guides/page';
@@ -20,10 +17,7 @@ import KnowledgeCompany, { generateMetadata as companyMetadata } from '../../app
 import KnowledgePolicy, { generateMetadata as policyMetadata } from '../../app/knowledge/companies/[slug]/policies/[id]/page';
 import { getPublicKnowledgeCompany, getPublicKnowledgeHub, getPublicKnowledgePolicy } from '../publicKnowledge';
 
-const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
-  DatabaseSync: new (path: string) => { exec(sql: string): void; close(): void };
-};
-let directory: string;
+let fixture: ReturnType<typeof createCatalogFixture>;
 let client: PrismaClient;
 vi.mock('server-only', () => ({}));
 vi.mock('../db', () => ({ get db() { return client; } }));
@@ -36,18 +30,7 @@ const digest = createHash('sha256').update(raw).digest('hex');
 const companyPage = () => ({ params: Promise.resolve({ slug }) });
 const policyPage = (id: string) => ({ params: Promise.resolve({ slug, id }) });
 
-beforeAll(() => {
-  directory = mkdtempSync(join(tmpdir(), 'pw-public-knowledge-'));
-  const path = join(directory, 'catalog.sqlite');
-  const sql = new DatabaseSync(path);
-  try {
-    const root = join(process.cwd(), 'prisma/migrations');
-    for (const migration of readdirSync(root).filter(name => /^\d/.test(name)).sort()) {
-      sql.exec(readFileSync(join(root, migration, 'migration.sql'), 'utf8'));
-    }
-  } finally { sql.close(); }
-  client = new PrismaClient({ datasources: { db: { url: 'file:' + path } } });
-});
+beforeAll(() => { fixture = createCatalogFixture(); client = fixture.client; });
 beforeEach(async () => {
   vi.stubEnv('ALLOW_SEEDED_PUBLIC_DATA', 'false');
   await client.company.deleteMany();
@@ -56,10 +39,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
-afterAll(async () => {
-  await client?.$disconnect();
-  if (directory) rmSync(directory, { recursive: true, force: true });
-});
+afterAll(async () => { await fixture?.close(); });
 
 async function createPolicy(name: string, method: string, status: string, publicSnapshot: boolean) {
   const company = await client.company.upsert({
@@ -339,14 +319,6 @@ it('reconciles an actual SQLite backfill, preserves stable identities on retry a
 });
 
 describe('operator workflows over an isolated catalog', () => {
-  async function operatorRequest(path: string, method: string, body?: Record<string, unknown>) {
-    const { createSessionToken } = await import('../adminAuth');
-    vi.stubEnv('ADMIN_SESSION_HMAC_SECRET', randomUUID());
-    vi.stubEnv('ADMIN_SESSION_VERSION', 'integration');
-    const req = new NextRequest('https://catalog.example' + path, { method, body: body && JSON.stringify(body) });
-    req.cookies.set('pw_admin_session', createSessionToken('admin')!);
-    return req;
-  }
   it('audits a changed source, preserves its public baseline and recognizes a repeated operator edit', async () => {
     const { POST, PATCH } = await import('../../app/api/admin/policies/route');
     const path = '/api/admin/policies';
