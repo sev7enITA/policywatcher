@@ -187,7 +187,7 @@
     ],
     [
       "src/app/api/admin/engine/route.ts",
-      "6d7720c809dff75e8130a3e0f3203078245e7a51c566592aa4eb550451619eda"
+      "c1e4d0c3cc409fc3ed6667f9ebd317f807145442d12fc413dfc79cdbda9a0379"
     ],
     [
       "src/app/api/cron/check-all/route.ts",
@@ -303,7 +303,7 @@
     ],
     [
       "src/lib/engine/acquisition.ts",
-      "3c9a10042a0e3fce802f651088c2bfaff495463e290b9276f8025aa2108149bd"
+      "d650102ee2427b9003119a616ac72da11e592b504aebcbd857405841311ce983"
     ],
     [
       "src/lib/engine/channelReports.ts",
@@ -339,7 +339,7 @@
     ],
     [
       "src/lib/engine/pipeline.ts",
-      "e94845806959a398d85b5f37adb3cbc979f8d756b1588e84dc5eb89bbe90943c"
+      "af3add9352698a8ceedbf659c0ea96663669ea4e1fe6f926c77ffd68c027f5ec"
     ],
     [
       "src/lib/engine/qualification.ts",
@@ -347,7 +347,11 @@
     ],
     [
       "src/lib/engine/store.ts",
-      "4f45b75d5b922c072d5ab83dee860740ef32d3c2b5a045a52616f0cba0b0dfc6"
+      "92663b1e54627b7897894fd078f785464a482c50298fb498f74b584043f41e8a"
+    ],
+    [
+      "src/lib/engine/storedArtifacts.ts",
+      "2eab6d1612f5c391b16d4a1a03321fa166056292dbec6a51ae3540c0055acc53"
     ],
     [
       "src/lib/extractionGuard.ts",
@@ -518,5 +522,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "a7263dcd45968686fe55dc10c6e8cf05196c0faf08b2377f049f7c06431cbebc"
+  "hash": "8f827337cf1ae86482f160ab0145dd5bc2855ff46725f16cf77b6b11aabb652b"
 }

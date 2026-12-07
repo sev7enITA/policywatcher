@@ -1,3 +1,4 @@
+import { readCaptureArtifact, readDocumentArtifact } from './storedArtifacts';
 import implementation from '../engineImplementation.generated.json';
 import { EngineModelError, REVIEW_FAILURES, REASSESSABLE_FAILURES } from './failures';
 import { diffLines } from 'diff';
@@ -12,7 +13,7 @@ import { compareCapturedExtraction } from './comparison';
 import { liveAnalysis, validateClaims, validateVerification, validateModelPair, type AnalysisProvider, type AnalysisInput, type ClaimSet,
   type ModelOutput, type Verification } from './claims';
 import { approveClaimLedger, recordClaimLedger } from './claimLedger';
-import { advanceTask, claimTask, failTask, fenced, finishTask, heartbeat, putArtifact, readArtifact, reconcileRun,
+import { advanceTask, claimTask, failTask, fenced, finishTask, heartbeat, putArtifact, reconcileRun,
   policyScopeHash, stateKey, engineExtractionProfileHash, DAILY_MS, CONFIRMATION_MS, MAX_ATTEMPTS, type Lease, type TaskInput, type Tx } from './store';
 
 interface Checkpoint {
@@ -137,7 +138,7 @@ async function evaluate(lease: Lease, input: TaskInput) {
     artifactId: null, observedAt: new Date().toISOString(), source: 'none', httpStatus: 0, finalUrl: input.sourceUrl,
     notModified: false, eligible: false, reasons: ['acquisition_failed'], diagnostics: [] };
   if (!observation.eligible || !observation.artifactId) return hold(lease, observation, observation.reasons);
-  const body = await readArtifact<CaptureBody>(observation.artifactId);
+  const body = await readCaptureArtifact(observation.artifactId);
   const policy = await db.policy.findUniqueOrThrow({ where: { id: lease.policyId! } });
   if (policy.currentHash !== lease.expectedBaselineHash || policyScopeHash(policy) !== input.scopeHash) return hold(lease, observation, ['engine_context_changed']);
   if (body.document.hash === policy.currentHash && !policy.sourceMigrationPending) {
@@ -246,7 +247,7 @@ async function evaluate(lease: Lease, input: TaskInput) {
 }
 
 async function analysisInput(checkpoint: Checkpoint): Promise<AnalysisInput> {
-  const [old, body] = await Promise.all([readArtifact<AnalysisInput['old']>(checkpoint.oldArtifactId), readArtifact<CaptureBody>(checkpoint.observation.artifactId!)]);
+  const [old, body] = await Promise.all([readDocumentArtifact(checkpoint.oldArtifactId), readCaptureArtifact(checkpoint.observation.artifactId!)]);
   return { old, next: body.document, deltas: compareDocuments(old, body.document).deltas };
 }
 
@@ -297,7 +298,7 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
     }
     const result: Observation & { comparisonArtifactId?: string } = { ...observation };
     if (channel?.channel === 'compare' && observation.artifactId) {
-      const body = await readArtifact<CaptureBody>(observation.artifactId);
+      const body = await readCaptureArtifact(observation.artifactId);
       result.comparisonArtifactId = await putArtifact(compareCapturedExtraction(body, input, observation));
     }
     if (channel) assertChannelWorkerContext(channel, run.mode, run.notificationMode);
@@ -325,7 +326,7 @@ async function processTask(lease: Lease, dependencies: EngineDependencies) {
   if (validation.highImpact) reasons.push('high_impact_review_required');
   if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS) reasons.push('evidence_stale');
   if (reasons.length) return hold(lease, checkpoint.observation, reasons, checkpoint, true);
-  const body = await readArtifact<CaptureBody>(checkpoint.observation.artifactId!);
+  const body = await readCaptureArtifact(checkpoint.observation.artifactId!);
   await fenced(lease, async tx => {
     const policy = await currentPolicy(tx, lease, input);
     const shouldPublish = await publicationMode(tx, lease.runId);
@@ -375,7 +376,7 @@ export async function requestConfirmedRebaseline(id: string, note: string, actor
     const payload = JSON.parse(review.payloadJson) as { input: TaskInput; runId: string; observation?: Observation };
     if (!payload.observation?.eligible || !payload.observation.artifactId
       || Date.now() - Date.parse(payload.observation.observedAt) > 2 * DAILY_MS) throw new Error('review_hard_gate_unresolved');
-    const captured = await readArtifact<CaptureBody>(payload.observation.artifactId, tx);
+    const captured = await readCaptureArtifact(payload.observation.artifactId, tx);
     if (!assessCapture(captured, payload.input.contract, payload.input.sourceUrl).eligible) throw new Error('review_hard_gate_unresolved');
     if (await tx.engineTask.count({ where: { activePolicyId: review.policyId } })) throw new Error('policy_active_cancel_first');
     const task = await tx.engineTask.findUniqueOrThrow({ where: { id: review.taskId } });
@@ -403,7 +404,7 @@ export async function approveReview(id: string, note: string, actor: string) {
   // Human approval resolves impact, not missing/invalid evidence or an observe-only run.
   if (!payload.checkpoint || reasons.some(r => r !== 'high_impact_review_required')) throw new Error('review_hard_gate_unresolved');
   const evidence = await analysisInput(payload.checkpoint);
-  const body = await readArtifact<CaptureBody>(payload.checkpoint.observation.artifactId!);
+  const body = await readCaptureArtifact(payload.checkpoint.observation.artifactId!);
   const validated = validateClaims(payload.checkpoint.analysis?.value, evidence);
   if (!validated.claims || validated.reasons.length || validateVerification(payload.checkpoint.verification?.value, validated.claims).length
     || validateModelPair(payload.checkpoint.analysis?.receipt, payload.checkpoint.verification?.receipt).length
@@ -431,7 +432,7 @@ async function approveBaselineReview(review: { id: string; taskId: string }, pay
   const checkpoint = payload.checkpoint;
   if (!checkpoint) throw new Error('review_hard_gate_unresolved');
   const replay = Boolean(checkpoint.baselineCandidateArtifactId);
-  const body = await readArtifact<CaptureBody>(checkpoint.baselineCandidateArtifactId || checkpoint.observation.artifactId!);
+  const body = await readCaptureArtifact(checkpoint.baselineCandidateArtifactId || checkpoint.observation.artifactId!);
   if (body.document.hash !== digest(body.document.text)) throw new Error('artifact_integrity_failure');
   if (!assessCapture(body, payload.input.contract, payload.input.sourceUrl).eligible) throw new Error('review_hard_gate_unresolved');
   if (Date.now() - Date.parse(checkpoint.observation.observedAt) > 2 * DAILY_MS || (!replay && !checkpoint.confirmation)) throw new Error('review_hard_gate_unresolved');

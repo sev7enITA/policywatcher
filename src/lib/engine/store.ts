@@ -240,8 +240,9 @@ export async function putArtifact(body: unknown): Promise<string> {
   return id;
 }
 export async function readArtifact<T>(id: string, reader: Pick<Tx, 'engineArtifact'> = db): Promise<T> {
+  if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) throw new Error('artifact_integrity_failure');
   const row = await reader.engineArtifact.findUniqueOrThrow({ where: { id } });
-  if (digest(row.bodyJson) !== id || Buffer.byteLength(row.bodyJson) !== row.byteCount) throw new Error('artifact_integrity_failure');
+  if (row.byteCount > MAX_ARTIFACT_BYTES || Buffer.byteLength(row.bodyJson) !== row.byteCount || digest(row.bodyJson) !== id) throw new Error('artifact_integrity_failure');
   return JSON.parse(row.bodyJson) as T;
 }
 

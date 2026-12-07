@@ -1,10 +1,11 @@
+import { readCaptureArtifact, readDocumentArtifact } from '@/lib/engine/storedArtifacts';
 import { hasValidRecordQuery } from '@/lib/queryFields';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { readBoundedJsonObject } from '@/lib/requestBody';
 import { digest, ENGINE_SCHEMA, parseSourceContract } from '@/lib/engine/document';
-import { enqueueRun, cancelRun, engineEnabled, stateKey, readArtifact } from '@/lib/engine/store';
+import { enqueueRun, cancelRun, engineEnabled, stateKey } from '@/lib/engine/store';
 import { approveReview, closeReview, requestConfirmedRebaseline } from '@/lib/engine/pipeline';
 import { validateOutboundUrl } from '@/lib/scraper';
 import { isHostedPreview, assertHostedPreviewContext } from '@/lib/hostedPreview';
@@ -33,9 +34,9 @@ export async function GET(request: NextRequest) {
     const payload = JSON.parse(review.payloadJson);
     const artifactId = payload.observation?.artifactId;
     // Raw HTML stays in the private artifact store. The authenticated reviewer sees frozen text and claims.
-    const artifact = artifactId ? await readArtifact<{ document: unknown; extraction?: unknown }>(artifactId) : null;
-    const oldDocument = payload.checkpoint?.oldArtifactId ? await readArtifact(payload.checkpoint.oldArtifactId) : null;
-    const baselineCandidate = payload.checkpoint?.baselineCandidateArtifactId ? await readArtifact<{ document: unknown; extraction?: unknown }>(payload.checkpoint.baselineCandidateArtifactId) : null;
+    const artifact = artifactId ? await readCaptureArtifact(artifactId) : null;
+    const oldDocument = payload.checkpoint?.oldArtifactId ? await readDocumentArtifact(payload.checkpoint.oldArtifactId) : null;
+    const baselineCandidate = payload.checkpoint?.baselineCandidateArtifactId ? await readCaptureArtifact(payload.checkpoint.baselineCandidateArtifactId) : null;
     return json({ review, payload, document: artifact?.document, extraction: artifact?.extraction, oldDocument, baselineCandidate: baselineCandidate?.document, baselineExtraction: baselineCandidate?.extraction });
   }
   const [runs, reviews, policies, outbox, tasks, states, contracts] = await Promise.all([
