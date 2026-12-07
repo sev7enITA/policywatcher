@@ -1,22 +1,27 @@
 /** Offline inclusion audit of bounded saved captures. Never a completeness oracle. */
 import { writeFile, mkdir, realpath } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { load } from 'cheerio';
 import type { AnyNode } from 'domhandler';
 import { digest } from '../src/lib/engine/document';
 import { readBoundedEvidenceFile } from './lib/boundedEvidenceFile';
 
+import { parseExtractionReplayManifest } from './lib/extractionReplayManifest';
+
 async function main() {
+  if (process.argv.length !== 4) throw new Error('expected_capture_and_output_directories');
   const [input, output] = process.argv.slice(2).map(p => resolve(p));
   const boundary = resolve('output') + '/';
   if (!input?.startsWith(boundary) || !output?.startsWith(boundary) || input === output
       || !process.env.DATABASE_URL?.startsWith('file:' + boundary)
       || process.env.POLICYWATCHER_ENGINE_PUBLICATION === '1' || process.env.POLICYWATCHER_ENGINE_NOTIFICATIONS === '1') throw new Error('isolated_replay_required');
-  type Attempt = { extraction?: string; bodyFile?: string; bodyHash?: string; observedAt: string; status?: number };
   const inputRoot = await realpath(input), outputRoot = await realpath(resolve('output'));
   if (!inputRoot.startsWith(outputRoot + '/')) throw new Error('isolated_replay_required');
-  const captures = JSON.parse((await readBoundedEvidenceFile(join(inputRoot, 'results.json'), 5_000_000)).toString('utf8')) as { rows: Array<{ id: string; url: string; attempts: Attempt[] }> };
-  if (!Array.isArray(captures.rows) || captures.rows.length < 1 || captures.rows.length > 30) throw new Error('replay_budget_exceeded');
+  const outputParent = await realpath(dirname(output));
+  if (outputParent !== outputRoot && !outputParent.startsWith(outputRoot + '/')) throw new Error('isolated_replay_required');
+  const bytes = await readBoundedEvidenceFile(join(inputRoot, 'results.json'), 5_000_000);
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const captures = parseExtractionReplayManifest(JSON.parse(decoder.decode(bytes)));
   await mkdir(output, { recursive: false });
   const { extractEngineBody } = await import('../src/lib/engine/acquisition');
   const { engineExtractionProfileHash } = await import('../src/lib/engine/store');
@@ -24,13 +29,11 @@ async function main() {
   const normalize = (s: string) => s.normalize('NFKC').replace(/\s+/g, ' ').trim();
   const rows = [];
   try {
-    for (const row of captures.rows) {
-      if (!/^[a-z0-9-]{3,80}$/.test(row.id) || new URL(row.url).protocol !== 'https:') throw new Error('invalid_replay_source');
-      const attempt = row.attempts.find(a => a.extraction === 'completed');
+    for (const row of captures) {
+      const attempt = row.completed;
       if (!attempt) { rows.push({ id: row.id, result: 'no_successful_capture' }); continue; }
-      if (!attempt.bodyFile || !/^[a-z0-9-]+\.body\.txt$/.test(attempt.bodyFile)) throw new Error('invalid_capture_path');
       const file = join(inputRoot, attempt.bodyFile);
-      const html = (await readBoundedEvidenceFile(file, 5_000_000)).toString('utf8');
+      const html = decoder.decode(await readBoundedEvidenceFile(file, 5_000_000));
       if (digest(html) !== attempt.bodyHash) throw new Error('capture_integrity_failed');
       // No source contract is inferred or approved by this diagnostic.
       const body = extractEngineBody(html, row.url);

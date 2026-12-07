@@ -84,6 +84,10 @@ The [stored observation and checkpoint validator](../../src/lib/engine/storedObs
 
 Browser storage consumers can be rediscovered with `rg -l 'localStorage\.getItem|sessionStorage\.getItem' src --glob '*.ts*'`. Fourteen production files read these APIs at this revision. Collections, global context, association watchlists, the citizen view, briefing preferences, experience/workspace choices, roadmap drafts and event-continuity checkpoints already invoke a field parser. Dashboard display preferences check each supported enum or boolean before applying it. The onboarding skip switch compares one literal. The [terms gate](../../src/components/TermsGate.tsx) now accepts only its exact decimal timestamp inside the existing 90-day window. The [outreach checklist](../../src/lib/editorialCampaigns.ts) restores known boolean entries. [Admin visit telemetry](../../src/app/admin/AdminDashboardTelemetryClient.tsx) checks the stored destination, priority, visit ID, viewport and time window before issuing an aggregate event request. [Terms cases](../../src/lib/__tests__/publicUiRegression.test.ts), [outreach cases](../../src/lib/__tests__/adminOutreach.test.ts), [telemetry cases](../../src/lib/__tests__/adminDashboardTelemetryWiring.test.ts)
 
+The [offline capture replay](../../scripts/engine-extraction-replay.ts) accepts exactly one input and one new output directory under its isolated working root. Before writing, it checks the real input and output-parent paths and decodes the bounded UTF-8 manifest. The [manifest parser](../../scripts/lib/extractionReplayManifest.ts) accepts at most 30 unique source IDs and each source's possible direct, HTTP/2 or rendered captures. A completed attempt must have the source's matching body filename, digest and canonical observation time. No-success rows from the historical capture tools remain valid. The ordinary CLI was run with one synthetic HTML file, checked its output digest, and refused a duplicate-row manifest before creating its output directory. [Manifest cases](../../src/lib/__tests__/extractionReplayManifest.test.ts)
+
+The separate [adaptive replay command](../../scripts/scraping-replay.ts) validates the [corpus, receipt and recipes](../../src/lib/adaptiveAcquisition/replay.ts). The document-evidence backfill operates on database rows with an operator acknowledgement for apply. The official archive import is addressed above. These specialized procedures have different fields and trust sources; a verified encrypted web export does not validate any of their inputs.
+
 ## Evidence still needed for a project-wide answer
 
 1. Reconcile validation beyond the HTTP route files, particularly service-to-service results and database JSON decoded from saved engine checkpoints or artifacts. Record provenance at the first decoder, field restrictions and the failure behavior before the user or a background job consumes the data.
@@ -92,7 +96,7 @@ Browser storage consumers can be rediscovered with `rg -l 'localStorage\.getItem
 
 ## Local verification
 
-The full web run passed 2,001 tests, with 14 environment-gated tests skipped. The standalone renderer passed 24 cases, the VPS agent passed eight, the Android companion passed 47 Vitest cases and its separate router compatibility check, and the Safari native suite passed four. The worker and Safari JavaScript messaging checks used mocked transport. No production service, account, database or credentials were used for the request/rejection tests.
+The full web run passed 2,008 tests, with 14 environment-gated tests skipped. The standalone renderer passed 24 cases, the VPS agent passed eight, the Android companion passed 47 Vitest cases and its separate router compatibility check, and the Safari native suite passed four. The worker and Safari JavaScript messaging checks used mocked transport. No production service, account, database or credentials were used for the request/rejection tests.
 
 ```sh
 npm run typecheck
