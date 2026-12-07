@@ -1,6 +1,19 @@
 import Foundation
 import XCTest
 @testable import PolicyWatcherNative
+#if canImport(UIKit)
+import WebKit
+
+private final class FixtureNavigationAction: WKNavigationAction {
+    private let destination: URL
+    init(_ url: URL) {
+        destination = url
+        super.init()
+    }
+    override var request: URLRequest { URLRequest(url: destination) }
+    override var navigationType: WKNavigationType { .other }
+}
+#endif
 
 final class OnboardingTests: XCTestCase {
     func testLocalPageAndExplicitProjectLinkHaveDistinctDestinations() throws {
@@ -24,17 +37,14 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(controller.webView.navigationDelegate === controller)
         XCTAssertTrue(controller.responds(to: NSSelectorFromString("webView:decidePolicyForNavigationAction:decisionHandler:")))
         XCTAssertFalse(controller.webView.configuration.websiteDataStore.isPersistent)
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let page = directory.appendingPathComponent("Main.html")
-        try "<html><title>Local onboarding fixture</title></html>".write(to: page, atomically: true, encoding: .utf8)
-        controller.webView.loadFileURL(page, allowingReadAccessTo: directory)
-        for _ in 0..<120 {
-            if controller.webView.title == "Local onboarding fixture" { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
+        let delegate: WKNavigationDelegate = controller
+        let local = URL(fileURLWithPath: "/Application/Main.html")
+        let foreign = try XCTUnwrap(URL(string: "https://catalog.example/"))
+        for (destination, expected) in [(local, WKNavigationActionPolicy.allow), (foreign, .cancel)] {
+            var decision: WKNavigationActionPolicy?
+            delegate.webView?(controller.webView, decidePolicyFor: FixtureNavigationAction(destination)) { decision = $0 }
+            XCTAssertEqual(decision, expected)
         }
-        XCTAssertEqual(controller.webView.title, "Local onboarding fixture")
     }
     #endif
 }
