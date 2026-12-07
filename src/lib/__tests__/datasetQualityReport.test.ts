@@ -192,3 +192,55 @@ describe('dataset QA review decisions', () => {
       oldValue: 'ignored', newValue: 'open', note: 'Issue reopened for review.' }) });
   });
 });
+
+it('points operators to the affected records for imported URL, jurisdiction and evidence anomalies', async () => {
+  const base = verifiedPolicy();
+  const profile = (id: string, url: string, jurisdiction = 'Global') => ({
+    ...base, id, url, jurisdiction, snapshots: [{ ...base.snapshots[0], id: id + '-snapshot' }],
+  });
+  const primary = profile('global', 'https://policy.example/de/terms');
+  store.companies.mockResolvedValue([
+    { id: 'one', slug: 'legal', name: 'Official', policies: [
+      primary, profile('duplicate', primary.url), profile('italian', 'https://portal.example/it/privacy', 'EU'),
+      profile('literal', 'unparseable'), profile('unexpected-scheme', 'ftp://archive.example/policy'),
+      profile('local', 'http://localhost/manual'), profile('private', 'http://192.168.10.1/test'),
+    ] },
+    { id: 'two', slug: 'LEGAL', name: 'Duplicate Slug', policies: [] },
+  ]);
+  const { issues } = await report();
+  for (const [entityId, label] of [['two', 'Duplicate company slug ignoring case'], ['duplicate', 'Duplicate policy URL'],
+    ['global', 'Global source uses a regional URL'], ['italian', 'Localized source for market-level policy'],
+    ...['literal', 'unexpected-scheme', 'local', 'private'].map(id => [id, 'Invalid policy URL'])]) {
+    expect(issues).toContainEqual(expect.objectContaining({ entityId, label }));
+  }
+});
+
+it('flags inconsistent clocks, missing revisions, implausible change scores and degraded capture logs', async () => {
+  const base = verifiedPolicy();
+  const change = { id: 'broken-analysis', createdAt: now, publicEvidence: true, overallRisk: 'Pending', overallScore: 90,
+    aiSummaryEn: '', aiSummaryIt: '', tldrEn: null, tldrIt: null, keyPointsJson: '{', riskReasonsJson: null, remediationsJson: null, regionImpacts: [] };
+  withPolicy({ ...base, currentText: 'Short changed text', lastSuccessfulCheckDate: new Date(now.getTime() + 60_000),
+    snapshots: [{ ...base.snapshots[0], version: 3 }], checkLogs: [{ ...base.checkLogs[0], textLength: 200_000 }], changes: [change] });
+  const { issues } = await report();
+  for (const label of ['Successful check timestamp is after last check', 'Snapshot version gap', 'Current policy hash mismatch',
+    'Available source appears truncated at storage cap', 'Invalid risk score or label', 'AI summary is missing or too short', 'TL;DR is incomplete']) {
+    expect(issues).toContainEqual(expect.objectContaining({ label }));
+  }
+});
+
+it('separates missing evidence from invalid status and keeps incomplete subscriber data out of issue details', async () => {
+  const base = verifiedPolicy();
+  store.companies.mockResolvedValue([{ id: 'import', slug: 'import', name: 'Import', policies: [
+    { ...base, id: 'unverified', dataStatus: 'Unknown', ingestionMethod: 'Seeded', lastCheckDate: null, snapshots: [], checkLogs: [] },
+    { ...base, id: 'partial', dataStatus: 'Partial', checkLogs: [{ ...base.checkLogs[0], status: 'Invalid' }] },
+  ] }]);
+  store.subscribers.mockResolvedValue([{ id: 'incomplete', email: 'legacy-import', unsubscribeToken: null,
+    isActive: true, frequency: 'batch', regions: 'unknown', industries: 'unknown' }]);
+  const { issues } = await report();
+  for (const label of ['Invalid Dataset QA status', 'Seeded record is not source-verified', 'Missing last check timestamp',
+    'Missing check log', 'Policy has no snapshots', 'Policy status is Partial', 'Invalid check-log status', 'Latest check log does not match policy status',
+    'Invalid subscriber email', 'Invalid subscriber frequency', 'Invalid subscriber regions', 'Invalid subscriber industries']) {
+    expect(issues).toContainEqual(expect.objectContaining({ label }));
+  }
+  expect(JSON.stringify(issues)).not.toContain('legacy-import');
+});
