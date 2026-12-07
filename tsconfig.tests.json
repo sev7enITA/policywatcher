@@ -26,6 +26,7 @@
     "src/lib/__tests__/adminCompanionHealth.test.ts",
     "src/lib/__tests__/mailDelivery.test.ts",
     "src/lib/__tests__/sourceOnboardingWorkflow.integration.test.ts",
+    "src/lib/__tests__/engineAdminWorkflow.integration.test.ts",
     "src/lib/__tests__/scraperDirectTransport.test.ts",
     "src/lib/__tests__/rendererTransportContract.test.ts",
     "src/lib/__tests__/changeFilterInput.test.ts",
