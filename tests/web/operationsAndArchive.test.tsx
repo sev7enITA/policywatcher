@@ -1,3 +1,4 @@
+import { buildSourceContinuityResponse } from '@/lib/sourceContinuity';
 import { afterEach, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import CronPage from '@/app/admin/cron/page';
@@ -49,4 +50,41 @@ it('recovers the public timeline from a failed response and sends the selected s
   await page.getByPlaceholder('Search changes... (e.g. biometric, data retention, GDPR)').fill('retention');
   await expect.poll(() => request.mock.calls.some(([url]) => new URL(String(url), location.origin).searchParams.get('q') === 'retention')).toBe(true);
   await expect.element(page.getByRole('button', { name: /Clear all filters/i }).first()).toBeVisible();
+});
+
+it('appends a second archive page, resets pagination on risk filtering and exposes separate source transitions', async () => {
+  const company = { id: 'm', name: 'Magnolia Press', slug: 'magnolia', industry: 'Publishing', logo: null };
+  const policy = { id: 'p', name: 'Privacy policy', type: 'privacy', jurisdiction: 'EU', company };
+  const request = vi.spyOn(window, 'fetch').mockImplementation(async input => {
+    const url = new URL(String(input), location.origin);
+    if (url.pathname === '/api/source-continuity') {
+      return Response.json(buildSourceContinuityResponse([{
+        ...policy, url: 'https://magnolia.example/privacy', snapshots: [{ publicEvidence: true }],
+        checkLogs: [{ id: 'check-1', status: 'Unavailable', checkedAt: '2026-10-12T10:00:00Z', source: 'none' }],
+      }], 1));
+    }
+    const currentPage = Number(url.searchParams.get('page'));
+    const changes = [{ id: 'chapter-' + currentPage, policy, overallScore: 8, overallRisk: 'High', createdAt: '2026-10-12T10:00:00Z',
+      tldrEn: 'Archive record ' + currentPage, tldrIt: null, aiSummaryEn: null, aiSummaryIt: null }];
+    return Response.json({ changes, total: 2, page: currentPage, pageSize: 1, totalPages: 2 });
+  });
+  renderPage(<TimelinePage />);
+  const more = page.getByRole('button', { name: 'Load More (1 remaining)' });
+  await more.click();
+  const second = page.getByRole('link', { name: /Archive record 2/ });
+  await expect.element(second).toHaveAttribute('href', '/change/chapter-2');
+  await expect.element(page.getByRole('link', { name: /Archive record 1/ })).toHaveAttribute('href', '/change/chapter-1');
+  await page.getByRole('button', { name: 'High', exact: true }).click();
+  await expect.element(second).not.toBeInTheDocument();
+  expect(request.mock.calls.some(([input]) => {
+    const query = new URL(String(input), location.origin).searchParams;
+    return query.get('risk') === 'High' && query.get('page') === '1';
+  })).toBe(true);
+  await page.getByRole('tab', { name: /Source continuity/ }).click();
+  await expect.element(page.getByText('Current source not verified')).toBeVisible();
+  await expect.element(page.getByText('magnolia.example', { exact: true })).toBeVisible();
+  await page.getByLabelText('Recorded state filter').selectOptions('verified');
+  await expect.element(page.getByRole('heading', { name: 'No matching continuity transitions' })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect.element(page.getByText('1 of 1 recorded transitions')).toBeVisible();
 });

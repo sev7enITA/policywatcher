@@ -47,3 +47,54 @@ it('records a reader choice against a published notice while preserving the orig
     expect(request).toHaveBeenCalledTimes(1);
   } finally { request.mockRestore(); }
 });
+
+it('matches a notice on device and includes a chosen question only in the support draft', async () => {
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(publicCitizenFeed()));
+  const privateNote = 'Personal reference 72811';
+  try {
+    renderPage(await CitizenPage({ searchParams: Promise.resolve({ lang: 'en' }) }));
+    const notice = page.getByLabelText('Notice text or link');
+    const match = page.getByRole('button', { name: 'Look for local matches' });
+    await match.click();
+    await expect.element(page.getByText('Enter text or a link.')).toBeVisible();
+    await notice.fill('An unrelated notice from an unknown company.');
+    await match.click();
+    await expect.element(page.getByText(/No match in the loaded catalog/)).toBeVisible();
+    await notice.fill('Paper Mill newsletter at https://publisher.example/privacy. ' + privateNote);
+    await match.click();
+    await expect.element(page.getByRole('heading', { name: 'Possible services mentioned' })).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'View public records' })).toHaveAttribute('href', '/knowledge/companies/paper-mill');
+    await page.getByRole('button', { name: 'Follow Paper Mill', exact: true }).last().click();
+    const question = 'Which published document sets the retention period?';
+    await page.getByLabelText('Your question (optional)').fill(question);
+    await page.getByText('Draft preview', { exact: true }).click();
+    const draft = page.elementLocator(document.querySelector('pre')!);
+    await expect.element(draft).toHaveTextContent(question);
+    await expect.element(draft).toHaveTextContent('Paper Mill');
+    await expect.element(draft).not.toHaveTextContent(privateNote);
+    const saved = localStorage.getItem(CITIZEN_STORAGE_KEY);
+    expect(saved).toContain('service-0');
+    expect(saved).not.toContain(privateNote);
+    expect(saved).not.toContain(question);
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await expect.element(notice).toHaveValue('');
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally { request.mockRestore(); }
+});
+
+it('preserves unreadable preferences until the reader confirms deletion', async () => {
+  localStorage.setItem(CITIZEN_STORAGE_KEY, 'unfinished local record');
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(publicCitizenFeed()));
+  try {
+    renderPage(await CitizenPage({ searchParams: Promise.resolve({ lang: 'en' }) }));
+    await expect.element(page.getByRole('button', { name: 'Export original file' })).toBeVisible();
+    const reset = page.getByRole('button', { name: 'Delete data from this space' });
+    await reset.click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    expect(localStorage.getItem(CITIZEN_STORAGE_KEY)).toBe('unfinished local record');
+    await reset.click();
+    await page.getByRole('button', { name: 'Confirm deletion' }).click();
+    await expect.element(page.getByRole('button', { name: 'Export original file' })).not.toBeInTheDocument();
+    expect(localStorage.getItem(CITIZEN_STORAGE_KEY)).not.toBe('unfinished local record');
+  } finally { request.mockRestore(); }
+});
