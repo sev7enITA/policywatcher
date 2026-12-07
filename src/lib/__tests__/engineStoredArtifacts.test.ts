@@ -72,3 +72,14 @@ it('validates optional checkpoint provenance and model receipts when present', a
     expect(validCheckpointEnvelope({ ...entry, ...extra })).toBe(false);
   }
 });
+
+it('accepts stored typed work for a legacy baseline and rejects inconsistent field domains', async () => {
+  const { decodeTaskInput, parseTaskInput } = await import('../engine/taskInput');
+  const input = { mode: 'observe', sourceUrl: 'https://example.test/terms', scopeHash: digest('scope'),
+    profileHash: digest('profile'), contractHash: null, contract: null, forceFresh: true, baselineHash: '', origin: 'https://example.test' };
+  expect(parseTaskInput(input)).toEqual(input);
+  for (const change of [{ mode: 'other' }, { origin: 'https://other.example' }, { forceFresh: 'yes' },
+    { contractHash: digest('unmatched') }, { scopeHash: '' }, { sourceUrl: 'missing' }]) {
+    expect(decodeTaskInput(JSON.stringify({ ...input, ...change }))).toBeNull();
+  }
+});

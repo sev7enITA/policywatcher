@@ -1,5 +1,6 @@
 import { db } from '../db';
-import { readArtifact, type TaskInput } from './store';
+import { requireTaskInput } from './taskInput';
+import { readArtifact } from './store';
 import type { Observation } from './acquisition';
 import type { ChannelMetadata } from '../scanChannels';
 import type { compareCapturedExtraction } from './comparison';
@@ -18,7 +19,7 @@ export async function channelRunReport(id: string) {
   const fetches = new Map(run.tasks.filter(task => task.kind === 'fetch').map(task => [task.id, task]));
   const rows = [];
   for (const task of run.tasks.filter(task => task.kind === 'policy')) {
-    const input = JSON.parse(task.inputJson) as TaskInput;
+    const input = requireTaskInput(task.inputJson);
     const fetch = fetches.get(task.dependencyId || '');
     const observation = fetch?.resultJson ? JSON.parse(fetch.resultJson) as Observation & { comparisonArtifactId?: string } : null;
     const comparison = observation?.comparisonArtifactId

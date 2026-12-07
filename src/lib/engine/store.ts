@@ -1,8 +1,9 @@
+import { decodeTaskInput, type TaskInput } from './taskInput';
 import { REVIEW_FAILURES } from './failures';
 import { randomUUID } from 'node:crypto';
 import type { EngineRun, EngineTask, Prisma } from '@prisma/client';
 import { db } from '../db';
-import { digest, ENGINE_SCHEMA, parseSourceContract, type SourceContract } from './document';
+import { digest, ENGINE_SCHEMA, parseSourceContract } from './document';
 import { extractionProfileHash } from '../extractionProfile';
 import { assertChannelWorkerContext, channelMetadata, channelRequestFingerprint, experimentalChannelsAvailable } from '../scanChannels';
 import { assertHostedPreviewContext, isHostedPreview } from '../hostedPreview';
@@ -14,17 +15,7 @@ export const CONFIRMATION_MS = 60 * 60_000;
 export const MAX_ARTIFACT_BYTES = 12_000_000;
 export type Lease = EngineTask & { leaseToken: string };
 export type Tx = Prisma.TransactionClient;
-export interface TaskInput {
-  mode: 'publish' | 'observe';
-  sourceUrl: string;
-  scopeHash: string;
-  profileHash: string;
-  contractHash: string | null;
-  contract: SourceContract | null;
-  forceFresh: boolean;
-  baselineHash: string;
-  origin: string;
-}
+export type { TaskInput } from './taskInput';
 export const stateKey = (policyId: string, mode: string) => ({ policyId_mode: { policyId, mode } });
 export const engineEnabled = () => process.env.POLICYWATCHER_ENGINE_V6 === '1';
 export const engineExtractionProfileHash = (url: string) => digest(`engine-extractor-1:${extractionProfileHash(url)}`);
@@ -157,7 +148,8 @@ export async function claimTask(): Promise<Lease | null> {
     { nextAllowedAt: { gt: now } }, { leaseToken: { not: null }, leaseExpiresAt: { gt: now } },
   ] }, select: { origin: true } })).map(o => o.origin));
   for (const candidate of candidates) {
-    if (candidate.kind === 'fetch' && blockedOrigins.has((JSON.parse(candidate.inputJson) as TaskInput).origin)) continue;
+    const input = decodeTaskInput(candidate.inputJson);
+    if (candidate.kind === 'fetch' && input && blockedOrigins.has(input.origin)) continue;
     const token = randomUUID();
     try {
       const claimed = await db.$transaction(async tx => {
@@ -168,8 +160,8 @@ export async function claimTask(): Promise<Lease | null> {
           // leadership handover. Expired tasks retain their existing fencing.
           if (await tx.engineTask.count({ where: { status: 'running', leaseExpiresAt: { gt: new Date() } } })) return null;
         }
-        if (candidate.kind === 'fetch') {
-          const { origin } = JSON.parse(candidate.inputJson) as TaskInput;
+        if (candidate.kind === 'fetch' && input) {
+          const { origin } = input;
           await tx.engineOrigin.upsert({ where: { origin }, create: { origin, nextAllowedAt: new Date(0) }, update: {} });
           const originClaim = await tx.engineOrigin.updateMany({ where: { origin, nextAllowedAt: { lte: now },
             OR: [{ leaseToken: null }, { leaseExpiresAt: { lte: now } }] },
@@ -269,7 +261,8 @@ async function terminalFailure(tx: Tx, task: EngineTask, reason: string) {
   if (task.kind !== 'policy' || !task.policyId) return;
   const policy = await tx.policy.findUnique({ where: { id: task.policyId } });
   if (!policy) return;
-  const input = JSON.parse(task.inputJson) as TaskInput;
+  const input = decodeTaskInput(task.inputJson);
+  if (!input) return;
   const contract = await tx.engineSourceContract.findUnique({ where: { policyId: task.policyId } });
   if (policy.currentHash !== task.expectedBaselineHash || policyScopeHash(policy) !== input.scopeHash
     || (contract?.contractHash || null) !== input.contractHash || engineExtractionProfileHash(input.sourceUrl) !== input.profileHash) return;
@@ -296,12 +289,12 @@ async function terminalFailure(tx: Tx, task: EngineTask, reason: string) {
 }
 export async function failTask(lease: Lease, code: string, retryAfterMs = 0) {
   if (!/^[a-z0-9_:.-]{1,120}$/i.test(code)) code = 'engine_processing_error';
-  const terminal = lease.attempt >= MAX_ATTEMPTS || REVIEW_FAILURES.has(code) || ['engine_context_changed', 'channel_context_changed', 'public_old_snapshot_missing'].includes(code);
+  const terminal = lease.attempt >= MAX_ATTEMPTS || REVIEW_FAILURES.has(code) || ['engine_context_changed', 'channel_context_changed', 'invalid_engine_task_input', 'public_old_snapshot_missing'].includes(code);
   const retryAt = new Date(Date.now() + Math.min(DAILY_MS, Math.max(60_000 * 2 ** lease.attempt, retryAfterMs)));
   await fenced(lease, async tx => {
     await tx.engineAttempt.updateMany({ where: { taskId: lease.id, generation: lease.totalAttempts, status: 'running' },
       data: { status: 'failed', reason: code, endedAt: new Date() } });
-    if (terminal && !['engine_context_changed', 'channel_context_changed'].includes(code)) await terminalFailure(tx, lease, code);
+    if (terminal && !['engine_context_changed', 'channel_context_changed', 'invalid_engine_task_input'].includes(code)) await terminalFailure(tx, lease, code);
     await transition(tx, lease, { status: terminal ? 'failed' : 'queued', lastError: code,
       nextAttemptAt: retryAt,
       completedAt: terminal ? new Date() : null, ...(terminal ? { activePolicyId: null } : {}), leaseToken: null, leaseExpiresAt: null });

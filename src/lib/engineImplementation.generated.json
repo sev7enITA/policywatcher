@@ -307,7 +307,7 @@
     ],
     [
       "src/lib/engine/channelReports.ts",
-      "c7a00d4c9ef4a810aa3bed3e5f2c0365e59c74c15da7b379e4ab58ba4caabcee"
+      "6d698c6db9b9f8fb4b80f9f67e4fd1443aececbb2d34d7ae10a106a0e4e23800"
     ],
     [
       "src/lib/engine/claimLedger.ts",
@@ -339,7 +339,7 @@
     ],
     [
       "src/lib/engine/pipeline.ts",
-      "995697fa45390ec2e12e91f46d531d81f6e589fdd23b90d78c21d8f6dba63786"
+      "e32a86162b94f00a0a40bf35074d5afed190c16548bf026b2b52d46a348cff7b"
     ],
     [
       "src/lib/engine/qualification.ts",
@@ -347,7 +347,7 @@
     ],
     [
       "src/lib/engine/store.ts",
-      "92663b1e54627b7897894fd078f785464a482c50298fb498f74b584043f41e8a"
+      "44e050d99375dbc5427950ce5de0a0f7b8bd35ac55be932e29c60562cdfcc977"
     ],
     [
       "src/lib/engine/storedArtifacts.ts",
@@ -356,6 +356,10 @@
     [
       "src/lib/engine/storedObservation.ts",
       "e7b5263f1b75b393e77289816caccae116873aa18c11f8c59b017143995d2c11"
+    ],
+    [
+      "src/lib/engine/taskInput.ts",
+      "44142a8e29255d1c4b00f27d9b815a9481acdb5183ecb54e7d065e1b97d12dcd"
     ],
     [
       "src/lib/extractionGuard.ts",
@@ -526,5 +530,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "7f16bdbc719644ffd13e4ecfedfb7498d6b2da8ce693f90611502cfae625dad9"
+  "hash": "68fbddc372bc1e6513075cd51fa2b1c4bd95257fb37d09946c85217c64e28895"
 }
