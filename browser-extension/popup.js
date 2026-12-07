@@ -169,9 +169,12 @@ function inspectPageLocally() {
     if (!value) return null;
     const months = { gennaio: 'January', febbraio: 'February', marzo: 'March', aprile: 'April', maggio: 'May', giugno: 'June', luglio: 'July', agosto: 'August', settembre: 'September', ottobre: 'October', novembre: 'November', dicembre: 'December' };
     let prepared = String(value).replace(/\s+at\s+/gi, ' ').replace(/(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)/gi, (match) => months[match.toLowerCase()]).replace(/(\d)[°º]/g, '$1');
+    // A date-only notice describes a calendar day in the source. Parsing it
+    // at local midnight shifts that day in browsers east of UTC.
     const parsed = new Date(prepared);
     if (Number.isNaN(parsed.getTime())) return null;
-    return parsed.toISOString().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(prepared) || /\d:\d/.test(prepared)) return parsed.toISOString().slice(0, 10);
+    return [parsed.getFullYear(), String(parsed.getMonth() + 1).padStart(2, '0'), String(parsed.getDate()).padStart(2, '0')].join('-');
   };
 
   const selectionState = window.getSelection ? window.getSelection() : null;

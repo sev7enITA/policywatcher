@@ -29,6 +29,7 @@ try {
   context = await chromium.launchPersistentContext(profilePath, {
     channel: 'chromium',
     headless: true,
+    timezoneId: 'Europe/Rome',
     args: [
       `--disable-extensions-except=${extensionPath}`,
       `--load-extension=${extensionPath}`,
@@ -84,6 +85,58 @@ try {
   await page.locator('#submit-button').click();
   await page.locator('#result-view').waitFor({ state: 'visible' });
   assert.match(await page.locator('.evidence-item').innerText(), /The notice retention period changed/);
+
+  // The host extension API supplies the receipt. Review, retry and candidate
+  // selection below use the same event handlers as an installed popup.
+  for (const [receipt, headline] of [
+    [{ status: 429 }, /too many recent checks/i],
+    [{ status: 503 }, /storage/i],
+    [{ networkError: true }, /unreachable/i],
+    [{ status: 500 }, /try again later/i],
+    [{ ok: true, payload: { state: 'queued', reference: 'review-17' } }, /review|queued/i],
+    [{ ok: true, payload: { state: 'monitored_no_verified_change', company: { name: 'Sample' }, reference: 'record-21' } }, /comparison not yet verified/i],
+    [{ ok: true, payload: { state: 'ambiguous', candidates: [{ name: 'Sample One' }] } }, /compan|match/i],
+  ]) {
+    await page.locator('[data-back="review"]').click();
+    await page.evaluate(value => {
+      chrome.runtime.sendMessage = (_message, respond) => respond(value);
+    }, receipt);
+    await page.locator('#submit-button').click();
+    await page.locator('#result-view').waitFor({ state: 'visible' });
+    assert.match(await page.locator('.result-headline').innerText(), headline);
+    if (receipt.payload?.reference) {
+      assert.equal(await page.locator('.reference code').innerText(), receipt.payload.reference);
+    }
+  }
+  await page.getByRole('button', { name: 'Check this company: Sample One' }).click();
+  assert.equal(await page.locator('#company-name').inputValue(), 'Sample One');
+
+  // Inspect a local synthetic article with the real capture function. Only
+  // normalised clues may leave it, including when a selection is active.
+  const clues = await page.evaluate(() => {
+    const article = document.createElement('article');
+    const heading = document.createElement('p');
+    heading.innerText = 'From: Sample Company <notices@example.test>\nDate: December 1, 2026';
+    const notice = document.createElement('p');
+    notice.textContent = 'Our privacy and cookie notice is effective December 7 2026. Private fixture sentence.';
+    const link = document.createElement('a');
+    link.href = 'https://example.test/privacy?lang=en#notice';
+    link.textContent = 'Privacy notice';
+    article.append(heading, notice, link);
+    document.body.replaceChildren(article);
+    const selection = window.getSelection();
+    selection.selectAllChildren(notice);
+    return inspectPageLocally();
+  });
+  assert.equal(clues.sourceKind, 'selection');
+  assert.equal(clues.companyName, 'Sample Company');
+  assert.equal(clues.senderDomain, 'example.test');
+  assert.equal(clues.sourceUrl, 'https://example.test/privacy');
+  assert.equal(clues.noticeDate, '2026-12-01');
+  assert.equal(clues.effectiveDate, '2026-12-07');
+  assert.ok(clues.policyTypes.includes('privacy') && clues.policyTypes.includes('cookies'));
+  assert.equal(clues.rawDiscarded, true);
+  assert.ok(!JSON.stringify(clues).includes('Private fixture sentence'));
 
   if (process.env.POLICYWATCHER_POPUP_COVERAGE) {
     const scripts = await page.coverage.stopJSCoverage();

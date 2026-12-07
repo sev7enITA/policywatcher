@@ -1,3 +1,9 @@
+import { NextRequest } from 'next/server';
+import { GET as compare } from '../../app/api/compare/route';
+import { GET as matrix } from '../../app/api/matrix/route';
+import { GET as changes } from '../../app/api/changes/route';
+import { GET as suspensions } from '../../app/api/source-suspensions/route';
+import { loadCompetitiveAnalysis, persistCompetitiveSnapshot } from '../competitiveAnalysisServer';
 import { load } from 'cheerio';
 import { PrismaClient } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
@@ -19,6 +25,7 @@ const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
 };
 let directory: string;
 let client: PrismaClient;
+vi.mock('server-only', () => ({}));
 vi.mock('../db', () => ({ get db() { return client; } }));
 
 const slug = 'catalog-fixture';
@@ -170,5 +177,62 @@ describe('evidence-gated public catalog from SQLite to rendered pages', () => {
     }
     expect(await companyMetadata(companyPage())).toMatchObject({ robots: { index: false } });
     expect(await policyMetadata(props)).toMatchObject({ robots: { index: false } });
+  });
+});
+
+describe('public API and internal metrics over the migrated catalog', () => {
+  const request = (path: string) => new NextRequest('https://catalog.example' + path);
+
+  it('uses the selected document cohort and excludes the reference company from its industry benchmark', async () => {
+    const policy = await createPolicy('Comparison notice', 'Direct Scrape', 'Reviewed', true);
+    const peer = await client.company.create({ data: {
+      name: 'Peer fixture', slug: 'peer-fixture', industry: 'Publishing', website: 'https://peer.example',
+    } });
+    const peerPolicy = await createPolicy('Peer notice', 'Direct Scrape', 'Reviewed', true);
+    await client.policy.update({ where: { id: peerPolicy.id }, data: { companyId: peer.id } });
+    await client.company.create({ data: { name: 'No data', slug: 'no-data', industry: 'Publishing', website: 'https://empty.example' } });
+    for (const [source, score] of [[policy, 8], [peerPolicy, 2]] as const) {
+      await client.policyChange.create({ data: {
+        policyId: source.id, newSnapshotId: source.snapshots[0].id, diff: '[]', aiSummaryEn: 'Public change',
+        aiSummaryIt: 'Modifica pubblica', aiTrainingOptOut: 'Not assessed', aiDataScrapingRestricted: 'Not assessed',
+        aiIpLicensing: 'Not assessed', aiPromptRetention: 'Not assessed', overallScore: score, overallRisk: score > 6 ? 'High' : 'Low',
+        remediationsJson: '[]', publicEvidence: true, publicPublishedAt: checkedAt,
+      } });
+    }
+    const query = '/api/compare?documents=privacy&companyA=' + policy.companyId + '&companyB=';
+    const profile = await (await compare(request(query + peer.id))).json();
+    expect(profile.companyA).toMatchObject({ overallScore: 8, overallRisk: 'High', coverage: { complete: true } });
+    expect(profile.companyB).toMatchObject({ overallScore: 2, policiesCount: 1 });
+    const industry = await (await compare(request(query + 'industry-average'))).json();
+    expect(industry.companyB).toMatchObject({ overallScore: 2, benchmarkCompanies: 1, excludedIncompleteCompanies: 1 });
+    const grid = await (await matrix(request('/api/matrix?documents=privacy'))).json();
+    expect(grid.companies).toContainEqual(expect.objectContaining({ id: peer.id, coverage: expect.objectContaining({ assessedTypes: ['privacy'] }) }));
+    const filter = '/api/changes?documents=privacy&risk=High&industry=Publishing&company=' + policy.companyId;
+    const timeline = await (await changes(request(filter + '&pageSize=1'))).json();
+    expect(timeline).toMatchObject({ pageSize: 1, total: 1, totalPages: 1, changes: [expect.objectContaining({ overallScore: 8 })] });
+    expect((await (await changes(request(filter + '&page=2&pageSize=1'))).json()).changes).toEqual([]);
+  });
+
+  it('shows a suspended source identity and keeps its stored policy body out of the response', async () => {
+    const hidden = await createPolicy('Awaiting review', 'Direct Scrape', 'Needs Review', false);
+    await createPolicy('Available notice', 'Direct Scrape', 'Reviewed', true);
+    const result = await (await suspensions(request('/api/source-suspensions?documents=privacy'))).json();
+    expect(result).toMatchObject({ returned: 1, dataExposed: false, sources: [
+      expect.objectContaining({ id: hidden.id, policyName: 'Awaiting review', sourceHost: 'catalog.example' }),
+    ] });
+    expect(JSON.stringify(result)).not.toContain(raw);
+  });
+
+  it('counts configured policies and persists a competitive snapshot once per fingerprint', async () => {
+    await createPolicy('Benchmark source', 'Direct Scrape', 'Reviewed', true);
+    const report = await loadCompetitiveAnalysis('en');
+    expect(report.metrics.values.companies).toMatchObject({ value: 1, state: 'measured' });
+    expect(report.metrics.values.configuredPolicies).toMatchObject({ value: 1, state: 'measured' });
+    expect(report.currentSnapshot).toBeTruthy();
+    const snapshot = report.currentSnapshot!;
+    expect(await persistCompetitiveSnapshot({ snapshot, actorRole: 'admin' })).toBe('created');
+    expect(await persistCompetitiveSnapshot({ snapshot, actorRole: 'admin' })).toBe('unchanged');
+    const italian = await loadCompetitiveAnalysis('it');
+    expect(italian.history).toContainEqual(expect.objectContaining({ fingerprint: snapshot.fingerprint }));
   });
 });
