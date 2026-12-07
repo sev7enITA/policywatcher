@@ -2,7 +2,7 @@ import { expect, inject, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import WebhookReadinessClient from '@/app/developers/webhook-readiness/WebhookReadinessClient';
 import RoadmapSignalComposer from '@/app/roadmap/RoadmapSignalComposer';
-import { ROADMAP_SIGNAL_STORAGE_KEY } from '@/lib/roadmapSignals';
+import { createRoadmapSignalDraft, ROADMAP_SIGNAL_STORAGE_KEY, serializeRoadmapSignalDraft } from '@/lib/roadmapSignals';
 import { renderPage } from './render';
 
 it('validates the public webhook vector, detects a changed payload and restores the canonical bytes', async () => {
@@ -38,4 +38,38 @@ it('carries a candidate into the roadmap draft and requires the missing decision
     title: 'Evidence receipt link', decision: 'Trace a published revision back to its source receipt.',
   });
   expect(availability).toHaveBeenCalledWith(true);
+});
+
+it('resumes an evidence proposal, previews its exact GitHub handoff and requires confirmation to remove the local draft', async () => {
+  const draft = createRoadmapSignalDraft();
+  draft.step = 3;
+  draft.fields = {
+    title: 'Verify archive evidence', track: 'Evidence', role: 'Policy researcher',
+    decision: 'Find the source used for a historical change.',
+    workaround: 'Manually compare the published documents in separate tabs.',
+    evidenceNeed: 'A dated evidence packet with the exact archived source.',
+    evidenceDepth: 'forensic', limitations: 'The date applies only to the observed version.',
+    acceptanceSignal: 'A second reviewer can reopen the exact same source.',
+  };
+  localStorage.setItem(ROADMAP_SIGNAL_STORAGE_KEY, serializeRoadmapSignalDraft(draft));
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  try {
+    renderPage(<RoadmapSignalComposer request={{ id: 1, mode: 'resume' }} tracks={['Evidence']} onClose={() => undefined} onDraftAvailabilityChange={() => undefined} />);
+    const dialog = page.getByRole('dialog');
+    await expect.element(dialog.getByRole('heading', { name: 'Review the dossier before handoff' })).toBeVisible();
+    const href = (dialog.getByRole('link', { name: 'Open reviewed proposal on GitHub' }).element() as HTMLAnchorElement).href;
+    const target = new URL(href);
+    expect(target.hostname).toBe('github.com');
+    expect(target.pathname.toLowerCase()).toBe('/sev7enita/policywatcher/issues/new');
+    expect(target.searchParams.get('body')).toContain(draft.fields.acceptanceSignal);
+    await dialog.getByRole('button', { name: 'Copy proposal' }).click();
+    expect(copy).toHaveBeenCalledWith(target.searchParams.get('title') + '\n\n' + target.searchParams.get('body'));
+    await dialog.getByRole('button', { name: 'Reset and delete local draft' }).click();
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    expect(localStorage.getItem(ROADMAP_SIGNAL_STORAGE_KEY)).toContain(draft.fields.title);
+    await dialog.getByRole('button', { name: 'Reset and delete local draft' }).click();
+    await dialog.getByRole('button', { name: 'Delete draft', exact: true }).click();
+    await expect.element(dialog.getByRole('heading', { name: 'Name the job before the feature' })).toBeVisible();
+    expect(localStorage.getItem(ROADMAP_SIGNAL_STORAGE_KEY)).toBeNull();
+  } finally { copy.mockRestore(); }
 });

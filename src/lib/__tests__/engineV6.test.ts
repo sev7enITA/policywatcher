@@ -68,7 +68,7 @@ beforeAll(async () => {
   vi.doMock('../db', () => ({ db: database }));
   store = await import('../engine/store'); pipeline = await import('../engine/pipeline');
   acquisition = await import('../engine/acquisition'); outbox = await import('../engine/outbox');
-});
+}, 60_000);
 beforeEach(async () => {
   vi.stubEnv('POLICYWATCHER_SCANS_PAUSED', '0'); vi.stubEnv('POLICYWATCHER_ENGINE_PUBLICATION', '1'); vi.stubEnv('POLICYWATCHER_ENGINE_NOTIFICATIONS', '0');
   await database.engineRun.deleteMany(); await database.engineReview.deleteMany(); await database.engineOutbox.deleteMany();

@@ -1,3 +1,4 @@
+import { buildRiskTrendResponse } from '@/lib/riskTrends';
 import { afterEach, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import ComplianceGauge from '@/components/charts/ComplianceGauge';
@@ -39,4 +40,21 @@ it('requests company-scoped trend history and distinguishes an empty series', as
   const endpoint = new URL(String(request.mock.calls[0][0]), location.origin);
   expect(endpoint.pathname).toBe('/api/trends');
   expect(endpoint.searchParams.get('companyId')).toBe('paper-mill');
+});
+
+it('renders individual snapshot versions and distinguishes a score increase from the average', async () => {
+  const values = buildRiskTrendResponse([4, 8].map((score, index) => ({
+    createdAt: '2026-10-' + (12 + index) + 'T10:00:00Z', overallScore: score, overallRisk: index ? 'High' : 'Medium',
+    newSnapshot: { version: 7 + index }, policy: { name: 'Privacy policy', company: { name: 'Magnolia Press' } },
+  })));
+  vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(values));
+  renderPage(<RiskTrendPanel industry="Publishing" lang="en" />);
+  await expect.element(page.getByText('8/10', { exact: true }).first()).toBeVisible();
+  await expect.element(page.getByText('6/10', { exact: true }).first()).toBeVisible();
+  await expect.element(page.getByText('+4', { exact: true })).toBeVisible();
+  await page.getByText('View data table', { exact: true }).click();
+  const table = page.getByRole('table');
+  await expect.element(table).toHaveTextContent('Magnolia Press');
+  await expect.element(table).toHaveTextContent('Privacy policy');
+  await expect.element(table).toHaveTextContent('8');
 });

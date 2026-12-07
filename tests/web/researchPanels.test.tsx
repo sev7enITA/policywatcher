@@ -46,3 +46,28 @@ it('recovers the policy details panel and links to the official source with no p
     expect(request).toHaveBeenCalledTimes(2);
   } finally { request.mockRestore(); }
 });
+
+it('opens a specific archived version, copies its exact contents and retains the original configured source', async () => {
+  const snapshot = { id: 'release-2', version: 2, createdAt: '2026-10-12T10:00:00Z', text: 'Public retention schedule.\nNotifications are optional.' };
+  const sibling = { id: 'terms', name: 'Terms', type: 'terms', jurisdiction: 'EU', url: 'https://publisher.example/terms', snapshots: [snapshot] };
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json({
+    ...sibling, companyId: 'publisher', dataStatus: 'available', company: { id: 'publisher', name: 'Demo Publisher', slug: 'publisher', industry: 'Publishing' },
+    ingestionMethod: 'http', lastCheckDate: null, lastSuccessfulCheckDate: null,
+    changes: [], checkLogs: [], siblingPolicies: [sibling],
+  }));
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  try {
+    renderPage(<PolicyDetails policyId="terms" onClose={() => undefined} selectedRegion="EU" selectedPerspective="Individual" onDataRefresh={() => undefined} lang="en" />);
+    await page.getByRole('tab', { name: 'Version Archive (1)' }).click();
+    await page.getByRole('button', { name: /V2/ }).click();
+    await expect.element(page.getByText('Notifications are optional.', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Copy full text' }).click();
+    expect(copy).toHaveBeenCalledWith(snapshot.text);
+    await expect.element(page.getByRole('link', { name: 'Open configured source' })).toHaveAttribute('href', sibling.url);
+    const archive = page.getByRole('link', { name: 'Wayback search' }).element() as HTMLAnchorElement;
+    expect(new URL(archive.href).hostname).toBe('web.archive.org');
+    await page.getByRole('tab', { name: 'Sources (1)' }).click();
+    await expect.element(page.getByRole('heading', { name: 'Monitored Documents for Demo Publisher' })).toBeVisible();
+    expect(request).toHaveBeenCalledOnce();
+  } finally { copy.mockRestore(); request.mockRestore(); }
+});

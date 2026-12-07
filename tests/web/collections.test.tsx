@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import CollectionsClient from '@/app/collections/CollectionsClient';
 import { EVIDENCE_COLLECTION_STORAGE_KEY } from '@/components/AddToCollectionButton';
@@ -32,4 +32,23 @@ it('builds a local review collection, keeps a cancelled reset and clears a confi
   await page.getByRole('button', { name: 'Confirm local reset' }).click();
   await expect.element(page.getByText('No selected records')).toBeVisible();
   expect(stored().selectedIds || []).toEqual([]);
+});
+
+it('exports only canonical public identifiers when sharing an annotated local collection', async () => {
+  const other = { ...record, id: '1c2a0000-1166-4000-8000-000000000002', summary: 'Updated privacy terms' };
+  const ids = [record.id, other.id];
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  try {
+    renderPage(<CollectionsClient records={[other, record]} initialSelectedIds={[other.id, record.id]} hasSharedSelection
+      sharedSelectionError="" unavailableSharedCount={0} catalogUnavailable={false} />);
+    await page.getByPlaceholder('Untitled local collection').fill('Private internal research');
+    await page.getByRole('button', { name: 'Copy share link' }).click();
+    const publicUrl = new URL(copy.mock.calls[0][0]);
+    expect(publicUrl.pathname).toBe('/collections');
+    expect([...publicUrl.searchParams]).toEqual([['changes', ids.join(',')]]);
+    const csv = page.getByRole('link', { name: 'CSV', exact: true }).element() as HTMLAnchorElement;
+    expect(Object.fromEntries(new URL(csv.href).searchParams)).toEqual({ changes: ids.join(','), format: 'csv' });
+    await page.getByRole('button', { name: 'Remove', exact: true }).first().click();
+    await expect.element(page.getByRole('heading', { name: '1 / 12 records' })).toBeVisible();
+  } finally { copy.mockRestore(); }
 });

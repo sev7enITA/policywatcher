@@ -15,7 +15,7 @@ export default defineConfig({
         test: {
           name: 'web-ui',
           setupFiles: ['tests/web/browserEnvironment.ts'],
-          globalSetup: ['tests/web/webhookFixture.ts'],
+          globalSetup: ['tests/web/webhookFixture.ts', 'tests/web/eventFeedFixture.ts'],
           include: ['tests/web/**/*.test.tsx'],
           browser: {
             enabled: true,
@@ -30,7 +30,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      thresholds: { statements: 62 },
+      thresholds: { statements: 63 },
       reporter: ['text-summary', 'json-summary', 'lcovonly'],
       reportsDirectory: 'coverage/web-source',
       include: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
