@@ -142,3 +142,25 @@ describe('public archive index and document record contracts', () => {
     } finally { fixtureFetch.mockRestore(); }
   });
 });
+
+describe('Wayback capture selection from the two public index formats', () => {
+  it.each(['availability', 'cdx'] as const)('retrieves a validated timestamp for the requested policy via %s', async index => {
+    const timestamp = '20261123102345';
+    const calls: string[] = [];
+    const read = vi.spyOn(globalThis, 'fetch').mockImplementation(async target => {
+      const url = String(target);
+      calls.push(url);
+      if (url.startsWith('https://archive.org/wayback/available?')) return Response.json({ archived_snapshots: {
+        closest: { available: true, timestamp: index === 'availability' ? timestamp : '20260230000000' },
+      } });
+      if (url.startsWith('https://web.archive.org/cdx/search/')) return Response.json([['timestamp'], [timestamp], [false]]);
+      expect(url).toBe('https://web.archive.org/web/' + timestamp + 'id_/' + URL);
+      return new Response(POLICY_HTML);
+    });
+    try {
+      const result = await scrapePolicyText(URL, { controlledFallbacks: controlled({ wayback: undefined }) });
+      expect(result).toMatchObject({ status: 'ok', source: 'wayback', archiveTimestamp: '2026-11-23T10:23:45.000Z' });
+      expect(calls).toHaveLength(index === 'availability' ? 2 : 3);
+    } finally { read.mockRestore(); }
+  });
+});

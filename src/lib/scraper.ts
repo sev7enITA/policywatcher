@@ -540,10 +540,12 @@ function enrichDiagnostics(diagnostics: ScrapeDiagnostic[]): ScrapeDiagnostic[] 
 
 /** Parses a Wayback/CDX timestamp (YYYYMMDDhhmmss, possibly shorter) into a UTC Date. */
 export function parseArchiveTimestamp(ts: string): Date | null {
-  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?/.exec(ts);
-  if (!m) return null;
-  const date = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (typeof ts !== 'string' || !/^\d{8}(?:\d{2}){0,3}$/.test(ts)) return null;
+  const full = ts.padEnd(14, '0');
+  const iso = full.slice(0, 4) + '-' + full.slice(4, 6) + '-' + full.slice(6, 8)
+    + 'T' + full.slice(8, 10) + ':' + full.slice(10, 12) + ':' + full.slice(12) + '.000Z';
+  const date = new Date(iso);
+  return Number.isFinite(date.getTime()) && date.toISOString() === iso ? date : null;
 }
 
 /**
@@ -1075,17 +1077,16 @@ async function fetchFromWayback(originalUrl: string, notBefore?: Date): Promise<
       });
 
       if (availRes.ok) {
-        const data = await availRes.json() as {
-          archived_snapshots?: { closest?: { available?: boolean; url?: string; timestamp?: string } };
-        };
+        const data = JSON.parse((await readBoundedFetchBody(availRes, 64 * 1024)).toString('utf8'));
         const snap = data?.archived_snapshots?.closest;
-        if (snap?.available && snap?.url && snap.timestamp) {
+        if (snap?.available === true && typeof snap.timestamp === 'string' &&
+            snap.timestamp.length === 14 && parseArchiveTimestamp(snap.timestamp)) {
+          const rawUrl = `https://web.archive.org/web/${snap.timestamp}id_/${originalUrl}`;
           if (isFreshEnough(snap.timestamp, notBefore)) {
-            const rawUrl = snap.url.replace(/\/web\/(\d+)\//, '/web/$1id_/');
             const result = await fetchWaybackPage(rawUrl);
             if (result.ok) return { ...result, archiveTimestamp: snap.timestamp };
           } else {
-            staleCandidate = { timestamp: snap.timestamp, url: snap.url };
+            staleCandidate = { timestamp: snap.timestamp, url: rawUrl };
           }
         }
       }
@@ -1103,30 +1104,31 @@ async function fetchFromWayback(originalUrl: string, notBefore?: Date): Promise<
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
-    let cdxRes: Response;
+    let rows: unknown;
     try {
-      cdxRes = await fetch(cdxUrl, {
+      const cdxRes = await fetch(cdxUrl, {
         signal: controller.signal,
         headers: { 'User-Agent': 'PolicyWatcher/3.1 (https://policywatcher.online)' },
       });
+      if (!cdxRes.ok) {
+        return { ok: false, html: '', status: cdxRes.status, finalUrl: cdxUrl, error: 'wayback_cdx_error' };
+      }
+      rows = JSON.parse((await readBoundedFetchBody(cdxRes, 64 * 1024)).toString('utf8'));
     } finally {
       clearTimeout(timeout);
     }
-
-    if (!cdxRes.ok) {
-      return { ok: false, html: '', status: cdxRes.status, finalUrl: cdxUrl, error: 'wayback_cdx_error' };
-    }
-
-    const rows = await cdxRes.json() as string[][];
     // First row is header ["timestamp"], rest are data
-    if (rows.length < 2) {
+    if (!Array.isArray(rows) || rows.length < 2 || rows.length > 4 || !Array.isArray(rows[0]) || rows[0][0] !== 'timestamp') {
       return { ok: false, html: '', status: 0, finalUrl: cdxUrl, error: 'wayback_no_snapshots' };
     }
 
     // Try latest first, then second-latest, skipping stale snapshots.
     let sawStale = false;
     for (let i = rows.length - 1; i >= 1; i--) {
-      const ts = rows[i][0];
+      const row: unknown = rows[i];
+      if (!Array.isArray(row) || row.length !== 1) continue;
+      const ts: unknown = row[0];
+      if (typeof ts !== 'string' || ts.length !== 14 || !parseArchiveTimestamp(ts)) continue;
       if (!isFreshEnough(ts, notBefore)) {
         sawStale = true;
         staleCandidate = { timestamp: ts, url: `https://web.archive.org/web/${ts}/${originalUrl}` };
@@ -1170,14 +1172,13 @@ export function stripArchiveScripts(html: string): string {
 
 /** Fetches and cleans a single Wayback Machine page. */
 async function fetchWaybackPage(rawUrl: string): Promise<TransportResult> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     const res = await fetch(rawUrl, {
-      signal: controller.signal,
+      signal: controller.signal, redirect: 'error',
       headers: { 'User-Agent': 'PolicyWatcher/3.1 (https://policywatcher.online)' },
     });
-    clearTimeout(timeout);
 
     if (!res.ok) {
       return { ok: false, html: '', status: res.status, finalUrl: rawUrl, error: `wayback_fetch_${res.status}` };
@@ -1196,6 +1197,8 @@ async function fetchWaybackPage(rawUrl: string): Promise<TransportResult> {
   } catch (err) {
     const e = err as Error;
     return { ok: false, html: '', status: 0, finalUrl: rawUrl, error: `wayback_page_error:${e.message}` };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

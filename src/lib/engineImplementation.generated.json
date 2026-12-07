@@ -479,7 +479,7 @@
     ],
     [
       "src/lib/scraper.ts",
-      "0cb73356d7c8f0d651fccd70a14c9b847c6dfed6512bdd17cf85a3e865540cdc"
+      "60e6af92e507f6d012277a668a4b0dbadbc303dce3090a778dd27498bb9bfb91"
     ],
     [
       "src/lib/seo.ts",
@@ -526,5 +526,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "3ba51a420135b9730ed2b67bffa726057bfabae3c1d442bfcd6ae5621a3abb68"
+  "hash": "7f16bdbc719644ffd13e4ecfedfb7498d6b2da8ce693f90611502cfae625dad9"
 }
