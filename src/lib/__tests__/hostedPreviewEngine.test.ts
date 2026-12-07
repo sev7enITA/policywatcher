@@ -15,7 +15,7 @@ let store: typeof import('../engine/store');
 let pipeline: typeof import('../engine/pipeline');
 let channels: typeof import('../scanChannels');
 const input = { mode: 'observe', sourceUrl: 'https://example.com/privacy', origin: 'https://example.com',
-  scopeHash: 'scope', profileHash: 'profile', baselineHash: '', contractHash: null, contract: null, forceFresh: true };
+  scopeHash: 'a'.repeat(64), profileHash: 'b'.repeat(64), baselineHash: '', contractHash: null, contract: null, forceFresh: true };
 
 beforeAll(async () => {
   mkdirSync(join(root, 'output/engine-channels/hosted-preview'), { recursive: true });
@@ -88,7 +88,7 @@ describe('hosted preview central execution constraints', () => {
     const active = await task(JSON.stringify(metadata()));
     await database.engineTask.update({ where: { id: active.id }, data: { status: 'running', leaseToken: 'existing-task', leaseExpiresAt: new Date(Date.now() + 60_000) } });
     const queued = await task(JSON.stringify(metadata()));
-    await database.engineTask.update({ where: { id: queued.id }, data: { inputJson: JSON.stringify({ ...input, origin: 'https://other.example' }) } });
+    await database.engineTask.update({ where: { id: queued.id }, data: { inputJson: JSON.stringify({ ...input, sourceUrl: 'https://other.example/privacy', origin: 'https://other.example' }) } });
     expect(await store.claimTask()).toBeNull();
     expect(await database.engineTask.findUniqueOrThrow({ where: { id: queued.id } })).toMatchObject({ status: 'queued', attempt: 0 });
   });
