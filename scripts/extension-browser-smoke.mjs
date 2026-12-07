@@ -111,6 +111,32 @@ try {
   await page.getByRole('button', { name: 'Check this company: Sample One' }).click();
   assert.equal(await page.locator('#company-name').inputValue(), 'Sample One');
 
+  await page.locator('[data-back="capture"]').click();
+  await page.evaluate(() => { chrome.tabs.query = async () => []; });
+  const scan = page.locator('#scan-button');
+  const scanStatus = page.locator('#scan-status');
+  await scan.click();
+  await scanStatus.filter({ hasText: 'This tab cannot be inspected' }).waitFor();
+  await page.evaluate(() => {
+    chrome.tabs.query = async () => [{ id: 8, url: 'https://example.test/privacy' }];
+    chrome.scripting.executeScript = async () => { throw new Error('Tab closed during selection'); };
+  });
+  await scan.click();
+  await scanStatus.filter({ hasText: 'No text was sent' }).waitFor();
+  await page.evaluate(() => {
+    chrome.scripting.executeScript = async ({ target }) => {
+      if (target.tabId !== 8) throw new Error('Unexpected tab');
+      return [{ result: {
+        companyName: 'Sample Capture', senderDomain: 'example.test', sourceUrl: 'https://example.test/privacy',
+        policyTypes: ['privacy'], sourceKind: 'page', confidence: 'medium', rawDiscarded: true,
+      } }];
+    };
+  });
+  await scan.click();
+  await page.locator('#review-view').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#company-name').inputValue(), 'Sample Capture');
+  assert.equal(await page.locator('#sender-domain').inputValue(), 'example.test');
+
   // Inspect a local synthetic article with the real capture function. Only
   // normalised clues may leave it, including when a selection is active.
   const clues = await page.evaluate(() => {
