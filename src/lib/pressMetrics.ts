@@ -7,15 +7,17 @@ import {
   type OutreachOperationType,
 } from './editorialCampaigns';
 
+const PUBLISHED_STORY_TARGETS = ['two-week-release-impact', 'configured-policy-evidence-scope', 'public-evidence-publication-gate', 'versioned-beta-release-records'] as const;
+
 export const PRESS_METRIC_TARGETS = {
   press_package_download: ['en', 'it'],
   data_room_view: ['data-room'],
   press_contact_intent: ['press', 'fact-checking', 'interview', 'speaking'],
-  pulse_story_view: ['configured-policy-evidence-scope', 'public-evidence-publication-gate', 'versioned-beta-release-records'],
-  story_pack_download: ['configured-policy-evidence-scope', 'public-evidence-publication-gate', 'versioned-beta-release-records'],
+  pulse_story_view: PUBLISHED_STORY_TARGETS,
+  story_pack_download: PUBLISHED_STORY_TARGETS,
   social_card_download: ['og', 'square', 'feed', 'story'],
   citation_copy: ['pulse-story', 'data-room', 'release'],
-  embed_copy: ['configured-policy-evidence-scope', 'public-evidence-publication-gate', 'versioned-beta-release-records'],
+  embed_copy: PUBLISHED_STORY_TARGETS,
   launch_outbound: ['product-hunt', 'show-hn'],
   campaign_landing: EDITORIAL_CAMPAIGN_IDS,
 } as const;

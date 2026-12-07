@@ -1,3 +1,4 @@
+import { pulseStories } from '../editorialPulse';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -25,6 +26,16 @@ describe('privacy-minimized press metrics', () => {
     mocks.create.mockResolvedValue({});
     mocks.executeRawUnsafe.mockReset();
     mocks.executeRawUnsafe.mockResolvedValue(0);
+  });
+
+  it('records each published story only under its enumerated action and identifier', () => {
+    for (const story of pulseStories) {
+      for (const eventType of ['pulse_story_view', 'story_pack_download', 'embed_copy']) {
+        const payload = { eventType, target: story.slug, locale: 'it' };
+        expect(parsePressMetricPayload(payload)).toEqual(payload);
+        expect(parsePressMetricPayload({ ...payload, target: '/unlisted/private' })).toBeNull();
+      }
+    }
   });
 
   it('accepts only the documented event and target combinations', () => {
