@@ -20,7 +20,7 @@ export function InvestorAccessPanel() {
   const [recipientLabel, setRecipientLabel] = useState('');
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState('');
-  const [oneTimeLink, setOneTimeLink] = useState<{ url: string; expiresAt: string } | null>(null);
+  const [oneTimeLink, setOneTimeLink] = useState<{ id: string; url: string; expiresAt: string } | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [ledgerMessage, setLedgerMessage] = useState('');
@@ -79,6 +79,7 @@ export function InvestorAccessPanel() {
       }
       setGrants((current) => [payload.grant!, ...current.filter((grant) => grant.id !== payload.grant!.id)]);
       setOneTimeLink({
+        id: payload.grant.id,
         url: new URL(payload.magicPath, window.location.origin).toString(),
         expiresAt: payload.grant.expiresAt,
       });
@@ -116,7 +117,7 @@ export function InvestorAccessPanel() {
       if (!response.ok || !payload?.grant) throw new Error(payload?.error || 'Unable to revoke access.');
       setGrants((current) => current.map((item) => item.id === payload.grant!.id ? payload.grant! : item));
       setLedgerMessage(`Access revoked for ${payload.grant.recipientLabel}.`);
-      if (oneTimeLink && grant.expiresAt === oneTimeLink.expiresAt) setOneTimeLink(null);
+      if (oneTimeLink?.id === grant.id) setOneTimeLink(null);
     } catch (error) {
       setLedgerMessage(error instanceof Error ? error.message : 'Unable to revoke access.');
     } finally {
