@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from './requestBody';
 import { collectionEndpoint, readArchiveRecord } from './commonCrawlIndex';
 import { extractionEvidence } from './extractionProfile';
 import * as cheerio from 'cheerio';
@@ -1229,42 +1230,27 @@ async function fetchWithRenderer(url: string): Promise<TransportResult> {
       body: JSON.stringify({ url }),
     });
 
+    // Account for JSON escaping while preserving the renderer's 10 MB maximum HTML setting.
+    const decoded = await readBoundedJsonObject(res, res.ok ? 60_100_000 : 16_384);
     if (!res.ok) {
-      let errorToken = `renderer_${res.status}`;
-      try {
-        const payload = await res.json() as { error?: string };
-        if (payload?.error) errorToken = payload.error;
-      } catch {
-        const detail = await res.text().catch(() => '');
-        if (detail) errorToken = `renderer_error:${detail.slice(0, 100)}`;
-      }
-      return {
-        ok: false,
-        html: '',
-        status: res.status,
-        finalUrl: url,
-        error: errorToken,
-      };
+      const error = decoded.ok && typeof decoded.value.error === 'string'
+        ? sanitizeLogText(decoded.value.error, 100) : `renderer_${res.status}`;
+      return { ok: false, html: '', status: res.status, finalUrl: url, error };
     }
-
-    const payload = await res.json() as { html?: string; finalUrl?: string; status?: number };
-    if (!payload.html) {
-      return {
-        ok: false,
-        html: '',
-        status: payload.status || 0,
-        finalUrl: payload.finalUrl || url,
-        error: 'renderer_empty_html',
-      };
+    const payload = decoded.ok ? decoded.value : null;
+    const finalUrl = payload?.finalUrl ?? url;
+    const status = payload?.status ?? 200;
+    if (!payload || typeof payload.html !== 'string' || Buffer.byteLength(payload.html) > 10_000_000
+        || typeof finalUrl !== 'string' || !URL.canParse(finalUrl) || !['https:', 'http:'].includes(new URL(finalUrl).protocol)
+        || typeof status !== 'number' || !Number.isInteger(status) || (status !== 0 && (status < 100 || status > 599))) {
+      return { ok: false, html: '', status: res.status, finalUrl: url, error: 'renderer_invalid_response' };
     }
-
-    return {
-      ok: true,
-      html: payload.html,
-      status: payload.status || 200,
-      finalUrl: payload.finalUrl || url,
-      error: '',
-    };
+    const target = new URL(finalUrl);
+    if (target.username || target.password) {
+      return { ok: false, html: '', status: res.status, finalUrl: url, error: 'renderer_invalid_response' };
+    }
+    if (!payload.html) return { ok: false, html: '', status, finalUrl, error: 'renderer_empty_html' };
+    return { ok: true, html: payload.html, status, finalUrl, error: '' };
   } catch (err) {
     const e = err as Error;
     return {
