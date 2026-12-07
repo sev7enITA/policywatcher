@@ -64,7 +64,7 @@ afterAll(async () => {
 async function createPolicy(name: string, method: string, status: string, publicSnapshot: boolean) {
   const company = await client.company.upsert({
     where: { slug }, update: {},
-    create: { name: 'Catalog Fixture', slug, industry: 'Publishing', website: 'https://catalog.example' },
+    create: { name: 'Catalog Fixture', slug, industry: 'E-Commerce', website: 'https://catalog.example' },
   });
   return client.policy.create({
     data: {
@@ -186,11 +186,11 @@ describe('public API and internal metrics over the migrated catalog', () => {
   it('uses the selected document cohort and excludes the reference company from its industry benchmark', async () => {
     const policy = await createPolicy('Comparison notice', 'Direct Scrape', 'Reviewed', true);
     const peer = await client.company.create({ data: {
-      name: 'Peer fixture', slug: 'peer-fixture', industry: 'Publishing', website: 'https://peer.example',
+      name: 'Peer fixture', slug: 'peer-fixture', industry: 'E-Commerce', website: 'https://peer.example',
     } });
     const peerPolicy = await createPolicy('Peer notice', 'Direct Scrape', 'Reviewed', true);
     await client.policy.update({ where: { id: peerPolicy.id }, data: { companyId: peer.id } });
-    await client.company.create({ data: { name: 'No data', slug: 'no-data', industry: 'Publishing', website: 'https://empty.example' } });
+    await client.company.create({ data: { name: 'No data', slug: 'no-data', industry: 'E-Commerce', website: 'https://empty.example' } });
     for (const [source, score] of [[policy, 8], [peerPolicy, 2]] as const) {
       await client.policyChange.create({ data: {
         policyId: source.id, newSnapshotId: source.snapshots[0].id, diff: '[]', aiSummaryEn: 'Public change',
@@ -207,7 +207,7 @@ describe('public API and internal metrics over the migrated catalog', () => {
     expect(industry.companyB).toMatchObject({ overallScore: 2, benchmarkCompanies: 1, excludedIncompleteCompanies: 1 });
     const grid = await (await matrix(request('/api/matrix?documents=privacy'))).json();
     expect(grid.companies).toContainEqual(expect.objectContaining({ id: peer.id, coverage: expect.objectContaining({ assessedTypes: ['privacy'] }) }));
-    const filter = '/api/changes?documents=privacy&risk=High&industry=Publishing&company=' + policy.companyId;
+    const filter = '/api/changes?documents=privacy&risk=High&industry=E-Commerce&company=' + policy.companyId;
     const timeline = await (await changes(request(filter + '&pageSize=1'))).json();
     expect(timeline).toMatchObject({ pageSize: 1, total: 1, totalPages: 1, changes: [expect.objectContaining({ overallScore: 8 })] });
     expect((await (await changes(request(filter + '&page=2&pageSize=1'))).json()).changes).toEqual([]);
@@ -297,7 +297,7 @@ it('uses the same publication date and snapshot across enterprise lists, detail 
   const embargoed = await client.policyChange.create({ data: { ...fixture, publicPublishedAt: new Date('2100-01-01') } });
   const unscheduled = await client.policyChange.create({ data: { ...fixture, publicPublishedAt: null } });
   const paging = { page: 1, pageSize: 10 };
-  const catalog = await listEnterpriseCompanies({ ...paging, industry: 'Publishing', query: 'Catalog' });
+  const catalog = await listEnterpriseCompanies({ ...paging, industry: 'E-Commerce', query: 'Catalog' });
   expect(catalog.data[0]?.policies[0]?.changes.map(c => c.id)).toEqual([published.id]);
   const changes = await listEnterpriseChanges({ ...paging, companySlug: slug, risk: 'Low', region: 'EU' });
   expect(changes.data.map(c => c.id)).toEqual([published.id]);
@@ -310,4 +310,30 @@ it('uses the same publication date and snapshot across enterprise lists, detail 
     expect(await getPublicEvidencePacket(withheld.id)).toBeNull();
     expect(await getPublicEvidenceCollection([published.id, withheld.id])).toBeNull();
   }
+});
+
+it('reconciles an actual SQLite backfill, preserves stable identities on retry and detects metadata drift', async () => {
+  const { runDocumentEvidenceBackfill } = await import('../documentEvidenceMigration');
+  const { reconcileDocumentEvidence, verifyDocumentEvidenceActivation } = await import('../documentEvidenceReconciliation');
+  const policy = await createPolicy('Historical notice', 'Direct Scrape', 'Reviewed', true);
+  await client.policyChange.create({ data: publicChangeFixture(policy) });
+  const preview = await runDocumentEvidenceBackfill({ apply: false, client });
+  expect(preview).toMatchObject({ status: 'ready', processed: { companies: 0, policies: 0 } });
+  expect(await client.document.count()).toBe(0);
+  expect(await client.$transaction(tx => verifyDocumentEvidenceActivation(tx))).toMatchObject({ status: 'blocked' });
+  const apply = () => runDocumentEvidenceBackfill({ apply: true, client });
+  const migrated = await apply();
+  expect(migrated).toMatchObject({
+    status: 'applied', processed: { companies: 1, policies: 1 }, reconciliation: { status: 'reconciled', errorCount: 0 },
+  });
+  const entity = await client.entity.findFirstOrThrow({ where: { legacyCompanyId: policy.companyId } });
+  const retried = await apply();
+  expect(retried.canonicalAfter).toEqual(migrated.canonicalAfter);
+  expect((await client.entity.findFirstOrThrow({ where: { legacyCompanyId: policy.companyId } })).publicId).toBe(entity.publicId);
+  expect(await client.$transaction(tx => verifyDocumentEvidenceActivation(tx))).toMatchObject({ status: 'reconciled' });
+  await client.entity.update({ where: { id: entity.id }, data: { name: 'Stale company name' } });
+  const inspected = await client.$transaction(tx => reconcileDocumentEvidence(tx));
+  expect(inspected.status).toBe('blocked');
+  expect(inspected.issues).toContainEqual(expect.objectContaining({ code: 'entity_projection_mismatch', legacyId: policy.companyId }));
+  expect(JSON.stringify(inspected)).not.toContain(raw);
 });
