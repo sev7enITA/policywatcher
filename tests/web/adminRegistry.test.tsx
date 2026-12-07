@@ -1,0 +1,75 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import AccessLogsPage from '@/app/admin/access-logs/page';
+import CompaniesPage from '@/app/admin/companies/page';
+import SourceOnboardingPage from '@/app/admin/source-onboarding/page';
+import { renderPage } from './render';
+
+const router = { bfcacheId: 'test-navigation', back: vi.fn(), forward: vi.fn(), refresh: vi.fn(), push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() };
+afterEach(() => vi.restoreAllMocks());
+
+it('redirects an expired company-registry session to the login page', async () => {
+  vi.spyOn(window, 'fetch').mockResolvedValue(Response.json({}, { status: 401 }));
+  renderPage(<AppRouterContext.Provider value={router}><CompaniesPage /></AppRouterContext.Provider>);
+  await expect.poll(() => router.push.mock.calls).toContainEqual(['/admin/login']);
+});
+
+it('requires the company fields, generates the slug and surfaces a rejected duplicate', async () => {
+  const request = vi.spyOn(window, 'fetch').mockImplementation(async (_url, init) => init?.method === 'POST'
+    ? Response.json({ error: 'Company already present' }, { status: 409 })
+    : Response.json({ companies: [], role: 'admin' }));
+  renderPage(<AppRouterContext.Provider value={router}><CompaniesPage /></AppRouterContext.Provider>);
+  await page.getByRole('button', { name: 'Add Company', exact: true }).click();
+  const submit = page.getByRole('button', { name: 'Create Company + Discover Policies' });
+  await submit.click();
+  await expect.element(page.getByText('Name, slug, and website are required.')).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+  await page.getByPlaceholder('e.g. OpenAI').fill('Magnolia Press');
+  await expect.element(page.getByPlaceholder('auto-generated')).toHaveValue('magnolia-press');
+  await page.getByPlaceholder('https://example.com').fill('https://magnolia.example');
+  await submit.click();
+  await expect.element(page.getByText('Company already present')).toBeVisible();
+  const [, options] = request.mock.calls[1];
+  expect(options?.credentials).toBe('include');
+  expect(JSON.parse(String(options?.body))).toMatchObject({ name: 'Magnolia Press', slug: 'magnolia-press' });
+});
+
+it('validates a bulk import locally before allowing an explicit commit', async () => {
+  const request = vi.spyOn(window, 'fetch').mockImplementation(async (_url, init) => init?.method === 'POST'
+    ? Response.json({ error: 'Intake paused by operator' }, { status: 409 })
+    : Response.json({ recentBatches: [], batch: null }));
+  renderPage(<SourceOnboardingPage />);
+  const preview = page.getByRole('button', { name: 'Preview validation' });
+  await expect.element(preview).toBeDisabled();
+  await page.getByRole('button', { name: 'Load sample' }).click();
+  await preview.click();
+  await expect.element(page.getByRole('heading', { name: 'Validated import preview' })).toBeVisible();
+  await expect.element(page.getByRole('table').getByText('Acme AI')).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+  await page.getByRole('button', { name: 'Commit 2 rows' }).click();
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Intake paused by operator');
+  expect(request.mock.calls[1][1]?.method).toBe('POST');
+});
+
+it('filters audit rows and restores the list when the operator clears the search', async () => {
+  const logs = ['operator-demo', 'second-demo'].map((username, index) => ({
+    id: 'public-fixture-' + index, event: 'LOGIN_SUCCESS', username, actorRole: 'admin',
+    ipAddress: null, userAgent: null, path: '/admin', method: 'GET', detail: null,
+    createdAt: '2026-10-12T10:00:00Z',
+  }));
+  const request = vi.spyOn(window, 'fetch').mockImplementation(async () => Response.json({
+    generatedAt: '2026-10-12T10:00:00Z', count: logs.length, role: 'admin', logs,
+  }));
+  renderPage(<AppRouterContext.Provider value={router}><AccessLogsPage /></AppRouterContext.Provider>);
+  const search = page.getByPlaceholder('Search access events...');
+  await expect.element(page.getByRole('cell', { name: 'operator-demo' })).toBeVisible();
+  await search.fill('second-demo');
+  await expect.element(page.getByRole('cell', { name: 'operator-demo' })).not.toBeInTheDocument();
+  await expect.element(page.getByRole('cell', { name: 'second-demo' })).toBeVisible();
+  await search.fill('missing');
+  await expect.element(page.getByText('No access events found.')).toBeVisible();
+  await search.fill('');
+  await expect.element(page.getByRole('cell', { name: 'operator-demo' })).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});

@@ -7,6 +7,8 @@
     "types": ["node", "vitest/globals"]
   },
   "include": [
+    "tests/web/**/*.ts",
+    "tests/web/**/*.tsx",
     "src/lib/__tests__/engineV6.test.ts",
     "src/lib/__tests__/engineModelRuntime.test.ts",
     "src/lib/__tests__/engineRealSdk.test.ts",
