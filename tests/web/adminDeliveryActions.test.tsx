@@ -40,3 +40,36 @@ it('retries a terminal receipt after a rejected request, then reconciles the ref
   await expect.element(row).toHaveTextContent(/delivered/i);
   expect(calls).toEqual([{ method: 'PATCH', body: { deliveryId: 'receipt', action: 'retry' } }, { method: 'PATCH', body: { deliveryId: 'receipt', action: 'retry' } }, { method: 'POST', body: {} }]);
 });
+
+it('guides a read-only auditor from a failed load to configuration, scheduled retries and the settled ledger', async () => {
+  const initial = await ledger('retry').json();
+  const scheduled = { ...initial, role: 'auditor' };
+  const configuration = { ...scheduled, configured: false, endpoints: [], configurationIssues: [{ code: 'missing_receiver', detail: 'Configure the deployment destination.' }] };
+  const processing = { ...scheduled, metrics: { ...initial.metrics, processing: 1, retry: 0 }, recentDeliveries: [{ ...initial.recentDeliveries[0], status: 'processing' }] };
+  const finished = { ...await ledger('delivered').json(), role: 'auditor' };
+  const fetch = vi.spyOn(window, 'fetch').mockResolvedValueOnce(Response.json({ error: 'Local queue unavailable.' }, { status: 503 }))
+    .mockResolvedValueOnce(Response.json(configuration)).mockResolvedValueOnce(Response.json(scheduled))
+    .mockResolvedValueOnce(Response.json(processing)).mockResolvedValueOnce(Response.json(finished));
+  const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+  renderPage(<WebhookDeliveryPage />);
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Local queue unavailable.');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  expect(scroll.mock.instances).toContain(document.getElementById('configuration-heading'));
+  await expect.element(page.getByText('Configure the deployment destination.')).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Run bounded cycle' })).not.toBeInTheDocument();
+  const refresh = page.getByRole('button', { name: 'Refresh', exact: true });
+  await refresh.click();
+  await page.getByRole('searchbox').fill('absent');
+  await expect.element(page.getByText('No records match the current filters')).toBeVisible();
+  await page.getByRole('button', { name: 'View scheduled work' }).click();
+  await expect.element(page.getByRole('searchbox')).toHaveValue('');
+  await expect.element(page.getByRole('row').filter({ hasText: 'fixture-event' })).toHaveTextContent(/retry/i);
+  await page.getByRole('searchbox').fill('absent');
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await expect.element(page.getByRole('searchbox')).toHaveValue('');
+  await refresh.click();
+  await page.getByRole('button', { name: 'Refresh state' }).click();
+  await expect.element(page.getByRole('row').filter({ hasText: 'fixture-event' })).toHaveTextContent(/delivered/i);
+  expect(fetch.mock.calls.map(([, opts]) => opts?.method || 'GET')).toEqual(Array(5).fill('GET'));
+});
