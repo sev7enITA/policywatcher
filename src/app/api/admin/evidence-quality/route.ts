@@ -1,3 +1,4 @@
+import { hasValidRecordQuery } from '@/lib/queryFields';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
@@ -10,7 +11,13 @@ const headers = { 'Cache-Control': 'private, no-store' };
 export async function GET(request: NextRequest) {
   const session = await getSession(request);
   if (!session.valid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (request.nextUrl.searchParams.get('metricsOnly') === '1') return NextResponse.json({ metrics: await getReviewedQualityMetrics() }, { headers });
+  const query = request.nextUrl.searchParams;
+  const metricsOnly = query.get('metricsOnly');
+  if (!hasValidRecordQuery(query, ['metricsOnly', 'changeId'], ['changeId'])
+    || (metricsOnly !== null && metricsOnly !== '0' && metricsOnly !== '1') || (metricsOnly === '1' && query.has('changeId'))) {
+    return NextResponse.json({ error: 'Invalid evidence query.' }, { status: 400, headers });
+  }
+  if (metricsOnly === '1') return NextResponse.json({ metrics: await getReviewedQualityMetrics() }, { headers });
   const changeId = request.nextUrl.searchParams.get('changeId');
   if (changeId) {
     const change = await db.policyChange.findUnique({ where: { id: changeId }, include: { oldSnapshot: true, newSnapshot: true, policy: true } });

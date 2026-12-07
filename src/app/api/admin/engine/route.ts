@@ -1,3 +1,4 @@
+import { hasValidRecordQuery } from '@/lib/queryFields';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
@@ -15,6 +16,10 @@ const authorized = (request: NextRequest) => { const s = getSession(request); re
 
 export async function GET(request: NextRequest) {
   if (!authorized(request)) return json({ error: 'Admin access required' }, 403);
+  const query = request.nextUrl.searchParams;
+  if (!hasValidRecordQuery(query, ['policyId', 'reviewId']) || (query.has('policyId') && query.has('reviewId'))) {
+    return json({ error: 'Invalid engine query.' }, 400);
+  }
   if (!engineEnabled()) return json({ enabled: false, schema: ENGINE_SCHEMA, runs: [], reviews: [], policies: [] });
   const policyId = request.nextUrl.searchParams.get('policyId');
   if (policyId) {

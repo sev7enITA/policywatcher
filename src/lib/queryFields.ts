@@ -18,3 +18,21 @@ export function parsePublicApiLocale(raw: string | null): 'en' | 'it' | null {
   if (raw === 'en' || raw === 'it') return raw;
   return null;
 }
+
+/** Admin list scopes may use legacy, non-UUID record identifiers. */
+export function hasValidRecordQuery(params: URLSearchParams, allowed: readonly string[], ids = allowed): boolean {
+  return hasOnlySingleQueryFields(params, allowed)
+    && ids.every(key => {
+      const value = params.get(key);
+      return value === null || isBoundedQueryText(value, 128);
+    });
+}
+
+/** Both audit log screens start at 100 and cap a positive request at 250 records. */
+export function parseAuditLogLimit(params: URLSearchParams): number | null {
+  if (!hasOnlySingleQueryFields(params, ['limit'])) return null;
+  const raw = params.get('limit');
+  if (raw === null) return 100;
+  const limit = Number(raw);
+  return /^\d+$/.test(raw) && Number.isSafeInteger(limit) && limit >= 1 ? Math.min(limit, 250) : null;
+}

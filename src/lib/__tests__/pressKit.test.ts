@@ -1,3 +1,4 @@
+import { GET as schemaResponse } from '@/app/schemas/[schema]/v1/route';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -325,3 +326,10 @@ describe('public press kit', () => {
     expect(continuityAtlasItem?.route).toEqual({ href: '/developers/event-continuity', label: 'Event Feed Continuity Lab', access: 'public' });
   });
 });
+
+it.each([['publication-readiness', 200], ['undocumented-schema', 404]] as const)(
+  'serves the catalog status for %s', async (schema, status) => {
+    const response = await schemaResponse(new Request('https://example.test/'), { params: Promise.resolve({ schema }) });
+    expect(response.status).toBe(status);
+  },
+);

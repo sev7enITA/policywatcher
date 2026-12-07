@@ -1,3 +1,4 @@
+import { parseAuditLogLimit } from '@/lib/queryFields';
 /**
  * Admin Review Log API
  *
@@ -10,8 +11,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 
-const MAX_LIMIT = 250;
-
 export async function GET(request: NextRequest) {
   const session = getSession(request);
   if (!session.valid) {
@@ -19,10 +18,8 @@ export async function GET(request: NextRequest) {
   }
 
   const { searchParams } = new URL(request.url);
-  const parsedLimit = Number(searchParams.get('limit') || 100);
-  const limit = Number.isFinite(parsedLimit)
-    ? Math.min(Math.max(Math.trunc(parsedLimit), 1), MAX_LIMIT)
-    : 100;
+  const limit = parseAuditLogLimit(searchParams);
+  if (limit === null) return NextResponse.json({ error: 'Invalid log limit.' }, { status: 400 });
 
   try {
     const logs = await db.adminReviewLog.findMany({

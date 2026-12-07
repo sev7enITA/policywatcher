@@ -1,3 +1,4 @@
+import { hasValidRecordQuery } from '@/lib/queryFields';
 import { NextRequest, NextResponse } from 'next/server';
 import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
@@ -64,6 +65,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
+  if (!hasValidRecordQuery(request.nextUrl.searchParams, ['batchId'])) return NextResponse.json({ error: 'Invalid record query.' }, { status: 400 });
   const requestedBatchId = request.nextUrl.searchParams.get('batchId')?.trim();
   const recentBatches = await db.sourceOnboardingBatch.findMany({
     orderBy: { createdAt: 'desc' },

@@ -1,3 +1,4 @@
+import { hasValidRecordQuery } from '@/lib/queryFields';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
@@ -29,6 +30,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  if (!hasValidRecordQuery(request.nextUrl.searchParams, ['companyId'])) return NextResponse.json({ error: 'Invalid record query.' }, { status: 400 });
   const companyId = request.nextUrl.searchParams.get('companyId')?.trim();
   if (!companyId || companyId.length > 128) {
     return NextResponse.json({ error: 'companyId is required.' }, { status: 400 });

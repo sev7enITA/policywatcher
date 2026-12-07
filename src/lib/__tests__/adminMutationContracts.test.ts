@@ -85,3 +85,19 @@ it.each([{ limit: '1' }, { channel: 'other' }, { mode: 'observe', unused: 1 }, {
 it.each([{ channel: ['stable'] }, { limit: null }, { requestKey: null }, { extra: 'unused' }])(
   'rejects an invalid manual scan channel field', body => { expect(() => parseChannelRequest(body)).toThrow(); },
 );
+
+const readCases: [string, () => Promise<{ GET: Handler }>, string][] = [
+  ['access log', () => import('@/app/api/admin/access-logs/route'), 'limit=mistyped'],
+  ['review log', () => import('@/app/api/admin/review-log/route'), 'limit=1&limit=2'],
+  ['KPI audit', () => import('@/app/api/admin/kpi-audit/route'), 'documents=privacy&jurisdiction='],
+  ['discovery', () => import('@/app/api/admin/policy-discovery/route'), 'companyId=one&companyId=two'],
+  ['onboarding', () => import('@/app/api/admin/source-onboarding/route'), 'batchId='],
+  ['cron status', () => import('@/app/api/admin/cron-status/route'), 'channelRunId='],
+  ['engine', () => import('@/app/api/admin/engine/route'), 'policyId=one&reviewId=two'],
+  ['evidence metrics', () => import('@/app/api/admin/evidence-quality/route'), 'metricsOnly=other'],
+  ['evidence details', () => import('@/app/api/admin/evidence-quality/route'), 'metricsOnly=1&changeId=id'],
+];
+it.each(readCases)('rejects invalid %s query before selecting records', async (_title, load, query) => {
+  const { GET } = await load();
+  expect((await GET(new NextRequest('https://example.test/api/admin/fixture?' + query))).status).toBe(400);
+});
