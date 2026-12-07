@@ -91,3 +91,66 @@ it('reports shared source URLs and enforces the operator remediation lifecycle',
   expect(await (await transition('Resolved')).json()).toMatchObject({ issue: { status: 'Resolved', resolvedAt: expect.any(String) } });
   expect(await (await transition('Open')).json()).toMatchObject({ issue: { status: 'Open', resolvedAt: null } });
 });
+
+it('revalidates private evidence on publication, logs the decision and withdraws held evidence', async () => {
+  const { sha256Text } = await import('../documentEvidenceSync');
+  const db = catalog.client;
+  const source = 'https://qa.example/privacy';
+  const text = 'Test policy with a disclosed retention period.';
+  const hash = sha256Text(text);
+  const company = await db.company.create({ data: { name: 'QA evidence', slug: 'qa-evidence', industry: 'FinTech', website: 'https://qa.example' } });
+  const policy = await db.policy.create({ data: { companyId: company.id, name: 'Privacy', type: 'privacy', jurisdiction: 'EU',
+    url: source, currentText: text, currentHash: hash, ingestionMethod: 'direct', dataStatus: 'Available' } });
+  const batch = await db.sourceOnboardingBatch.create({ data: { label: 'Review private baseline', actorRole: 'admin' } });
+  const item = await db.sourceOnboardingItem.create({ data: { batchId: batch.id, rowNumber: 2, stage: 'QaReview', companyId: company.id,
+    companyName: company.name, companySlug: company.slug, website: company.website, industry: company.industry, policyName: policy.name,
+    policyType: policy.type, policyUrl: source, policyId: policy.id } });
+  const path = '/api/admin/source-onboarding/' + item.id;
+  const act = async (action: string) => PATCH(await operatorRequest(path, 'PATCH', { action }), { params: Promise.resolve({ itemId: item.id }) });
+
+  expect(await (await act('run-qa')).json()).toMatchObject({ qa: { status: 'Fail' } });
+  const snapshot = await db.policySnapshot.create({ data: { policyId: policy.id, version: 1, text, hash } });
+  const log = await db.policyCheckLog.create({ data: { policyId: policy.id, source: 'direct', status: 'Available',
+    textLength: text.length, finalUrl: source, textHash: hash } });
+  expect(await (await act('run-qa')).json()).toMatchObject({ qa: { status: 'Pass' } });
+  await db.policyCheckLog.update({ where: { id: log.id }, data: { textHash: sha256Text('different revision') } });
+  expect((await act('publish')).status).toBe(409);
+  expect(await db.sourceOnboardingItem.findUniqueOrThrow({ where: { id: item.id } })).toMatchObject({ stage: 'QaReview', qaStatus: 'Fail' });
+  expect(await db.policySnapshot.findUniqueOrThrow({ where: { id: snapshot.id } })).toMatchObject({ publicEvidence: false });
+  await db.policyCheckLog.update({ where: { id: log.id }, data: { textHash: hash } });
+  expect(await (await act('run-qa')).json()).toMatchObject({ qa: { status: 'Pass' } });
+  expect((await act('publish')).status).toBe(200);
+  expect(await db.policySnapshot.findUniqueOrThrow({ where: { id: snapshot.id } })).toMatchObject({ publicEvidence: true });
+  expect((await act('hold')).status).toBe(200);
+  expect(await db.policySnapshot.findUniqueOrThrow({ where: { id: snapshot.id } })).toMatchObject({ publicEvidence: false });
+  expect((await act('reject-publication')).status).toBe(200);
+  expect(await db.sourceOnboardingItem.findUniqueOrThrow({ where: { id: item.id } })).toMatchObject({ stage: 'Rejected', publicationDecision: 'Rejected', decisionByRole: 'admin' });
+  const audit = await db.adminReviewLog.findMany({ where: { targetId: item.id } });
+  expect(audit.map(row => row.action)).toEqual(expect.arrayContaining(['source_onboarding_publication_revalidation_failed',
+    'source_onboarding_published', 'source_onboarding_held', 'source_onboarding_publication_rejected']));
+});
+
+it('isolates failed rows in a mixed batch and preserves existing company and policy identities', async () => {
+  const db = catalog.client;
+  const path = '/api/admin/source-onboarding';
+  const company = await db.company.create({ data: { name: 'Registered', slug: 'registered', industry: 'FinTech', website: 'https://registered.example' } });
+  await db.policy.create({ data: { companyId: company.id, name: 'Privacy', type: 'privacy', jurisdiction: 'EU', url: company.website + '/privacy', currentText: '', currentHash: '' } });
+  const header = 'companyName,companySlug,industry,website,policyName,policyType,policyUrl,jurisdiction';
+  const text = [header,
+    'Registered,registered,FinTech,https://registered.example,Privacy,privacy,https://registered.example/privacy,EU',
+    'Different,registered,FinTech,https://registered.example,Terms,terms,https://registered.example/terms,EU',
+    'Registered,another-slug,FinTech,https://registered.example,Privacy,privacy,https://registered.example/privacy,UK',
+    'Valid Import,valid-import,FinTech,https://valid.example,Terms,terms,https://valid.example/terms,EU',
+    'Invalid Import,invalid-import,FinTech,https://invalid.example,Unknown,not-a-type,https://invalid.example/unknown,Unknown',
+  ].join('\n');
+  const saved = await POST(await operatorRequest(path, 'POST', { text }));
+  expect(saved.status).toBe(201);
+  const { batch } = await saved.json();
+  expect(batch).toMatchObject({ totalItems: 5, failedItems: 4 });
+  const rows = await db.sourceOnboardingItem.findMany({ where: { batchId: batch.id }, orderBy: { rowNumber: 'asc' } });
+  expect(rows.map(row => row.stage)).toEqual(['Failed', 'Failed', 'Failed', 'Proposed', 'Failed']);
+  expect(rows[0].error).toContain('already configured');
+  expect(rows[1].error).toContain('slug is already used');
+  expect(rows[2].error).toContain('already exists with slug');
+  expect(await db.company.count({ where: { id: company.id, slug: company.slug, name: company.name } })).toBe(1);
+});
