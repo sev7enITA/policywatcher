@@ -1,3 +1,4 @@
+import { collectionEndpoint, readArchiveRecord } from './commonCrawlIndex';
 import { extractionEvidence } from './extractionProfile';
 import * as cheerio from 'cheerio';
 import type { AnyNode, Element } from 'domhandler';
@@ -1283,8 +1284,7 @@ async function fetchWithRenderer(url: string): Promise<TransportResult> {
  * with its own CDX index. Often has snapshots that Wayback Machine doesn't.
  * API: https://index.commoncrawl.org/
  */
-type CommonCrawlCollection = { 'cdx-api': string; id: string };
-let commonCrawlCollectionCache: { expiresAt: number; collections: CommonCrawlCollection[] } | null = null;
+let commonCrawlCollectionCache: { expiresAt: number; collections: string[] } | null = null;
 let lastCommonCrawlRequestAt = 0;
 
 async function commonCrawlPacing(): Promise<void> {
@@ -1293,7 +1293,7 @@ async function commonCrawlPacing(): Promise<void> {
   lastCommonCrawlRequestAt = Date.now();
 }
 
-async function loadCommonCrawlCollections(): Promise<CommonCrawlCollection[]> {
+async function loadCommonCrawlCollections(): Promise<string[]> {
   if (commonCrawlCollectionCache && commonCrawlCollectionCache.expiresAt > Date.now()) {
     return commonCrawlCollectionCache.collections;
   }
@@ -1302,11 +1302,13 @@ async function loadCommonCrawlCollections(): Promise<CommonCrawlCollection[]> {
   const timeout = setTimeout(() => controller.abort(), 10_000);
   try {
     const response = await fetch('https://index.commoncrawl.org/collinfo.json', {
-      signal: controller.signal,
+      signal: controller.signal, redirect: 'error',
       headers: { 'User-Agent': 'PolicyWatcher/3.9 (+https://policywatcher.online/methodology/confidence)' },
     });
     if (!response.ok) throw new Error(`cc_collections_${response.status}`);
-    const collections = await response.json() as CommonCrawlCollection[];
+    const index: unknown = JSON.parse((await readBoundedFetchBody(response, 512 * 1024)).toString('utf8'));
+    if (!Array.isArray(index)) throw new Error('cc_invalid_collection_index');
+    const collections = index.map(collectionEndpoint).filter((entry): entry is string => entry !== null);
     commonCrawlCollectionCache = { expiresAt: Date.now() + 6 * 60 * 60 * 1000, collections };
     return collections;
   } finally {
@@ -1321,7 +1323,7 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
       return { ok: false, html: '', status: 0, finalUrl: originalUrl, error: 'cc_no_collections' };
     }
 
-    type CdxRecord = { url: string; filename: string; offset: string; length: string; timestamp?: string };
+    type CdxRecord = NonNullable<ReturnType<typeof readArchiveRecord>>;
     let record: CdxRecord | null = null;
     let lastSearchUrl = originalUrl;
     let lastFailure = 'cc_no_results';
@@ -1329,14 +1331,14 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
 
     for (const collection of collections.slice(0, 3)) {
       await commonCrawlPacing();
-      const searchUrl = `${collection['cdx-api']}?url=${encodeURIComponent(originalUrl)}&output=json&limit=1&filter=status:200`;
+      const searchUrl = `${collection}?url=${encodeURIComponent(originalUrl)}&output=json&limit=1&filter=status:200`;
       lastSearchUrl = searchUrl;
       for (let attempt = 0; attempt < 2; attempt++) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15_000);
         try {
           const response = await fetch(searchUrl, {
-            signal: controller.signal,
+            signal: controller.signal, redirect: 'error',
             headers: { 'User-Agent': 'PolicyWatcher/3.9 (+https://policywatcher.online/methodology/confidence)' },
           });
           if (!response.ok) {
@@ -1347,12 +1349,16 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
             }
             break;
           }
-          const lines = (await response.text()).trim().split('\n').filter(Boolean);
+          const lines = (await readBoundedFetchBody(response, 256 * 1024)).toString('utf8').trim().split('\n').filter(Boolean);
           if (!lines.length) {
             lastFailure = 'cc_no_results';
             break;
           }
-          const candidate = JSON.parse(lines[0]) as CdxRecord;
+          const candidate = readArchiveRecord(JSON.parse(lines[0]), MAX_NETWORK_RESPONSE_BYTES);
+          if (!candidate) {
+            lastFailure = 'cc_invalid_index_record';
+            break;
+          }
           if (!isFreshEnough(candidate.timestamp, notBefore)) {
             staleRecord = candidate;
             lastFailure = 'cc_only_stale_snapshots';
@@ -1387,15 +1393,14 @@ async function fetchFromCommonCrawl(originalUrl: string, notBefore?: Date): Prom
 
     // 3. Fetch the actual page from Common Crawl S3
     const warc_url = `https://data.commoncrawl.org/${record.filename}`;
-    const offset = Number.parseInt(record.offset);
-    const length = Number.parseInt(record.length);
+    const { offset, length } = record;
 
     const controller3 = new AbortController();
     const timeout3 = setTimeout(() => controller3.abort(), 20_000);
     let warcRes: Response;
     try {
       warcRes = await fetch(warc_url, {
-        signal: controller3.signal,
+        signal: controller3.signal, redirect: 'error',
         headers: {
           'User-Agent': 'PolicyWatcher/3.9 (+https://policywatcher.online/methodology/confidence)',
           Range: `bytes=${offset}-${offset + length - 1}`,

@@ -270,6 +270,10 @@
       "a1c431bea7374a0f6a25df276617fe08bb85fc246b7b8525631979fff651741a"
     ],
     [
+      "src/lib/commonCrawlIndex.ts",
+      "7f6596c2f6fb663a7302d6dbef8a1600f6663f3468fe2bc38a82153349116851"
+    ],
+    [
       "src/lib/databaseConfig.ts",
       "de9e97413227b1b130b16742a4526ba44dc10f4cd8d10d0373d08dfa4d5e9f89"
     ],
@@ -467,7 +471,7 @@
     ],
     [
       "src/lib/scraper.ts",
-      "7f7c5b9051fe668fcac18720403d86a4068b5f13fe1fa52ae56cbebff43efb9e"
+      "6bd095565e687b9644a544eeb7b05ce8175b7f2fd4c7ac8dbc99d02491fce4b1"
     ],
     [
       "src/lib/seo.ts",
@@ -514,5 +518,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "7dbdfdd8832a67741c563a4e6631ec6885171decfa7000dddd9120c6f8363de0"
+  "hash": "d376ed8c848ee9c98006090cd17a5cf9295d6775cd51ed3bd3f7fbabe8828ace"
 }
