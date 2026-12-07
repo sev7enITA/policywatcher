@@ -25,3 +25,33 @@ it.each([
     request.mockRestore();
   }
 });
+
+it('includes local roles and reminder dates in exported files only after the reader opts in', async () => {
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(publicCitizenFeed()));
+  const files: Blob[] = [];
+  const create = vi.spyOn(URL, 'createObjectURL').mockImplementation(value => { files.push(value as Blob); return 'blob:local-brief'; });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+  try {
+    renderPage(await BriefingPage({ searchParams: Promise.resolve({ lang: 'en' }) }));
+    const role = 'Local archives reviewer';
+    await page.getByLabelText('Responsible role (optional)').fill(role);
+    await page.getByLabelText('Review date (optional)').fill('2026-12-20');
+    const json = page.getByRole('button', { name: 'Download briefing .json' });
+    const calendar = page.getByRole('button', { name: 'Download reminders .ics' });
+    await expect.element(calendar).toBeDisabled();
+    await json.click();
+    const publicText = await files[0].text();
+    expect(JSON.parse(publicText).localReviewsIncluded).toBe(false);
+    expect(publicText).not.toContain(role);
+    await page.getByRole('checkbox', { name: /Include local roles/ }).click();
+    await json.click();
+    const privateText = await files[1].text();
+    expect(JSON.parse(privateText).localReviewsIncluded).toBe(true);
+    expect(privateText).toContain(role);
+    await calendar.click();
+    const appointment = await files[2].text();
+    expect(appointment).toContain('BEGIN:VCALENDAR');
+    expect(appointment).toContain('DTSTART;VALUE=DATE:20261220');
+    expect(request).toHaveBeenCalledOnce();
+  } finally { request.mockRestore(); create.mockRestore(); click.mockRestore(); }
+});

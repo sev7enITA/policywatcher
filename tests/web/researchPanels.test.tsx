@@ -71,3 +71,32 @@ it('opens a specific archived version, copies its exact contents and retains the
     expect(request).toHaveBeenCalledOnce();
   } finally { copy.mockRestore(); request.mockRestore(); }
 });
+
+it('switches document versions and keeps the selected remediation linked to its original public instructions', async () => {
+  const versions = [2, 1].map(version => ({
+    id: 'notice-' + version, createdAt: '2026-10-' + (version + 10) + 'T10:00:00Z', oldSnapshot: version === 1 ? null : { version: 1 }, newSnapshot: { version },
+    overallRisk: 'Medium', overallScore: 5, regionImpacts: [], diff: JSON.stringify([{ value: 'New policy section ' + version, added: true }]),
+    aiTrainingOptOut: 'Available', aiDataScrapingRestricted: 'Restricted', aiIpLicensing: 'Defined', aiPromptRetention: 'Specified',
+    aiSummaryEn: 'Public notice version ' + version, aiSummaryIt: 'Edizione ' + version, publicEvidence: true,
+    remediationsJson: version === 2 ? JSON.stringify([{ titleEn: 'Review retention choice', titleIt: 'Verifica conservazione',
+      descriptionEn: 'Read the provider instructions before deciding.', descriptionIt: 'Leggere le istruzioni della fonte.',
+      actionUrl: 'https://publisher.example/retention', actionTextEn: 'Retention settings', actionTextIt: 'Impostazioni conservazione' }]) : '[]',
+  }));
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json({
+    id: 'privacy', name: 'Privacy policy', companyId: 'publisher', dataStatus: 'available', type: 'privacy', jurisdiction: 'EU',
+    company: { id: 'publisher', name: 'Demo Publisher', slug: 'publisher', industry: 'Publishing' }, url: 'https://publisher.example/privacy',
+    snapshots: [], changes: versions, checkLogs: [], siblingPolicies: [],
+  }));
+  try {
+    renderPage(<PolicyDetails policyId="privacy" onClose={() => undefined} selectedRegion="EU" selectedPerspective="Individual" onDataRefresh={() => undefined} lang="en" />);
+    await page.getByRole('tab', { name: 'Remediations' }).click();
+    await expect.element(page.getByRole('link', { name: 'Retention settings' })).toHaveAttribute('href', 'https://publisher.example/retention');
+    await page.getByRole('button', { name: /Initial V1/ }).click();
+    await expect.element(page.getByText('No specific remediations are required for this snapshot.')).toBeVisible();
+    await page.getByRole('tab', { name: 'AI Governance' }).click();
+    await expect.element(page.getByText('Prompt Data Retention')).toBeVisible();
+    await page.getByRole('tab', { name: 'Overview & Diffs' }).click();
+    await expect.element(page.getByText(/New policy section 1/)).toBeVisible();
+    expect(request).toHaveBeenCalledOnce();
+  } finally { request.mockRestore(); }
+});
