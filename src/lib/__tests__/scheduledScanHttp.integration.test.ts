@@ -1,10 +1,12 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { GET, POST } from '../../app/api/cron/check-all/route';
+import { scrapePolicyText } from '../scraper';
 import { createCatalogFixture } from './fixtures/migratedCatalog';
 
 let catalog: ReturnType<typeof createCatalogFixture>;
+vi.mock('../scraper', async original => ({ ...await original<typeof import('../scraper')>(), scrapePolicyText: vi.fn() }));
 vi.mock('../db', () => ({ get db() { return catalog.client; } }));
 const secret = randomUUID();
 const endpoint = 'https://catalog.example/api/cron/check-all';
@@ -18,6 +20,11 @@ function request(method: 'GET' | 'POST', authorized = true, body?: object, key?:
 beforeAll(() => { catalog = createCatalogFixture(); });
 afterAll(async () => { await catalog?.close(); });
 beforeEach(() => {
+  vi.mocked(scrapePolicyText).mockReset();
+  vi.stubEnv('POLICYWATCHER_SCRAPING_SHADOW_CONFIG', '');
+  vi.stubEnv('POLICYWATCHER_EXTRACTION_GUARD', '0');
+  vi.stubEnv('GEMINI_API_KEY', '');
+  vi.stubEnv('ALLOW_DEMO_AI_FALLBACK', 'true');
   vi.stubEnv('API_SECRET', secret);
   vi.stubEnv('POLICYWATCHER_HOSTED_PREVIEW', '0');
   vi.stubEnv('POLICYWATCHER_SCANS_PAUSED', '0');
@@ -44,8 +51,9 @@ it('completes a silent empty scan and refuses a competing scheduler while its le
   expect(result.status).toBe(200);
   expect(await result.json()).toMatchObject({ checked: 0, changed: 0, errors: 0 });
   expect(await catalog.client.scanRun.findFirstOrThrow()).toMatchObject({ status: 'completed', leaseKey: null });
-  await catalog.client.scanRun.create({ data: { status: 'running', leaseKey: 'policy-scan', leaseExpiresAt: new Date(Date.now() + 60_000) } });
+  const busy = await catalog.client.scanRun.create({ data: { status: 'running', leaseKey: 'policy-scan', leaseExpiresAt: new Date(Date.now() + 60_000) } });
   expect((await POST(request('POST'))).status).toBe(409);
+  await catalog.client.scanRun.delete({ where: { id: busy.id } });
 });
 
 it('enqueues a durable scheduled run, deduplicates replayed request IDs and preserves its publication settings', async () => {
@@ -63,4 +71,47 @@ it('enqueues a durable scheduled run, deduplicates replayed request IDs and pres
   expect(await catalog.client.engineRun.findUniqueOrThrow({ where: { id: receipt.runId } }))
     .toMatchObject({ requestKey: key, mode: 'observe', requestedBy: 'scheduler', notificationMode: 'silent' });
   expect(await catalog.client.engineRun.count()).toBe(1);
+});
+
+it('establishes migrated, seeded and previously unverified baselines before publishing one confirmed change per policy', async () => {
+  const db = catalog.client;
+  const slug = 'source-lifecycle';
+  const company = await db.company.create({ data: { slug, name: 'Source lifecycle', industry: 'Technology', website: 'https://company.example' } });
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  const previous = 'Earlier retention policy. '.repeat(30);
+  let current = 'We keep a limited access history. '.repeat(30);
+  const revisions = [
+    { type: 'privacy', url: 'https://privacy.example/policy', migration: true, seeded: false },
+    { type: 'terms', url: 'https://terms.example/policy', migration: false, seeded: true },
+    { type: 'cookies', url: 'https://cookies.example/policy', migration: false, seeded: false },
+  ];
+  for (const revision of revisions) {
+    await db.policy.create({ data: { companyId: company.id, name: revision.type, type: revision.type, url: revision.url,
+      jurisdiction: 'EU', sourceMigrationPending: revision.migration, ingestionMethod: revision.seeded ? 'Seeded' : 'Direct scrape',
+      currentText: previous, currentHash: sha(previous), snapshots: { create: {
+        version: 1, text: previous, hash: sha(previous), publicEvidence: revision.migration,
+      } } } });
+  }
+  vi.mocked(scrapePolicyText).mockImplementation(async url => ({
+    status: 'ok', source: 'direct', reason: 'Captured', finalUrl: url, attempts: 1, httpStatus: 200, text: current, hash: sha(current),
+  }));
+  const scan = async () => {
+    const reply = await POST(request('POST', true, { companySlug: slug, notificationMode: 'silent' }));
+    expect(reply.status).toBe(200);
+    return reply.json();
+  };
+  expect(await scan()).toMatchObject({ checked: 3, changed: 0, rebaselined: 3, errors: 0 });
+  for (const policy of await db.policy.findMany({ where: { companyId: company.id }, include: { snapshots: true } })) {
+    expect(policy).toMatchObject({ sourceMigrationPending: false, currentHash: sha(current) });
+    expect(policy.snapshots.filter(record => record.publicEvidence).map(record => record.text)).toContain(current);
+  }
+  expect(await db.policyChange.count()).toBe(0);
+  expect(await scan()).toMatchObject({ checked: 3, changed: 0, confirmationPending: 0, errors: 0 });
+  current = 'We now retain access records for one year and provide a new removal form. '.repeat(30);
+  expect(await scan()).toMatchObject({ checked: 3, changed: 0, confirmationPending: 3, errors: 0 });
+  expect(await db.policyChange.count()).toBe(0);
+  expect(await scan()).toMatchObject({ checked: 3, changed: 3, confirmationPending: 0, errors: 0 });
+  expect(await db.policyChange.count({ where: { publicEvidence: true, newSnapshot: { hash: sha(current) } } })).toBe(3);
+  expect(await db.policy.count({ where: { companyId: company.id, currentHash: sha(current) } })).toBe(3);
+  expect(scrapePolicyText).toHaveBeenCalledTimes(12);
 });
