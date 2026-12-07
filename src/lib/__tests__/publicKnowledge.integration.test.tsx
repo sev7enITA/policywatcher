@@ -508,3 +508,41 @@ it('builds a localized agent briefing with citations only to the matching publis
   expect(external).toMatchObject({ resultCount: 1, citations: expect.stringMatching(/^https:/) });
   expect(external.boundary).toContain('manually curated');
 });
+
+it('carries the tenant and request identity through the enterprise HTTP evidence workflow', async () => {
+  const identity = await import('../enterpriseApiAuth');
+  const manifest = await import('../../app/api/v2/manifest/route');
+  const companies = await import('../../app/api/v2/companies/route');
+  const list = await import('../../app/api/v2/changes/route');
+  const detail = await import('../../app/api/v2/changes/[changeId]/route');
+  const source = await import('../../app/api/v2/sources/[sourceId]/continuity/route');
+  const req = (path: string) => new NextRequest('https://catalog.example/api/v2/' + path,
+    { headers: { 'x-request-id': 'enterprise-test-request' } });
+  vi.stubEnv('POLICYWATCHER_ENTRA_ALLOWED_TENANTS', '*');
+  vi.stubEnv('POLICYWATCHER_ENTRA_AUDIENCES', 'api://catalog');
+  vi.stubEnv('POLICYWATCHER_APIM_SHARED_SECRET', '');
+  const unauthorized = await manifest.GET(req('manifest'));
+  expect(unauthorized.status).toBe(401);
+  expect(unauthorized.headers.get('www-authenticate')).toContain('Bearer');
+  vi.spyOn(identity, 'authenticateEnterpriseRequest').mockResolvedValue({ ok: true, context: {
+    tenantId: 'fixture-tenant', subjectId: 'fixture-service', clientId: null, username: null,
+    authentication: 'application', scopes: [], roles: ['PolicyWatcher.Read.All'],
+  } });
+  const policy = await createPolicy('Enterprise notice', 'Direct Scrape', 'Reviewed', true);
+  const template = publicChangeFixture(policy);
+  const record = await client.policyChange.create({ data: template });
+  const privateRecord = await client.policyChange.create({ data: { ...template, publicEvidence: false } });
+  const response = await list.GET(req('changes?companySlug=' + slug + '&risk=Low'));
+  expect(response.headers.get('x-request-id')).toBe('enterprise-test-request');
+  expect(response.headers.get('cache-control')).toContain('private');
+  expect(await response.json()).toMatchObject({ apiVersion: 'v2', data: [{ id: record.id }],
+    meta: { tenantId: 'fixture-tenant', requestId: 'enterprise-test-request' } });
+  const params = (changeId: string) => ({ params: Promise.resolve({ changeId }) });
+  expect(await (await detail.GET(req('changes/' + record.id), params(record.id))).json())
+    .toMatchObject({ data: { id: record.id } });
+  expect((await detail.GET(req('changes/' + privateRecord.id), params(privateRecord.id))).status).toBe(404);
+  expect((await companies.GET(req('companies?pageSize=1'))).status).toBe(200);
+  expect((await source.GET(req('sources/' + policy.id + '/continuity'), { params: Promise.resolve({ sourceId: policy.id }) })).status).toBe(200);
+  expect((await list.GET(req('changes?risk=unknown'))).status).toBe(400);
+  expect((await manifest.GET(req('manifest'))).status).toBe(200);
+});

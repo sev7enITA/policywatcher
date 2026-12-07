@@ -35,7 +35,7 @@ final class ViewController: UIViewController, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
         let decision = onboardingNavigation(action.request.url, userActivated: action.navigationType == .linkActivated)
         if case let .openSite(url) = decision { UIApplication.shared.open(url) }
         decisionHandler(decision == .localFile ? .allow : .cancel)
