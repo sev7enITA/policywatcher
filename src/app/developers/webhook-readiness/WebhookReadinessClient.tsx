@@ -249,7 +249,7 @@ export default function WebhookReadinessClient({
         encoder.encode(secret),
         { name: 'HMAC', hash: 'SHA-256' },
         false,
-        ['sign'],
+        ['sign', 'verify'],
       );
       const digest = await globalThis.crypto.subtle.sign(
         'HMAC',

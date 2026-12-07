@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import WebhookPage from '@/app/developers/webhook-readiness/page';
 import About from '@/app/about/page';
 import Developers from '@/app/developers/page';
 import Integrations from '@/app/integrations/page';
@@ -15,6 +16,7 @@ vi.mock('@/lib/evidencePacketData', () => ({ listPublicEvidencePacketSummaries: 
 describe('public page navigation', () => {
   it.each([
     { render: About, title: 'About PolicyWatcher', section: 'Project repository', href: '/trust' },
+    { render: WebhookPage, title: 'Webhook verification', section: 'Signature test', href: '/api/v1/manifest' },
     { render: Developers, title: 'Developer APIs and tools', section: 'Public endpoints', href: '/integrations' },
     { render: Integrations, title: 'Integrations', section: 'Integration catalog', href: '/api/v2/openapi.json' },
     { render: Showcase, title: 'Product overview', section: 'Dataset QA checks', href: '/timeline' },

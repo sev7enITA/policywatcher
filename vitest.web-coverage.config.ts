@@ -1,6 +1,7 @@
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import base from './vitest.config';
+import cronRehearsal from './evals/scraping/cron.vitest.config';
 
 export default defineConfig({
   ...base,
@@ -8,11 +9,13 @@ export default defineConfig({
     attachmentsDir: 'test-results/web-ui',
     projects: [
       { extends: true, test: { name: 'node', include: base.test?.include } },
+      { extends: true, test: { ...cronRehearsal.test, name: 'cron-rehearsal' } },
       {
         extends: true,
         test: {
           name: 'web-ui',
           setupFiles: ['tests/web/browserEnvironment.ts'],
+          globalSetup: ['tests/web/webhookFixture.ts'],
           include: ['tests/web/**/*.test.tsx'],
           browser: {
             enabled: true,
@@ -26,7 +29,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      thresholds: { statements: 54 },
+      thresholds: { statements: 56 },
       reporter: ['text-summary', 'json-summary', 'lcovonly'],
       reportsDirectory: 'coverage/web-source',
       include: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
