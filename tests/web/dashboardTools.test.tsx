@@ -46,3 +46,27 @@ it.each([
     question: 'Which public policies describe retention?', documentTypes: ['privacy'], companyIds: companies.map(company => company.id),
   });
 });
+
+it('sorts the selected company cohort on its privacy assessments and omits unrelated organizations', async () => {
+  const full = { availableTypes: ['privacy', 'terms'], requestedTypes: ['privacy', 'terms'], assessedTypes: ['privacy', 'terms'] };
+  const perType = { availableTypes: ['privacy'], requestedTypes: ['privacy'], assessedTypes: ['privacy'] };
+  const companies = ['Magnolia', 'River', 'Unselected'].map((name, index) => ({
+    id: 'm-' + index, name, slug: name.toLowerCase(), website: 'https://company.example', industry: 'Publishing', coverage: full,
+    kpis: { kpiDataCollection: 'Moderate' }, byType: [{ type: 'privacy', coverage: perType, kpis: { kpiDataCollection: index ? 'Minimal' : 'Extensive' } }],
+  }));
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json({ companies }));
+  renderPage(<CrossCompanyMatrix isOpen onClose={() => undefined} lang="en" documentTypes={['privacy', 'terms']} companyIds={['m-0', 'm-1']} />);
+  const table = page.getByRole('table');
+  await expect.element(table.getByText('Magnolia', { exact: false }).first()).toBeVisible();
+  await expect.element(table.getByText('Unselected', { exact: false })).not.toBeInTheDocument();
+  await page.getByLabelText('KPI view by document type').selectOptions('privacy');
+  const first = table.getByRole('row').filter({ hasText: 'Magnolia' });
+  await expect.element(first.getByText('Extensive', { exact: true })).toBeVisible();
+  const header = table.getByRole('columnheader', { name: /Data Collection Scope/ });
+  await header.click();
+  const names = () => [...table.element().querySelectorAll('tbody tr')].map(row => row.textContent?.includes('Magnolia') ? 'Magnolia' : row.textContent?.includes('River') ? 'River' : '').filter(Boolean);
+  await expect.poll(names).toEqual(['River', 'Magnolia']);
+  await header.click();
+  await expect.poll(names).toEqual(['Magnolia', 'River']);
+  expect(request).toHaveBeenCalledOnce();
+});

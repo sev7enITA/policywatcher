@@ -98,3 +98,26 @@ it('preserves unreadable preferences until the reader confirms deletion', async 
     expect(localStorage.getItem(CITIZEN_STORAGE_KEY)).not.toBe('unfinished local record');
   } finally { request.mockRestore(); }
 });
+
+it('appends earlier published changes, preserves the first window and clearly marks information after refresh fails', async () => {
+  const first = publicCitizenFeed();
+  first.history = { limit: 25, hasMore: true, nextCursor: 'earlier-window' };
+  const earlier = { ...first, history: { limit: 25, hasMore: false, nextCursor: null }, changes: [
+    { ...first.changes[0], id: 'older', publishedAt: '2026-09-10T09:00:00Z', detailPath: '/change/older', evidencePath: '/api/evidence-packet/older',
+      summary: { en: 'Previous retention notice.', it: 'Avviso precedente.' } }, first.changes[0],
+  ] };
+  const request = vi.spyOn(window, 'fetch').mockResolvedValueOnce(Response.json(first)).mockResolvedValueOnce(Response.json(earlier))
+    .mockRejectedValueOnce(new Error('Local network offline'));
+  try {
+    renderPage(await CitizenPage({ searchParams: Promise.resolve({ lang: 'en' }) }));
+    await page.getByRole('button', { name: 'Follow Paper Mill', exact: true }).click();
+    await page.getByRole('button', { name: 'Load earlier changes' }).click();
+    await expect.element(page.getByText('Previous retention notice.', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('Shorter retention period.', { exact: true })).toBeVisible();
+    expect(new URL(String(request.mock.calls[1][0]), location.origin).searchParams.get('cursor')).toBe('earlier-window');
+    await page.getByRole('button', { name: 'Refresh sources' }).click();
+    await expect.element(page.getByText(/Sources are unreachable/)).toBeVisible();
+    await expect.element(page.getByText('Previous retention notice.', { exact: true })).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(3);
+  } finally { request.mockRestore(); }
+});

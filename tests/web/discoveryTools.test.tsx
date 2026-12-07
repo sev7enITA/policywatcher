@@ -51,3 +51,18 @@ it('derives a public evidence query from a Word selection and sends it only afte
     expect(options?.body).toBeUndefined();
   } finally { request.mockRestore(); Reflect.deleteProperty(window, 'Office'); }
 });
+
+it('opens an implementation receipt and follows the capability it depends on', async () => {
+  renderPage(await FeatureAtlas({ searchParams: Promise.resolve({ lang: 'en' }) }));
+  await page.getByRole('button', { name: /Dataset QA review.*Select for evidence and relationships/ }).click();
+  const inspector = page.getByRole('complementary', { name: 'Dataset QA review' });
+  await expect.element(inspector.getByRole('link', { name: /Open Dataset quality/ })).toHaveAttribute('href', '/admin/dataset-quality');
+  await expect.element(inspector.getByText('Known limitation', { exact: true })).toBeVisible();
+  const receipt = inspector.getByRole('button', { name: /Immutable snapshot and hash evidence/ });
+  await receipt.click();
+  await expect.element(page.getByRole('complementary', { name: /Immutable snapshot and hash evidence/ })).toBeVisible();
+  const dependencies = page.getByRole('button', { name: 'Show dependencies' });
+  const initial = dependencies.element().getAttribute('aria-pressed');
+  await dependencies.click();
+  await expect.element(dependencies).toHaveAttribute('aria-pressed', initial === 'true' ? 'false' : 'true');
+});

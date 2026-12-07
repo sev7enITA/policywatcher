@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
+import ShareComparison from '@/app/briefing/ShareComparison';
 import BriefingPage from '@/app/briefing/page';
 import { BRIEFING_STORAGE_KEY } from '../../shared/policyBriefing';
 import { publicCitizenFeed } from './fixtures';
@@ -54,4 +55,20 @@ it('includes local roles and reminder dates in exported files only after the rea
     expect(appointment).toContain('DTSTART;VALUE=DATE:20261220');
     expect(request).toHaveBeenCalledOnce();
   } finally { request.mockRestore(); create.mockRestore(); click.mockRestore(); }
+});
+
+it('shares a public comparison without its local note unless the reader opts in', async () => {
+  const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  const path = '/briefing/comparison/notice-public-1';
+  const review = 'Internal reviewer choice.';
+  try {
+    renderPage(<ShareComparison path={path} lang="en" review={review} />);
+    await page.getByText('Share comparison', { exact: true }).click();
+    await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+    expect(write.mock.calls[0][0]).toBe(location.origin + path);
+    await page.getByRole('checkbox').click();
+    write.mockRejectedValueOnce(new Error('Clipboard unavailable'));
+    await page.getByRole('button', { name: 'Copy link and note' }).click();
+    await expect.element(page.getByRole('textbox')).toHaveValue(location.origin + path + '\n' + review);
+  } finally { write.mockRestore(); }
 });
