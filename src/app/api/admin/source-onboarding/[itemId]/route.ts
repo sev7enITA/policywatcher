@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { createConfiguredPolicy } from '@/lib/configuredPolicy';
 import { db } from '@/lib/db';
@@ -8,7 +9,7 @@ import {
   evaluateSourceOnboardingQa,
   summarizeSourceOnboardingBatch,
   transitionSourceOnboardingStage,
-  type SourceOnboardingAction,
+  isSourceOnboardingAction,
   type SourceOnboardingStage,
 } from '@/lib/sourceOnboarding';
 
@@ -99,10 +100,15 @@ export async function PATCH(
   }
   const actorRole = session.role || 'admin';
   const { itemId } = await context.params;
-  const body = await request.json().catch(() => null) as { action?: unknown; note?: unknown } | null;
-  const action = typeof body?.action === 'string' ? body.action as SourceOnboardingAction : null;
-  const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 500) : '';
-  if (!action) return NextResponse.json({ error: 'A workflow action is required.' }, { status: 400 });
+  const input = await readAdminFields(request, ['action', 'note']);
+  if (!input.ok) return input.response;
+  const body = input.value;
+  const { action } = body;
+  if (!itemId.trim() || itemId.length > 128 || !isSourceOnboardingAction(action)
+    || (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 500))) {
+    return NextResponse.json({ error: 'Invalid item, action or note.' }, { status: 400 });
+  }
+  const note = typeof body.note === 'string' ? body.note.trim() : '';
 
   const item = await db.sourceOnboardingItem.findUnique({
     where: { id: itemId },

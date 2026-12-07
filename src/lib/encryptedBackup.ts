@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'node:crypto';
+import { hasExactKeys } from './objectKeys';
 import implementation from './engineImplementation.generated.json';
 import { getDatabaseProvider } from './databaseUrl';
 import { POLICYWATCHER_VERSION } from './release';
@@ -204,11 +205,9 @@ export async function encryptBackupPayload(payload: CompleteBackupPayload, passw
 }
 
 function decodeExactBase64(value: unknown, expectedBytes?: number): Buffer {
-  if (typeof value !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) {
-    throw new Error('invalid_backup_encoding');
-  }
+  if (typeof value !== 'string' || !value.length || value.length % 4 !== 0) throw new Error('invalid_backup_encoding');
   const buffer = Buffer.from(value, 'base64');
-  if (expectedBytes !== undefined && buffer.length !== expectedBytes) {
+  if ((expectedBytes !== undefined && buffer.length !== expectedBytes) || buffer.toString('base64') !== value) {
     throw new Error('invalid_backup_encoding');
   }
   return buffer;
@@ -224,7 +223,8 @@ function validateCompleteBackupPayload(payload: unknown): CompleteBackupPayload 
   if (
     value.formatVersion !== ENCRYPTED_BACKUP_FORMAT_VERSION
     || typeof value.applicationVersion !== 'string'
-    || typeof value.exportedAt !== 'string'
+    || !value.applicationVersion.trim() || value.applicationVersion.length > 128
+    || typeof value.exportedAt !== 'string' || value.exportedAt.length > 40
     || Number.isNaN(Date.parse(value.exportedAt))
     || value.scope !== 'complete-application-export'
     || value.restoreMode !== 'verification-only'
@@ -240,7 +240,7 @@ function validateCompleteBackupPayload(payload: unknown): CompleteBackupPayload 
 
   const summaryValue = summary as Record<string, unknown>;
   const counts = summaryValue.counts;
-  if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+  if (!hasExactKeys(summary, ['counts', 'tableCount', 'totalRecords']) || !counts || typeof counts !== 'object' || Array.isArray(counts)) {
     throw new Error('invalid_backup_payload');
   }
   const countValues = counts as Record<string, unknown>;
@@ -273,7 +273,10 @@ function validateCompleteBackupPayload(payload: unknown): CompleteBackupPayload 
 
 async function decryptV2(envelope: BackupEnvelopeV2, password: string): Promise<CompleteBackupPayload> {
   if (
-    envelope.format !== ENCRYPTED_BACKUP_FORMAT
+    !hasExactKeys(envelope, ['format', 'version', 'encoding', 'kdf', 'cipher', 'ciphertext'])
+    || !hasExactKeys(envelope.kdf, ['name', 'N', 'r', 'p', 'keyLength', 'salt'])
+    || !hasExactKeys(envelope.cipher, ['name', 'iv', 'authTag', 'aad'])
+    || envelope.format !== ENCRYPTED_BACKUP_FORMAT
     || envelope.version !== ENCRYPTED_BACKUP_FORMAT_VERSION
     || envelope.encoding !== 'base64'
     || envelope.kdf?.name !== KDF_PARAMETERS.name
@@ -301,7 +304,7 @@ async function decryptV2(envelope: BackupEnvelopeV2, password: string): Promise<
 
 async function decryptLegacyV1(input: string, password: string): Promise<unknown> {
   const parts = input.split(':');
-  if (parts.length !== 4 || parts.some((part) => !/^[a-f0-9]+$/i.test(part))) {
+  if (parts.length !== 4 || parts.some((part) => part.length % 2 !== 0 || !/^[a-f0-9]+$/i.test(part))) {
     throw new Error('invalid_legacy_backup');
   }
   const [saltHex, ivHex, authTagHex, encryptedHex] = parts;
@@ -336,14 +339,19 @@ export function summarizeDecryptedBackup(payload: unknown) {
     validateCompleteBackupPayload(value);
   }
   const summary = value.summary;
-  if (!summary || typeof summary !== 'object') throw new Error('invalid_backup_payload');
-  return {
-    version: typeof value.applicationVersion === 'string'
-      ? value.applicationVersion
-      : typeof value.version === 'string' ? value.version : 'unknown',
-    exportedAt: typeof value.exportedAt === 'string' ? value.exportedAt : null,
-    formatVersion: value.formatVersion === 2 ? 2 : 1,
-    scope: value.scope === 'complete-application-export' ? value.scope : 'legacy-partial-export',
-    summary,
-  };
+  if (!summary || typeof summary !== 'object' || Array.isArray(summary)) throw new Error('invalid_backup_payload');
+  if (value.formatVersion !== 2) {
+    const fields = ['companies', 'policies', 'snapshots', 'changes', 'subscribers'];
+    const entries = Object.entries(summary);
+    const data = value.data;
+    if (value.formatVersion !== undefined || typeof value.version !== 'string' || !value.version.trim() || value.version.length > 128
+      || typeof value.exportedAt !== 'string' || value.exportedAt.length > 40 || !Number.isFinite(Date.parse(value.exportedAt))
+      || !entries.length || !data || typeof data !== 'object' || Array.isArray(data)) throw new Error('invalid_backup_payload');
+    for (const [field, count] of entries) {
+      const records = (data as Record<string, unknown>)[field];
+      if (!fields.includes(field) || !Array.isArray(records) || count !== records.length) throw new Error('invalid_backup_payload');
+    }
+    return { version: value.version, exportedAt: value.exportedAt, formatVersion: 1, scope: 'legacy-partial-export', summary };
+  }
+  return { version: value.applicationVersion, exportedAt: value.exportedAt, formatVersion: 2, scope: value.scope, summary };
 }

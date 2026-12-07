@@ -1,9 +1,9 @@
 import { after, NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { publicChangeWhere } from '@/lib/publicDataGate';
 import { createCompanyAndStartDiscovery, normalizeCompanySlug } from '@/lib/companyOnboardingService';
-import { readJsonObject } from '@/lib/requestBody';
 
 const ACTIONS = new Set(['link_company', 'approve_new_company', 'reject', 'duplicate', 'resolve_change']);
 
@@ -56,7 +56,13 @@ export async function PATCH(request: NextRequest) {
   if (!session.valid || session.role !== 'admin') {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
-  const body = await readJsonObject(request);
+  const limits: Record<string, number> = { inquiryId: 80, action: 60, adminNote: 1000, companyId: 80, companyName: 160, website: 2000, industry: 120, changeId: 80 };
+  const input = await readAdminFields(request, Object.keys(limits));
+  if (!input.ok) return input.response;
+  const body = input.value;
+  if (Object.entries(body).some(([field, value]) => typeof value !== 'string' || value.length > limits[field])) {
+    return NextResponse.json({ error: 'Invalid inquiry field value.' }, { status: 400 });
+  }
   const inquiryId = text(body?.inquiryId, 80);
   const action = text(body?.action, 60);
   const note = text(body?.adminNote, 1000);

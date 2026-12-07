@@ -457,6 +457,13 @@ function readBody(req, limit = MAX_BODY_BYTES, timeoutMs = BODY_TIMEOUT_MS) {
   });
 }
 
+export function parseRenderTarget(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+    || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'url')) return null;
+  if (typeof body.url !== 'string' || !body.url.trim() || body.url.length > 8192) return null;
+  return body.url;
+}
+
 export function createRendererServer({
   validateUrl = validateTargetUrl,
   render = renderPage,
@@ -532,7 +539,7 @@ export function createRendererServer({
       let url;
       try {
         const body = JSON.parse(await readBody(req, MAX_BODY_BYTES, bodyTimeoutMs));
-        url = body?.url;
+        url = parseRenderTarget(body);
       } catch (error) {
         if (req.aborted || res.destroyed) return;
         const timedOut = error.message === 'request_body_timeout';

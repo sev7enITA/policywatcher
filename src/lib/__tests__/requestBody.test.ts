@@ -15,9 +15,9 @@ describe('readJsonObject', () => {
     expect(await readJsonObject({ json: vi.fn().mockResolvedValue(body) })).toEqual(body);
   });
 
-  it('is used by both policy discovery mutation handlers', () => {
+  it('uses the bounded object and field reader for both policy discovery mutations', () => {
     const route = readFileSync('src/app/api/admin/policy-discovery/route.ts', 'utf8');
-    expect(route.match(/readJsonObject\(request\)/g)).toHaveLength(2);
+    expect(route.match(/readAdminFields\(request,/g)).toHaveLength(2);
     expect(route).not.toContain('const body = await request.json();');
   });
 });

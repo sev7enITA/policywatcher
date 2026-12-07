@@ -158,3 +158,23 @@ describe('snapshot export contract', () => {
     expect(client.$transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: 'Serializable', timeout: 60_000 });
   });
 });
+
+describe('backup field contracts', () => {
+  const historical = { version: '3.9.0', exportedAt: '2026-08-01T00:00:00.000Z',
+    summary: { companies: 1 }, data: { companies: [{}] } };
+
+  it.each([
+    { summary: { companies: '1' } }, { summary: { companies: 2 } }, { summary: { custom: [] } },
+    { summary: [] }, { version: '' }, { exportedAt: 'unknown' }, { formatVersion: 3 },
+  ])('rejects invalid legacy metadata %j', patch => {
+    expect(() => summarizeDecryptedBackup({ ...historical, ...patch })).toThrow('invalid_backup_payload');
+  });
+
+  it('rejects unexpected v2 envelope fields and noncanonical binary encodings', async () => {
+    const password = randomBytes(16).toString('hex');
+    const envelope = JSON.parse(await encryptBackupPayload(await buildCompleteBackupPayload(completeClient()), password));
+    await expect(decryptBackupFile(JSON.stringify({ ...envelope, comment: 1 }), password)).rejects.toThrow('unsupported_backup_parameters');
+    await expect(decryptBackupFile(JSON.stringify({ ...envelope, kdf: { ...envelope.kdf, salt: envelope.kdf.salt.slice(0, -2) } }), password))
+      .rejects.toThrow('invalid_backup_encoding');
+  });
+});

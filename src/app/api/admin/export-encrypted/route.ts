@@ -9,6 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/adminAuth';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { db } from '@/lib/db';
 import {
   buildCompleteBackupPayload,
@@ -24,7 +25,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { password } = await request.json();
+    const input = await readAdminFields(request, ['password'], 4096);
+    if (!input.ok) return input.response;
+    const { password } = input.value;
     if (typeof password !== 'string' || password.length < MIN_BACKUP_PASSWORD_LENGTH || password.length > MAX_BACKUP_PASSWORD_LENGTH) {
       return NextResponse.json(
         { error: `Password must be at least ${MIN_BACKUP_PASSWORD_LENGTH} characters long.` },

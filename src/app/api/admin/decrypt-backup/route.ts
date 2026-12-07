@@ -8,6 +8,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
+import { MAX_VERIFY_BACKUP_BYTES } from '@/lib/backupTransport';
 import { getSession } from '@/lib/adminAuth';
 import { decryptBackupFile, summarizeDecryptedBackup } from '@/lib/encryptedBackup';
 
@@ -18,22 +20,26 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { encryptedString, password } = await request.json();
+    const input = await readAdminFields(request, ['encryptedString', 'password'], MAX_VERIFY_BACKUP_BYTES + 16 * 1024);
+    if (!input.ok) return input.response;
+    const { encryptedString, password } = input.value;
 
-    if (!encryptedString || !password) {
+    if (typeof encryptedString !== 'string' || typeof password !== 'string') {
       return NextResponse.json(
         { error: 'Missing encrypted data or password.' },
         { status: 400 }
       );
     }
 
+    if (Buffer.byteLength(encryptedString, 'utf8') > MAX_VERIFY_BACKUP_BYTES) {
+      return NextResponse.json({ error: 'Backup exceeds the online verification limit.' }, { status: 413 });
+    }
     const parsedData = await decryptBackupFile(encryptedString, password);
     return NextResponse.json({
       success: true,
       ...summarizeDecryptedBackup(parsedData),
     });
-  } catch (error) {
-    console.error('[Decrypt Backup] Error:', error);
+  } catch {
     return NextResponse.json(
       { error: 'Decryption failed. Please verify that the password is correct and the file is not tampered with.' },
       { status: 400 }

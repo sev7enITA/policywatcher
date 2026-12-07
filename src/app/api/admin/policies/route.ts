@@ -7,6 +7,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import {
@@ -44,10 +45,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
+    const input = await readAdminFields(request, ['companyId', 'name', 'type', 'url', 'retrievalUrl', 'jurisdiction']);
+    if (!input.ok) return input.response;
+    const body = input.value;
     const { companyId } = body;
 
-    if (!companyId) {
+    if (typeof companyId !== 'string' || !companyId.trim() || companyId.length > 128) {
       return NextResponse.json(
         { error: 'companyId is required.' },
         { status: 400 }
@@ -90,14 +93,21 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    const body = await request.json() as { id?: unknown; url?: unknown; retrievalUrl?: unknown; note?: unknown };
+    const input = await readAdminFields(request, ['id', 'url', 'retrievalUrl', 'note']);
+    if (!input.ok) return input.response;
+    const body = input.value;
+    if ((body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 500))
+      || (body.retrievalUrl != null && (typeof body.retrievalUrl !== 'string' || body.retrievalUrl.length > 4096))
+      || (body.url !== undefined && (typeof body.url !== 'string' || body.url.length > 4096))) {
+      return NextResponse.json({ error: 'Invalid source configuration fields.' }, { status: 400 });
+    }
     const id = typeof body.id === 'string' ? body.id.trim() : '';
     const hasCanonicalUrl = Object.prototype.hasOwnProperty.call(body, 'url');
     const hasRetrievalUrl = Object.prototype.hasOwnProperty.call(body, 'retrievalUrl');
     const canonicalUrl = typeof body.url === 'string' ? body.url.trim() : '';
     const retrievalUrl = typeof body.retrievalUrl === 'string' ? body.retrievalUrl.trim() : '';
-    const operatorNote = typeof body.note === 'string' ? body.note.trim().slice(0, 500) : '';
-    if (!id) {
+    const operatorNote = typeof body.note === 'string' ? body.note.trim() : '';
+    if (!id || id.length > 128) {
       return NextResponse.json({ error: 'Policy id is required.' }, { status: 400 });
     }
     if (!hasCanonicalUrl && !hasRetrievalUrl) {
@@ -207,24 +217,23 @@ export async function DELETE(request: NextRequest) {
 
   const url = new URL(request.url);
   const id = url.searchParams.get('id');
-  if (!id) {
+  if (!id?.trim() || id.length > 128 || url.searchParams.getAll('id').length !== 1) {
     return NextResponse.json({ error: 'id query param required' }, { status: 400 });
   }
 
   try {
+    const input = await readAdminFields(request, ['confirmName', 'confirmToken']);
+    if (!input.ok) return input.response;
+    const confirmation = input.value;
+    if (typeof confirmation.confirmName !== 'string' || typeof confirmation.confirmToken !== 'string') {
+      return NextResponse.json({ error: 'Destructive confirmation required.' }, { status: 409 });
+    }
     const policy = await db.policy.findUnique({
       where: { id },
       include: { company: { select: { name: true } } },
     });
     if (!policy) {
       return NextResponse.json({ error: 'Policy not found' }, { status: 404 });
-    }
-
-    let confirmation: { confirmName?: unknown; confirmToken?: unknown } = {};
-    try {
-      confirmation = await request.json();
-    } catch {
-      confirmation = {};
     }
 
     if (

@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { createConfiguredPolicy } from '@/lib/configuredPolicy';
 import { db } from '@/lib/db';
@@ -9,7 +10,6 @@ import {
   runPolicyDiscoveryJob,
   startPolicyDiscovery,
 } from '@/lib/policyDiscoveryWorkflow';
-import { readJsonObject } from '@/lib/requestBody';
 
 // Discovery can legitimately take a few minutes when the fallback retrieval
 // layers are needed. Hosts that enforce route limits can use this hint.
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   }
 
   const companyId = request.nextUrl.searchParams.get('companyId')?.trim();
-  if (!companyId) {
+  if (!companyId || companyId.length > 128) {
     return NextResponse.json({ error: 'companyId is required.' }, { status: 400 });
   }
 
@@ -67,9 +67,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
-  const body = await readJsonObject(request);
+  const input = await readAdminFields(request, ['companyId']);
+  if (!input.ok) return input.response;
+  const body = input.value;
   const companyId = typeof body?.companyId === 'string' ? body.companyId.trim() : '';
-  if (!companyId) {
+  if (!companyId || companyId.length > 128) {
     return NextResponse.json({ error: 'companyId is required.' }, { status: 400 });
   }
 
@@ -124,12 +126,14 @@ export async function PATCH(request: NextRequest) {
   }
   const actorRole = session.role || 'admin';
 
-  const body = await readJsonObject(request);
+  const input = await readAdminFields(request, ['candidateId', 'decision']);
+  if (!input.ok) return input.response;
+  const body = input.value;
   const candidateId = typeof body?.candidateId === 'string' ? body.candidateId.trim() : '';
   const decision = body?.decision === 'approve' || body?.decision === 'reject'
     ? body.decision
     : null;
-  if (!candidateId || !decision) {
+  if (!candidateId || candidateId.length > 128 || !decision) {
     return NextResponse.json(
       { error: 'candidateId and decision (approve or reject) are required.' },
       { status: 400 }

@@ -33,15 +33,15 @@ export type SourceOnboardingStage =
   | 'Rejected'
   | 'Failed';
 
-export type SourceOnboardingAction =
-  | 'start-review'
-  | 'approve-source'
-  | 'reject-source'
-  | 'baseline-captured'
-  | 'run-qa'
-  | 'publish'
-  | 'hold'
-  | 'reject-publication';
+export const SOURCE_ONBOARDING_ACTIONS = [
+  'start-review', 'approve-source', 'reject-source', 'baseline-captured',
+  'run-qa', 'publish', 'hold', 'reject-publication',
+] as const;
+
+export type SourceOnboardingAction = typeof SOURCE_ONBOARDING_ACTIONS[number];
+export function isSourceOnboardingAction(action: unknown): action is SourceOnboardingAction {
+  return SOURCE_ONBOARDING_ACTIONS.some(candidate => candidate === action);
+}
 
 export const ACTIVE_SOURCE_ONBOARDING_STAGES = [
   'Proposed',

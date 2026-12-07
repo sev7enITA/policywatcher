@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { rateLimit } from '@/lib/rateLimit';
 import {
@@ -28,7 +29,9 @@ export async function POST(request: NextRequest) {
   const limited = rateLimit(request, { intervalMs: 60_000, max: 20, name: 'investor-grant-admin', logClientIp: false });
   if (limited) return limited;
   try {
-    const body = await request.json() as { recipientLabel?: unknown };
+    const input = await readAdminFields(request, ['recipientLabel']);
+    if (!input.ok) return input.response;
+    const body = input.value;
     const result = await createInvestorAccessGrant(body.recipientLabel);
     return NextResponse.json({
       grant: result.grant,

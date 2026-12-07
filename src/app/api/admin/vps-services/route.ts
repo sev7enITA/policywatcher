@@ -11,9 +11,12 @@
 import { stripTrailingCharacters } from '@/lib/stringBoundaries.mjs';
 import { createHash, createHmac, randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { hasExactKeys } from '@/lib/objectKeys';
+import { readAdminFields } from '@/lib/adminMutationInput';
 import { getSession } from '@/lib/adminAuth';
 import { recordAdminAccess } from '@/lib/adminAccessLog';
 import {
+  MAX_RENDERER_PACKAGE_REQUEST_BYTES,
   isValidRendererPackageSha256,
   isValidRendererVersion,
 } from '@/lib/vpsPackageContract';
@@ -465,20 +468,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
-  let body: {
-    action?: string;
-    serviceId?: string;
-    version?: string;
-    filename?: string;
-    sha256?: string;
-    contentBase64?: string;
-  } = {};
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  const input = await readAdminFields(request, ['serviceId', 'action', 'version', 'filename', 'sha256', 'contentBase64'],
+    MAX_RENDERER_PACKAGE_REQUEST_BYTES);
+  if (!input.ok) return input.response;
+  if (Object.values(input.value).some(value => typeof value !== 'string')) {
+    return NextResponse.json({ error: 'Invalid service fields.' }, { status: 400 });
   }
-
+  const body = input.value as Record<string, string>;
+  const required = ['serviceId', 'action'];
+  if (body.action === 'update' || body.action === 'upload-and-update') required.push('version', 'sha256');
+  if (body.action === 'upload-and-update') required.push('filename', 'contentBase64');
+  if (!hasExactKeys(body, required)) return NextResponse.json({ error: 'Unexpected service fields.' }, { status: 400 });
   if (body.serviceId === 'renderer' && body.action === 'smoke-render') {
     const result = await runRendererSmoke();
     auditVpsOperation(request, 'renderer_smoke_render', undefined, session.role, result.ok ? 'ok' : result.error || 'failed');
@@ -572,7 +572,7 @@ export async function POST(request: NextRequest) {
     },
   };
 
-  const operation = body.action ? actionToEndpoint[body.action] : null;
+  const operation = Object.hasOwn(actionToEndpoint, body.action) ? actionToEndpoint[body.action] : null;
   if (!operation) {
     return NextResponse.json({ error: 'Unsupported agent action.' }, { status: 400 });
   }
