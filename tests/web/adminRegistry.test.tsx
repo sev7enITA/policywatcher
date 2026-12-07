@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import DatabasePage from '@/app/admin/database/page';
+import KpiAuditPage from '@/app/admin/kpi-audit/page';
 import DatasetQualityPage from '@/app/admin/dataset-quality/page';
 import AccessLogsPage from '@/app/admin/access-logs/page';
 import CompaniesPage from '@/app/admin/companies/page';
@@ -107,4 +109,41 @@ it('filters dataset findings, records an explicit review and reloads the updated
   await review.click();
   await expect.poll(() => writes).toMatchObject([{ issueKey: issue.issueKey, status: 'reviewed' }]);
   await expect.element(page.getByText('No issues match the current filters.')).toBeVisible();
+});
+
+it('retains the searchable company inventory when the database readiness service is unavailable', async () => {
+  const companies = ['Magnolia Press', 'Meadow Cloud'].map((name, i) => ({
+    id: 'public-' + i, name, slug: 'public-' + i, industry: 'Publishing', website: 'https://publisher.example',
+    logo: '', policies: [], _count: { policies: 0 },
+  }));
+  const request = vi.spyOn(window, 'fetch').mockImplementation(async url => String(url).endsWith('/companies')
+    ? Response.json({ companies, role: 'auditor' })
+    : Response.json({ error: 'Readiness temporarily unavailable' }, { status: 503 }));
+  renderPage(<AppRouterContext.Provider value={router}><DatabasePage /></AppRouterContext.Provider>);
+  const search = page.getByPlaceholder('Search companies by name or industry...');
+  await expect.element(page.getByText('Meadow Cloud', { exact: true })).toBeVisible();
+  await search.fill('Magnolia');
+  await expect.element(page.getByText('Magnolia Press', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('Meadow Cloud', { exact: true })).not.toBeInTheDocument();
+  expect(new Set(request.mock.calls.map(([url]) => url))).toEqual(new Set(['/api/admin/companies', '/api/admin/database-readiness']));
+});
+
+it('filters the KPI matrix without discarding the distinction between assessed and pending rows', async () => {
+  const matrix = ['Magnolia Press', 'Meadow Cloud'].map((companyName, i) => ({
+    companyName, industry: 'Publishing', overallScore: i ? 4 : null, overallRisk: i ? 'Medium' : null,
+    latestPolicyName: 'Privacy policy', lastAnalysis: null, kpiValues: i ? { kpiDataCollection: 'Moderate' } : {},
+    kpiEvidence: {}, assessedCount: i, totalKpis: 1, coveragePercent: i * 100, assessmentState: i ? 'complete' : 'pending',
+  }));
+  const request = vi.spyOn(window, 'fetch').mockImplementation(async () => Response.json({
+    matrix, distribution: { kpiDataCollection: { Moderate: 1 } }, kpiFields: ['kpiDataCollection'],
+  }));
+  renderPage(<AppRouterContext.Provider value={router}><KpiAuditPage /></AppRouterContext.Provider>);
+  const search = page.getByPlaceholder('Filter by company name or industry...');
+  await search.fill('Magnolia');
+  const pending = page.getByRole('row').filter({ hasText: 'Magnolia Press' });
+  await expect.element(pending).toHaveTextContent('Pending');
+  await expect.element(page.getByRole('row').filter({ hasText: 'Meadow Cloud' })).not.toBeInTheDocument();
+  await search.fill('Meadow');
+  await expect.element(page.getByRole('row').filter({ hasText: 'Meadow Cloud' })).toHaveTextContent('Moderate');
+  expect(request).toHaveBeenCalledTimes(1);
 });

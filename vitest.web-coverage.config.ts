@@ -20,6 +20,7 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
+            screenshotDirectory: 'test-results/web-ui/screenshots',
             viewport: { width: 1280, height: 900 },
             provider: playwright(),
             instances: [{ browser: 'chromium' }],
@@ -29,7 +30,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      thresholds: { statements: 56 },
+      thresholds: { statements: 58 },
       reporter: ['text-summary', 'json-summary', 'lcovonly'],
       reportsDirectory: 'coverage/web-source',
       include: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],

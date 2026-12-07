@@ -1,0 +1,48 @@
+import { expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import ExecutiveStudy from '@/app/admin/executive-study/ExecutiveStudyClient';
+import type { InternalStudyPayload } from '@/lib/internalExecutiveStudyTypes';
+import PolicyDetails from '@/components/PolicyDetails';
+import { renderPage } from './render';
+
+const study: InternalStudyPayload = {
+  version: 1, researchCutoff: '2026-10-12',
+  datasets: { financials: [{ year: 2026, revenue_eur_m: 2, ebitda_eur_m: 1 }], swot: [{ theme: 'Verified sources' }] },
+  sources: [{ id: 'public-a', label: 'Published study methodology', href: 'https://publisher.example/methods' },
+    { id: 'public-b', label: 'Market data notes', href: 'https://publisher.example/notes' }],
+  chapters: [{ id: 'methodology', body: 'This illustrative dataset has two sources.' }],
+  copy: { strings: { sourcesTitle: 'Evidence ledger' }, scenarioInterpretation: {
+    base: 'Expected demand in this illustrative model.', high: 'Higher demand in this illustrative model.', low: 'Lower demand in this illustrative model.',
+  }, recommendationItems: [], thesisItems: [], businessColumns: [], readinessCards: [], methodologyItems: [] },
+};
+
+it('switches the study scenario and filters the source ledger without changing the illustrative data', async () => {
+  renderPage(<ExecutiveStudy study={study} initialScenario="base" />);
+  await expect.element(page.getByText(study.copy.scenarioInterpretation.base)).toBeVisible();
+  await page.getByRole('button', { name: /High.*Upside/i }).click();
+  await expect.element(page.getByText(study.copy.scenarioInterpretation.high)).toBeVisible();
+  expect(new URL(location.href).searchParams.get('scenario')).toBe('high');
+  const search = page.getByPlaceholder('Search source ledger');
+  await search.fill('methodology');
+  await expect.element(page.getByText('Published study methodology', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('Market data notes', { exact: true })).not.toBeInTheDocument();
+});
+
+it('recovers the policy details panel and links to the official source with no published changes', async () => {
+  const request = vi.spyOn(window, 'fetch').mockResolvedValueOnce(Response.json({}, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({
+      id: 'terms', name: 'Service terms', companyId: 'publisher', dataStatus: 'available', type: 'terms', jurisdiction: 'EU',
+      company: { id: 'publisher', name: 'Demo Publisher', slug: 'publisher', industry: 'Publishing' },
+      url: 'https://publisher.example/terms', ingestionMethod: 'http', lastCheckDate: null, lastSuccessfulCheckDate: null,
+      snapshots: [], changes: [], checkLogs: [], siblingPolicies: [],
+    }));
+  try {
+    renderPage(<PolicyDetails policyId="terms" onClose={() => {}} selectedRegion="EU" selectedPerspective="Individual" onDataRefresh={() => {}} lang="en" />);
+    await expect.element(page.getByRole('alert')).toHaveTextContent('Unable to load policy details.');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect.element(page.getByRole('heading', { name: 'Demo Publisher' })).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'Open in new tab' })).toHaveAttribute('href', 'https://publisher.example/terms');
+    await expect.element(page.getByText('No changes registered for this policy.')).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(2);
+  } finally { request.mockRestore(); }
+});

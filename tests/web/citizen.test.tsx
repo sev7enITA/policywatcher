@@ -27,3 +27,23 @@ it.each([
     request.mockRestore();
   }
 });
+
+it('records a reader choice against a published notice while preserving the original evidence', async () => {
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(publicCitizenFeed()));
+  try {
+    renderPage(await CitizenPage({ searchParams: Promise.resolve({ lang: 'en' }) }));
+    await page.getByRole('button', { name: 'Follow Paper Mill', exact: true }).click();
+    await expect.element(page.getByText('Shorter retention period.', { exact: true })).toBeVisible();
+    await page.getByText('Passages linked to this change', { exact: true }).click();
+    await expect.element(page.getByText('Thirty days.', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('Ten days.', { exact: true })).toBeVisible();
+    await page.getByText('Record your choice', { exact: true }).click();
+    await page.getByRole('button', { name: 'I have read this', exact: true }).click();
+    await expect.poll(() => JSON.parse(localStorage.getItem(CITIZEN_STORAGE_KEY) || '{}').choices).toMatchObject([
+      { policyId: 'privacy', changeId: 'change-1', status: 'reviewed' },
+    ]);
+    const stored = localStorage.getItem(CITIZEN_STORAGE_KEY);
+    expect(stored).not.toContain('Thirty days.');
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally { request.mockRestore(); }
+});
