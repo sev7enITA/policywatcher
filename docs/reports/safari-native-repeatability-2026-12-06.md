@@ -26,3 +26,16 @@ jq '{sourceRevision, sourceProjectZip, bundleChecks}' "$OUTPUT/receipt.json"
 ```
 
 The measured packager had SHA-256 `663c8c19d0bceb5f88a7440f806076fe074a9972af09517a1574b56887f398df`. [Packaging script](../../scripts/package-safari-ios.py).
+
+## Asset compiler follow-up, 7 December 2026
+
+The simulator and device `actool` commands from the two build logs were repeated with the original generated catalogs, fresh output directories, UTC and `SOURCE_DATE_EPOCH=1796500000`. The three app icon appearances (default, dark and tinted) all referenced the project's official image.
+
+| Asset compilation option | Runs | Distinct `Assets.car` SHA-256 values |
+| --- | ---: | ---: |
+| Simulator, `--optimization time` | 3 | 2 |
+| Simulator, `--compress-pngs` omitted | 3 | 3 |
+| Simulator, `--optimization space`, alternating the two source locations | 12 | 4 |
+| Device, `--optimization space`, alternating the two source locations | 12 | 6 |
+
+For one simulator `space` pair, the two 3,186,792-byte catalogs differed at 52 byte positions. The BOMStore stored the `ISAppearanceTintable` and `UIAppearanceDark` records in a different order with corresponding differences in their indices and offsets. `assetutil --info` returned the same complete inventory for the pair. A further control copied one catalog unchanged and adjusted the copy's filesystem modification time. The timestamp shown by `assetutil` followed that filesystem change. The timestamp alone therefore does not identify a difference in the compiled bytes. The two example SHA-256 digests are `336ecb0e711bfd2113b00581bead72fcd6cee2c125ef5bda836c4578e1670938` and `5e8bcc4979e209f676f5c804729d0be464088d637fcacd19bf7d070fed712dd9`.
