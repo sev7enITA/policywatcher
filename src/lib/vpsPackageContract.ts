@@ -4,7 +4,7 @@ export const MAX_RENDERER_PACKAGE_REQUEST_BYTES = 7 * 1024 * 1024;
 export const RENDERER_PACKAGE_EXTENSIONS = ['.zip'] as const;
 
 export function isValidRendererVersion(value: unknown): value is string {
-  return typeof value === 'string' && /^[0-9A-Za-z._-]{1,64}$/.test(value);
+  return typeof value === 'string' && /^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$/.test(value);
 }
 
 export function isValidRendererPackageSha256(value: unknown): value is string {

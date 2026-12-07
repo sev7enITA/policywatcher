@@ -68,6 +68,20 @@ const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = 20;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+function validDay(value: string | null) {
+  if (value === null) return true;
+  if (!ISO_DATE_RE.test(value)) return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
+function positiveInteger(value: string | null, fallback: number, max: number) {
+  if (value === null) return fallback;
+  if (!/^\d+$/.test(value) || value.length > 10) return null;
+  const parsed = Number(value);
+  return parsed > 0 && parsed <= max ? parsed : null;
+}
+
 export async function GET(request: NextRequest) {
   // Rate limit: public listing, same bucket as other public GETs.
   const limited = rateLimit(request, { intervalMs: 60_000, max: 60, name: 'public-changes' });
@@ -86,51 +100,48 @@ export async function GET(request: NextRequest) {
     const fromDate = searchParams.get('from');
     const toDate = searchParams.get('to');
     const query = searchParams.get('q')?.trim();
-    const pageRaw = Number.parseInt(searchParams.get('page') || '1', 10);
-    const pageSizeRaw = Number.parseInt(searchParams.get('pageSize') || String(DEFAULT_PAGE_SIZE), 10);
-
-    // Clamp pagination (defense against huge takes)
-    const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
-    const pageSize = Number.isFinite(pageSizeRaw)
-      ? Math.min(Math.max(pageSizeRaw, 1), MAX_PAGE_SIZE)
-      : DEFAULT_PAGE_SIZE;
+    const pageSize = positiveInteger(searchParams.get('pageSize'), DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
+    const page = positiveInteger(searchParams.get('page'), 1, 2_147_483_647);
+    const filterKeys = ['documents', 'industry', 'risk', 'company', 'kpi', 'from', 'to', 'q', 'page', 'pageSize'];
+    const badEnum = (risk !== null && !VALID_RISKS.has(risk)) || (industry !== null && !VALID_INDUSTRIES.has(industry))
+      || (kpi !== null && !VALID_KPI_FIELDS.has(kpi));
+    if (filterKeys.some(key => searchParams.getAll(key).length > 1) || badEnum || !page || !pageSize
+      || (page - 1) * pageSize > 2_147_483_647 || !validDay(fromDate) || !validDay(toDate)
+      || (fromDate && toDate && fromDate > toDate)
+      || (query !== undefined && (query.length < 3 || query.length > 200))
+      || (companyId !== null && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(companyId))) {
+      return NextResponse.json({ error: 'Invalid change filters.' }, { status: 400 });
+    }
 
     // Build the where clause
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: Record<string, any> = { policy: documentTypeWhere(documentTypes) };
 
-    if (industry && VALID_INDUSTRIES.has(industry)) {
+    if (industry) {
       where.policy = { ...where.policy, company: { industry } };
     }
-    if (risk && VALID_RISKS.has(risk)) {
+    if (risk) {
       where.overallRisk = risk;
     }
     // Validate companyId as UUID to avoid junk queries
-    if (companyId && /^[a-f0-9-]{36}$/i.test(companyId)) {
+    if (companyId) {
       where.policy = { ...(where.policy as object), companyId };
     }
 
     // KPI filter: only allow whitelisted field names, exclude "Not assessed"
-    if (kpi && VALID_KPI_FIELDS.has(kpi)) {
+    if (kpi) {
       where[kpi] = { not: 'Not assessed' };
     }
 
     // Date range filter (ISO format: YYYY-MM-DD)
-    if (fromDate && ISO_DATE_RE.test(fromDate)) {
-      const d = new Date(fromDate);
-      if (!Number.isNaN(d.getTime())) {
-        where.createdAt = { ...(where.createdAt as object), gte: d };
-      }
-    }
-    if (toDate && ISO_DATE_RE.test(toDate)) {
-      const d = new Date(toDate + 'T23:59:59.999Z');
-      if (!Number.isNaN(d.getTime())) {
-        where.createdAt = { ...(where.createdAt as object), lte: d };
-      }
+    if (fromDate || toDate) {
+      where.createdAt = {
+        ...(fromDate ? { gte: new Date(fromDate) } : {}),
+        ...(toDate ? { lte: new Date(toDate + 'T23:59:59.999Z') } : {}),
+      };
     }
 
-    // Free-text search (min 3 chars, across summaries + TL;DR + diff)
-    if (query && query.length >= 3 && query.length <= 200) {
+    if (query) {
       where.OR = [
         { tldrEn: { contains: query } },
         { tldrIt: { contains: query } },

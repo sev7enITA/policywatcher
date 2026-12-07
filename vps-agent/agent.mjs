@@ -305,6 +305,15 @@ async function fetchJson(url, options = {}, timeoutMs = 8_000) {
   }
 }
 
+export async function versionDirectory(versionsRoot, version) {
+  if (!validateVersion(version)) throw new Error('invalid_version');
+  const root = await realpath(versionsRoot);
+  const target = path.join(root, version);
+  const entry = await lstat(target);
+  if (!entry.isDirectory()) throw new Error('invalid_version_directory');
+  return target;
+}
+
 async function getCurrentTarget() {
   try {
     const linkStat = await lstat(PATHS.current);
@@ -312,7 +321,9 @@ async function getCurrentTarget() {
       return { ok: false, reason: 'current_is_not_symlink', path: PATHS.current };
     }
     const target = await realpath(PATHS.current);
-    return { ok: true, path: target, version: path.basename(target) };
+    const version = path.basename(target);
+    if (target !== await versionDirectory(PATHS.versions, version)) return { ok: false, reason: 'invalid_current_target' };
+    return { ok: true, path: target, version };
   } catch {
     return { ok: false, reason: 'current_not_configured', path: PATHS.current };
   }
@@ -733,7 +744,7 @@ async function runRecordedSmokeTest(context) {
 }
 
 function validateVersion(value) {
-  return typeof value === 'string' && /^[0-9A-Za-z._-]{1,64}$/.test(value);
+  return typeof value === 'string' && /^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$/.test(value);
 }
 
 function validateSha256(value) {
@@ -856,8 +867,7 @@ async function rollbackRenderer() {
   return withOperationLock('rollback', async () => {
     const state = await readState();
     if (!state.previousVersion) throw new Error('previous_version_not_available');
-    const previousPath = path.join(PATHS.versions, state.previousVersion);
-    if (!await exists(previousPath)) throw new Error('previous_version_missing');
+    const previousPath = await versionDirectory(PATHS.versions, state.previousVersion);
 
     await appendOperation({ type: 'rollback', status: 'started', version: state.previousVersion, automatic: false });
     try {
