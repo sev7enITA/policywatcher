@@ -3,8 +3,16 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { createRequire } from 'node:module';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+
+const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
+  DatabaseSync: new (path: string) => {
+    close(): void;
+    exec(sql: string): void;
+    prepare(sql: string): { get(): Record<string, unknown> | undefined; run(...values: string[]): unknown };
+  };
+};
 
 const directory = mkdtempSync(join(tmpdir(), 'pw-archive-cli-'));
 const database = join(directory, 'fixture.db');
