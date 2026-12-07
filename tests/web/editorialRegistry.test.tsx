@@ -34,3 +34,15 @@ it('copies the exact public citation and localized embeddable figure for an appr
   expect(figure?.title).toContain(story.headline.it);
   expect(request.mock.calls.filter(([url]) => url === '/api/press-metrics').map(([, options]) => JSON.parse(String(options?.body)).eventType)).toEqual(['pulse_story_view', 'citation_copy', 'embed_copy']);
 });
+
+it('preserves the exact embed code for manual copying when clipboard permission is unavailable', async () => {
+  const story = pulseStories[0];
+  const request = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json({}));
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Clipboard unavailable'));
+  renderPage(await StoryPage({ params: Promise.resolve({ slug: story.slug }), searchParams: Promise.resolve({ lang: 'en' }) }));
+  await page.getByRole('button', { name: 'Copy embed code' }).click();
+  const manual = page.getByLabelText('Copy this text manually');
+  await expect.element(manual).toBeVisible();
+  expect((manual.element() as HTMLTextAreaElement).value).toContain('https://policywatcher.online/embed/pulse/' + story.slug + '?lang=en');
+  expect(request.mock.calls.some(([, options]) => JSON.parse(String(options?.body)).eventType === 'embed_copy')).toBe(false);
+});
