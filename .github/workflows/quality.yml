@@ -169,6 +169,27 @@ jobs:
           DATABASE_URL=file:/tmp/policywatcher-rehearsal-source.db npm run db:document-evidence:backfill -- --apply --report /tmp/policywatcher-document-evidence-sqlite.json
           node scripts/prisma-active-schema.mjs generate
 
+      - name: Verify that an invalid SQLite value leaves the PostgreSQL target empty
+        env:
+          POLICYWATCHER_REHEARSAL_ACK: I_UNDERSTAND_THIS_WRITES_TO_A_DISPOSABLE_POSTGRESQL_DATABASE
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import os, sqlite3
+          from pathlib import Path
+          with sqlite3.connect('file:/tmp/policywatcher-rehearsal-source.db?mode=ro', uri=True) as source:
+              with sqlite3.connect(Path(os.environ['RUNNER_TEMP']) / 'invalid-snapshot.db') as fixture:
+                  source.backup(fixture)
+                  changed = fixture.execute("UPDATE PolicySnapshot SET publicEvidence = 'unknown' WHERE id = 'rehearsal-snapshot'")
+                  assert changed.rowcount == 1
+          PYTHON
+          if node scripts/postgresql-rehearsal-worker.mjs \
+            --source "$RUNNER_TEMP/invalid-snapshot.db" --result "$RUNNER_TEMP/rejected-transfer.json"; then
+            exit 1
+          fi
+          node -e "const r = require(process.argv[1]); require('node:assert/strict').equal(r.diagnosticCode, 'INVALID_BOOLEAN:PolicySnapshot.publicEvidence')" "$RUNNER_TEMP/rejected-transfer.json"
+          node scripts/postgresql-rehearsal-target-preflight.mjs
+
       - name: Rehearse SQLite-to-PostgreSQL import and reconciliation
         env:
           POLICYWATCHER_REHEARSAL_ACK: I_UNDERSTAND_THIS_WRITES_TO_A_DISPOSABLE_POSTGRESQL_DATABASE
