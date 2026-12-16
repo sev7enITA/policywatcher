@@ -7,11 +7,11 @@
     ],
     [
       "package-lock.json",
-      "4931410d369dda259b8d7292e2334e08cb120675b3ea2dc6291e4890fe3dde13"
+      "cf7aeeaaca8855ef224f0f507c8ad8470d8a30c5c9f1aae1090e4a376358de92"
     ],
     [
       "package.json",
-      "d4ed346f3ceaf4f0d4e78cbdfc1810cff351f1dc013f967c96d124b724c8b4e6"
+      "36db5f897c85de0493c37d47e259ba843d8e5f24848f5dbf9d1615d9684adca2"
     ],
     [
       "prisma/migrations/20260706213500_init/migration.sql",
@@ -367,7 +367,7 @@
     ],
     [
       "src/lib/extractionProfile.generated.json",
-      "f62321f28e96724f64bdad2fc75c2bdcb84ccac1ba35cedfed1a81dfc6f413c9"
+      "055968a1441e6c69af48a5a940852e9fdc19df772a876e95635f6373e2aeb611"
     ],
     [
       "src/lib/extractionProfile.ts",
@@ -534,5 +534,5 @@
       "ca107ec4e4d0b6f6b8bb87f6413f251f20ae8f11e126c8c3a3ccac2728de1449"
     ]
   ],
-  "hash": "63e4eb77942f1f262320d0f14c527c51a99a96126c319b94848c086501a9123b"
+  "hash": "4313ac0f7d70ab34a91c1582780cba0f665d8b518d9b7e58a389142918e08d21"
 }
