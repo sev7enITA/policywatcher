@@ -41,6 +41,8 @@ import {
 import ChangeClassificationPanel, { ChangeClassificationBadge } from '@/components/ChangeClassification';
 import { classifyPolicyChange, classificationSnapshotSelect } from '@/lib/changeClassification';
 import DiffViewer from '@/components/DiffViewer';
+import MemoryPolicyDiff from '@/components/MemoryPolicyDiff';
+import { classifyMemoryPolicyChange, memoryPilotEnabled } from '@/lib/memoryPolicyChange';
 import AISummary from '@/components/ai/AISummary';
 import RiskReasons from '@/components/ai/RiskReasons';
 import EmbedModal from '@/components/EmbedModal';
@@ -313,6 +315,7 @@ export default async function ChangePage({
         {/* What changed (diff) */}
         <section className={styles.section}>
           <DiffViewer diff={change.oldSnapshot?.publicEvidence && change.newSnapshot?.publicEvidence ? change.diff : ''} lang={lang} title={t.diffTitle} maxHeight="500px" />
+          {memoryPilotEnabled() && <MemoryPolicyDiff result={classifyMemoryPolicyChange(change.oldSnapshot, change.newSnapshot)} lang={lang} />}
         </section>
 
         {/* Regional impact */}

@@ -1,5 +1,10 @@
 # Changelog
 
+## Agent memory policy diff in staging (2026-12-17)
+
+- Compare the two source snapshots for changes to retention, deletion, personalization, training and access. Show the matched before/after passages for review.
+- The opt-in synthetic 30/90-day run supplies a versioned, non-authoritative signal for OnToGraPh and PALO. Staging uses a separate route and leaves the published web version unchanged.
+
 ## 5.6.0 - Chatbot Policy Watch (2026-11-22)
 
 - The server checks 32 chatbot policy documents across 11 platforms every six hours. On 22 November it retrieved 30. The two Perplexity documents returned HTTP 403 and remain pending.
