@@ -54,6 +54,12 @@ export default function ChangelogModal({ isOpen, onClose, lang = 'en' }: Changel
         </header>
         <div className={styles.body}>
           <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>{lang === 'it' ? 'Policy sulla memoria in staging' : 'Memory policy diff in staging'} · <time dateTime="2026-12-17">{lang === 'it' ? '17 dicembre 2026' : '17 December 2026'}</time></h3>
+            <p className={styles.featureDesc}>{lang === 'it'
+              ? 'Il pilota 30/90 giorni associa conservazione, cancellazione, personalizzazione, addestramento e accesso ai passaggi modificati. Il segnale sintetico passa a OnToGraPh e PALO per la revisione.'
+              : 'The 30/90-day pilot attaches retention, deletion, personalization, training and access to changed passages. It hands a synthetic signal to OnToGraPh and PALO for review.'}</p>
+          </section>
+          <section className={styles.section}>
             <h3 className={styles.sectionTitle}>{lang === 'it' ? 'Clausole, rassegna e Briefing' : 'Clauses, coverage and Briefing'} · <time dateTime="2026-11-20">{lang === 'it' ? '20 novembre 2026' : '20 November 2026'}</time></h3>
             <p className={styles.featureDesc}>{lang === 'it' ? 'Accanto agli estratti trovi i destinatari citati nel testo. Dalla rassegna puoi esplorare i casi Meta e TikTok. Nel Briefing puoi copiare un link alle due versioni confrontate e scegliere se aggiungere le tue annotazioni.' : 'Each excerpt shows the audience named in the text. Explore the Meta and TikTok cases from the press registry. In Briefing, copy a link to the two versions and choose whether to add your review note.'}</p>
             <Link href={`/press?lang=${lang}#registry`}>{lang === 'it' ? 'Apri la rassegna' : 'Open press coverage'}</Link>
