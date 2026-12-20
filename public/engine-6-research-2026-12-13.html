@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine 6 research update · 13 December 2026 | PolicyWatcher</title>
+<meta name="description" content="PolicyWatcher Engine 6 staged observation results for 132 documents, targeted acquisition fixes and remaining qualification checks.">
+<link rel="canonical" href="https://policywatcher.online/engine-6-research-2026-12-13.html">
+<style>
+:root{color-scheme:light;--text:#152638;--nav:#112944;--accent:#075985;--sub:#43576b;--rule:#d8e2eb;--bg:#f4f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.65 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:3px solid #ca6710;outline-offset:3px}
+nav{background:var(--nav);padding:.85rem max(1.2rem,calc((100vw - 64rem)/2));display:flex;flex-wrap:wrap;gap:1.2rem}
+nav a{color:white}main{max-width:64rem;margin:auto;padding:2.5rem 1.2rem 4rem}article{max-width:49rem}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.08;letter-spacing:-.04em;margin:.4rem 0 1rem}
+h2{font-size:1.45rem;line-height:1.25;margin:1.8rem 0 .45rem}p,ul{margin:0 0 .8rem}.meta{color:var(--sub);font-weight:600}.measure{background:white;border:1px solid var(--rule);border-left:4px solid var(--accent);padding:1rem 1.15rem;margin:1.6rem 0}.measure strong{font-size:1.35rem}
+[lang=it]{border-top:1px solid var(--rule);margin-top:2rem;padding-top:1.5rem}.links{border-top:1px solid var(--rule);padding-top:1rem;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<nav aria-label="PolicyWatcher">
+<a href="/">PolicyWatcher</a><a href="/engine-6-preview">Engine 6 Preview</a><a href="/live-dev-diary">Live Dev Diary</a><a href="#italiano" lang="it">Italiano</a>
+</nav>
+<main id="main">
+<article>
+<p class="meta">Research diary · <time datetime="2026-12-13">13 December 2026</time></p>
+<h1>Engine 6 acquisition and qualification</h1>
+<p>PolicyWatcher 5.6.0 is the public stable release. Engine 6 is being tested in private staging to verify that a scan can trace each outcome back to the exact source representation it received.</p>
+<div class="measure"><strong>132 final receipts · 115 eligible acquisitions</strong><br>The latest complete private Observe run produced one receipt for each historical policy ID.</div>
+<h2>Targeted fixes and follow-up checks</h2>
+<p>A later candidate passed five targeted acquisitions covering Anthropic Usage Policy, Perplexity Privacy and three Mistral documents. Mistral’s title, effective date, legal text and link order matched across two verified sets of site assets. On 13 December, two Qwen documents passed local Observe using sandboxed Chromium.</p>
+<h2>Qualification remains open</h2>
+<p>The targeted results belong to separate checks. Six source contracts remain open. Meta’s EU edition still varies with the acquisition location. Three Coca-Cola notices and the managed path for Qwen require further verification. The new candidate requires a full managed run with inference and a matching set of receipts.</p>
+<section id="italiano" lang="it" aria-labelledby="titolo-it">
+<h2 id="titolo-it">Aggiornamento di ricerca in italiano</h2>
+<p>L’ultimo ciclo completo in Observe ha prodotto 132 ricevute finali e 115 acquisizioni idonee. Su un candidato successivo hanno superato le prove mirate Anthropic Usage Policy, Perplexity Privacy e tre documenti Mistral. Il 13 dicembre due documenti Qwen hanno superato Observe con Chromium locale isolato.</p>
+<p>La qualifica resta aperta. Mancano sei contratti di fonte, l’attestazione della variante UE di Meta, le acquisizioni Coca-Cola e la prova Qwen sul percorso gestito. Il prossimo ciclo integrale deve verificare sullo stesso candidato anche l’inferenza e le ricevute. Il servizio pubblico usa PolicyWatcher Stable 5.6.0.</p>
+</section>
+<p class="links"><a href="https://github.com/sev7enITA/policywatcher/tree/codex/engine6-research-20261213">Research record and development notes on GitHub</a></p>
+</article>
+</main>
+</body>
+</html>
